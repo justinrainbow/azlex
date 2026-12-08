@@ -25,7 +25,7 @@ from typing import Any, cast
 
 from azlex.sessions import ordinal as _suffixed
 from azlex.sessions import ordinal_word_to_int as _ordinal
-from azlex_tools import frontmatter
+from azlex_tools import frontmatter, sessions_data
 
 VERSION = 1
 OUT_NAME = "committees.md"
@@ -255,6 +255,92 @@ def from_member_pages(
                 }
             )
     return out
+
+
+def drop_stand_ins(rows: list[dict], stand_ins: list[dict]) -> int:
+    """A member page's seat dated "( until 03-13-2024 )" that the Senate journal announces as a stand-in for that
+    senator on that committee (``journal_committees.senate_stand_ins``), on the seat's last day or the day before: a
+    day's appointment in an absent member's place (Anna Hernandez on Health and Human Services for March 12, 2024, in
+    Senator Gonzales's), not a seat, as the journal's own rosters leave such appointments out. Dropped in place;
+    returns how many."""
+    import datetime as dt
+
+    from azlex_tools.journals.journal_committees import _fold_name
+
+    def held(r: dict) -> bool:
+        m = re.fullmatch(r".+ until (\d{4}-\d{2}-\d{2})", r.get("role") or "")
+        if not (m and r.get("captured") and r["chamber"] == "senate"):
+            return False
+        until = dt.date.fromisoformat(m[1])
+        surname, given = _person(r["name"])
+        committee = _fold_name(r["committee"])
+        for s in stand_ins:
+            name = _fold_name(s["name"]).split()
+            if not name or name[-1] != _fold_name(surname).split()[-1]:
+                continue
+            if len(name) > 1 and given and _fold_name(given).split()[0] != name[0]:
+                continue
+            if not (s["committee"] + " ").startswith(committee + " "):
+                continue
+            if dt.date.fromisoformat(s["first"]) <= until <= dt.date.fromisoformat(s["last"]) + dt.timedelta(days=1):
+                return True
+        return False
+
+    before = len(rows)
+    rows[:] = [r for r in rows if not held(r)]
+    return before - len(rows)
+
+
+def undate_restored(rows: list[dict], stand_ins: list[dict]) -> int:
+    """A Senate seat "member from 2022-01-31" read from a note of the Senate's index ("appointed January 31, 2022")
+    where the journal had a stand-in replace that senator on that committee before that day (Senator Gray for Senator
+    Mesnard on Finance, January 25, 2022): the appointment that day restored the senator's own seat after the stand-in
+    ("Senator Mesnard was appointed to the Committee on Finance to replace Senator Gray"), so the seat is held from the
+    session's start. A chair's or vice chair's date stays. Changed in place; returns how many."""
+    from azlex_tools.journals.journal_committees import _fold_name
+
+    changed = 0
+    for r in rows:
+        m = re.fullmatch(r"member from (\d{4}-\d{2}-\d{2})", r.get("role") or "")
+        if not m or r["chamber"] != "senate":
+            continue
+        surname = _fold_name(_person(r["name"])[0]).split()
+        committee = _fold_name(r["committee"])
+        for s in stand_ins:
+            name = _fold_name(s.get("replaced") or "").split()
+            if (
+                name
+                and surname
+                and name[-1] == surname[-1]
+                and (s["committee"] + " ").startswith(committee + " ")
+                and s["first"] < m[1]
+            ):
+                r["role"] = "member"
+                changed += 1
+                break
+    return changed
+
+
+def drop_ended_before(rows: list[dict], convened: str, earlier: list[dict] | None = None) -> int:
+    """A dated seat whose last day is before its session convened: a 1st regular session's seat carried into the
+    2nd by a member page that still prints it ("member until 2021-08-10" in 2022, the day a senator resigned). A seat
+    ending on the first day stays (the Speaker's change that day). Dropped in place; returns how many. ``earlier``: the
+    1st regular session's seats, where the same seat, held with no end date, takes the dropped one's ("member until
+    2021-12-22", Senator Peshlakai's; "member from 2021-05-24 until 2022-01-05", Senator Gray's)."""
+    gone = [(r, m[1]) for r in rows if (m := re.search(r"\buntil (\d{4}-\d{2}-\d{2})$", r.get("role") or "")) and m[1] < convened]
+    for r, until in gone:
+        role = re.sub(r"\s+until \d{4}-\d{2}-\d{2}$", "", r["role"])
+        for e in earlier or []:
+            if (
+                e["chamber"] == r["chamber"]
+                and e["committee"] == r["committee"]
+                and re.fullmatch(re.escape(role) + r"(?: from \d{4}-\d{2}-\d{2})?", e.get("role") or "")
+                and _person(e["name"]) == _person(r["name"])
+            ):
+                e["role"] = f"{e['role']} until {until}"
+    ids = {id(r) for r, _ in gone}
+    rows[:] = [r for r in rows if id(r) not in ids]
+    return len(gone)
 
 
 def unify_committee_names(rows: list[dict]) -> int:
@@ -829,6 +915,7 @@ def main(argv: list[str] | None = None) -> int:
                 ]
                 rows.extend(jrows)
                 read["joint"] = len(jrows)
+        pending: list[tuple[Path, list[dict], str, str, dict]] = []
         for slug, (rows, read) in sorted(found.items()):
             # a title read as a member's name ("Chairman 2011", the Senate journal's joint committees before ab5fd26),
             # carried in a session's earlier file: no seat
@@ -877,6 +964,20 @@ def main(argv: list[str] | None = None) -> int:
                     read.setdefault("journals", []).append(
                         f"the House journal's announcements by the Speaker ({dirs[0].parent.name}, {changed} seats dated)"
                     )
+            senate = args.journals / f"senate-{dirs[0].parent.name}.pdf" if args.journals else None
+            if senate and senate.exists():
+                from azlex_tools.journals import journal_committees
+
+                ins = journal_committees.senate_stand_ins(senate)
+                if dropped := drop_stand_ins(rows, ins):
+                    read["stand_ins_dropped"] = dropped
+                if restored := undate_restored(rows, ins):
+                    read["restored_undated"] = restored
+            first_rows = found[first][0] if first != slug and first in found else None
+            if (session := sessions_data.load().get(slug)) and (
+                ended := drop_ended_before(rows, session.convened.isoformat(), first_rows)
+            ):
+                read["ended_before_dropped"] = ended
             # one seat once (a capture of each date): a dated seat a run before this one wrote comes back from the earlier
             # file each run
             seen_seats: set[tuple] = set()
@@ -924,8 +1025,11 @@ def main(argv: list[str] | None = None) -> int:
                 if journal
                 else f"{dates[0]} to {dates[-1]}"
             )
-            (dirs[0] / OUT_NAME).write_text(render(dirs[0], rows, source, as_of), encoding="utf-8")
-            print(f"{dirs[0]}: {len({r['committee'] for r in rows})} committees, {len(rows)} seats, {read}", file=sys.stderr)
+            # written once every session is read: a 2nd regular session's seats can date its 1st's (drop_ended_before)
+            pending.append((dirs[0], rows, source, as_of, read))
+        for d, rows, source, as_of, read in pending:
+            (d / OUT_NAME).write_text(render(d, rows, source, as_of), encoding="utf-8")
+            print(f"{d}: {len({r['committee'] for r in rows})} committees, {len(rows)} seats, {read}", file=sys.stderr)
         return 0
     if args.wayback:
         items = [json.loads(l) for l in args.wayback.read_text(encoding="utf-8").splitlines() if l.strip()]

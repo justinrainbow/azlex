@@ -663,11 +663,14 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   `committee_minutes` reads one line at a time, so 2016-02-08's and 2024-01-22's batch votes are missing; 2024-02-05's
   table is on a page past the first two the OCR cache holds. Also give the names of 2000's printed codes (RNAA, FIR,
   GES).
-- Committee seats, stand-ins (release notes): drop a member page's "( until MM-DD-YYYY )" seat that the journal
-  announces as a temporary appointment for that day or the day before, as the journal parsers drop "temporarily
-  appointed" seats (`from_member_pages` in `azlex_tools/people/committees.py`). On v2026.12.08 this removes at least
-  52 of the index's 179 dated "until" seats, all the Senate's (2024: 35 of 40; 2023: 14 of 32; 2022: 2; 2020: 1).
-  Hold stand-ins, if at all, as dated stand-ins.
+- Committee seats, the dated seats left after the stand-ins (0.1.0 corrections): 121 of v2026.12.08's 179 dated "until"
+  seats stay after the stand-ins, and 15 more go as seats ended before their session convened (2022's Senate: Engel,
+  Navarrete, Peshlakai, Ugenti-Rita, Gray, and Rios and Leach on Ethics), leaving 106. In a fixed sample of 20 of the
+  121 (every sixth), 15 are real departures the journals confirm (resignations, a death, an expulsion, the Speaker's
+  removals) and 3 are among those 15. The four House seats ending on their session's first day stay (2016 Fernandez;
+  2024 McGarr, De Los Santos, Stahl Hamilton). 2 are unsettled: Wadsack on Director Nominations until 2023-09-15 (the
+  committee met after sine die; no journal announcement) and Epstein on Judiciary until 2023-05-25 (the day Senator
+  Bravo stood in for her). Hold stand-ins, if at all, as dated stand-ins.
 - Appropriations links (release notes): community colleges' aid lines, filed in the AFR under the Department of
   Administration, link only through the division before FY2009; match them to the "ARIZONA COMMUNITY COLLEGES"
   section (1 of 39 linked in FY2024). The FY2024 AFR on disk is cut off at 1 MiB, like the 41 other files listed in

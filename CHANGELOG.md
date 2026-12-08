@@ -33,6 +33,24 @@ build date and listed there.
     Finance, Commerce and Appropriations votes moved by "recommended" (12 lose the note "the motion names ..."); the
     other 108 lose words from the motion's text that belonged to the next motion ("Senator Harper" before "The motion
     CARRIED") or to a withdrawal.
+- `get_committees`: a senator's one-day stand-in seat is no longer listed among a committee's members. azleg.gov
+  member pages print it as "( until 03-13-2024 )" and the index kept it as a seat held until that day, so 2024's
+  Senate Health and Human Services listed Anna Hernandez, who sat on it for March 12 only, in Senator Gonzales's
+  place. The Senate journal's announcements of the President's appointments are now read for stand-ins ("temporarily
+  appointed", "to temporarily replace Senator ...", "for today", or one named day: "appointed to the Committee on
+  Appropriations for Thursday, June 13, 2024"; a list "until January 28, 2022"), and a member page's dated seat
+  matching one, by senator, committee and its last day or the day after, is dropped, as the journals' own rosters
+  leave stand-ins out. 58 of the 179 dated seats go, all the Senate's: 2019 1, 2020 1, 2022 2, 2023 19, 2024 35. A
+  dated seat that ended before its session convened is dropped too: 15 of 2022's Senate seats, a 2021 seat a member
+  page still printed (Senator Navarrete's "member until 2021-08-10", the day he resigned; Senators Engel, Peshlakai,
+  Ugenti-Rita and Gray; Senators Rios and Leach on Ethics until 2022-01-09). A seat ending on the first day stays (the
+  Speaker's changes that day). Where the 1st regular session's row of such a seat had no end date, it takes the dropped
+  one's (Senator Peshlakai's three seats until 2021-12-22, Senator Gray's Appropriations seat until 2022-01-05, Senators
+  Rios's and Leach's Ethics seats until 2022-01-09). A Senate seat dated from the day the senator was appointed back
+  after a stand-in replaced them ("member from 2022-01-31" for Senator Mesnard on Finance, read from the Senate index's
+  "appointed January 31, 2022" after Senator Gray stood in for him on January 25) is held from the session's start:
+  2 of the 98 "member from" seats (Senator Mesnard's Finance and Government seats, both on the opening roster). No
+  other seat changes; the House's dated seats are the Speaker's lasting changes and resignations and stay.
 
 ## [0.1.0] - 2026-12-08
 

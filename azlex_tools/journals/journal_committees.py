@@ -21,6 +21,7 @@ COMMITTEES – 2022"), as the year closed. ``rosters`` finds the first printed r
 from __future__ import annotations
 
 import argparse
+import bisect
 import re
 import sys
 import unicodedata
@@ -530,6 +531,93 @@ def speaker_changes(text: str, day: str, committees: list[str]) -> list[dict]:
         (r["name"], r["committee"]) for r in uniq if r["change"] == "until" and r["date"] == day
     }
     return [r for r in uniq if (r["name"], r["committee"]) not in both]
+
+
+# --- the Senate President's stand-ins -----------------------------------------------------------------------------
+# "APPOINTMENTS BY THE PRESIDENT": "Senator Kerr was temporarily appointed to the Committee on Finance and Commerce for
+# today, January 22, 2024." (2024), "President Yarbrough temporarily appointed Senator Sonny Borrelli to the Committee on
+# Judiciary on Thursday, February 16, 2017.", "Senator Leach was appointed to the Committee on Rules temporarily to
+# replace Senator Eddie Farnsworth for Tuesday, May 21, 2019.", "The President announced the following appointments to
+# temporarily replace Senator Mendez until January 28, 2022: Senator Gonzales to the Committee on Government, Senator
+# Steele to the Committee on Finance and ...": a senator seated for a day (or to a day), who holds no seat
+# "temporarily", or a seat for one named day: "appointed to the Committee on Appropriations for Thursday, June 13, 2024"
+_STAND_IN = re.compile(r"(?i)temporar|\bfor\s+(?:today|(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b)")
+_STOOD_IN = re.compile(
+    r"\b(?P<replaced>replace\s+)?Senator\s+(?P<name>[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,2}?)"
+    r"(?=\s+(?:[a-z]|to\b|as\b|on\b|for\b)|[,.:]|$)"
+)
+_COMMITTEE_ON = re.compile(r"\bCommittee\s+on\s+")
+_RANGE_UNTIL = re.compile(r"\buntil\s+(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+)?" + _DATE.pattern)
+
+
+def stand_ins(sentences: Iterable[tuple[str | None, str]]) -> list[dict]:
+    """The senators the President seats on a committee for a day, each ``{name, committee, first, last}`` from the
+    journal's sentences (``(day, sentence)``, the day the journal prints for it): ``committee`` is the sentence's words
+    from the committee's name on (a name's end is not marked: "Transportation, Technology and Missing Children to
+    replace"), folded; ``first`` and ``last`` the days it names ("for today, January 22, 2024"; "until January 28,
+    2022" from the day it was announced), else the journal's day."""
+    out = []
+    for day, s in sentences:
+        s = re.sub(r"\s+", " ", s)
+        # an appointment's sentence, not a bill's history in the index, which runs on for pages without a full stop
+        if len(s) > 800 or not _STAND_IN.search(s) or not _COMMITTEE_ON.search(s) or not re.search(r"(?i)\bappoint", s):
+            continue
+        until = _RANGE_UNTIL.search(s)
+        senators = list(_STOOD_IN.finditer(s))
+        on = list(_COMMITTEE_ON.finditer(s))
+        for i, c in enumerate(on):
+            # the days this appointment names: those after its committee, up to the next one's (a list of the House's
+            # messages, each dated, can run into the sentence before it)
+            days = [
+                d
+                for m in _DATE.finditer(s, c.end(), on[i + 1].start() if i + 1 < len(on) else len(s))
+                if (d := _date_of(m.group(0)))
+            ]
+            if until:
+                first, last = day, _date_of(until.group(0))
+            elif days:
+                first, last = min(days), max(days)
+            else:
+                first = last = day
+            if not first or not last:
+                continue
+            who = [m for m in senators if m.end() <= c.start() and not m.group("replaced")]
+            # the senator stood in for: "to temporarily replace Senator Mesnard" after the committee, up to the next
+            # one's; else a list's "to temporarily replace Senator Mendez until ...:" before it
+            end = on[i + 1].start() if i + 1 < len(on) else len(s)
+            replaced = [m for m in senators if m.group("replaced") and c.end() <= m.start() < end] or [
+                m for m in senators if m.group("replaced") and m.end() <= c.start()
+            ]
+            if who:
+                out.append(
+                    {
+                        "name": who[-1].group("name"),
+                        "committee": _fold_name(s[c.end() : c.end() + 80]),
+                        "first": first,
+                        "last": last,
+                        "replaced": replaced[0].group("name") if replaced else None,
+                    }
+                )
+    return out
+
+
+def senate_stand_ins(pdf: Path) -> list[dict]:
+    """``stand_ins`` of a Senate journal: its sentences, each with the day of the page head it falls under."""
+    from azlex_tools.journals import journal_votes
+
+    parts, offsets, days, at = [], [], [], 0
+    for _, day, _, line in journal_votes.lines(pymupdf.open(pdf)):
+        offsets.append(at)
+        days.append(day)
+        parts.append(line.strip())
+        at += len(parts[-1]) + 1
+    text = " ".join(parts)
+    sentences, at = [], 0
+    for m in re.finditer(r"(?<=\.)\s+(?=[A-Z])|$", text):
+        start, at = at, m.end()
+        i = bisect.bisect_right(offsets, start) - 1
+        sentences.append((days[i] if i >= 0 else None, text[start : m.start()]))
+    return stand_ins(sentences)
 
 
 def _fold_name(s: str) -> str:
