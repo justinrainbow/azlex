@@ -31,6 +31,19 @@ WITNESS_DIR = (
     "chaptered-azleg-witness"  # --witness: a second reading of scanned acts (azlex_tools.session_laws.chaptered_witness)
 )
 _UNIT = re.compile(r"^(?:Section|Sec\.)\s+(\d+)\.\s")
+# an act's section amending an earlier session law ("Sec. 9. Laws 2008, chapter 243, section 6, as amended by ..., is
+# amended to read:"): the paragraphs after it quote that law's section, unmarked
+_AMENDS_SESSION_LAW = re.compile(r"^(?:Section|Sec\.)\s+\d+\.\s+(Laws\s+\d{4},.*)\bto read:$")
+
+
+def _cited_sections(citation: str) -> frozenset[int]:
+    """The section numbers the first citation of "Laws 2008, chapter 243, section 6, as amended by Laws 2012, chapter
+    281, section 2, is amended to read:" names (6, not 2): "sections 3 and 4" gives 3 and 4."""
+    first = re.split(r",?\s+as\s+amended\b|\s+(?:is|are)\s+amended\b", citation, maxsplit=1)[0]
+    m = re.search(r"\bsections?\s+(\d+(?:(?:\s*,\s*|\s+and\s+|\s*,\s*and\s+)\d+)*)", first)
+    return frozenset(int(n) for n in re.findall(r"\d+", m.group(1))) if m else frozenset()
+
+
 _CLOSING = re.compile(
     r"^(APPROVED BY THE GOVERNOR|FILED IN THE OFFICE OF THE SECRETARY OF STATE|"
     r"PASSED BY THE (?:HOUSE|SENATE)|BECAME LAW WITHOUT)\b(.*)$",
@@ -232,12 +245,26 @@ def convert(page: str, chapter_hint: int | str | None = None) -> tuple[dict, lis
     heading = {"chapter": chapter, "bill": bill, "title": f"AN ACT {title.upper()}".strip()}
     units: list[tuple[str, list[str]]] = [("", [])]  # the enacting clause belongs to the chapter heading
     marks = old_bill is None and chapter_from_old is None  # azleg.gov's pages; the older domain's mark no quoted text
+    # a session law's section quoted after "Laws 2008, chapter 243, section 6 ... is amended to read:" carries no
+    # START_STATUTE marker (2026 ch. 134 sec. 9): a heading with a number the citation names ("Sec. 6.") is the quoted
+    # law's, until the act's next section or a heading of another number, which opens a unit as before (only the
+    # cited numbers: an act whose quoted text is missing, or whose next section is misprinted, keeps its sections);
+    # right after the citation, even a heading with the act's next number is the quoted law's
+    cited: frozenset[int] = frozenset()
+    right_after = False
     for p, quoted in marked[start:]:
         m = _UNIT.match(p)
+        if m and int(m.group(1)) in cited and (right_after or int(m.group(1)) != int(units[-1][0] or 0) + 1):
+            m = None  # the quoted law's heading
         # in quoted text only the act's next section number opens a unit, so a page without END_STATUTE loses none
         # the older domain's pages mark no quoted text, so there every section number must be the next one
-        if m and (quoted or not marks) and int(m.group(1)) != int(units[-1][0] or 0) + 1:
+        elif m and (quoted or not marks) and int(m.group(1)) != int(units[-1][0] or 0) + 1:
             m = None
+        right_after = False
+        if m:
+            amends = _AMENDS_SESSION_LAW.match(p) if marks and not quoted else None
+            cited = _cited_sections(amends.group(1)) if amends else frozenset()
+            right_after = bool(cited)
         if m:
             units.append((m.group(1), [p]))
         elif _CLOSING.match(p):
