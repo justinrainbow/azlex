@@ -1,0 +1,1728 @@
+# The Arizona State Library's "Arizona State Legislators: Then & Now" database (apps.azlibrary.gov/officials),
+# its full list of legislators as the maintainer exported it from the search page in their own browser on 2026-11-25
+# (a 67-page PDF, "ArizonaLegislators-11_25_2026 8_58_25 AM.pdf"). No code fetched the site.
+# It lists the elected legislators by name only: no years, chambers or districts. Public officials' names, a public record.
+# Read by azlex_tools.people.azlibrary.read_export_pdf: each name with the id of the link on it
+# (apps.azlibrary.gov/officials/Legislators/Person/<library_id>). The page headers and footers are not names.
+# Columns: library_id. surname (a "/" between the library's two spellings, as printed). suffix (Jr., Sr., II-IV,
+# degrees: M.D., D.D.S., Ph.D., CSJ). given = first and middle names, titles (Dr., Rev., Sister) left out.
+# nickname = the quoted names, "; " between two. raw = the line as printed.
+# Rebuild: uv run python scripts/review/azlibrary_names.py --pdf "<the export>.pdf"
+library_id	surname	suffix	given	nickname	raw
+2	Abell		Norman Harlow Blackstock		Abell, Norman Harlow Blackstock
+3	Abels		Charles H.		Abels, Charles H.
+1768	Abeytia		Anna		Abeytia, Anna
+4	Ableser		Edward Zachary	Ed	Ableser, Edward "Ed" Zachary
+5	Aboud		Paula Ann		Aboud, Paula Ann
+1715	Abraham		Morgan		Abraham, Morgan
+6	Abril	Sr.	Anthony Rodriquez	Tony	Abril, Sr., Anthony "Tony" Rodriquez
+1620	Ackerley		John Christopher		Ackerley, John Christopher
+7	Ackerman		Harry		Ackerman, Harry
+8	Ackerman	II	Leopold	Lee	Ackerman, II, Leopold “Lee”
+9	Acuff		Guy De Witt		Acuff, Guy De Witt
+14	Adams White		Ruth N.		Adams White, Ruth N.
+10	Adams		David Anderson		Adams, David Anderson
+11	Adams	Jr.	Howard George		Adams, Jr., Howard George
+13	Adams	Jr.	Lytle Schooler		Adams, Jr., Lytle Schooler
+12	Adams		Kirk David		Adams, Kirk David
+15	Adamson	Sr.	Harold David		Adamson, Sr., Harold David
+1723	Aguilar		Cesar		Aguilar, Cesar
+16	Aguirre		Amanda		Aguirre, Amanda
+17	Aguirre		Linda G.		Aguirre, Linda G.
+18	Ahee	Jr.	Solomon	Sol	Ahee, Jr., Solomon “Sol”
+19	Akers		Henry Harlow		Akers, Henry Harlow
+20	Akers		Stanley William		Akers, Stanley William
+21	Aldridge		Donald Ray	Don	Aldridge, Donald "Don" Ray
+22	Alexander		John Scott		Alexander, John Scott
+23	Alfaro	Sr.	Vicente G.		Alfaro, Sr., Vicente G.
+24	Allen		Carolyn Sue		Allen, Carolyn Sue
+25	Allen		Elijah		Allen, Elijah
+26	Allen		Jesse W.		Allen, Jesse W.
+27	Allen		John M.		Allen, John M.
+28	Allen		Joseph Lee		Allen, Joseph Lee
+29	Allen		Sylvia Tenney		Allen, Sylvia Tenney
+30	Allen		Wesley Thornton		Allen, Wesley Thornton
+31	Alley		Gordon Thomas	Tom	Alley, Gordon Thomas "Tom"
+32	Alston		Lela Ruth		Alston, Lela Ruth
+33	Alvarez		Manuel V.	Manny	Alvarez, Manuel “Manny” V.
+34	Andersen		Carl C.		Andersen, Carl C.
+35	Anderson		Albert Franklin		Anderson, Albert Franklin
+36	Anderson		Clinton Spurgon		Anderson, Clinton Spurgon
+37	Anderson		Evelyn Velma		Anderson, Evelyn Velma
+38	Anderson		Mark R.		Anderson, Mark R.
+1621	Andrade		Richard C.		Andrade, Richard C.
+39	Andrews		Edward C.		Andrews, Edward C.
+40	Angius		Daniel	Dan	Angius, Daniel "Dan"
+1765	Angius		Hildy		Angius, Hildy
+41	Antenori		Frank		Antenori, Frank
+42	Armstead		David S.	Dave	Armstead, David "Dave" S.
+43	Armstrong		Bertie Camel	Bert	Armstrong, Bertie "Bert" Camel
+44	Armstrong		Henry Clifford	Cliff	Armstrong, Henry Clifford "Cliff"
+45	Armstrong		Martin Luther		Armstrong, Martin Luther
+46	Arnold	Sr.	Benjamin Lawton	Ben	Arnold, Sr., Benjamin "Ben" Lawton
+47	Arnold		William Oscar	Bill	Arnold, William “Bill” Oscar
+1539	Arredondo		Paul Ben		Arredondo, Paul Ben
+48	Arzberger		Gus L.		Arzberger, Gus L.
+49	Arzberger		Marsha Daniels		Arzberger, Marsha Daniels
+50	Ash		Cecil Paul		Ash, Cecil Paul
+51	Ashcroft		Paris Ira		Ashcroft, Paris Ira
+52	Attaway	Jr.	William C.		Attaway, Jr., William C.
+53	Austin		Aleppo Granville		Austin, Aleppo Granville
+54	Austin		Henry		Austin, Henry
+55	Austin		Joseph Carl		Austin, Joseph Carl
+1724	Austin		Lorena		Austin, Lorena
+56	Avelar		Carlos		Avelar, Carlos
+57	Awalt	Jr.	Charles A.		Awalt, Jr., Charles A.
+58	Ayraud		John Henry		Ayraud, John Henry
+59	Babbitt		David Berkeley		Babbitt, David Berkeley
+60	Babbitt		Don Carlos		Babbitt, Don Carlos
+61	Babbitt		James Edward		Babbitt, James Edward
+62	Babbitt		John George		Babbitt, John George
+63	Bacon		John Elmer		Bacon, John Elmer
+64	Bagnall	Jr.	Henry William	Harry	Bagnall, Jr., Henry “Harry” William
+65	Bahill		Stephen Larry		Bahill, Stephen Larry
+66	Bailey		Clara Josephine		Bailey, Clara Josephine
+67	Bailey		M. R.		Bailey, M. R.
+68	Bailey		Richard Everett	Rick	Bailey, Richard "Rick" Everett
+69	Baird		Joseph Ernest		Baird, Joseph Ernest
+70	Baker		Barton O.	Bart	Baker, Barton “Bart” O.
+71	Baker		Benjamin Franklin		Baker, Benjamin Franklin
+72	Baker		George Nealis		Baker, George Nealis
+73	Baker		Hosea Henry		Baker, Hosea Henry
+74	Baker		James W.		Baker, James W.
+75	Baldwin		Howard Stanley		Baldwin, Howard Stanley
+76	Ball		James Milton		Ball, James Milton
+77	Bandouveris		Harry		Bandouveris, Harry
+78	Barber		Robert O.	Bob	Barber, Robert "Bob" O.
+79	Barkell		Howard		Barkell, Howard
+80	Barker		Alexander B.		Barker, Alexander B.
+81	Barkley		Wilbur Benton		Barkley, Wilbur Benton
+82	Barnes		Arthur Joshua		Barnes, Arthur Joshua
+83	Barnes		Ray		Barnes, Ray
+84	Barnes		Stan		Barnes, Stan
+85	Barnette		Josephus Raleigh		Barnette, Josephus Raleigh
+86	Barr		Burton Samuel		Barr, Burton Samuel
+87	Barrett		James Henry		Barrett, James Henry
+88	Barrow		Timothy Arthur		Barrow, Timothy Arthur
+90	Barrows		George W.		Barrows, George W.
+91	Barry		William Joseph		Barry, William Joseph
+92	Bartlett		Archer Lyle	Archie	Bartlett, Archer “Archie” Lyle
+93	Bartlett		David Carson		Bartlett, David Carson
+94	Barto		Nancy K.		Barto, Nancy K.
+1540	Barton		Brenda J.		Barton, Brenda J.
+95	Batchelder		George Arthur		Batchelder, George Arthur
+96	Baxter		Harold		Baxter, Harold
+97	Baxter		William Denean		Baxter, William Denean
+98	Beaham	II	Thomas Graham		Beaham, II, Thomas Graham
+99	Bee		Keith Allan		Bee, Keith Allan
+100	Bee		Timothy Shawn	Tim	Bee, Timothy “Tim” Shawn
+101	Beer		Frank William		Beer, Frank William
+102	Beezley		Linda D.		Beezley, Linda D.
+1616	Begay		Carlyle W.		Begay, Carlyle W.
+103	Bell		Cecil Alton		Bell, Cecil Alton
+1622	Benally		Jennifer D.		Benally, Jennifer D.
+1644	Benally		Wenona		Benally, Wenona
+104	Benham		Frost Leland	Frosty	Benham, Frost "Frosty" Leland
+105	Bennett		Frank Antonio		Bennett, Frank Antonio
+106	Bennett		Kenneth R.	Ken	Bennett, Kenneth "Ken" R.
+107	Bennett		Ray Crawford		Bennett, Ray Crawford
+108	Benson		Doc Fitzgerald		Benson, Doc Fitzgerald
+109	Benton		Ben		Benton, Ben
+110	Berky		Adolph		Berky, Adolph
+111	Bernard		Allan C.		Bernard, Allan C.
+112	Berry		Rachel Emma		Berry, Rachel Emma
+113	Berry		Tom William		Berry, Tom William
+114	Betts		Ova Darling		Betts, Ova Darling
+115	Bettwy		Andrew		Bettwy, Andrew
+116	Bevan		Jessie Gray		Bevan, Jessie Gray
+1681	Biasiucci		Leo		Biasiucci, Leo
+117	Biggs		Andrew S.	Andy	Biggs, Andrew "Andy" S.
+118	Biles		Garvious O.		Biles, Garvious O.
+119	Binder		Linda		Binder, Linda
+120	Bisjak		Anton Henry	Hank	Bisjak, Anton Henry "Hank"
+121	Bixby		Stephen Laurence	Steve	Bixby, Stephen "Steve" Laurence
+1682	Blackman		Walter		Blackman, Walter
+1713	Blackwater-Nygren		Jasmine		Blackwater-Nygren, Jasmine
+122	Blake		Benjamin		Blake, Benjamin
+123	Blake		Patricia Ann	Pat	Blake, Patricia "Pat" Ann
+1645	Blanc		Isela		Blanc, Isela
+124	Blanchard		Charles A.	Chuck	Blanchard, Charles “Chuck” A.
+125	Blanchard		Jay		Blanchard, Jay
+126	Blansett		James Glenn		Blansett, James Glenn
+1725	Blattman		Seth		Blattman, Seth
+127	Blendu	Sr.	Robert		Blendu, Sr., Robert
+128	Blewster		Barbara Bentson		Blewster, Barbara Bentson
+1726	Bliss		Selina		Bliss, Selina
+129	Bloom		Walter Eugene		Bloom, Walter Eugene
+130	Bloomquist		Charles Oscar		Bloomquist, Charles Oscar
+131	Bodell		Wilbur Grant		Bodell, Wilbur Grant
+132	Boehmer		Anthony L.		Boehmer, Anthony L.
+133	Boehringer		Cora Louise		Boehringer, Cora Louise
+134	Bohannan	Jr.	Robert C.		Bohannan, Jr., Robert C.
+135	Bohlinger		Edwin Fay	Ed	Bohlinger, Edwin "Ed" Fay
+1623	Bolding	Jr.	Reginald		Bolding, Jr., Reginald
+1683	Bolick		Shawnna		Bolick, Shawnna
+136	Bollinger		Charles Clyde		Bollinger, Charles Clyde
+137	Bollinger		Thelma Elfrieda		Bollinger, Thelma Elfrieda
+138	Bone		James T.		Bone, James T.
+139	Boone		Thomas	Tom	Boone, Thomas "Tom"
+1596	Borrelli		Sonny		Borrelli, Sonny
+140	Botzum		Clara Osborne		Botzum, Clara Osborne
+141	Bouldin		Thomas Jefferson		Bouldin, Dr. Thomas Jefferson
+142	Bourdon		William Ralph		Bourdon, William Ralph
+143	Boville	D.D.S.	Frank William		Boville, D.D.S., Frank William
+144	Bowers		Russell Wesley	Rusty	Bowers, Russell "Rusty" Wesley
+1643	Bowie		Sean		Bowie, Sean
+145	Bowling		James Frank		Bowling, James Frank
+146	Bowling		Sandy Phillip		Bowling, Sandy Phillip
+147	Bowman		Frank		Bowman, Frank
+148	Bowman		Wirt George		Bowman, Wirt George
+149	Boyce		Jesse Lawrence		Boyce, Jesse Lawrence
+1604	Boyer		Paul		Boyer, Paul
+150	Bradford		Elwood W.	Brad	Bradford, Elwood W. "Brad"
+151	Bradley		David Thomas		Bradley, David Thomas
+152	Bradner		Samuel Blain Dolson	Sam	Bradner, Samuel "Sam" Blain Dolson
+153	Bradshaw		John Robert		Bradshaw, John Robert
+154	Bramkamp		Lewis Breckenridge		Bramkamp, Lewis Breckenridge
+1536	Braswell		David Linville	Dave	Braswell, David "Dave" Linville
+1727	Bravo		Flavio		Bravo, Flavio
+155	Brayton	M.D.	Nelson Dewey		Brayton, M.D., Nelson Dewey
+156	Breen		Fred Sylvester		Breen, Fred Sylvester
+157	Breinholt		Fannie Ione		Breinholt, Fannie Ione
+158	Brewer		Janice Kay	Jan	Brewer, Janice "Jan" Kay
+159	Brewer		Jasper Newton		Brewer, Jasper Newton
+160	Brewer		Robert		Brewer, Robert
+161	Brimhall		Cassius Morgan		Brimhall, Cassius Morgan
+162	Brimhall		Debra		Brimhall, Debra
+163	Briscoe	M.D.	Benjamin Edward		Briscoe, M.D., Benjamin Edward
+164	Briscoe		Samuel Perry	Sam	Briscoe, Samuel "Sam" Perry
+165	Brock		Ramsey Fulton		Brock, Ramsey Fulton
+166	Brooke		Hilliard Thornton		Brooke, Hilliard Thornton
+167	Brooks	Sr.	George Benjamin		Brooks, Sr., Rev. Dr. George Benjamin
+168	Brooks		William Eugene		Brooks, William Eugene
+1541	Brophy McGee		Kate		Brophy McGee, Kate
+169	Brotherton	Jr.	William L.	Bill	Brotherton, Jr., William “Bill” L.
+170	Broughton	Jr.	Robert W.		Broughton, Jr., Robert W.
+171	Brown		George P.		Brown, George P.
+172	Brown		Jack Albert		Brown, Jack Albert
+173	Brown		John Frederick	Fred	Brown, John Frederick "Fred"
+174	Brown		Keith Spalding		Brown, Keith Spalding
+175	Brown		Moscoe J.	Buck	Brown, Moscoe J. "Buck"
+176	Brown		Neilson		Brown, Neilson
+177	Brubaker		Maxine		Brubaker, Maxine
+178	Buchanan		John Waddy		Buchanan, John Waddy
+179	Buehl	Sr.	William A.	Tony	Buehl, Sr., William A. "Tony"
+180	Buehman		Albert Rex		Buehman, Albert Rex
+1535	Bunch		Thomas Edward	Ed	Bunch, Thomas Edward "Ed"
+181	Bundgaard		Scott		Bundgaard, Scott
+1752	Burch		Eva		Burch, Eva
+182	Burch		Lewis Richard		Burch, Lewis Richard
+183	Burges		Judy M.		Burges, Judy M.
+184	Burgess		Isabel		Burgess, Isabel
+185	Burgess		Richard Ball		Burgess, Richard Ball
+186	Burk		Hyrum Parley		Burk, Hyrum Parley
+187	Burk		John Irvin		Burk, John Irvin
+188	Burke		Fred L.		Burke, Fred L.
+189	Burnham		Roy E.		Burnham, Roy E.
+190	Burns		Brenda		Burns, Brenda
+191	Burns		Jennifer		Burns, Jennifer
+192	Burns		Robert	Bob	Burns, Robert “Bob”
+193	Burns		William James		Burns, William James
+194	Burson		Elmer Theodore		Burson, Elmer Theodore
+198	Burton Cahill		Meg		Burton Cahill, Meg
+195	Burton		Charles Edward		Burton, Charles Edward
+196	Burton		Marion Harold		Burton, Marion Harold
+197	Burton		Marvin Larkin		Burton, Marvin Larkin
+199	Bush		Nellie Trent		Bush, Nellie Trent
+200	Bustamante		Ernest		Bustamante, Ernest
+201	Buster		James Dickey	Jim	Buster, James "Jim" Dickey
+1646	Butler		Kelli		Butler, Kelli
+202	Byers		Edward R.		Byers, Edward R.
+203	Byrnes		Francis J.		Byrnes, Francis J.
+204	Caine		Bernard Thomas		Caine, Bernard Thomas
+207	Cajero Bedford		Olivia		Cajero Bedford, Olivia
+205	Cajero		Bernardo M.		Cajero, Bernardo M.
+206	Cajero		Carmen Fernandez		Cajero, Carmen Fernandez
+208	Calderon	Jr.	Leonard M.		Calderon, Jr., Leonard M.
+209	Caley		William Kelly		Caley, William Kelly
+210	Callahan		Hugh		Callahan, Hugh
+211	Callan		James Haley		Callan, James Haley
+212	Camarot		Henry Jules		Camarot, Henry Jules
+213	Campbell		Chad A.		Campbell, Chad A.
+216	Campbell		David H.		Campbell, David H.
+217	Campbell		Hugh Ebenezer		Campbell, Hugh Ebenezer
+215	Campbell	Jr.	Cloves C.		Campbell, Jr., Cloves C.
+1624	Campbell		Noel W.		Campbell, Noel W.
+214	Campbell	Sr.	Cloves C.		Campbell, Sr., Cloves C.
+218	Camping		Gertrude W.	Trudy	Camping, Gertrude “Trudy” W.
+219	Canfil	Jr.	Lloyd Earl		Canfil, Jr., Lloyd Earl
+220	Cannell	M.D.	Robert Clark		Cannell, M.D., Robert Clark
+1684	Cano		Andres		Cano, Andres
+1728	Carbone		Michael		Carbone, Michael
+221	Cardamone		Carmine		Cardamone, Carmine
+222	Cardella		Kenneth		Cardella, Kenneth
+1605	Cardenas		Mark A.		Cardenas, Mark A.
+224	Carlson West		Donna Jean		Carlson West, Donna Jean
+223	Carlson		Helen Grace		Carlson, Helen Grace
+225	Carpenter	Sr.	Clarence Leander		Carpenter, Sr., Clarence Leander
+226	Carpenter		Theodore Wayne	Ted	Carpenter, Theodore "Ted" Wayne
+227	Carr		Alfred Bernard		Carr, Alfred Bernard
+229	Carr	Jr.	William Bradford	Bill	Carr, Jr., William “Bill” Bradford
+228	Carr	Sr.	William Bradford		Carr, Sr., William Bradford
+230	Carreon		Conrad James	Jimmy	Carreon, Conrad James “Jimmy”
+231	Carrillo		Emilio V.		Carrillo, Emilio V.
+232	Carrillo		Tony S.		Carrillo, Tony S.
+1685	Carroll		Frank		Carroll, Frank
+233	Carroll		James W.		Carroll, James W.
+234	Carruthers		James R.	Jim	Carruthers, James "Jim" R.
+235	Carson		Francis K.	Kit	Carson, Francis K. "Kit"
+236	Carson		R. David	Dave	Carson, R. David “Dave”
+237	Carson		William M.		Carson, William M.
+1543	Carter		Heather		Carter, Heather
+1717	Carter		Neal		Carter, Neal
+1769	Carter		Pamela		Carter, Pamela
+238	Carvalho		Americo		Carvalho, Americo
+239	Castillo		Joseph A.	Joe	Castillo, Joseph “Joe” A.
+240	Catlin		Hamilton Robinson		Catlin, Hamilton Robinson
+241	Cauthorn		Josephine Farley	Jo	Cauthorn, Josephine "Jo" Farley
+1764	Cavero		Junelle		Cavero, Junelle
+242	Cavness		Ann Blanche E.		Cavness, Ann Blanche E.
+243	Celaya	Jr.	Frank Arthur	Art	Celaya, Jr., Frank Arthur "Art"
+244	Chabin		Thomas	Tom	Chabin, Thomas "Tom"
+245	Chambers		Edward M.		Chambers, Edward M.
+246	Chambers		Robert G.		Chambers, Robert G.
+1702	Chaplik		Joseph		Chaplik, Joseph
+247	Chapman		Joseph Nelson		Chapman, Joseph Nelson
+248	Chase		Cheryl		Chase, Cheryl
+1526	Chase		George Hiram		Chase, George Hiram
+250	Chastain		Robert Walter		Chastain, Robert Walter
+1647	Chavez		Cesar		Chavez, Cesar
+251	Chavez		Justo Armijo		Chavez, Justo Armijo
+252	Chesley		Larry James		Chesley, Larry James
+253	Chester		William Hartford		Chester, William Hartford
+254	Chestnutt		Robert Andrew		Chestnutt, Robert Andrew
+255	Cheuvront		Kenneth David	Ken	Cheuvront, Kenneth "Ken" David
+256	Chisum		Guy C.		Chisum, Guy C.
+257	Christensen		Francis Lee	Frank	Christensen, Francis “Frank” Lee
+258	Christian		George Lafayette		Christian, George Lafayette
+259	Christy		John Clarence		Christy, John Clarence
+260	Christy		William G.		Christy, William G.
+261	Cirillo		Edward	Ed	Cirillo, Edward “Ed”
+262	Claridge		David Harmon		Claridge, David Harmon
+263	Clark		Douglas Myron	Doug	Clark, Douglas "Doug" Myron
+264	Clark		Harry		Clark, Harry
+265	Clark		Kenneth Eugene	Ken	Clark, Kenneth "Ken" Eugene
+266	Clark		Mark		Clark, Mark
+267	Claypool		William Dulaney		Claypool, William Dulaney
+1617	Clinco		Demion		Clinco, Demion
+1648	Clodfelter		Tod		Clodfelter, Tod
+1625	Cobb		Regina		Cobb, Regina
+268	Cobbe		George Henry		Cobbe, George Henry
+269	Cocke		George Francis		Cocke, George Francis
+270	Coffee		Glenn Lee		Coffee, Glenn Lee
+271	Cole		Oscar Campbell		Cole, Oscar Campbell
+1607	Coleman		Doug		Coleman, Doug
+272	Coleman		Jacob Irwin		Coleman, Jacob Irwin
+273	Coleman		John Robert		Coleman, John Robert
+274	Collins		Thomas		Collins, Thomas
+275	Colter		Bert James		Colter, Bert James
+276	Colter		Frederick Tuttle	Fred	Colter, Frederick "Fred" Tuttle
+277	Combs		James Milton		Combs, James Milton
+278	Conlan		John Bertrand		Conlan, John Bertrand
+279	Conner		Earl Patrick	Pat	Conner, Earl Patrick "Pat"
+1770	Connolly		Janeen		Connolly, Janeen
+280	Connolly		Leo Max		Connolly, Leo Max
+281	Connor		John Francis		Connor, John Francis
+1608	Contreras		Lupe Chavira		Contreras, Lupe Chavira
+1729	Contreras		Patricia		Contreras, Patricia
+1653	Cook		David L.		Cook, David L.
+282	Cook		Earle Wayne		Cook, Earle Wayne
+283	Cook		Harold Lee		Cook, Harold Lee
+284	Cook		W L		Cook, W L
+285	Cook		William Lowry		Cook, William Lowry
+286	Cooley		Dean Lavere		Cooley, Dean Lavere
+287	Cooper		James LeRoy	Jim	Cooper, James “Jim” LeRoy
+288	Copeland		George W.		Copeland, George W.
+289	Copp		Harold		Copp, Harold
+290	Coppinger		Arthur Dean	Art	Coppinger, Arthur "Art" Dean
+291	Corbet	Jr.	Leo Frank		Corbet, Jr., Leo Frank
+292	Corbett		Hiram Stevens	Hi	Corbett, Hiram "Hi" Stevens
+293	Corbett	Jr.	James Neilson		Corbett, Jr., James Neilson
+294	Cornick		Howard		Cornick, Howard
+295	Corpstein	II	Peter Joseph	Pete	Corpstein, II, Peter "Pete" Joseph
+296	Court		Stephen G.	Steve	Court, Stephen "Steve" G.
+297	Courtright	Jr.	Morris		Courtright, Jr., Morris
+298	Cowan		Ralph Cecil		Cowan, Ralph Cecil
+299	Cowperthwaite		Thomas		Cowperthwaite, Thomas
+300	Cox		James J.		Cox, James J.
+301	Coxon		William C.		Coxon, William C.
+302	Crabb		Delmore Dean		Crabb, Delmore Dean
+303	Crable		Francis Robert		Crable, Francis Robert
+304	Craig	D.D.S.	George De Los		Craig, D.D.S., George De Los
+305	Craig		William Eugene		Craig, William Eugene
+306	Crandall		Richard D.	Rich	Crandall, Richard "Rich" D.
+1619	Crandell		Alice		Crandell, Alice
+1544	Crandell		Chester		Crandell, Chester
+307	Crane		Farris Amen		Crane, Farris Amen
+308	Crawford		Albert Mercer		Crawford, Albert Mercer
+309	Creighton	M.D.	Carroll Clark		Creighton, M.D., Dr. Carroll Clark
+310	Crenshaw		Clarence C.		Crenshaw, Clarence C.
+1760	Crews		Quantá		Crews, Quantá
+311	Crofoot		Frank L.		Crofoot, Frank L.
+312	Crosby		Frank L.		Crosby, Frank L.
+313	Crosby		George Ellis		Crosby, George Ellis
+314	Crowley		William T.	Bill	Crowley, William "Bill" T.
+315	Crump		Samuel	Sam	Crump, Samuel "Sam"
+316	Cull		John Porter		Cull, John Porter
+317	Cullinan		Anna Jean		Cullinan, Anna Jean
+318	Cummard	Jr.	John	Jack	Cummard, Jr., John “Jack”
+319	Cummiskey		Christopher S.	Chris	Cummiskey, Christopher "Chris" S.
+320	Cunniff		Michael James Glen		Cunniff, Michael James Glen
+321	Cunningham		George Royal		Cunningham, George Royal
+322	Cureton		Thomas Henry		Cureton, Thomas Henry
+323	Curlee		Arthur Roy		Curlee, Arthur Roy
+324	Curry		Avery Griffin		Curry, Avery Griffin
+325	Curry	Jr.	Michael Edward		Curry, Jr., Michael Edward
+326	Curtin		M. James		Curtin, M. James
+327	Curtis	Jr.	Joseph Nahum		Curtis, Jr., Joseph Nahum
+1590	Dalessandro		Andrea		Dalessandro, Andrea
+328	Dalton		Clyde M.		Dalton, Clyde M.
+329	Dalton		Henry A.		Dalton, Henry A.
+330	Danenhauer		Matt		Danenhauer, Matt
+331	Daniels		Hayzel Burton		Daniels, Hayzel Burton
+332	Daniels		Lori Sue		Daniels, Lori Sue
+333	d'Autremont		Hubert Hart		d'Autremont, Hubert Hart
+334	Davids		Craig Ernest		Davids, Craig Ernest
+335	Davidson		Lucille Wolfe	Lucy	Davidson, Lucille "Lucy" Wolfe
+336	Davis		Bill		Davis, Bill
+338	Davis		Glenn		Davis, Glenn
+339	Davis		Harry Austin		Davis, Harry Austin
+337	Davis	M.D.	Charles Howard		Davis, M.D., Charles Howard
+340	Davis		Stephen Alan		Davis, Stephen Alan
+341	Davis		Vernon Glenn		Davis, Vernon Glenn
+342	Day		Ann		Day, Ann
+1730	De Los Santos		Oscar		De Los Santos, Oscar
+343	Decker		Eva Owens		Decker, Eva Owens
+344	Decker		Merton V.		Decker, Merton V.
+345	DeConcini		Evo J.		DeConcini, Evo J.
+1686	DeGrazia		Domingo		DeGrazia, Domingo
+346	Delbridge		William N. R.	Billy	Delbridge, William "Billy" N. R.
+347	DeLong		William J.	Bill	DeLong, William “Bill” J.
+348	Denny		Robert Marion	Bob	Denny, Robert "Bob" Marion
+349	Dent		Sherman R.		Dent, Sherman R.
+1654	Descheenie		Eric		Descheenie, Eric
+350	Deschene		Christopher		Deschene, Christopher
+351	DeSimone		Mark Anthony		DeSimone, Mark Anthony
+352	DeSouza		James Edward		DeSouza, James Edward
+353	Devine		John Centennial		Devine, John Centennial
+354	Dewberry	Jr.	James H.	Jim	Dewberry, Jr., James “Jim” H.
+355	DeWitt		Laron Waldo		DeWitt, Laron Waldo
+1545	Dial		Jeffrey A.		Dial, Jeffrey A.
+1753	Diaz		Eva		Diaz, Eva
+1718	Diaz		Lupe		Diaz, Lupe
+356	Diehl		Harry A.		Diehl, Harry A.
+357	Doan		John		Doan, John
+358	Dobson		Wilson Wesley		Dobson, Wilson Wesley
+359	Dodd		Valdo Clare		Dodd, Valdo Clare
+1641	Donahue		Sue		Donahue, Sue
+360	Donnelly		Thomas William		Donnelly, Thomas William
+361	Dougherty		John Edson	Jack	Dougherty, John "Jack" Edson
+362	Dougherty		John Patrick		Dougherty, John Patrick
+363	Douglas		Lewis Williams		Douglas, Lewis Williams
+364	Dove		Fred		Dove, Fred
+365	Dover		Lee Frederick		Dover, Lee Frederick
+366	Downing		Theodore Edmond	Ted	Downing, Theodore "Ted" Edmond
+367	Doyle		Oscar		Doyle, Oscar
+368	Drachman		Harry Arizona		Drachman, Harry Arizona
+369	Drachman		Moses	Mose	Drachman, Moses "Mose"
+370	Drennan		Thomas M.		Drennan, Thomas M.
+371	Driggs		Adam		Driggs, Adam
+372	Dryden		Charles Watson		Dryden, Charles Watson
+373	DuBois		Edgar G.		DuBois, Edgar G.
+374	Dudley		Albert Wesley		Dudley, Albert Wesley
+375	Dunbar		Kathleen J.		Dunbar, Kathleen J.
+376	Duncan		James Franklin		Duncan, James Franklin
+377	Dunn	CSJ	Clare		Dunn, CSJ, Sister Clare
+378	Dunn		Peter George	Pete	Dunn, Peter "Pete" George
+1679	Dunn		Timothy M.		Dunn, Timothy M.
+379	DuRoss		LeRoy Owen		DuRoss, LeRoy Owen
+380	Dwyer		Mary		Dwyer, Mary
+381	Dye		Marilyn Sue		Dye, Marilyn Sue
+382	Dysart		Nathaniel Martin	Nat	Dysart, Nathaniel “Nat” Martin
+383	Earhart		Raymond Rempel	Ray	Earhart, Raymond "Ray" Rempel
+384	Earl		Marie L. Skousen		Earl, Marie L. Skousen
+385	Eberhart		David Loren		Eberhart, David Loren
+386	Eddy		Arthur Jason		Eddy, Arthur Jason
+387	Eden		Catherine Rose		Eden, Catherine Rose
+388	Edens		Robert Heath	Bob	Edens, Robert "Bob" Heath
+389	Edwards		Aaron Ralston		Edwards, Aaron Ralston
+390	Edwards		Frederick Egbert		Edwards, Frederick Egbert
+391	Edwards		James Lafayette	Jim	Edwards, James “Jim” Lafayette
+392	Edwards	Jr. M.D.	Walter Vincent		Edwards, Jr. M.D., Walter Vincent
+393	Elias		Arnold		Elias, Arnold
+394	Eliot		Geraldine F.	Gerry	Eliot, Geraldine "Gerry" F.
+395	Elliott		Harold Allen		Elliott, Harold Allen
+396	Elliott		James Alton	Jim	Elliott, James "Jim" Alton
+397	Elliott		Thomas Joseph		Elliott, Thomas Joseph
+398	Ellis		John	Jack	Ellis, John "Jack"
+399	Ellis		Mabel Stephens		Ellis, Mabel Stephens
+400	Ellsworth		Donald Delos		Ellsworth, Donald Delos
+401	Ellsworth		Edmund William	Ed	Ellsworth, Edmund "Ed" William
+402	Ellsworth		Frank		Ellsworth, Frank
+403	Ellsworth	Jr.	Louis Byron		Ellsworth, Jr., Louis Byron
+404	Elmer		Charles P.		Elmer, Charles P.
+405	Elwin		James William		Elwin, James William
+406	Embach		Harold Bertram		Embach, Harold Bertram
+1655	Engel		Kirsten		Engel, Kirsten
+407	English		Karan L.		English, Karan L.
+408	English		William Joseph	Bill	English, William "Bill" Joseph
+1656	Epstein		Denise		Epstein, Denise
+409	Ernst		George Anthony		Ernst, George Anthony
+1593	Escamilla		Juan Carlos		Escamilla, Juan Carlos
+410	Eskesen		Ruth		Eskesen, Ruth
+1627	Espinoza		Diego		Espinoza, Diego
+411	Estes		John William	Bill	Estes, John William “Bill”
+412	Estes		Wilbur Calvin		Estes, Wilbur Calvin
+413	Ethington		Peter Herman	Pete	Ethington, Peter “Pete” Herman
+414	Ettleman		Walter Irvin		Ettleman, Walter Irvin
+415	Eubank		George W.		Eubank, George W.
+416	Evans		Gordon		Evans, Gordon
+417	Evans	Jr.	John Henry		Evans, Jr., John Henry
+418	Everall	Jr.	Homer Gerard	Jerry	Everall, Jr., Homer Gerard “Jerry”
+419	Everett		J. Herbert		Everett, J. Herbert
+420	Everett		Raymond Leo		Everett, Raymond Leo
+421	Ewing		James W.		Ewing, James W.
+422	Ewing		Reid		Ewing, Reid
+423	Fagin		Brian Ronald		Fagin, Brian Ronald
+424	Fain		Norman William		Fain, Norman William
+425	Fairbanks		John Hubert		Fairbanks, John Hubert
+426	Faires		Clifford Clinton		Faires, Clifford Clinton
+1546	Fann		Karen		Fann, Karen
+427	Farley		Gordon		Farley, Gordon
+428	Farley		Rex J.		Farley, Rex J.
+429	Farley		Stephen James	Steve	Farley, Stephen “Steve” James
+430	Farmer		Hugo Benjamin		Farmer, Hugo Benjamin
+431	Farnsworth		David C.		Farnsworth, David C.
+432	Farnsworth		Edwin William	Eddie	Farnsworth, Edwin “Eddie” William
+433	Faron		Albert David	Al	Faron, Albert "Al" David
+434	Farr		Lorin Miles		Farr, Lorin Miles
+435	Farr		Morris		Farr, Morris
+436	Farrell		John A.	Jack	Farrell, John "Jack" A.
+437	Farrell		Richard J.		Farrell, Richard J.
+438	Farren		Michael J.		Farren, Michael J.
+439	Favour		Alpheus Hoyt		Favour, Alpheus Hoyt
+440	Favour		Alpheus Lambert		Favour, Alpheus Lambert
+441	Felix		Frank J.		Felix, Frank J.
+442	Felix		John C.		Felix, John C.
+443	Fenn		Henry Forster	Hank	Fenn, Henry "Hank" Forster
+444	Ferguson		Ray		Ferguson, Ray
+1714	Fernandez		Brian		Fernandez, Brian
+1628	Fernandez		Charlene R.		Fernandez, Charlene R.
+1547	Fillmore		John M.		Fillmore, John M.
+445	Finch		Robert Leslie		Finch, Robert Leslie
+1629	Finchem		Mark		Finchem, Mark
+1771	Fink		Lisa		Fink, Lisa
+446	Finn		John Walter		Finn, John Walter
+447	Fiock		Edward J.		Fiock, Edward J.
+448	Fitzgerald		Robert Edward	Fitz	Fitzgerald, Robert Edward "Fitz"
+449	Flake		Franklin Lars	Jake	Flake, Franklin "Jake" Lars
+450	Flake		Glenn Lovar	Glen	Flake, Glenn “Glen” Lovar
+451	Flake		Marshall Hunt		Flake, Marshall Hunt
+452	Flake		Osmer Dennis		Flake, Osmer Dennis
+453	Flake		Samuel Dennis	Sam	Flake, Samuel “Sam” Dennis
+454	Flanagan		John Bernard		Flanagan, John Bernard
+455	Fleming		Patricia V.	Pat	Fleming, Patricia "Pat" V.
+456	Flood		Elliott Jameson		Flood, Elliott Jameson
+457	Flood		Winfield John		Flood, Winfield John
+458	Flynn	M.D.	Richard Orville	Dick	Flynn, M.D., Richard “Dick” Orville
+459	Follett		Loren Leamond	Lorn	Follett, Loren "Lorn" Leamond
+1587	Fontana		Nicholas Anthony	Nick	Fontana, Nicholas "Nick" Anthony
+460	Foote	Sr.	Walter R.		Foote, Sr., Walter R.
+461	Forbes		Robert Humphrey		Forbes, Robert Humphrey
+1548	Forese		Tom		Forese, Tom
+462	Forquer		Robert Claude		Forquer, Robert Claude
+463	Foster		Kathi		Foster, Kathi
+464	Foster		Leo Frank		Foster, Leo Frank
+465	Foster		Thomas Clark	Tom	Foster, Thomas “Tom” Clark
+466	Fox		Kelvin Morgan	Kel	Fox, Kelvin "Kel" Morgan
+467	Fraizer		Isaac Peter	Ike	Fraizer, Isaac “Ike” Peter
+468	Francis		Charles Temothy		Francis, Charles Temothy
+470	Francis		Mary F.		Francis, Mary F.
+471	Francois/Francis	Jr.	Maurice Jerome	Maury	Francois/Francis, Jr., Maurice “Maury” Jerome
+472	Franklin		Benjamin Harley	Ben	Franklin, Benjamin "Ben" Harley
+473	Franklin		William W.		Franklin, William W.
+474	Franks		John Richard		Franks, John Richard
+475	Franks		Trent		Franks, Trent
+476	Frantz	Jr.	Albert Edward		Frantz, Jr., Albert Edward
+477	Freeman		John Albert		Freeman, John Albert
+478	Freestone		Joseph Blaine		Freestone, Joseph Blaine
+479	Freestone		Tom		Freestone, Tom
+480	French		Oswald Stokes		French, Oswald Stokes
+481	Frick		Robert H.		Frick, Robert H.
+482	Fricks		Robert Price	Bob	Fricks, Robert “Bob” Price
+483	Fridena		Thomas Daniel		Fridena, Thomas Daniel
+1630	Friese		Randall		Friese, Randall
+484	Fritz	Jr.	Frederick Joseph		Fritz, Jr., Frederick Joseph
+1584	Fuchs		Joe		Fuchs, Joe
+485	Funkhouser	III	David E.		Funkhouser, III, David E.
+486	Furman		Stanley Frederick	Stan	Furman, Stanley "Stan" Frederick
+487	Gabaldon		Antonio A.	Tony	Gabaldon, Antonio "Tony" A.
+1591	Gabaldon		Rosanna		Gabaldon, Rosanna
+488	Galbraith		William James		Galbraith, William James
+489	Gale		Alfred Harvey		Gale, Alfred Harvey
+490	Gale		William Carl		Gale, William Carl
+491	Gallardo		Steve M.		Gallardo, Steve M.
+1549	Gallego		Ruben		Gallego, Ruben
+1772	Garcia		Brian		Garcia, Brian
+492	Garcia		Jorge Luis		Garcia, Jorge Luis
+1581	Garcia		Maria		Garcia, Maria
+493	Garcia		Martha		Garcia, Martha
+494	Gardner		Arlington Hamilton	Arlie	Gardner, Arlington “Arlie” Hamilton
+495	Gardner		Chester William		Gardner, Chester William
+497	Gardner		John E.		Gardner, John E.
+496	Gardner		M. Gladys		Gardner, M. Gladys
+498	Gardner		Michael G.	Mike	Gardner, Michael "Mike" G.
+499	Gardner		Wayne L.		Gardner, Wayne L.
+500	Garfield		Ernest		Garfield, Ernest
+501	Garvin		James Stewart		Garvin, James Stewart
+502	Gerard		Susan	Sue	Gerard, Susan "Sue"
+503	Getchell		Noble Hamilton		Getchell, Noble Hamilton
+504	Getzwiller		Polly		Getzwiller, Polly
+505	Gibbings		Frank Thomas	Tom	Gibbings, Frank Thomas "Tom"
+506	Gibbs		Benjamin Hugh		Gibbs, Benjamin Hugh
+507	Gibson	Sr.	Matthew Ellsworth		Gibson, Sr., Matthew Ellsworth
+508	Giffords		Gabrielle	Gabby	Giffords, Gabrielle "Gabby"
+510	Gilbert		Hugh Cline		Gilbert, Hugh Cline
+509	Gilbert	Jr.	Andrew Jackson	Jack	Gilbert, Jr., Andrew Jackson "Jack"
+511	Gilbert		Parke Thompson		Gilbert, Parke Thompson
+512	Gillespie		Jerry		Gillespie, Jerry
+513	Gillett		William Floyd		Gillett, William Floyd
+1731	Gillette		John		Gillette, John
+514	Gilliland		Samuel Buckley		Gilliland, Samuel Buckley
+515	Giordano		Gary S.		Giordano, Gary S.
+516	Giragi		Louis Joseph		Giragi, Louis Joseph
+517	Giss		Harold C.		Giss, Harold C.
+518	Glancy		John James	Jim	Glancy, John James "Jim"
+519	Gleason		Lowell S.		Gleason, Lowell S.
+520	Gleason		Roger Irving		Gleason, Roger Irving
+521	Gleason		William Mickel		Gleason, William Mickel
+522	Gnant		Randall Erich		Gnant, Randall Erich
+523	Godfrey		Rose Florence		Godfrey, Rose Florence
+524	Goetze		Ray A.		Goetze, Ray A.
+525	Goff		Charles Sheldon		Goff, Charles Sheldon
+526	Goldberg	Jr.	Chester Kohlman	Chet	Goldberg, Jr., Chester "Chet" Kohlman
+527	Goldwater		Morris		Goldwater, Morris
+528	Gonzales		Luis Armando		Gonzales, Luis Armando
+529	Gonzales		Nasianceno		Gonzales, Nasianceno
+530	Gonzales		Sally Ann		Gonzales, Sally Ann
+531	Gooch		Arlo Orlando		Gooch, Arlo Orlando
+532	Goodale		Doris		Goodale, Doris
+533	Goodell		Fred Ormal		Goodell, Fred Ormal
+534	Goodson		James Melvin		Goodson, James Melvin
+535	Goodwin		Edward Bray		Goodwin, Edward Bray
+536	Goodwin		James Cooper		Goodwin, James Cooper
+537	Goodwin		Michael		Goodwin, Michael
+538	Goodwin		Thomas Naudain	Tom	Goodwin, Thomas “Tom” Naudain
+539	Gordon		Thomas B.	Tom	Gordon, Thomas "Tom" B.
+540	Gorman		Pamela D.		Gorman, Pamela D.
+541	Goudinoff		Peter A.		Goudinoff, Peter A.
+542	Gould		Ronald Charles	Ron	Gould, Ronald “Ron” Charles
+543	Gowan	Sr.	David M.		Gowan, Sr., David M.
+544	Grace		Sue		Grace, Sue
+545	Graf		Randall J.	Randy	Graf, Randall "Randy" J.
+547	Graham		William John	Billy	Graham, William "Billy" John
+1657	Grantham		Travis W		Grantham, Travis W
+548	Gray		Chuck		Gray, Chuck
+550	Gray		Linda		Gray, Linda
+551	Gray		Mamon Augusta		Gray, Mamon Augusta
+1550	Gray		Rick		Gray, Rick
+549	Gray	Sr.	Gilbert		Gray, Sr., Gilbert
+553	Green		Charles Capon		Green, Charles Capon
+554	Green		Jim		Green, Jim
+555	Greene		John A.		Greene, John A.
+556	Greenhalgh		Joseph William		Greenhalgh, Joseph William
+557	Greer		Dodd Lacy		Greer, Dodd Lacy
+558	Greer		Melvin Columbus		Greer, Melvin Columbus
+559	Gregovich		John George	Johnny	Gregovich, John “Johnny” George
+1732	Gress		Matt		Gress, Matt
+560	Griffin		Frederick A.	Fred	Griffin, Frederick "Fred" A.
+561	Griffin		Gail		Griffin, Gail
+562	Griffin		Howard		Griffin, Howard
+1783	Grijalva		Raúl Manuel		Grijalva, Raúl Manuel
+563	Grimes		John Odus		Grimes, John Odus
+564	Groe		Trish		Groe, Trish
+565	Groscost		Jeffrey Smith	Jeff	Groscost, Jeffrey “Jeff” Smith
+566	Guenther		Herbert R.	Herb	Guenther, Herbert “Herb” R.
+567	Guerrero		Edward G.		Guerrero, Edward G.
+568	Gullett		Deborah Ann	Deb	Gullett, Deborah "Deb" Ann
+569	Gunst		Ralph		Gunst, Ralph
+570	Gutierrez		Alfredo		Gutierrez, Alfredo
+571	Gutierrez		Jaime P.		Gutierrez, Jaime P.
+1733	Gutierrez		Nancy		Gutierrez, Nancy
+572	Guynn		Chester Leo		Guynn, Chester Leo
+573	Haberl		Clara S.		Haberl, Clara S.
+574	Halacy	Jr.	Daniel Stephen	Dan	Halacy, Jr., Daniel “Dan” Stephen
+576	Haldiman	Jr.	Joseph Charles	Joe	Haldiman, Jr., Joseph "Joe" Charles
+575	Haldiman	Sr.	Joseph Charles	Joe	Haldiman, Sr., Joseph "Joe" Charles
+577	Hale		Albert Austin		Hale, Albert Austin
+578	Hall		Ernest Raymond		Hall, Ernest Raymond
+579	Hall		George Newton		Hall, George Newton
+580	Hall		Milford Alonzo		Hall, Milford Alonzo
+581	Hall		Samuel Perry		Hall, Samuel Perry
+583	Hamblin	Jr.	Jacob		Hamblin, Jr., Jacob
+582	Hamblin	Sr.	George Oscar		Hamblin, Sr., George Oscar
+584	Hamilton		Arthur M.	Art	Hamilton, Arthur “Art” M.
+585	Hamilton		Darden Cole		Hamilton, Darden Cole
+586	Hanley		Benjamin W.		Hanley, Benjamin W.
+587	Hannon		Michael Joseph	Mike	Hannon, Michael “Mike” Joseph
+588	Hanson		Philip Jan	Phil	Hanson, Philip "Phil" Jan
+589	Hardt		August Valentine	Bill	Hardt, August Valentine "Bill"
+590	Hardwicke		John Starke		Hardwicke, John Starke
+591	Hardy		Leslie Cyrus		Hardy, Leslie Cyrus
+592	Harelson		Juanita Law		Harelson, Juanita Law
+593	Harkness	Sr.	William J.		Harkness, Sr., William J.
+594	Harper		Jack Wesley		Harper, Jack Wesley
+595	Harring		Neil Houten		Harring, Neil Houten
+1734	Harris		Liz		Harris, Liz
+596	Harris		Virginia June		Harris, Virginia June
+597	Harrison		James A.		Harrison, James A.
+598	Hart		Joe		Hart, Joe
+599	Hart		Robert Saunders	Bob	Hart, Robert Saunders "Bob"
+600	Hartdegen		James Alan	Jim	Hartdegen, James "Jim" Alan
+601	Hartley		Mary		Hartley, Mary
+1716	Hatathlie		Theresa		Hatathlie, Theresa
+602	Hatch-Miller		Jeffrey Mark	Jeff	Hatch-Miller, Jeffrey "Jeff" Mark
+603	Hathaway		Robert Richard		Hathaway, Robert Richard
+604	Hathaway		William Harrison		Hathaway, William Harrison
+605	Hathcock		Henry Vernon		Hathcock, Henry Vernon
+606	Haugh		John Harms		Haugh, John Harms
+607	Hawes		Arrend Lee	Fat	Hawes, Arrend Lee "Fat"
+608	Hawke		Lawrence M.	Larry	Hawke, Lawrence "Larry" M.
+609	Hawkins		David G.		Hawkins, David G.
+610	Haws		Henry Harrison		Haws, Henry Harrison
+611	Hayes		Timothy Dominick	Tim	Hayes, Timothy "Tim" Dominick
+612	Hayhurst		Harold La Mar	Hal	Hayhurst, Harold “Hal” La Mar
+613	Haynes	Sr.	John Crepin		Haynes, Sr., John Crepin
+614	Hays		Jack Devine Harrington		Hays, Jack Devine Harrington
+615	Hays		John Upton		Hays, John Upton
+616	Hays		Lyman Henry		Hays, Lyman Henry
+617	Hays		Merle E.		Hays, Merle E.
+618	Hays		Priscilla Ann		Hays, Priscilla Ann
+619	Hayward		Nellie Abbott		Hayward, Nellie Abbott
+620	Head		Samuel Jefferson	Sam	Head, Samuel “Sam” Jefferson
+1735	Heap		Justin		Heap, Justin
+1773	Heap		Ralph		Heap, Ralph
+621	Hechtman	Sr.	John Franklin		Hechtman, Sr., John Franklin
+622	Hedrick		Elias		Hedrick, Elias
+623	Heflin		Oliver M.		Heflin, Oliver M.
+624	Heinz		Matthew Gerald	Matt	Heinz, Matthew "Matt" Gerald
+625	Hellon		Toni		Hellon, Toni
+626	Henderson	Jr.	James		Henderson, Jr., James
+627	Henderson		William Clark		Henderson, William Clark
+628	Hendrix		Michael Laurin		Hendrix, Michael Laurin
+629	Henning		Lloyd Chamberlain		Henning, Lloyd Chamberlain
+630	Henry		Oscar Lee		Henry, Oscar Lee
+631	Herbert		Richard John	Dick	Herbert, Richard “Dick” John
+632	Hermon		Bev E.		Hermon, Bev E.
+1687	Hernandez		Alma		Hernandez, Alma
+1754	Hernandez		Anna		Hernandez, Anna
+1736	Hernandez		Consuelo		Hernandez, Consuelo
+1658	Hernandez	Jr.	Daniel		Hernandez, Jr., Daniel
+1601	Hernandez		Lydia		Hernandez, Lydia
+1703	Hernandez		Melody		Hernandez, Melody
+633	Herndon		Charles Wilson		Herndon, Charles Wilson
+634	Herold		Philip Michael	Phil	Herold, Philip “Phil” Michael
+635	Heron		James Robert		Heron, James Robert
+636	Herrell		Lewis R.		Herrell, Lewis R.
+637	Herron	Jr.	James		Herron, Jr., James
+639	Hershberger	III	Joseph Peter		Hershberger, III, Joseph Peter
+638	Hershberger	IV	J. Peter	Pete	Hershberger, IV, J. Peter "Pete"
+640	Hershberger		Winifred Payne	Freddy	Hershberger, Winifred "Freddy" Payne
+641	Herstam		Chris Allen		Herstam, Chris Allen
+642	Hicks		Charles Payne	Judge	Hicks, Charles Payne "Judge"
+643	Higgins		Francis A.	Jake	Higgins, Francis A. "Jake"
+644	Higuera		Jesus R.	Chuy	Higuera, Jesus R. "Chuy"
+645	Hill		Harry Wellington		Hill, Harry Wellington
+646	Hill		Jeffrey John		Hill, Jeffrey John
+647	Hill		Nancy L.		Hill, Nancy L.
+648	Hill		Raymond Spencer		Hill, Raymond Spencer
+649	Hindman		Kyle Wesley		Hindman, Kyle Wesley
+650	Hink		Heinz Rudolf		Hink, Heinz Rudolf
+651	Hinton		Arthur Elmer		Hinton, Arthur Elmer
+652	Hirsch		Walter C.		Hirsch, Walter C.
+1551	Hobbs		Katie		Hobbs, Katie
+653	Hochderffer		George Franz		Hochderffer, George Franz
+1763	Hodge		Jevin		Hodge, Jevin
+654	Hodge		Robert		Hodge, Robert
+1704	Hoffman		Jake		Hoffman, Jake
+655	Holley		James Franklin	Jim	Holley, James “Jim” Franklin
+656	Holman		Calvin Morns	Cal	Holman, Calvin "Cal" Morns
+657	Holmes		Jordan D.		Holmes, Jordan D.
+658	Holsclaw		Douglas Stanley		Holsclaw, Douglas Stanley
+659	Holub		Joseph Michael		Holub, Joseph Michael
+660	Hooker		Ralph Charles		Hooker, Ralph Charles
+661	Hooper		Roger Dwayne		Hooper, Roger Dwayne
+662	Hoopes		Gordon Le Roy		Hoopes, Gordon Le Roy
+663	Horne		Charles A.	Bert	Horne, Charles A. "Bert"
+664	Horne		Tom		Horne, Tom
+665	Horton		Herschella L.		Horton, Herschella L.
+666	Hostetter		Veniah Scott		Hostetter, Veniah Scott
+667	House		Lloyd Lynn		House, Lloyd Lynn
+668	Houser		Harry Clinton		Houser, Harry Clinton
+669	Housholder		Earl Ross		Housholder, Earl Ross
+670	Houston		Elbert Thompson		Houston, Elbert Thompson
+671	Howard		Thomas Perry		Howard, Thomas Perry
+672	Hoyt		Timothy Cook		Hoyt, Timothy Cook
+675	Hubbard		Keith W.		Hubbard, Keith W.
+676	Hubbard		Phillip		Hubbard, Phillip
+673	Hubbard	Sr.	Arthur J.		Hubbard, Sr., Arthur J.
+677	Hubbell		John Lorenzo		Hubbell, John Lorenzo
+678	Hubbs		Carole J.		Hubbs, Carole J.
+679	Hudson		Roy W.		Hudson, Roy W.
+680	Hudson		William Carroll		Hudson, William Carroll
+681	Huffer		Harold Leo		Huffer, Harold Leo
+682	Huffman		Steve		Huffman, Steve
+683	Hughes		John Chrisman		Hughes, John Chrisman
+684	Hughes		John T.		Hughes, John T.
+685	Hughes		Thomas Alexander		Hughes, Thomas Alexander
+686	Hull		Jane Dee		Hull, Jane Dee
+687	Humphrey	II	Marshall		Humphrey, II, Marshall
+688	Humphreys	Sr.	John Ray		Humphreys, Sr., John Ray
+690	Hungerford	Jr.	Robert Leon	Bob	Hungerford, Jr., Robert "Bob" Leon
+689	Hungerford	Sr.	Robert Leon		Hungerford, Sr., Robert Leon
+691	Hunt		Gordon		Hunt, Gordon
+692	Hunt		John E.		Hunt, John E.
+693	Hunt		Joseph Stuart	Joe	Hunt, Joseph "Joe" Stuart
+694	Hunt		Ruth Irene		Hunt, Ruth Irene
+695	Huppenthal		John F.		Huppenthal, John F.
+696	Huso		William Melvin	Bill	Huso, William "Bill" Melvin
+697	Hutcheson		Etta Mae		Hutcheson, Etta Mae
+698	Hutto		Robert H.	Bob	Hutto, Robert "Bob" H.
+699	Hutton		John Joseph		Hutton, John Joseph
+700	Imler	Sr.	Thomas Jessie	Tom	Imler, Sr., Thomas "Tom" Jessie
+701	Irvine		Edward Lewis		Irvine, Edward Lewis
+702	Irvine		Joseph A. R.		Irvine, Joseph A. R.
+703	Isley		Philip Andrew		Isley, Philip Andrew
+704	Ivy		Vernettie Oscar		Ivy, Vernettie Oscar
+705	Jacks		Maston Edwards		Jacks, Maston Edwards
+706	Jackson	Jr.	Jack C.		Jackson, Jr., Jack C.
+707	Jackson	Sr.	Jack C.		Jackson, Sr., Jack C.
+708	Jacobs		Leon Saul		Jacobs, Leon Saul
+709	Jacobson		Anthon Ephraim		Jacobson, Dr. Anthon Ephraim
+710	Jacquin		William Cory		Jacquin, William Cory
+711	Jahn		Frederick Maurice	Fred	Jahn, Frederick "Fred" Maurice
+712	James		Susan Louise		James, Susan Louise
+713	Jameson		Edward Lester		Jameson, Edward Lester
+714	Jarrett		Marilyn Black		Jarrett, Marilyn Black
+715	Jasper		Norval William		Jasper, Norval William
+716	Jayne		Clancy E.		Jayne, Clancy E.
+717	Jeffers		Arnold P.		Jeffers, Arnold P.
+718	Jenks		Davidson	Dave	Jenks, Davidson "Dave"
+719	Jennings		Charles Edward		Jennings, Charles Edward
+720	Jennings		Emogene Mercer		Jennings, Emogene Mercer
+722	Jennings		John Fisher		Jennings, John Fisher
+723	Jennings		Lorenzo Lewis	Renz	Jennings, Lorenzo “Renz” Lewis
+724	Jennings		Renz Dixon		Jennings, Renz Dixon
+721	Jennings	Sr.	Harry		Jennings, Sr., Harry
+1688	Jermaine		Jennifer		Jermaine, Jennifer
+726	Jewett		Jack Bolton		Jewett, Jack Bolton
+725	Jewett	Jr.	Elmer D.		Jewett, Jr., Elmer D.
+1659	John		Drew		John, Drew
+1705	John		Joel		John, Joel
+727	Johns		Anthony Arthur	Tony	Johns, Anthony "Tony" Arthur
+728	Johnson		Alfred William		Johnson, Alfred William
+729	Johnson		Charles Adkins	Charlie	Johnson, Charles “Charlie” Adkins
+730	Johnson		Christopher T.	Chris	Johnson, Christopher "Chris" T.
+732	Johnson		Ellison Carroll		Johnson, Ellison Carroll
+733	Johnson		George Albert		Johnson, George Albert
+734	Johnson		Harry		Johnson, Harry
+735	Johnson		J. Richard	Dick	Johnson, J. Richard "Dick"
+736	Johnson		Karen S.		Johnson, Karen S.
+737	Johnson		Leslie Whiting		Johnson, Leslie Whiting
+738	Johnson		Lindsay		Johnson, Lindsay
+731	Johnson		Radcliffe Conner		Johnson, Radcliffe Conner
+740	Jones		Albert Marshall		Jones, Albert Marshall
+741	Jones		Annie Campbell		Jones, Annie Campbell
+742	Jones		D. Lee		Jones, D. Lee
+743	Jones		Daniel Philemon		Jones, Daniel Philemon
+744	Jones		Guy Lincoln		Jones, Guy Lincoln
+745	Jones		Robert Taylor	Bob	Jones, Robert "Bob" Taylor
+746	Jones		Russell Lloyd	Russ	Jones, Russell "Russ" Lloyd
+747	Jones		Terral Lee	Terry	Jones, Terral “Terry” Lee
+739	Jones		Thornton		Jones, Thornton
+748	Jones		Walter Emmett		Jones, Walter Emmett
+749	Jordan		Becky		Jordan, Becky
+750	Jordan		Frank Eyand		Jordan, Frank Eyand
+751	Jordan		John C.	Jack	Jordan, John "Jack" C.
+752	Jordan		Lillian K.		Jordan, Lillian K.
+753	Joy		Samuel Christy	Sam	Joy, Samuel "Sam" Christy
+754	Joyner		William Clyde		Joyner, William Clyde
+1552	Judd		Peggy		Judd, Peggy
+756	Justin		Neal Eric		Justin, Neal Eric
+1706	Kaiser		Steve		Kaiser, Steve
+757	Kaites		John		Kaites, John
+758	Kamp		William Joseph		Kamp, William Joseph
+759	Kane		Matthew H.		Kane, Matthew H.
+760	Kane		Owen Alfred		Kane, Owen Alfred
+761	Karns		Harry John		Karns, Harry John
+762	Kartus		Alvin Sidney		Kartus, Alvin Sidney
+763	Kavanagh		John		Kavanagh, John
+764	Kay		Peter		Kay, Peter
+765	Keefe		Paul Conaty		Keefe, Paul Conaty
+766	Keegan		John Charles		Keegan, John Charles
+546	Keegan		Lisa Graham		Keegan, Lisa Graham
+767	Kelley		Francis Junior	Frank	Kelley, Francis "Frank" Junior
+768	Kelley		Mary Elizabeth		Kelley, Mary Elizabeth
+769	Kelley		Roy Flewen		Kelley, Roy Flewen
+770	Kelly		William Beatty		Kelly, William Beatty
+771	Kelton		Carlton B.		Kelton, Carlton B.
+772	Kennedy		Edward I.		Kennedy, Edward I.
+773	Kennedy		Lawrence James	Jimmy	Kennedy, Lawrence James "Jimmy"
+774	Kennedy		Neales		Kennedy, Neales
+775	Kennedy		Richard Robert		Kennedy, Richard Robert
+776	Kennedy		Sandra Denise		Kennedy, Sandra Denise
+777	Kenney		Donald J.	Don	Kenney, Donald "Don" J.
+778	Kent		John Knox		Kent, John Knox
+779	Kenworthy		Raymond Walter		Kenworthy, Raymond Walter
+1631	Kern		Anthony T.		Kern, Anthony T.
+780	Kerr		James Roberts		Kerr, James Roberts
+1678	Kerr		Sine		Kerr, Sine
+1737	Keshel		Rachel		Keshel, Rachel
+781	Kiernan		Edward Powell	Eddie	Kiernan, Edward "Eddie" Powell
+782	Kilcrease		Andrew Thomas		Kilcrease, Andrew Thomas
+783	Killian		Mark Wanslee		Killian, Mark Wanslee
+784	Kilpatrick		Richard Franklin.		Kilpatrick, Richard Franklin.
+785	Kimball		David Patrick		Kimball, David Patrick
+786	Kimball		Frederick Ernest Augustus		Kimball, Frederick Ernest Augustus
+787	Kimball		Richard Frederick		Kimball, Richard Frederick
+788	Kimball		Thomas S.		Kimball, Thomas S.
+789	Kimball		William F.		Kimball, William F.
+790	Kincaid		Herbert Thomas	Tam	Kincaid, Herbert Thomas “Tam”
+791	King		Charles Warren		King, Charles Warren
+793	King		Elmer G.		King, Elmer G.
+794	King		John C.		King, John C.
+792	King	Jr.	Edwin H.	Ned	King, Jr., Edwin "Ned" H.
+795	Kinney		Alfred E.		Kinney, Alfred E.
+796	Kinney		James Henry		Kinney, James Henry
+797	Kirkpatrick		Ann L.		Kirkpatrick, Ann L.
+799	Kitchel		Daniel Stanley		Kitchel, Daniel Stanley
+800	Klauer		Robert L.	Bob	Klauer, Robert "Bob" L.
+801	Klein		Leonard		Klein, Leonard
+1530	Klein		Lori		Klein, Lori
+802	Kleindienst		Richard Gordon		Kleindienst, Richard Gordon
+803	Kline		George W.		Kline, George W.
+804	Kluender		A. E.	Al	Kluender, A. "Al" E.
+805	Knaperek		Laura		Knaperek, Laura
+806	Knight		Curtis Leslie		Knight, Curtis Leslie
+807	Knoles	Jr.	Thomas Merritt	Tommy	Knoles, Jr., Thomas “Tommy” Merritt
+808	Koch		Ralph Walter		Koch, Ralph Walter
+809	Kolbe		James Thomas	Jim	Kolbe, James "Jim" Thomas
+1738	Kolodin		Alexander		Kolodin, Alexander
+810	Konopnicki		William	Bill	Konopnicki, William "Bill"
+811	Koory	Jr.	Edward Fredrick	Fred	Koory, Jr., Edward Fredrick "Fred"
+1642	Kopec		Matt		Kopec, Matt
+812	Kraft		James Howard		Kraft, James Howard
+813	Krebs		Raymond Burton	Ray	Krebs, Raymond "Ray" Burton
+814	Krentz		Stuart Franklin		Krentz, Stuart Franklin
+815	Kret		David B.		Kret, David B.
+816	Kromko		John A.		Kromko, John A.
+1766	Kuby		Lauren		Kuby, Lauren
+817	Kunasek		Carl J.		Kunasek, Carl J.
+818	Kuntz		Ruth C.		Kuntz, Ruth C.
+1782	Kupper		Nick		Kupper, Nick
+819	Kutch		William Lee		Kutch, William Lee
+1610	Kwasman		Adam		Kwasman, Adam
+820	Kyle		Richard		Kyle, Richard
+821	Lacy		John Holt		Lacy, Dr. John Holt
+822	Laird		Hugh Edwin		Laird, Hugh Edwin
+823	Landrum Taylor		Leah		Landrum Taylor, Leah
+824	Lane		Joseph James	Joe	Lane, Joseph "Joe" James
+825	Lanford		Samuel Ford		Lanford, Samuel Ford
+826	Langham		Raymond Gordon	Ray	Langham, Raymond "Ray" Gordon
+1600	Larkin		Jonathan		Larkin, Jonathan
+827	Larrieu		Eugene Paul Antonio		Larrieu, Eugene Paul Antonio
+828	Larson		Augusta Treat		Larson, Augusta Treat
+829	Larson		Charles Elias		Larson, Charles Elias
+830	Larson		Wallace Hunt		Larson, Wallace Hunt
+831	Laughter		Sylvia		Laughter, Sylvia
+1632	Lawrence		Jay		Lawrence, Jay
+832	Laybe		Suzanne C.	Sue	Laybe, Suzanne "Sue" C.
+1633	Leach		Vince		Leach, Vince
+833	Lee		John David		Lee, John David
+834	Lee		Norman Stanley		Lee, Norman Stanley
+835	Leeper		Gertrude Bryan North		Leeper, Gertrude Bryan North
+836	Leeper		J. E.		Leeper, J. E.
+837	Leff		Barbara		Leff, Barbara
+838	Lena		Samuel Leonard	Sam	Lena, Samuel "Sam" Leonard
+839	Lentz		Malcolm Louis		Lentz, Malcolm Louis
+840	Lesko		Debbie		Lesko, Debbie
+841	Lewis		Charles William	Bill	Lewis, Charles William "Bill"
+842	Lewis		Herbert Jacob	Duffy	Lewis, Herbert Jacob "Duffy"
+843	Lewis		James Thomas		Lewis, James Thomas
+1583	Lewis		Jerry		Lewis, Jerry
+844	Lewis		John Thomas		Lewis, John Thomas
+846	Lewis	Jr.	Orme		Lewis, Jr., Orme
+845	Lewis	Sr.	Orme		Lewis, Sr., Orme
+1689	Lieberman		Aaron		Lieberman, Aaron
+1719	Liguori		Sarah		Liguori, Sarah
+847	Lillywhite		Charles Wilden		Lillywhite, Charles Wilden
+848	Lindeman		Anne E.		Lindeman, Anne E.
+849	Lindner	Sr.	Milton Overton		Lindner, Sr., Milton Overton
+850	Lindsay		David F.	Lucky	Lindsay, David F. "Lucky"
+851	Lindsey		Alvin	Al	Lindsey, Alvin “Al”
+852	Lines		Joseph Henry		Lines, Joseph Henry
+853	Lines		Kalvert W.	Kal	Lines, Kalvert “Kal” W.
+854	Lines		Milton		Lines, Milton
+855	Linney		Hartwell Henderson		Linney, Hartwell Henderson
+856	Little		Milton Morgan		Little, Milton Morgan
+1603	Livingston		David		Livingston, David
+857	Lockhart		Lynn		Lockhart, Lynn
+858	Lockwood		Lorna Elizabeth		Lockwood, Lorna Elizabeth
+1690	Longdon		Jennifer		Longdon, Jennifer
+859	Lopes		Phillip Michael	Phil	Lopes, Phillip "Phil" Michael
+1774	Lopez		Chris		Lopez, Chris
+860	Lopez		Joe Eddie		Lopez, Joe Eddie
+861	Lopez		Linda		Lopez, Linda
+862	Loredo		John A.		Loredo, John A.
+1586	Lovas		Philip D.	Phil	Lovas, Philip "Phil" D.
+863	Love		Joseph Edwin	Eddie	Love, Joseph Edwin "Eddie"
+864	Loveless		John Lee		Loveless, John Lee
+865	Lovin		Henry		Lovin, Henry
+866	Lowry		William Isaac	Ike	Lowry, William Isaac "Ike"
+867	Ludden		Homer Charles		Ludden, Homer Charles
+868	Ludwig	Jr.	Oswald Cross		Ludwig, Jr., Oswald Cross
+869	Lugo		Bobby		Lugo, Bobby
+870	Lujan		David M.		Lujan, David M.
+1775	Luna-Nájera		Elda		Luna-Nájera, Elda
+871	Lunn		Gregg		Lunn, Gregg
+872	Lyke		Ralph Alger		Lyke, Ralph Alger
+873	Lyman		William DeVoe		Lyman, William DeVoe
+874	Lynch		Andrew Richmond		Lynch, Andrew Richmond
+875	Lynch		Clarence Richmond		Lynch, Clarence Richmond
+876	Lynch		Susan H.	Sue	Lynch, Susan "Sue" H.
+877	Lyons		John Ross		Lyons, John Ross
+878	MacDonald		Carol Lee		MacDonald, Carol Lee
+879	MacDonald		George F.		MacDonald, George F.
+1611	Mach		Stefanie		Mach, Stefanie
+880	Mack		James A.	Jim	Mack, James A. "Jim"
+881	MacMillin		Charles Edward		MacMillin, Charles Edward
+882	Macy		Elizabeth Lew	Betty	Macy, Elizabeth "Betty" Lew
+883	Maddock		Thomas	Tom	Maddock, Thomas "Tom"
+884	Mader		Harry Jacob		Mader, Harry Jacob
+885	Mahon		Richard Thomas		Mahon, Richard Thomas
+886	Mahoney		James Michael		Mahoney, James Michael
+887	Mahoney	Sr.	William Patrick		Mahoney, Sr., William Patrick
+888	Maiorana		Mark		Maiorana, Mark
+889	Mallory		John Parker		Mallory, John Parker
+890	Malony/Maloney		Thomas		Malony/Maloney, Thomas
+891	Mansfield		Joseph D.	Joe	Mansfield, Joseph "Joe" D.
+892	Marin		Manuel Gonzalez	Manny	Marin, Manuel "Manny" Gonzalez
+893	Marine		Rufus Howard		Marine, Rufus Howard
+895	Marion		Charles Hansford	Hank	Marion, Charles Hansford "Hank"
+896	Marks		David Jess		Marks, David Jess
+897	Marks		Freeda		Marks, Freeda
+898	Marlar		William Emmett		Marlar, William Emmett
+1776	Márquez		Aaron		Márquez, Aaron
+1700	Marsh		Christine		Marsh, Christine
+900	Marsh	Jr.	Wesley L.	Wes	Marsh, Jr., Wesley "Wes" L.
+899	Marsh		Theodora		Marsh, Theodora
+1739	Marshall	Sr.	David		Marshall, Sr., David
+901	Martenson		Merton		Martenson, Merton
+902	Martin		Andrew Phillip		Martin, Andrew Phillip
+903	Martin		Dean		Martin, Dean
+904	Martin		Dick Wallace		Martin, Dick Wallace
+905	Martin		Jerome Patrick	Jerry	Martin, Jerome "Jerry" Patrick
+906	Martin		Ray Robert		Martin, Ray Robert
+907	Martin		Raymond Roy		Martin, Raymond Roy
+1660	Martinez		Ray D.		Martinez, Ray D.
+1720	Martinez		Teresa		Martinez, Teresa
+908	Mason		Lucille Lorraine	Lucy	Mason, Lucille "Lucy" Lorraine
+1740	Mathis		Chris		Mathis, Chris
+909	Matson		Andrew J.	Andy	Matson, Andrew “Andy” J.
+910	Matthews/Mattheus		Daniel Alonzo		Matthews/Mattheus, Daniel Alonzo
+911	Mattice		Warner Bryce		Mattice, Warner Bryce
+912	Mattox		Frank Otto		Mattox, Frank Otto
+913	Mawhinney		John Thomas		Mawhinney, John Thomas
+914	May		Steve		May, Steve
+915	Mayes		John Wesley		Mayes, John Wesley
+916	Maynard		Ethel Reed		Maynard, Ethel Reed
+917	McAleb		Edward B.		McAleb, Edward B.
+918	McArthur		Perry Charles		McArthur, Rev. Perry Charles
+919	McBrayer		William David		McBrayer, William David
+920	McBride		Darvil Burns		McBride, Darvil Burns
+921	McBride		William Ashton	Bill	McBride, William "Bill" Ashton
+922	McCallum		Newell Sellars		McCallum, Newell Sellars
+923	McCarroll		David B.	Dave	McCarroll, David "Dave" B.
+924	McCarthy		Diane B.		McCarthy, Diane B.
+925	McClain		Jamesie Eli		McClain, Jamesie Eli
+926	McClellan		Gene B.		McClellan, Gene B.
+927	McClure		Marian Ann		McClure, Marian Ann
+928	McComish		John		McComish, John
+929	McConnell	Jr.	Sam Adam		McConnell, Jr., Sam Adam
+930	McCormick		John		McCormick, John
+931	McCoy		Arnold Clifford		McCoy, Arnold Clifford
+932	McCullough		John J.		McCullough, John J.
+934	McCune Davis		Diane Deborah	Debbie	McCune Davis, Diane Deborah "Debbie"
+933	McCune		Bill		McCune, Bill
+935	McDaniel		Oral Lee		McDaniel, Oral Lee
+936	McDonald		L. Douglas		McDonald, L. Douglas
+937	McDonald		Lewis J.		McDonald, Lewis J.
+938	McDonald		Luther Ross		McDonald, Luther Ross
+939	McEachren		Everett Hunter		McEachren, Everett Hunter
+940	McElhaney		Frank Calvin		McElhaney, Frank Calvin
+941	McFarland		James Ralph		McFarland, James Ralph
+942	McFate		Yale		McFate, Yale
+1741	McGarr		Cory		McGarr, Cory
+943	McGibbon		William A.	Bill	McGibbon, William "Bill" A.
+944	McGonigle		Edward Thomas		McGonigle, Edward Thomas
+945	McGowan		Talmage M.		McGowan, Talmage M.
+946	McGrath		Jean Hough		McGrath, Jean Hough
+947	McGrath		John (James??) Franklin		McGrath, John (James??) Franklin
+948	McGuire		Barbara		McGuire, Barbara
+955	McInnes		John William		McInnes, John William
+949	McKay		Rosa Jane		McKay, Rosa Jane
+950	McKee		Clarence A.		McKee, Clarence A.
+951	McKinney		Howard V.		McKinney, Howard V.
+952	McLain		Nancy G.		McLain, Nancy G.
+953	McLaughlin		John William		McLaughlin, John William
+954	McLendon		Robert Joe	Bob	McLendon, Robert "Bob" Joe
+956	McLoughlin	Jr.	Emmett		McLoughlin, Jr., Emmett
+957	McMullin		Roderick J.	Rod	McMullin, Roderick "Rod" J.
+958	McNulty	Jr.	James Francis	Jim	McNulty, Jr., James "Jim" Francis
+959	McQuillan		Charles John		McQuillan, Charles John
+960	McRae		Laura Morris		McRae, Laura Morris
+961	Mead		Jennings Bryan	Barney	Mead, Jennings Bryan "Barney"
+962	Mead		Slade		Mead, Slade
+963	Mecham		Evan		Mecham, Evan
+964	Melvin		Albert Anthony	Al	Melvin, Albert "Al" Anthony
+965	Menderson		Charles M.		Menderson, Charles M.
+1609	Mendez		Juan		Mendez, Juan
+966	Meredith		James Harris	Jim	Meredith, James "Jim" Harris
+967	Merrill		Grant H.		Merrill, Grant H.
+968	Merrill	Sr.	John Smith		Merrill, Sr., John Smith
+969	Merryweather		Hubert Orr		Merryweather, Hubert Orr
+1553	Mesnard		Javan	J.D.	Mesnard, Javan "J.D."
+970	Messinger		Paul R.		Messinger, Paul R.
+971	Metz		Harry Edward		Metz, Harry Edward
+972	Meyer	M.D.	Eric		Meyer, M.D., Eric
+973	Meza		Robert		Meza, Robert
+974	Michael		Jonathan Howard		Michael, Jonathan Howard
+975	Michelena		Ramon Gallego		Michelena, Ramon Gallego
+976	Mickelson		John		Mickelson, John
+977	Midgley		Wilmot Whitworth		Midgley, Wilmot Whitworth
+978	Miles		Jonathan Ney		Miles, Jonathan Ney
+979	Miller		Cecil Douglas		Miller, Cecil Douglas
+980	Miller		Charles L.		Miller, Charles L.
+982	Miller		Harris R.		Miller, Harris R.
+983	Miller		James E.	Jim	Miller, James "Jim" E.
+984	Miller		Olnton Dickman		Miller, Olnton Dickman
+981	Miller		W. Curtis		Miller, W. Curtis
+985	Mills		Karen R.		Mills, Karen R.
+986	Milner		Dana Tobin		Milner, Dana Tobin
+987	Mincks		Charles Emmett		Mincks, Charles Emmett
+988	Miniken		Melvin George		Miniken, Melvin George
+989	Minor		William I.		Minor, William I.
+990	Minotto		James		Minotto, James
+991	Miranda		Ben R.		Miranda, Ben R.
+1554	Miranda		Catherine Hernandez		Miranda, Catherine Hernandez
+992	Miranda		Richard David		Miranda, Richard David
+1615	Mitchell		Darin		Mitchell, Darin
+993	Mitchell		Harry E.		Mitchell, Harry E.
+994	Mitchell	Sr.	William Wesley		Mitchell, Sr., William Wesley
+995	Moeur		Sidney B.		Moeur, Sidney B.
+996	Montenegro		Steve B.		Montenegro, Steve B.
+997	Moody		Charles C.		Moody, Charles C.
+998	Moon		Clinton W.		Moon, Clinton W.
+999	Moore		Atlantic Abraham	Lank	Moore, Atlantic “Lank” Abraham
+1000	Moore		Gerald Francis		Moore, Gerald Francis
+1004	Moore	Jr.	Thomas F.	Tom	Moore, Jr., Thomas "Tom" F.
+1001	Moore		Kirke Tonner		Moore, Kirke Tonner
+1002	Moore		Louise Amanda		Moore, Louise Amanda
+1003	Moore		Robert E. Lee		Moore, Robert E. Lee
+1005	Morales		Mike		Morales, Mike
+1006	Morgan		Albert Jay	Al	Morgan, Albert "Al" Jay
+1007	Morgan		David		Morgan, David
+1008	Morgan		John Martin		Morgan, John Martin
+1562	Morgan	Jr.	Thomas Bruce		Morgan, Jr., Thomas Bruce
+1009	Morgan		Samuel Pope		Morgan, Samuel Pope
+1010	Morris		Carleton W.	Carl	Morris, Carleton "Carl" W.
+1011	Morrison		Betty Jean		Morrison, Betty Jean
+1012	Morrison		John Robert		Morrison, John Robert
+1013	Morrow		Robert Emery		Morrow, Robert Emery
+1014	Mortensen		Paul		Mortensen, Paul
+1661	Mosley		Paul		Mosley, Paul
+1015	Mosshammer		Frank M.		Mosshammer, Frank M.
+1016	Mullen		William Edwin		Mullen, William Edwin
+1017	Mundell		William A.	Bill	Mundell, William "Bill" A.
+1018	Munds		Frances Willard		Munds, Frances Willard
+1618	Munoz		Norma		Munoz, Norma
+1019	Murphy		Frank Gleason		Murphy, Frank Gleason
+1020	Murphy		John Wilson		Murphy, John Wilson
+1021	Murphy		Michael Joe		Murphy, Michael Joe
+1527	Murphy		Micheal/Michael Mike F.		Murphy, Micheal/Michael Mike F.
+1023	Murphy		Rick		Murphy, Rick
+1025	Murray		Oren Leonard		Murray, Oren Leonard
+1026	Myers		Robert Louis		Myers, Robert Louis
+1027	Nagel		Candice		Nagel, Candice
+1662	Navarrete		Otoniel		Navarrete, Otoniel
+1028	Neal		Wallace Arthur		Neal, Wallace Arthur
+1029	Nelson		Aaron William		Nelson, Aaron William
+1030	Nelson		Gustaf William	Gus	Nelson, Gustaf "Gus" William
+1031	Nelson		John		Nelson, John
+1032	Nelson		William Louis		Nelson, William Louis
+1033	Newbury		John Eckford		Newbury, John Eckford
+1034	Newman		Paul B.		Newman, Paul B.
+1035	Newton		Charles Emmett		Newton, Charles Emmett
+1707	Nguyen		Quang H.		Nguyen, Quang H.
+1036	Nichols	M.D.	Andrew Wilkinson	Andy	Nichols, M.D., Dr. Andrew "Andy" Wilkinson
+1037	Nichols		Warde Vernon		Nichols, Warde Vernon
+1038	Noland		Patricia Ann	Patti	Noland, Patricia "Patti" Ann
+1634	Norgaard		Jill		Norgaard, Jill
+1039	Norris		Debora Lynn		Norris, Debora Lynn
+1040	Norris		Noemi Rodriguez		Norris, Noemi Rodriguez
+1041	Norton		Fred Wright		Norton, Fred Wright
+1042	Norton		Jenny		Norton, Jenny
+1043	Norton		Leo S.		Norton, Leo S.
+1044	Norviel		Winfield Scott		Norviel, Winfield Scott
+1045	Nugent		John Michael		Nugent, John Michael
+1663	Nutt		Becky A.		Nutt, Becky A.
+1046	Oatman		Charles Harold		Oatman, Charles Harold
+1047	O'Connor		Sandra Day		O'Connor, Sandra Day
+1048	Ogden		Frank Bryon		Ogden, Frank Bryon
+1049	O'Halleran		Tom		O'Halleran, Tom
+1050	Olcott	Jr.	Arthur Wellesley		Olcott, Jr., Arthur Wellesley
+1051	Old		Guss Thomas		Old, Guss Thomas
+1052	Oldham		Richard Larry		Oldham, Richard Larry
+1053	Ollson		Marjory	Marge	Ollson, Marjory "Marge"
+1054	Olney		Clanton Claborn		Olney, Clanton Claborn
+1555	Olson		Justin		Olson, Justin
+1055	O'Malley		William Boyd		O'Malley, William Boyd
+1056	O'Neil		David Charles		O'Neil, David Charles
+1057	O'Neill		Benedict J.	Ben	O'Neill, Benedict "Ben" J.
+1058	O'Neill		Joseph James		O'Neill, Joseph James
+1059	O'Neill		Pauline Marie/Mary		O'Neill, Pauline Marie/Mary
+1060	Ong		Wing Foon		Ong, Wing Foon
+1061	O'Reilly		Patrick W.		O'Reilly, Patrick W.
+1063	Orme		John Pinckney		Orme, John Pinckney
+1062	Orme	Sr.	Charles Henry		Orme, Sr., Charles Henry
+1612	Orr		Ethan		Orr, Ethan
+1064	Ortega		Ruben F.		Ortega, Ruben F.
+1065	Orthel		John Henry		Orthel, John Henry
+1066	Orthel		Otto Ferdinand		Orthel, Otto Ferdinand
+1742	Ortiz		Analise		Ortiz, Analise
+1067	Osborn		Jones		Osborn, Jones
+1068	Osborn	Jr.	Neri		Osborn, Jr., Neri
+1691	Osborne		Joanne		Osborne, Joanne
+1592	Otondo		Lisa		Otondo, Lisa
+1069	Overton		Jerry Bernard		Overton, Jerry Bernard
+1070	Owens		Horace Eddy		Owens, Horace Eddy
+1071	Oxsheer		William Elmore		Oxsheer, William Elmore
+1680	Pace		Tyler		Pace, Tyler
+1072	Pace		William Wilson		Pace, William Wilson
+1073	Pacheco		Richard I.	Dick	Pacheco, Richard "Dick" I.
+1074	Palé		George J.		Palé, George J.
+1076	Palmer		Leroy Arthur	Roy	Palmer, Leroy "Roy" Arthur
+1077	Palmer		Michael D.	Mike	Palmer, Michael "Mike" D.
+1075	Palmer	Sr.	David H.		Palmer, Sr., David H.
+1078	Palmer		William Riley		Palmer, William Riley
+1079	Pancrazi		Lynne		Pancrazi, Lynne
+1080	Pannell		Guy Bennett		Pannell, Guy Bennett
+1743	Parker		Barbara		Parker, Barbara
+1708	Parker		Jacqueline		Parker, Jacqueline
+1081	Parr		William Albert		Parr, William Albert
+1082	Partridge		Byron Meredith		Partridge, Byron Meredith
+1083	Paton		Jonathon L.		Paton, Jonathon L.
+1084	Patterson		Daniel Ryan		Patterson, Daniel Ryan
+1086	Patterson		Gregory D.	Greg	Patterson, Gregory "Greg" D.
+1089	Patterson	Jr.	William Edward		Patterson, Jr., William Edward
+1088	Patterson	M.D.	Thomas C.	Tom	Patterson, M.D., Dr. Thomas "Tom" C.
+1087	Patterson		Mary Alice		Patterson, Mary Alice
+1085	Patterson	Sr.	Don Robert		Patterson, Sr., Don Robert
+1090	Patton	Jr. M.D.	Oliver Beirne		Patton, Jr. M.D., Dr. Oliver Beirne
+1091	Paul	Jr.	Alfred Raymond		Paul, Jr., Alfred Raymond
+1692	Pawlik		Jennifer		Pawlik, Jennifer
+1664	Payne		Kevin		Payne, Kevin
+1092	Payton		Raleigh Eugene		Payton, Raleigh Eugene
+1094	Peaches		Daniel E.		Peaches, Daniel E.
+1095	Pearce		Forrest B.		Pearce, Forrest B.
+1096	Pearce		Lester N.		Pearce, Lester N.
+1097	Pearce		Russell Keith		Pearce, Russell Keith
+1098	Peck		Albert L.		Peck, Albert L.
+1099	Peck		George Wayland		Peck, George Wayland
+1100	Peck		Ruth		Peck, Ruth
+1101	Peggs		Joseph Mosby	Joe	Peggs, Joseph "Joe" Mosby
+1102	Pena	Jr.	Manuel G.	Lito	Pena, Jr., Manuel "Lito" G.
+1744	Pena		Michele		Pena, Michele
+1103	Pena		Rudolph Gomez	Danny	Pena, Rudolph Gomez "Danny"
+1104	Penny	Sr.	Dorrance Markham		Penny, Sr., Dorrance Markham
+1105	Perkins		Frederick Wellington	Fred	Perkins, Frederick "Fred" Wellington
+1106	Perkins		Marion Alexander		Perkins, Marion Alexander
+1107	Perkins		Robert Elisha	Rob	Perkins, Robert “Rob” Elisha
+1108	Perry		Allan Knapp		Perry, Allan Knapp
+1109	Perry		Frank Leroy		Perry, Frank Leroy
+1598	Peshlakai		Jamescita		Peshlakai, Jamescita
+1745	Peshlakai		Mae		Peshlakai, Mae
+1110	Pesquiera		Charlene		Pesquiera, Charlene
+1677	Peten		Geraldine		Peten, Geraldine
+1111	Peters		Thomas McClure		Peters, Thomas McClure
+1112	Petersen		David A.		Petersen, David A.
+1113	Petersen		James Earl		Petersen, James Earl
+1613	Petersen		Warren		Petersen, Warren
+1114	Petersen		William	Bill	Petersen, William "Bill"
+1115	Peterson		Andrew Christian		Peterson, Andrew Christian
+1116	Peterson		Jedediah Grant	Jed	Peterson, Jedediah "Jed" Grant
+1117	Petrie		Robert Alexander		Petrie, Robert Alexander
+1118	Phelps		Helen Claire		Phelps, Helen Claire
+1119	Phillips		Ed		Phillips, Ed
+1120	Phillips		James Boyd		Phillips, James Boyd
+1121	Phillips		Jim		Phillips, Jim
+1122	Phillips		John Clayton		Phillips, John Clayton
+1123	Phillips		John Joseph		Phillips, John Joseph
+1124	Pickens		Marion Lee		Pickens, Marion Lee
+1125	Pickett		Harry Elliott		Pickett, Harry Elliott
+1126	Pierce		Colwell Arba		Pierce, Colwell Arba
+1127	Pierce		Gary L.		Pierce, Gary L.
+1580	Pierce		Justin Scott		Pierce, Justin Scott
+1128	Pierce		Steve		Pierce, Steve
+1709	Pingerelli		Beverly		Pingerelli, Beverly
+1129	Pinkley		Frank		Pinkley, Frank
+1130	Pintek	Sr.	John F.		Pintek, Sr., John F.
+1131	Pishon		Charles Klaine		Pishon, Charles Klaine
+1132	Platt		Earl Peterson		Platt, Earl Peterson
+1640	Plumlee		Celeste		Plumlee, Celeste
+1133	Plummer		Mack Carter		Plummer, Mack Carter
+1134	Poelstra		Edward Mark		Poelstra, Edward Mark
+1135	Pomeroy		Franklin Thomas	Frank	Pomeroy, Franklin "Frank" Thomas
+1136	Pomeroy		Joseph Franklin		Pomeroy, Joseph Franklin
+1138	Porter		Bridget Maher	Bridgie	Porter, Bridget “Bridgie” Maher
+1139	Porter		William Sanford		Porter, William Sanford
+1140	Pound		Kenneth Kester		Pound, Kenneth Kester
+1777	Powell		Khyl		Powell, Khyl
+1665	Powers Hannley		Pamela		Powers Hannley, Pamela
+1141	Powers		Theodore Taylor		Powers, Theodore Taylor
+1142	Pratt		Franklin MacArthur	Frank	Pratt, Franklin "Frank" MacArthur
+1143	Pratt		Morgan Green		Pratt, Morgan Green
+1144	Preble		Lou-Ann M.		Preble, Lou-Ann M.
+1145	Prezelski		Thomas E.	Tom	Prezelski, Thomas "Tom" E.
+1146	Priser		Vern Everton		Priser, Vern Everton
+1147	Pritzlaff	Jr.	John Charles		Pritzlaff, Jr., John Charles
+1148	Prochnow		Robert William		Prochnow, Robert William
+1149	Proctor		Samuel Walter	Sam	Proctor, Samuel "Sam" Walter
+1556	Proud		Terri		Proud, Terri
+1150	Provost		John C.		Provost, John C.
+1151	Pryor	Sr.	Edwin Ripley		Pryor, Sr., Edwin Ripley
+1152	Pugh		Sanford Earl		Pugh, Sanford Earl
+1153	Pulsipher		Daniel Walter		Pulsipher, Daniel Walter
+1154	Pyper		William Rawleigh		Pyper, William Rawleigh
+1155	Quelland		Douglas Rae	Doug	Quelland, Douglas "Doug" Rae
+1585	Quezada		Martin J.		Quezada, Martin J.
+1156	Quigley		John Alma		Quigley, John Alma
+1721	Quiñonez		Marcelino		Quiñonez, Marcelino
+1157	Raftery		John Champe		Raftery, John Champe
+1158	Randall		Walter John		Randall, Walter John
+1159	Rapp		John H.		Rapp, John H.
+1160	Ratliff		James B.		Ratliff, James B.
+1161	Raymond		Bobby D.		Raymond, Bobby D.
+1162	Reagan		Michele		Reagan, Michele
+1163	Reddington		Cornelius Thomas		Reddington, Cornelius Thomas
+1164	Reed		Sheldon Allen		Reed, Sheldon Allen
+1165	Reese		Donald Curtis	Don	Reese, Donald "Don" Curtis
+1557	Reeve		Amanda A.		Reeve, Amanda A.
+1166	Reichard		Vance Arthur		Reichard, Vance Arthur
+1167	Remington		Willis Eugene		Remington, Willis Eugene
+1168	Resnick		Cindy L.		Resnick, Cindy L.
+1169	Retzloff		Lillian E.		Retzloff, Lillian E.
+1170	Rhodes		Billie Clarenton	Bill	Rhodes, Billie “Bill” Clarenton
+1171	Rhodes		Trancy Clarenton	Doc	Rhodes, Trancy Clarenton "Doc"
+1172	Rhodes		Wwaltf Welsh	Walt	Rhodes, Wwaltf "Walt" Welsh
+1173	Richards		James Willie		Richards, James Willie
+1174	Richards		Joseph Morris		Richards, Joseph Morris
+1175	Richards		Thomas S.		Richards, Thomas S.
+1176	Richards		Victor Paul		Richards, Victor Paul
+1177	Richardson		Elaine		Richardson, Elaine
+1178	Richardson		Gary		Richardson, Gary
+1179	Richardson		John Breckenridge	Breck	Richardson, John Breckenridge “Breck”
+1180	Richardson		Wilford Rene		Richardson, Wilford Rene
+1181	Richey		Thomas Bruce	Tom	Richey, Thomas "Tom" Bruce
+1182	Richey		William Kelly	Bill	Richey, William "Bill" Kelly
+1183	Rickard		James Robert	Bob	Rickard, James Robert "Bob"
+1184	Rickerson		Ira D.		Rickerson, Ira D.
+1185	Ridge	Sr.	James Sterling		Ridge, Sr., James Sterling
+1186	Ridgeway		William Homer	Bill	Ridgeway, William “Bill” Homer
+1187	Rienhardt		Daniel Edward		Rienhardt, Daniel Edward
+1188	Rigel		William E.	Bill	Rigel, William “Bill” E.
+1189	Riggs		Don Frederick		Riggs, Don Frederick
+1190	Riggs		John Casey		Riggs, John Casey
+1191	Riggs	Sr.	Lyle Alton	Pat	Riggs, Sr., Lyle Alton "Pat"
+1192	Riggs		William Monroe		Riggs, William Monroe
+1193	Righetti		Walter Joseph		Righetti, Walter Joseph
+1194	Rigney		William L.		Rigney, William L.
+1195	Riley		Paul Joseph		Riley, Paul Joseph
+1196	Riley		Peter R.		Riley, Peter R.
+1197	Rios	Jr.	Antonio E.	Tony	Rios, Jr., Antonio “Tony” E.
+1198	Rios		Peter D.	Pete	Rios, Peter "Pete" D.
+1199	Rios		Rebecca		Rios, Rebecca
+1200	Rittenhouse	Jr.	William Chatham	Billy	Rittenhouse, Jr., William "Billy" Chatham
+1635	Rivero		Tony		Rivero, Tony
+1693	Roberts		Bret		Roberts, Bret
+1201	Roberts		Charles Marion		Roberts, Charles Marion
+1202	Robles		Frank Guttierez		Robles, Frank Guttierez
+1203	Robson		Robert	Bob	Robson, Robert “Bob”
+1204	Rockwell		Elizabeth Adams	Betty	Rockwell, Elizabeth “Betty” Adams
+1205	Rodriguez		David Michael		Rodriguez, David Michael
+1694	Rodriguez		Diego		Rodriguez, Diego
+1206	Roeder		John David		Roeder, John David
+1207	Roesner		Harold Carl		Roesner, Harold Carl
+1208	Rogers		Chester Earl		Rogers, Chester Earl
+1209	Rogers		Delbert J.	Del	Rogers, Delbert "Del" J.
+1210	Rogers		Spencer Chase		Rogers, Spencer Chase
+1701	Rogers		Wendy		Rogers, Wendy
+1211	Ronquillo		Rosalio S.		Ronquillo, Rosalio S.
+1212	Rosati		Colette		Rosati, Colette
+1213	Rosenbaum		Edwynne Cutler	Polly	Rosenbaum, Edwynne Cutler "Polly"
+1214	Rosenbaum		William George		Rosenbaum, William George
+1215	Rosok		Ingwald Andres		Rosok, Ingwald Andres
+1216	Ross		John Wilson		Ross, John Wilson
+1217	Rottas		Raymond G.	Ray	Rottas, Raymond "Ray" G.
+1218	Rowland		Raymond		Rowland, Raymond
+1666	Rubalcava		Jesus		Rubalcava, Jesus
+1219	Rugg		Oliver Willis		Rugg, Oliver Willis
+1220	Ruiz		Armando		Ruiz, Armando
+1221	Rumsey		Joe Malga		Rumsey, Joe Malga
+1222	Runke	Sr.	Walter		Runke, Sr., Walter
+1223	Runyan		Samuel Harold	Hal	Runyan, Samuel Harold "Hal"
+1224	Ruppelius		Harry Sidney		Ruppelius, Harry Sidney
+1225	Rush		Henry		Rush, Henry
+1226	Rutherford		Charles Hayes		Rutherford, Charles Hayes
+1227	Rutherford		Guy		Rutherford, Guy
+1228	Ryan	Jr.	Archibald Charles	Archie	Ryan, Jr., Archibald "Archie" Charles
+1229	Ryan		Michael Francis		Ryan, Michael Francis
+1230	Ryan		William Russel	Bill	Ryan, William "Bill" Russel
+1558	Saldate	IV	Macario		Saldate, IV, Macario
+1231	Salinger		Elise M.		Salinger, Elise M.
+1667	Salman		Athena		Salman, Athena
+1232	Salmon		Matthew James	Matt	Salmon, Matthew "Matt" James
+1746	Sandoval		Mariana		Sandoval, Mariana
+1233	Saradnik		Lena S.		Saradnik, Lena S.
+1234	Saunders		Wilson Arthur		Saunders, Wilson Arthur
+1235	Sawyer		Edgar C.	Ed	Sawyer, Edgar "Ed" C.
+1236	Saxon		Harry James		Saxon, Harry James
+1237	Sayers		James Bruce		Sayers, James Bruce
+1238	Schaffer		Enos P.		Schaffer, Enos P.
+1239	Schapira		David		Schapira, David
+1240	Schellenberg		Arthur Burckly		Schellenberg, Arthur Burckly
+1241	Schleimer		John Leonard	Jack	Schleimer, John “Jack” Leonard
+1242	Schoenburg		Stuart B.		Schoenburg, Stuart B.
+1243	Schorr		Eleanor D.		Schorr, Eleanor D.
+1244	Schottel	Jr.	Daniel Herman	Dan	Schottel, Jr., Daniel "Dan" Herman
+1245	Schupp		Orion Edwin		Schupp, Orion Edwin
+1246	Schweikert		David S.		Schweikert, David S.
+1710	Schwiebert		Judy		Schwiebert, Judy
+1248	Scott		James		Scott, James
+1247	Scott		James Boyce		Scott, James Boyce
+1249	Scudder		Harold John		Scudder, Harold John
+1250	Seaberg		Eaner T.		Seaberg, Eaner T.
+1251	Sealey		Harry Thomas		Sealey, Harry Thomas
+1747	Seaman		Keith		Seaman, Keith
+1252	Searles		Richard Dean	Dick	Searles, Richard Dean "Dick"
+1784	Sears		Kiana		Sears, Kiana
+1253	Sechrist	M.D.	Charles William		Sechrist, M.D., Dr. Charles William
+1254	Sedillo		James Joseph	Jim	Sedillo, James “Jim” Joseph
+1255	Seel		Carl		Seel, Carl
+1256	Seidel	Jr.	Verne Daniel		Seidel, Jr., Verne Daniel
+1257	Sellers	Sr.	George Philander		Sellers, Sr., George Philander
+1695	Shah		Amish		Shah, Amish
+1755	Shamp		Janae		Shamp, Janae
+1258	Sharpe	Jr.	Francis William	Frank	Sharpe, Jr., Francis "Frank" William
+1259	Shaughnessy	Jr.	Joseph	Joe	Shaughnessy, Jr., Joseph "Joe"
+1260	Shaw		Edward Valencey		Shaw, Edward Valencey
+1261	Shaw		Robin		Shaw, Robin
+1262	Shelley		James E.	Jim	Shelley, James "Jim" E.
+1263	Shelton	Jr.	Eli C.		Shelton, Jr., Eli C.
+1264	Sherrill	M.D.	Walter Paul		Sherrill, M.D., Dr. Walter Paul
+1602	Sherwood		Andrew		Sherwood, Andrew
+1531	Shooter		Donald M.	Don	Shooter, Donald "Don" M.
+1599	Shope	Jr.	Thomas		Shope, Jr., Thomas
+1265	Shreeve		James Sidney	Jim	Shreeve, James "Jim" Sidney
+1266	Shumway		Boyd Albert		Shumway, Boyd Albert
+1267	Shumway		James Jardine		Shumway, James Jardine
+1268	Siegmund		Frank M.		Siegmund, Frank M.
+1696	Sierra		Lorenzo		Sierra, Lorenzo
+1778	Simacek		Stephanie		Simacek, Stephanie
+1269	Simer		Clay Burdette		Simer, Clay Burdette
+1270	Simms		Marshall Lee		Simms, Marshall Lee
+1271	Sims	Sr.	Carl		Sims, Sr., Carl
+1272	Sims		William Pruett		Sims, William Pruett
+1273	Sinema		Kyrsten		Sinema, Kyrsten
+1274	Singer	M.D.	Paul L.		Singer, M.D., Dr. Paul L.
+1275	Skelly		James Joseph	Jim	Skelly, James "Jim" Joseph
+1276	Skinner		Francis Marion	Frank	Skinner, Francis "Frank" Marion
+1277	Slane		Charles L.		Slane, Charles L.
+1278	Slipher		Earl Carl		Slipher, Earl Carl
+1279	Smith		Anson Hubert		Smith, Anson Hubert
+1280	Smith		Charles Burton	Bert	Smith, Charles Burton "Bert"
+1281	Smith		Claude		Smith, Claude
+1283	Smith		David Burnell		Smith, David Burnell
+1284	Smith		Frederick Stephen	Fred	Smith, Frederick "Fred" Stephen
+1285	Smith		Harold Watson		Smith, Harold Watson
+1286	Smith		James Martin	Jim	Smith, James "Jim" Martin
+1288	Smith		John Hubert		Smith, John Hubert
+1287	Smith	Jr.	John Calvin		Smith, Jr., John Calvin
+1289	Smith		Kent Nephi		Smith, Kent Nephi
+1290	Smith		Marvin E.		Smith, Marvin E.
+1532	Smith		Steve		Smith, Steve
+1291	Smith		Thomas Cleary	Tom	Smith, Thomas "Tom" Cleary
+1292	Snyder/Schneider		Herman Leo		Snyder/Schneider, Herman Leo
+1293	Soelter		Ralph W.		Soelter, Ralph W.
+1294	Solomon		Dwight L.		Solomon, Dwight L.
+1295	Solomon		Ruth		Solomon, Ruth
+1722	Solorio		Christian		Solorio, Christian
+1296	Soltero		Victor E.		Soltero, Victor E.
+1297	Somers		Carol J.		Somers, Carol J.
+1298	Sossaman		James Jasper		Sossaman, James Jasper
+1299	Spaid	Jr.	William Wesley		Spaid, Jr., William Wesley
+1300	Spear		Stephen Alex		Spear, Stephen Alex
+1302	Spikes		Albert Roswell		Spikes, Albert Roswell
+1303	Spitzer		Marc L.		Spitzer, Marc L.
+1304	Sprague		Harriet W.		Sprague, Harriet W.
+1305	Springer		Carol		Springer, Carol
+1306	Sprouse		Howard		Sprouse, Howard
+1307	St. Charles		Kean		St. Charles, Kean
+1711	Stahl Hamilton		Stephanie		Stahl Hamilton, Stephanie
+1308	Stanford		William E.		Stanford, William E.
+1309	Stanton		Alfred Clarence		Stanton, Alfred Clarence
+1310	Stapley		Orley Seymour		Stapley, Orley Seymour
+1312	Stark		Helon Meade		Stark, Helon Meade
+1313	Stauffer		Clyde McClellan		Stauffer, Clyde McClellan
+1314	Stearns	Jr.	Richard Sprague		Stearns, Jr., Richard Sprague
+1614	Steele		Victoria		Steele, Victoria
+1315	Steffey		Lela		Steffey, Lela
+1316	Steiger		Sam		Steiger, Sam
+1317	Steinel		Philemon Clarence		Steinel, Philemon Clarence
+1318	Steiner		Jacqueline Yelland	Jacque	Steiner, Jacqueline "Jacque" Yelland
+1319	Stephens		Alan J.		Stephens, Alan J.
+1320	Stephens		William	Bill	Stephens, William "Bill"
+1321	Stevens		David W.		Stevens, David W.
+1322	Steward		George Russell	Rusty	Steward, George Russell "Rusty"
+1323	Stewart		Donovan	Don	Stewart, Donovan "Don"
+1324	Stewart		Elbert Alfred		Stewart, Elbert Alfred
+1325	Stewart		Howard Ralph		Stewart, Howard Ralph
+1326	Stewart	Sr.	Thomas Bartlett		Stewart, Sr., Thomas Bartlett
+1327	Stilley		John W.		Stilley, John W.
+1328	Stinson		Bessie B.	Bess	Stinson, Bessie "Bess" B.
+1329	Stoddard		Celora Martin		Stoddard, Celora Martin
+1330	Stone		Col. David Bonesteel		Stone, Col. David Bonesteel
+1331	Stone		Lindsay Emory		Stone, Lindsay Emory
+1332	Stone		Roy Dixon		Stone, Roy Dixon
+1333	Stone		Warren B.		Stone, Warren B.
+1334	Stover		Gaynor Kreider		Stover, Gaynor Kreider
+1335	Strauch	Jr.	Donald William	Don	Strauch, Jr., Donald "Don" William
+1336	Straughn		Wally		Straughn, Wally
+1668	Stringer		David		Stringer, David
+1337	Strother		Robert Mott	Bob	Strother, Robert “Bob” Mott
+1338	Struckmeyer		Esther Louise		Struckmeyer, Esther Louise
+1339	Stuckey	Sr.	Jay Clarence		Stuckey, Sr., Jay Clarence
+1340	Studley	Jr.	Charles Henry		Studley, Jr., Charles Henry
+1341	Stump		Christopher Robert	Bob	Stump, Christopher Robert “Bob”
+1342	Stump		Jesse Patrick	Jess	Stump, Jesse “Jess” Patrick
+1343	Stump		Robert Lee	Bob	Stump, Robert “Bob” Lee
+1344	Stump		Wayne H.		Stump, Wayne H.
+1345	Sullivan		Harry James		Sullivan, Harry James
+1346	Sullivan		Jerry W.		Sullivan, Jerry W.
+1347	Sullivan		Leo		Sullivan, Leo
+1348	Sullivan		William Aloysius	Bill	Sullivan, William "Bill" Aloysius
+1749	Sun		Leezah Elsa		Sun, Leezah Elsa
+1756	Sundareshan		Priya		Sundareshan, Priya
+1349	Surber		Kenneth Keith		Surber, Kenneth Keith
+1350	Sutherland		Harry Frasher		Sutherland, Harry Frasher
+1351	Sutter		Frederick Arthur	Fred	Sutter, Frederick "Fred" Arthur
+1352	Sweeney		John James		Sweeney, John James
+1353	Swink		William L.		Swink, William L.
+1669	Syms		Maria		Syms, Maria
+1354	Tanner		Lynn C.		Tanner, Lynn C.
+1355	Taylor		F. Heber		Taylor, F. Heber
+1779	Taylor		James		Taylor, James
+1356	Taylor		Jerald Jackson	Jack	Taylor, Jerald Jackson "Jack"
+1357	Taylor		Roy Albert		Taylor, Roy Albert
+1697	Teller		Arlando		Teller, Arlando
+1358	Tenney		Nathan Boyd		Tenney, Nathan Boyd
+1698	Teran		Raquel		Teran, Raquel
+1750	Terech		Laura		Terech, Laura
+1359	Thalheimer		Walter Joseph		Thalheimer, Walter Joseph
+1360	Thelander	Sr.	Wilbur Vincent		Thelander, Sr., Wilbur Vincent
+1361	Thode		Edna Blodwen	Blodie	Thode, Edna Blodwen "Blodie"
+1362	Thomas		James Owen		Thomas, James Owen
+1363	Thomas		Rhonda		Thomas, Rhonda
+1364	Thompson		Charles Thomas		Thompson, Charles Thomas
+1366	Thompson		Harry Raymond	Ray	Thompson, Harry Raymond "Ray"
+1368	Thompson		Mark		Thompson, Mark
+1365	Thompson	Sr.	Elishia Leon		Thompson, Sr., Elishia Leon
+1367	Thompson		Thomas Phegley		Thompson, Thomas Phegley
+1369	Thornburg		Wayne Wright		Thornburg, Wayne Wright
+1597	Thorpe		Bob		Thorpe, Bob
+1370	Thrasher		Jackie		Thrasher, Jackie
+1638	Thrope		Bob		Thrope, Bob
+1371	Tibshraeny		Jay		Tibshraeny, Jay
+1372	Tidwell	Jr.	Elias Levi	Tid	Tidwell, Jr., Elias Levi "Tid"
+1373	Timmerman		Fletcher West		Timmerman, Fletcher West
+1374	Tobin	Sr.	Andrew Michael	Andy	Tobin, Sr., Andrew "Andy" Michael
+1375	Todd		Douglas Payne	Doug	Todd, Douglas "Doug" Payne
+1376	Tom		Albert		Tom, Albert
+1672	Toma		Ben		Toma, Ben
+1377	Toscano		Martin Peter		Toscano, Martin Peter
+1378	Tovar		Anna Marie		Tovar, Anna Marie
+1606	Townsend		Kelly		Townsend, Kelly
+1379	Townsend		Wesley A.		Townsend, Wesley A.
+1380	Traficanti		Nicholas		Traficanti, Nicholas
+1751	Travers		Stacey		Travers, Stacey
+1381	Truman		George Eggleston		Truman, George Eggleston
+1382	Truman		William Charles	Bill	Truman, William "Bill" Charles
+1383	Tshudy		Harold William		Tshudy, Harold William
+1699	Tsosie		Myron		Tsosie, Myron
+1384	Tully		Stephen William	Steve	Tully, Stephen "Steve" William
+1385	Turley		Stanley Frederick	Stan	Turley, Stanley "Stan" Frederick
+1386	Turner		Warren Austin		Turner, Warren Austin
+1387	Tway		Thomas Dyer		Tway, Thomas Dyer
+1388	Udall		Don Taylor		Udall, Don Taylor
+1389	Udall		Jesse Addison		Udall, Jesse Addison
+1390	Udall		John Hunt		Udall, John Hunt
+1670	Udall		Michelle		Udall, Michelle
+1391	Udine		Fred Francis		Udine, Fred Francis
+1559	Ugenti		Michelle		Ugenti, Michelle
+1392	Ulm		John C. Scott		Ulm, John C. Scott
+1393	Ulmer		Theresa		Ulmer, Theresa
+1394	Updike		Galen M.		Updike, Galen M.
+1395	Updike		Margaret		Updike, Margaret
+1396	Updike		Robert		Updike, Robert
+1560	Urie		Steven Relyea	Steve	Urie, Steven "Steve" Relyea
+1397	Usdane		Robert Bruce	Bob	Usdane, Robert "Bob" Bruce
+1398	Valadez		Ramón O.		Valadez, Ramón O.
+1399	Valentine		Harry Jones		Valentine, Harry Jones
+1400	Valenzuela		David M.		Valenzuela, David M.
+1401	Vallance		Robert Burns		Vallance, Robert Burns
+1402	Van Arsdell		Madelene		Van Arsdell, Madelene
+1403	Van Dyke		Derek		Van Dyke, Derek
+1404	Van Petten		Donald Robinson		Van Petten, Donald Robinson
+1405	Vanlandingham		John Edward		Vanlandingham, John Edward
+1406	Varn		Doris Russell		Varn, Doris Russell
+1407	Vaughn	Sr.	Loren Felix		Vaughn, Sr., Loren Felix
+1636	Velasquez		Ceci		Velasquez, Ceci
+1408	Verkamp		John		Verkamp, John
+1409	Verschoor		Thayer		Verschoor, Thayer
+1410	Vickers	Sr.	Elmer Francis		Vickers, Sr., Elmer Francis
+1411	Vidrine		Kirby Lee		Vidrine, Kirby Lee
+1412	Villaverde		Peter	Pete	Villaverde, Peter "Pete"
+1762	Villegas		Betty J		Villegas, Betty J
+1413	Vinson		Neal Loran		Vinson, Neal Loran
+1414	Vipperman	Jr.	William Frederick	Pat	Vipperman, Jr., William Frederick "Pat"
+1537	Vogt		Janson Theodore	Ted	Vogt, Janson Theodore "Ted"
+1780	Volk		Kevin		Volk, Kevin
+1415	Voss		Roberta L.		Voss, Roberta L.
+1416	Vukcevich		Steve John		Vukcevich, Steve John
+1417	Vyne		Nicholas Albert		Vyne, Nicholas Albert
+1418	Vyne		Ray Nicholas		Vyne, Ray Nicholas
+1419	Wade		Charles Franklin		Wade, Charles Franklin
+1757	Wadsack		Justine		Wadsack, Justine
+1420	Wagner	III	Frederick William	Bill	Wagner, III, Frederick William "Bill"
+1421	Walker		Carolyn Ann		Walker, Carolyn Ann
+1422	Walker		Emmett Southworth		Walker, Emmett Southworth
+1423	Walker		Gladys Lucille		Walker, Gladys Lucille
+1424	Wallace		Robert H.	Bob	Wallace, Robert "Bob" H.
+1425	Walsh		James Patrick		Walsh, James Patrick
+1426	Walters	Sr.	Lon Edwin		Walters, Sr., Lon Edwin
+1427	Walton		Thomas P.		Walton, Thomas P.
+1428	Walton		William		Walton, William
+1429	Ward		Isaac Bert		Ward, Isaac Bert
+1594	Ward		Kelli		Ward, Kelli
+1430	Waring		James F.	Jim	Waring, James "Jim" F.
+1431	Warner		Hal Fred		Warner, Hal Fred
+1432	Waters		Charles Richard		Waters, Charles Richard
+1433	Waters		Rae		Waters, Rae
+1434	Watkins		David Guerin		Watkins, David Guerin
+1435	Watkins		Elwyn Augustus		Watkins, Elwyn Augustus
+1436	Waughtal		Charles		Waughtal, Charles
+1781	Way		Michael		Way, Michael
+1437	Weason		Christine		Weason, Christine
+1438	Webb		Frederick Taft	Fred	Webb, Frederick "Fred" Taft
+1439	Webb		Samuel F.		Webb, Samuel F.
+1440	Weber		John F.		Weber, John F.
+1441	Webster	Jr.	Ronald		Webster, Jr., Ronald
+1442	Webster		Thomas Calvin		Webster, Thomas Calvin
+1443	Wedel		William Howard		Wedel, William Howard
+1444	Weeks		Marcia G.		Weeks, Marcia G.
+1445	Weiers		James Patrick	Jim	Weiers, James "Jim" Patrick
+1446	Weiers		Jerry Paul		Weiers, Jerry Paul
+1447	Weisz		George Evan		Weisz, George Evan
+1448	Welker		LaVerne E.		Welker, LaVerne E.
+1637	Weninger		Jeff		Weninger, Jeff
+1767	Werner		Carine		Werner, Carine
+1449	Wessel		Frederick William	Fred	Wessel, Frederick "Fred" William
+1450	Wessel		Nancy Kathryn		Wessel, Nancy Kathryn
+1451	Wessler		Alvin Henry		Wessler, Alvin Henry
+1453	West	Jr.	William A.	Tony	West, Jr., William A. "Tony"
+1452	West		Paul James		West, Paul James
+1454	Westover		Anna Rebecca		Westover, Anna Rebecca
+1455	Westover		John Lycurgus		Westover, John Lycurgus
+1456	Wettaw	Ph.D.	John F.		Wettaw, Ph.D., John F.
+1457	Wheeler		Bruce		Wheeler, Bruce
+1458	Whipple		William Dominicus		Whipple, William Dominicus
+1459	Whipple		William Mickle		Whipple, William Mickle
+1460	White		Jim		White, Jim
+1461	White		Somers H.		White, Somers H.
+1462	Whiting		Charles Bryant		Whiting, Charles Bryant
+1463	Whiting		Edwin Isaacson		Whiting, Edwin Isaacson
+1464	Wieden		August C. F.	Gus	Wieden, August "Gus" C. F.
+1465	Wiggins		Raymond Clifford		Wiggins, Raymond Clifford
+1466	Wiggins		Vurbel Carson		Wiggins, Vurbel Carson
+1468	Wilcox		Earl V.		Wilcox, Earl V.
+1469	Wilcox		Robert C.	Bob	Wilcox, Robert "Bob" C.
+1470	Wilkinson		Bert T.		Wilkinson, Bert T.
+1471	Wilkinson		Henry Bannister		Wilkinson, Henry Bannister
+1472	Willey		William Theodore		Willey, William Theodore
+1473	Williams		Albert C.		Williams, Albert C.
+1474	Williams		Lawrence Samuel		Williams, Lawrence Samuel
+1475	Williams		Robert Willoughby	Bob	Williams, Robert "Bob" Willoughby
+1476	Williams		Roy Arthur		Williams, Roy Arthur
+1477	Williams		Samuel Orvil		Williams, Samuel Orvil
+1478	Williams		Victor M.	Vic	Williams, Victor "Vic" M.
+1479	Williams		William James		Williams, William James
+1480	Willis	Jr.	John Henry		Willis, Jr., John Henry
+1481	Willis		Julliette		Willis, Julliette
+1761	Willoughby		Julie		Willoughby, Julie
+1482	Wills		Thomas Nelson	Tom	Wills, Thomas "Tom" Nelson
+1712	Wilmeth		Justin		Wilmeth, Justin
+1483	Wilson		John Clyde		Wilson, John Clyde
+1484	Wilson		John Hugh		Wilson, John Hugh
+1486	Wilson		Robert Eugene	Bob	Wilson, Robert "Bob" Eugene
+1485	Wilson	Sr.	Lawrence Beldon		Wilson, Sr., Lawrence Beldon
+1487	Wilson		Thomas Pitner		Wilson, Thomas Pitner
+1488	Wiltbank		William Ellis	Pacer	Wiltbank, William Ellis "Pacer"
+1489	Wimberley		Henry Alexander		Wimberley, Henry Alexander
+1490	Wimberly		Harry		Wimberly, Harry
+1491	Wine		David Samuel		Wine, David Samuel
+1492	Winsor	Jr.	Mulford		Winsor, Jr., Mulford
+1493	Wisdom	Jr.	William M.		Wisdom, Jr., William M.
+1494	Wisener		William		Wisener, William
+1495	Witt		William Thomas		Witt, William Thomas
+1496	Wong		Barry		Wong, Barry
+1497	Wood		Chalmers Barbour		Wood, Chalmers Barbour
+1498	Wood		Homer R.		Wood, Homer R.
+1499	Wood		John Thomas		Wood, John Thomas
+1500	Wood		Reuben Kinsley		Wood, Reuben Kinsley
+1501	Wood		William Younger		Wood, William Younger
+1502	Woods		Lawrence Aloysius	Larry	Woods, Lawrence "Larry" Aloysius
+1503	Woodward		Frank Alfred		Woodward, Frank Alfred
+1504	Woodward		James Arthur	Jim	Woodward, James "Jim" Arthur
+1505	Worsley		Albinus Alphonso		Worsley, Albinus Alphonso
+1595	Worsley		Bob		Worsley, Bob
+1506	Wren		Powhatan Sampson		Wren, Powhatan Sampson
+1507	Wright		Patricia D.	Pat	Wright, Patricia "Pat" D.
+1508	Wrzesinski		John T.		Wrzesinski, John T.
+1509	Wylie		John Buckannan/Buchanan		Wylie, John Buckannan/Buchanan
+1510	Yarbrough		Steven Bradley	Steve	Yarbrough, Steven "Steve" Bradley
+1511	Ybarra		Joe Duran		Ybarra, Joe Duran
+1534	Yee		Kimberly		Yee, Kimberly
+1514	Young Wright		Nancy		Young Wright, Nancy
+1512	Young		J. Warren		Young, J. Warren
+1513	Young		James Francis Edward	Jim	Young, James "Jim" Francis Edward
+1515	Yrun		Virginia L.		Yrun, Virginia L.

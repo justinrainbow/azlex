@@ -1,0 +1,13 @@
+# Bill-file facts a human reviewer settled (azlex_tools.bill_files.reviewed), applied by the index before the files are
+# set against the acts. field: outcome, chapter, signed (ISO date), sponsors (as printed, first first, "; " between:
+# replaces the machine-read list), or file ("<node> <session> <bill>": a file
+# catalogued under this bill that is another's; it moves there with what was read from it alone). The answers behind
+# the rows: data/review/bill-files/<item>.md.
+session	bill	field	value	read_by	evidence
+34th-legislature-2nd-regular-session	HB2343	chapter	185	a human reviewer	house file 282719 p. 1, cover memo: "HOUSE BILL 2343 - SIGNED BY GOVERNOR, CHAPTER 185" (data/review/bill-files/B1.md)
+38th-legislature-2nd-regular-session	HB2511	file	270553 37th-legislature-2nd-regular-session HB2511	a human reviewer	senate file 270553 p. 1 is the 1986 Senate history report of HB2511 ("HB25112RS", 03/86-05/86) (data/review/bill-files/B2.md)
+37th-legislature-2nd-regular-session	HB2511	outcome	signed	a human reviewer	senate file 270553 p. 1, Senate history report: "[05/21/86] Action [Signed] Chapter [398]" (data/review/bill-files/B2.md)
+37th-legislature-2nd-regular-session	HB2511	chapter	398	a human reviewer	senate file 270553 p. 1, Senate history report (data/review/bill-files/B2.md)
+37th-legislature-2nd-regular-session	HB2511	signed	1986-05-21	a human reviewer	senate file 270553 p. 1, Senate history report (data/review/bill-files/B2.md)
+37th-legislature-2nd-regular-session	HB2511	sponsors	BARR; MEREDITH; BAKER; HAMILTON; GUTIERREZ; AKUNASEK; USDANE	a human reviewer	senate file 270553 p. 1, Senate history report: SPONSOR(S), one name a line (data/review/bill-files/B2.md)
+34th-legislature-2nd-regular-session	SB1012	outcome	veto overridden	a human reviewer	senate file 283498 p. 1, history: "4/8 Governor's action: Disapproved", "4/14 Senate overrode Governor's veto 21-8-1", "4/15 House overrode veto 46-8-6", "effective upon determination of constitutionality" (data/review/bill-files/B6.md)

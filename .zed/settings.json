@@ -1,0 +1,8 @@
+{
+  "file_scan_exclusions": [
+    "**/node_modules",
+    "ars",
+    "data",
+    "state"
+  ]
+}

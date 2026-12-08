@@ -1,0 +1,2 @@
+# shell scripts run under WSL and Linux whatever core.autocrlf a Windows checkout sets
+*.sh text eol=lf

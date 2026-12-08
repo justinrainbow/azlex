@@ -1,0 +1,705 @@
+# Source: Directory of the Nth Arizona Legislature, 17 volumes 1915-2002 (Arizona Legislative Council; Arizona Memory Project node 335342, files 102984-103000).
+# Facts and page numbers only; no addresses or telephone numbers (the volumes are in copyright; no prose is kept).
+# Rows both readings (the PDF text layer and a fresh 300 dpi Tesseract reading) parsed equally well but read differently; the files keep the text layer.
+# page = 1-based page of the PDF file (1 = its cover); printed page numbers are missing or doubled in these scans.
+# Read by scripts/people/legislature_directories.py from the PDF text layers (OCR); names are as printed with obvious OCR repairs, so some noise remains.
+# Columns: table (members/committees/officers), node_id, chamber, page, text_layer and tesseract (the row's name|district|party|city, committee|member|role, or office|name)
+table	node_id	chamber	page	text_layer	tesseract
+committees	102986	house	10	ENROLLING AND ENGROSSING|J.Lcks, M. E.|member	ENROLLING AND ENGROSSING|Jacks, M. E.|member
+committees	102986	house	10	ENROLLING AND ENGROSSING|Mi.Ihoney, J. M.|member	ENROLLING AND ENGROSSING|Mahoney, J. M.|member
+committees	102986	house	10	GOOD ROADS|Oneil, D. C.|member	GOOD ROADS|Oneill, P. M.|member
+committees	102986	house	10	GOOD ROADS|W Alton, Tholtlas P.|member	GOOD ROADS|Walton, Thomas|member
+committees	102986	house	10	MILITIA AND PUBLIC DEFENSE|Flake, Osmer D.|member	MILITIA AND PUBLIC DEFENSE|Flake, Osmer|member
+committees	102986	house	10	PUBLIC HEALTH AND STATISTICS|Marsh, Thodora|member	PUBLIC HEALTH AND STATISTICS|Marsh, Theodora|member
+committees	102986	house	11	EFFICIENT GOVERNMENT|Flake, Osmer D.|member	EFFICIENT GOVERNMENT|Flake, Osmer|member
+committees	102986	house	11	EFFICIENT GOVERNMENT|Marsh, Thodora|member	EFFICIENT GOVERNMENT|Marsh, Theodora|member
+committees	102986	house	11	EFFICIENT GOVERNMENT|Oneil, D. C.|member	EFFICIENT GOVERNMENT|Oneill, P. M.|member
+committees	102986	house	11	PETITIONS AND MEMORIALS|Mi.Ihoney, J. M.|member	PETITIONS AND MEMORIALS|Mahoney, J. M.|member
+committees	102986	house	11	PRINTING|Flake, Osmer D.|member	PRINTING|Flake, Osmer|member
+committees	102986	house	11	PRINTING|J.Lcks, M. E.|member	PRINTING|Jacks, M. E.|member
+committees	102986	house	12	ACCOUNTING AND BUSINESS METHODS|Marsh, Thodora|member	ACCOUNTING AND BUSINESS METHODS|Marsh, Theodora|member
+committees	102986	house	12	ACCOUNTING AND BUSINESS METHODS|Mi.Ihoney, J. M.|member	ACCOUNTING AND BUSINESS METHODS|Mahoney, J. M.|member
+committees	102986	house	12	CAPITOL BUILDING|Hjghes, T. A.|member	CAPITOL BUILDING|Hughes, T. A.|member
+committees	102986	house	12	CAPITOL BUILDING|W Alton, Tholtlas P.|member	CAPITOL BUILDING|Walton, Thomas|member
+committees	102986	house	12	GAME AND FISH|Flake, Osmer D.|member	GAME AND FISH|Flake, Osmer|member
+committees	102986	senate	2	JUDICIARY|L.A. Ttox, F. O.|member	JUDICIARY|Mattox, F. O.|member
+committees	102986	senate	2	LABOR|L-Iahoney, W. P.|member	LABOR|Mahoney, W. P.|member
+committees	102986	senate	3	APPROPRIATIONS|Robers, C. M.|member	APPROPRIATIONS|Roberts, C. M.|member
+committees	102986	senate	3	CONSTITUTIONAL AMENDMENTS AND REFERENDUM|L-Iahoney, W. P.|member	CONSTITUTIONAL AMENDMENTS AND REFERENDUM|Mahoney, W. P.|member
+committees	102986	senate	3	CONSTITUTIONAL AMENDMENTS AND REFERENDUM|L.A. Ttox, F. O.|member	CONSTITUTIONAL AMENDMENTS AND REFERENDUM|Mattox, F. O.|member
+committees	102986	senate	3	EDUCATION AND PUBLIC INSTITUTIONS|L-Iahoney, W. P.|member	EDUCATION AND PUBLIC INSTITUTIONS|Mahoney, W. P.|member
+committees	102986	senate	3	SUFFRAGE AND ELECTIONS|Bucha.Nan, J. Vv|member	SUFFRAGE AND ELECTIONS|Buchanan, J. W.|member
+committees	102986	senate	3	SUFFRAGE AND ELECTIONS|L.A. Ttox, F. O.|member	SUFFRAGE AND ELECTIONS|Mattox, F. O.|member
+committees	102986	senate	3	SUFFRAGE AND ELECTIONS|Robers, C. M.|member	SUFFRAGE AND ELECTIONS|Roberts, C. M.|member
+committees	102986	senate	4	BANKING AND INSURANCE|L.A. Ttox, F. O.|member	BANKING AND INSURANCE|Mattox, F. O.|member
+committees	102986	senate	4	CORPORATIONS|L.A. Ttox, F. O.|member	CORPORATIONS|Mattox, F. O.|member
+committees	102986	senate	4	CORPORATIONS|Robers, C. M.|member	CORPORATIONS|Roberts, C. M.|member
+committees	102986	senate	4	LIVE STOCK|L-Iahoney, W. P.|member	LIVE STOCK|Mahoney, W. P.|member
+committees	102986	senate	4	LIVE STOCK|Robers, C. M.|member	LIVE STOCK|Roberts, C. M.|member
+committees	102986	senate	4	PUBLIC HEALTH AND STATISTICS|Bucha.Nan, J. Vv|member	PUBLIC HEALTH AND STATISTICS|Buchanan, J. W.|member
+committees	102986	senate	5	COUNTIES AND COUNTY AFFAIRS|L.A. Ttox, F. O.|member	COUNTIES AND COUNTY AFFAIRS|Mattox, F. O.|member
+committees	102986	senate	5	ENROLLING AND ENGROSSING|Bucha.Nan, J. Vv|member	ENROLLING AND ENGROSSING|Buchanan, J. W.|member
+committees	102986	senate	5	ENROLLING AND ENGROSSING|Robers, C. M.|member	ENROLLING AND ENGROSSING|Roberts, C. M.|member
+committees	102986	senate	5	MILITIA AND PUBLIC DEFENSE|L-Iahoney, W. P.|member	MILITIA AND PUBLIC DEFENSE|Mahoney, W. P.|member
+committees	102986	house	6	JUDICIARY|Oneil, D. C.|member	JUDICIARY|Oneill, P. M.|member
+committees	102986	house	6	JUDICIARY|W Alton, Tholtlas P.|member	JUDICIARY|Walton, Thomas|member
+committees	102986	house	6	WAYS AND MEANS|J.Lcks, M. E.|member	WAYS AND MEANS|Jacks, M. E.|member
+committees	102986	house	6	WAYS AND MEANS|Marsh, Thodora|member	WAYS AND MEANS|Marsh, Theodora|member
+committees	102986	house	6	WAYS AND MEANS|W Alton, Tholtlas P.|member	WAYS AND MEANS|Walton, Thomas|member
+committees	102986	house	7	APPROPRIATIONS|Hjghes, T. A.|member	APPROPRIATIONS|Hughes, T. A.|member
+committees	102986	house	7	LABOR|Edvvards, James L.|member	LABOR|Edwards, James L.|member
+committees	102986	house	7	LABOR|Mi.Ihoney, J. M.|member	LABOR|Mahoney, J. M.|member
+committees	102986	house	7	MINES AND MINING|J.Lcks, M. E.|member	MINES AND MINING|Jacks, M. E.|member
+committees	102986	house	7	MINES AND MINING|Mi.Ihoney, J. M.|member	MINES AND MINING|Mahoney, J. M.|member
+committees	102986	house	7	PUBLIC LANDS|Oneil, D. C.|member	PUBLIC LANDS|Oneill, P. M.|member
+committees	102986	house	8	BANKING AND INSURANCE|Edvvards, James L.|member	BANKING AND INSURANCE|Edwards, James L.|member
+committees	102986	house	8	BANKING AND INSURANCE|Flake, Osmer D.|member	BANKING AND INSURANCE|Flake, Osmer|member
+committees	102986	house	8	BANKING AND INSURANCE|Hjghes, T. A.|member	BANKING AND INSURANCE|Hughes, T. A.|member
+committees	102986	house	8	BANKING AND INSURANCE|W Alton, Tholtlas P.|member	BANKING AND INSURANCE|Walton, Thomas|member
+committees	102986	house	9	AGRICULTURE AND IRRIGATION|Edvvards, James L.|member	AGRICULTURE AND IRRIGATION|Edwards, James L.|member
+committees	102986	house	9	COUNTIES AND COUNTY AFFAIRS|Flake, Osmer D.|member	COUNTIES AND COUNTY AFFAIRS|Flake, Osmer|member
+committees	102986	house	9	COUNTIES AND COUNTY AFFAIRS|W Alton, Tholtlas P.|member	COUNTIES AND COUNTY AFFAIRS|Walton, Thomas|member
+committees	102986	house	9	EDUCATION|Hjghes, T. A.|member	EDUCATION|Hughes, T. A.|member
+committees	102986	house	9	EDUCATION|Marsh, Thodora|member	EDUCATION|Marsh, Theodora|member
+committees	102986	house	9	LIVE STOCK|Edvvards, James L.|member	LIVE STOCK|Edwards, James L.|member
+committees	102986	house	9	LIVE STOCK|Hjghes, T. A.|member	LIVE STOCK|Hughes, T. A.|member
+members	102986	senate	13	Claridge, D. H.|Graham||Solomon ville	Claridge, D. H.|Graham||
+members	102986	senate	13	Robers, C. M.|Cochise||Willcox	Roberts, C. M.|Cochise||Willcox
+members	102986	senate	14	Bucha.Nan, J. Vv|Pima||Tucson	Buchanan, J. W.|Pima||Tucson
+members	102986	senate	14	Devine, Jno. C.|Pinal||	Devine, Jno. C.|Pinal||Ray
+members	102986	senate	14	L-Iahoney, W. P.|Mohave||Oatman	Mahoney, W. P.|Mohave||Oatman
+members	102986	senate	14	L.A. Ttox, F. O.|Navajo||Winslow	Mattox, F. O.|Navajo||Winslow
+members	102986	house	16	Hjghes, T. A.|Cochise||Bisbee	Hughes, T. A.|Cochise||Bisbee
+members	102986	house	16	J.Lcks, M. E.|Cochise||Douglas	Jacks, M. E.|Cochise||Douglas
+members	102986	house	18	Flake, Osmer D.|Navajo||Linden	Flake, Osmer|Navajo||D. Linden
+members	102986	house	18	W Alton, Tholtlas P.|Maricopa||Phoenix	Walton, Thomas|Maricopa||P. Phoenix
+members	102986	house	19	Edvvards, James L.|Yuma||Yuma	Edwards, James L.|Yuma||Yuma
+members	102986	house	19	Marsh, Thodora|Santa Cruz||Nogales	Marsh, Theodora|Santa Cruz||Nogales
+members	102986	house	19	Mi.Ihoney, J. M.|Yavapai||Jerome	Mahoney, J. M.|Yavapai||Jerome
+officers	102986	senate	20	Secretary|Hicks, C. P.	Secretary|P., C.
+committees	102987	house	14	Appropriations|McCormick, John|member	Appropriations|McCormick, Ji ohn|member
+committees	102987	house	14	Education|Benh, F. L.|vice chair	Education|Benham, F. L.|vice chair
+committees	102987	house	14	Efficient Government|Barrett, James H.|member	Efficient Government|Barnette, J. R.|member
+committees	102987	house	14	Fish and Game|Decker, M. V.|member	Fish and Game|Decker, M. V.|chair
+committees	102987	house	14	Labor|McCormick, John|member	Labor|McCormick, Ji ohn|member
+committees	102987	house	15	Petitions and Memorials|Barrett, James H.|member	Petitions and Memorials|Barnette, J. R.|member
+committees	102987	house	15	Petitions and Memorials|Benh, F. L.|member	Petitions and Memorials|Benham, F. L.|member
+committees	102987	house	15	Petitions and Memorials|McCormick, John|chair	Petitions and Memorials|McCormick, Ji ohn|chair
+committees	102987	house	15	Public Lands|Benh, F. L.|member	Public Lands|Benham, F. L.|member
+committees	102987	house	15	Ways and Means|Benh, F. L.|member	Ways and Means|Benham, F. L.|vice chair
+committees	102987	senate	6	APPROPRIATIONS|Kinney, Alfred|chair	APPROPRIATIONS|Kinney, Alfred|member
+committees	102987	senate	6	FINANCE|St. CharleR, Kean|member	FINANCE|St. Charle, Kean|member
+committees	102987	senate	6	LABOR and CAPITAL|Nelson, G. W.|chair	LABOR and CAPITAL|Nelson, G. W.|member
+committees	102987	senate	6	LIVE STOCK|St. CharleR, Kean|member	LIVE STOCK|St. Charle, Kean|member
+committees	102987	senate	6	METHODS OF BUSINESS|McFarland, J. R.|chair	METHODS OF BUSINESS|McFarland, J. R.|member
+committees	102987	senate	6	MINES and MINING|St. CharleR, Kean|chair	MINES and MINING|St. Charle, Kean|member
+committees	102987	senate	6	PUBLIC HEALTH|Ross, John Wilson|chair	PUBLIC HEALTH|Ross, John Wilson|member
+committees	102987	senate	6	PUBLIC HEALTH|St. CharleR, Kean|member	PUBLIC HEALTH|St. Charle, Kean|member
+committees	102987	senate	6	RULES|Hill, Harry W.|chair	RULES|Hill, Harry W.|member
+committees	102987	senate	6	STATE INSTITUTIONS|Donnelly, T. W.|chair	STATE INSTITUTIONS|Donnelly, T. W.|member
+committees	102987	senate	7	BANKING and INSURANCE|Truman, George|chair	BANKING and INSURANCE|Truman, George|member
+committees	102987	senate	7	EMPLOYEES and SUPPLIES|St. CharleR, Kean|member	EMPLOYEES and SUPPLIES|St. Charle, Kean|member
+committees	102987	senate	7	EMPLOYEES and SUPPLIES|Sutter, Fred|chair	EMPLOYEES and SUPPLIES|Sutter, Fred|member
+committees	102987	senate	7	HIGHWAYS and BRIDGES|Sutter, Fred|chair	HIGHWAYS and BRIDGES|Sutter, Fred|member
+committees	102987	senate	7	PUBLIC LAND|Whiting, E. J.|chair	PUBLIC LAND|Whiting, E. J.|member
+members	102987	house	13	McCormick, John|Gila||Payson	McCormick, Ji ohn|Gila||Payson
+members	102987	senate	5	Bettwy, Andrew|||Nogales	Bettwy, Andrew|||W. W. McDowell
+members	102987	senate	5	Donnelly, T. W.|||Tucson	Donnelly, T. W.|||N. nd Ave
+members	102987	senate	5	Hill, Harry W.|||Morenci	Hill, Harry W.|||
+members	102987	senate	5	Kinney, Alfred|||Globe	Kinney, Alfred|||Adams
+members	102987	senate	5	Lyons, John R.|||Miami	Lyons, John R.|||Arizona Hotel
+members	102987	senate	5	McFarland, J. R.|||Prescott	McFarland, J. R.|||
+members	102987	senate	5	Nelson, G. W.|||Winslow	Nelson, G. W.|||W. Willetta
+members	102987	senate	5	Ross, John Wilson|||Bisbee	Ross, John Wilson|||
+members	102987	senate	5	Slipher, Earl C.|||Flagstaff	Slipher, Earl C.|||Kenilworth Apts
+members	102987	senate	5	St. CharleR, Kean|||Kingman	St. Charle, Kean|||W. Monroe
+members	102987	senate	5	Sutter, Fred|||Bisbee	Sutter, Fred|||Adams Hotel
+members	102987	senate	5	Truman, George|||Florence	Truman, George|||Washington ooo
+committees	102988	senate	10	EMPLOYEES AND SUPPLIES|Cowan, Ralph|member	EMPLOYEES AND SUPPLIES|Cowan|member
+committees	102988	senate	10	EMPLOYEES AND SUPPLIES|Haldiman, Joe C|chair	EMPLOYEES AND SUPPLIES|Haldiman|chair
+committees	102988	senate	10	ENROLLING AND ENGROSSING|Henning, Lloyd C|member	ENROLLING AND ENGROSSING|Henning|member
+committees	102988	senate	10	FINANCE AND REVENUE|Henning, Lloyd C|chair	FINANCE AND REVENUE|Henning|chair
+committees	102988	senate	10	HIGHWAYS AND BRIDGES|Haldiman, Joe C|member	HIGHWAYS AND BRIDGES|Haldiman|member
+committees	102988	senate	10	JUDICIARY|Haldiman, Joe C|member	JUDICIARY|Haldiman|member
+committees	102988	senate	11	METHODS OF BUSINESS|Harrison, James A|member	METHODS OF BUSINESS|Harrison, James|member
+committees	102988	senate	11	METHODS OF BUSINESS|Henning, Lloyd C|member	METHODS OF BUSINESS|Henning|member
+committees	102988	senate	11	MINES AND MINING|Harrison, James A|member	MINES AND MINING|Harrison, James|member
+committees	102988	senate	11	MUNICIPALITIES|Cowan, Ralph|member	MUNICIPALITIES|Cowan|member
+committees	102988	senate	11	MUNICIPALITIES|Haldiman, Joe C|member	MUNICIPALITIES|Haldiman|member
+committees	102988	senate	11	MUNICIPALITIES|Henning, Lloyd C|member	MUNICIPALITIES|Henning|member
+committees	102988	senate	11	PUBLIC DEFENSE|Harrison, James A|member	PUBLIC DEFENSE|Harrison, James|member
+committees	102988	senate	12	LIVESTOCK|Cowan, Ralph|member	LIVESTOCK|Cowan|member
+committees	102988	senate	12	LIVESTOCK|Harrison, James A|member	LIVESTOCK|Harrison, James|member
+committees	102988	senate	12	PUBLIC LANDS|Cowan, Ralph|member	PUBLIC LANDS|Cowan.|member
+committees	102988	senate	12	RULES|Haldiman, Joe C|member	RULES|Haldiman|member
+committees	102988	senate	12	SUFFRAGE AND ELECTIONS|Cowan, Ralph|member	SUFFRAGE AND ELECTIONS|Cowan|member
+committees	102988	house	28	Appropriations|Curry, M. E|member	Appropriations|Curry, M. BE|member
+committees	102988	house	28	Appropriations|McAleb, E. B.|member	Appropriations|MecAleb, E. B.|member
+committees	102988	house	28	Appropriations|Wade, Charles F.|member	Appropriations|Wade, Charles F. Williams|member
+committees	102988	house	28	Banking and Insurance|McAleb, E. B.|chair	Banking and Insurance|MecAleb, E. B.|chair
+committees	102988	house	28	Capitol Building and Grounds|Kiernan, E. P|member	Capitol Building and Grounds|Kiernan, E. P.|chair
+committees	102988	house	28	Child Welfare|Vinson, Neal L.|member	Child Welfare|Vinson, Neal IL|member
+committees	102988	house	28	Constitutional Amendments and Referendum|Lockwood, Lorna E|member	Constitutional Amendments and Referendum|Lockwood, Lorna E. Phoenix|member
+committees	102988	house	29	Highways and Bridges|Lockwood, Lorna E|member	Highways and Bridges|Lockwood, Lorna E. Phoenix|member
+committees	102988	house	30	Judiciary|Lockwood, Lorna E|chair	Judiciary|Lockwood, Lorna E. Phoenix|chair
+committees	102988	house	30	Judiciary|Stover, Gaynor IC|member	Judiciary|Stover, Gaynor K.|member
+committees	102988	house	30	Labor|Stover, Gaynor IC|member	Labor|Stover, Gaynor K.|member
+committees	102988	house	30	Labor|Wade, Charles F.|member	Labor|Wade, Charles F. Williams|member
+committees	102988	house	30	Military Affairs|Curry, M. E|chair	Military Affairs|Curry, M. BE|chair
+committees	102988	house	30	Military Affairs|Vinson, Neal L.|member	Military Affairs|Vinson, Neal IL|member
+committees	102988	house	30	Mines and Mining|Vinson, Neal L.|vice chair	Mines and Mining|Vinson, Neal IL|vice chair
+committees	102988	house	31	Public Health|McAleb, E. B.|member	Public Health|MecAleb, E. B.|member
+committees	102988	house	31	Rules|Lockwood, Lorna E|member	Rules|Lockwood, Lorna E. Phoenix|member
+committees	102988	house	31	Ways and Means|Lockwood, Lorna E|member	Ways and Means|Lockwood, Lorna E. Phoenix|member
+committees	102988	senate	9	AGRICULTURE AND IRRIGATION|Baker, H. H|member	OF AGRICULTURE AND IRRIGATION|Baker, H. H|member
+committees	102988	senate	9	AGRICULTURE AND IRRIGATION|Blake, Benjamin|member	OF AGRICULTURE AND IRRIGATION|Blake, Benjamin|member
+committees	102988	senate	9	AGRICULTURE AND IRRIGATION|Colter, Bert J|member	OF AGRICULTURE AND IRRIGATION|Colter, Bert J|member
+committees	102988	senate	9	AGRICULTURE AND IRRIGATION|Coxon, William|chair	OF AGRICULTURE AND IRRIGATION|Coxon, William|chair
+committees	102988	senate	9	AGRICULTURE AND IRRIGATION|Fain, Norman|member	OF AGRICULTURE AND IRRIGATION|Fain, Norman|member
+committees	102988	senate	9	AGRICULTURE AND IRRIGATION|Haldiman, Joe C|member	OF AGRICULTURE AND IRRIGATION|Haldiman|member
+committees	102988	senate	9	AGRICULTURE AND IRRIGATION|d'Autremont|member	OF AGRICULTURE AND IRRIGATION|d'Autremont|member
+committees	102988	senate	9	APPROPRIATIONS|Henning, Lloyd C|member	APPROPRIATIONS|Henning|member
+committees	102988	senate	9	BANKING AND INSURANCE|Harrison, James A|member	BANKING AND INSURANCE|Harrison, James|member
+committees	102988	senate	9	BANKING AND INSURANCE|Henning, Lloyd C|member	BANKING AND INSURANCE|Henning|member
+committees	102988	senate	9	CONSTITUTIONAL AMENDMENTS AND REFERENDUM|Cowan, Ralph|chair	CONSTITUTIONAL AMENDMENTS AND REFERENDUM|Cowan|chair
+committees	102988	senate	9	CONSTITUTIONAL AMENDMENTS AND REFERENDUM|Harrison, James A|member	CONSTITUTIONAL AMENDMENTS AND REFERENDUM|Harrison, James|member
+members	102988	house	17	Bailey, M. R|Maricopa||Phoenix	Bailey, M. R.|Maricopa||Bill Phoenix
+members	102988	house	17	Chapman, J. N|Pima||Afo	Chapman, J. N.|Pima||reeeAJo
+members	102988	house	17	Curry, M. E|Maricopa||Tempe	Curry, M. BE|Maricopa||Tempe
+members	102988	house	17	Dudley, Albert w|Yuma||Yuma	Dudley, Albert W.|Yuma||cree
+members	102988	house	18	Goff, C. S|Pinal||Casa Grande	Goff, C. S.|Pinal||Grande
+members	102988	house	18	Lockwood, Lorna E|Maricopa||Phoenix	Lockwood, Lorna E. Phoenix|Maricopa||
+members	102988	house	18	McAleb, E. B.|Cochise||Willcox	MecAleb, E. B.|Cochise||Willcox
+members	102988	house	19	Robles, Frank G|Pima||Tucson	Robles, Frank G.|Pima||Tueson
+members	102988	house	19	Stover, Gaynor IC|Pima||Tucson	Stover, Gaynor K.|Pima||Tueson
+members	102988	house	20	Vinson, Neal L.|Cochise||Bisbee	Vinson, Neal IL|Cochise||Bisbee
+members	102988	house	20	Wade, Charles F.|Coconino||Williams	Wade, Charles F. Williams|Coconino||
+members	102988	senate	3	Bixby, S. L|||Globe	Bixby, S. L|||Adams
+members	102988	senate	3	Edwards, A. R|||MiamL	Edwards, A. R|||Miami
+members	102988	senate	4	Harrison, James A|||Nogales	Harrison, James|||Cattleman
+members	102988	senate	4	Keefe, Paul C|||Clarkdale	Keefe, Paul C|||Adams
+members	102988	senate	4	Kimball, William|||Tucson	Kimball, William|||Adams
+members	102988	senate	4	Smith, Marvin E|||Phoenix	Smith, Marvin|||Insurance
+members	102989	senate	1	Carpenter, Clarenoe L.|Gila||	Carpenter, Clarence Le.|Gila||Globe Globe
+members	102989	senate	1	Cowan, Ralph|Cochise||eNeal	Cowan, Ralph|Cochise||Douglas
+members	102989	senate	1	Fritz, Fred J.|Greenlee||Petroleum Clifton	Fritz, Fred J.|Greenlee||Clifton
+members	102989	house	1	Lines, Milton|Graham 2||	Lines, Milton|Graham 2||Pima
+members	102989	house	1	Ong, Wing F.|Maricopa 2||E. Jeffer	Ong, Wing Fo|Maricopa 2||
+members	102989	house	1	Wilson, John H.|Maricopa 11||	Wilson, John He|Maricopa 11||
+members	102989	house	2	Armstrong, H. C.|Maricopa 22||	Armstrong, Ho Co.|Maricopa 22||
+members	102989	house	2	Bohannan, Robert Co|Maricopa 20||	Bohannan, Robert C.|Maricopa 20|R|
+members	102989	senate	2	Bollinger, C. Clyde|Mohave||	Bollinger, Cs Clyde|Mohave||Kingman
+members	102989	house	2	Botzum, Clara Osborrle|Yuma 1||Parker	Botzum, Clara Osborne|Yuma 1||Parker
+members	102989	house	2	Buroh, Lewis R.|Maricopa 21||	Burch, Lewis R.|Maricopa 21||
+members	102989	senate	2	Head, Sam J.|Yavapai||Prescott	Head, Sam J.|Yavapai||Prescott Prescott
+members	102989	house	2	Martin, Dick We|Yavapai 2|R|	Martin, Dick W.|Yavapai 2|R|
+members	102989	house	2	Martin, Ray|Pima 3||	Martin, Ray|Pima 3||Corral
+members	102989	senate	2	Simer, Clay|Navajo||	Simer, Clay|Navajo||I Winslow
+members	102989	house	2	stone, L. E.|Navajo 2||	Stone, Le BE.|Navajo 2||Kinsley
+committees	102990	senate	11	AGRICULTURE AND IRRIGATION|Corbett', Hiram S Hi|member	AGRICULTURE AND IRRIGATION|Corbett, Hiram S.|member
+committees	102990	senate	11	AGRICULTURE AND IRRIGATION|Haldiman, Joe C, J r|vice chair	AGRICULTURE AND IRRIGATION|Haldiman, Joe C.|vice chair
+committees	102990	senate	11	AGRICULTURE AND IRRIGATION|Smith, C. B. Bert|member	AGRICULTURE AND IRRIGATION|Smith, Jim|member
+committees	102990	senate	11	AGRICULTURE AND IRRIGATION|Stanton, A. C|member	AGRICULTURE AND IRRIGATION|Stanton, A. Co|member
+committees	102990	senate	11	APPROPRIATIONS|Brown, Nei Ison|vice chair	APPROPRIATIONS|Brown, Neilson|vice chair
+committees	102990	senate	11	APPROPRIATIONS|Haldiman, Joe C, J r|member	APPROPRIATIONS|Haldiman, Joe C.|member
+committees	102990	senate	11	APPROPRIATIONS|Thompson, Ray H|member	APPROPRIATIONS|Thompson, Ray H Parker|member
+committees	102990	senate	11	BANKING|Hart, R. S Bob|member	BANKING|Hart, R. S.|member
+committees	102990	senate	11	BANKING|O Cook, Earle W|member	BANKING|Cook, Earle W.|member
+committees	102990	senate	12	CONSTITUTIONAL AMENDMENTS AND REFERENDUMS|Brown, Nei Ison|member	CONSTITUTIONAL AMENDMENTS AND REFERENDUMS|Brown, Neilson|member
+committees	102990	senate	12	CONSTITUTIONAL AMENDMENTS AND REFERENDUMS|Stanton, A. C|vice chair	CONSTITUTIONAL AMENDMENTS AND REFERENDUMS|Stanton, A. Co|vice chair
+committees	102990	senate	12	COUNTIES|Hart, R. S Bob|member	COUNTIES|Hart, R .S.|member
+committees	102990	senate	12	COUNTIES|O Cook, Earle W|member	COUNTIES|Cook, Earle W.|member
+committees	102990	senate	12	EDUCATION|Corbett', Hiram S Hi|member	EDUCATION|Corbett, Hiram S.|member
+committees	102990	senate	12	EMPLOYEES AND SUPPLIES|Smith, C. B. Bert|member	EMPLOYEES AND SUPPLIES|Smith, Jim|member
+committees	102990	senate	12	FINANCE AND REVENUE|Corbett', Hiram S Hi|member	FINANCE AND REVENUE|Corbett, Hiram S.|member
+committees	102990	senate	12	FINANCE AND REVENUE|Thompson, Ray H|chair	FINANCE AND REVENUE|Thompson, Ray H Parker|chair
+committees	102990	senate	12	FISH AND GAME|Thompson, Ray H|member	FISH AND GAME|Thompson, Ray H Parker|member
+committees	102990	senate	12	HIGHWAYS AND BRIDGES|Hart, R. S Bob|member	HIGHWAYS AND BRIDGES|Hart, R. S.|member
+committees	102990	senate	12	HIGHWAYS AND BRIDGES|Smith, C. B. Bert|member	HIGHWAYS AND BRIDGES|Smith, Jim|member
+committees	102990	senate	12	HIGHWAYS AND BRIDGES|Stanton, A. C|chair	HIGHWAYS AND BRIDGES|Stanton, A. Co|chair
+committees	102990	senate	12	HIGHWAYS AND BRIDGES|Thompson, Ray H|member	HIGHWAYS AND BRIDGES|Thompson, Ray H Parker|member
+committees	102990	senate	12	INSURANCE|Haldiman, Joe C, J r|chair	INSURANCE|Haldiman, Joe C.|chair
+committees	102990	senate	12	INSURANCE|Smith, C. B. Bert|vice chair	INSURANCE|Smith, Jim|vice chair
+committees	102990	senate	12	INSURANCE|Stanton, A. C|member	INSURANCE|Stanton, A. Co|member
+committees	102990	senate	13	JUDICIARY|Brown, Nei Ison|member	JUDICIARY|Brown, Neilson|member
+committees	102990	senate	13	JUDICIARY|Corbett', Hiram S Hi|member	JUDICIARY|Corbett, Hiram S.|member
+committees	102990	senate	13	JUDICIARY|Haldiman, Joe C, J r|member	JUDICIARY|Haldiman, Joe C.|member
+committees	102990	senate	13	LABOR AND CAPITAL|Hart, R. S Bob|member	LABOR AND CAPITAL|Hart, R. S.|member
+committees	102990	senate	13	LABOR AND CAPITAL|O Cook, Earle W|member	LABOR AND CAPITAL|Cook, Earle W.|member
+committees	102990	senate	13	LIVESTOCK|Smith, C. B. Bert|member	LIVESTOCK|Smith, Jim|member
+committees	102990	senate	13	LIVESTOCK|Thompson, Ray H|vice chair	LIVESTOCK|Thompson, Ray H Parker|vice chair
+committees	102990	senate	13	METHODS OF BUSINESS|O Cook, Earle W|vice chair	METHODS OF BUSINESS|Cook, Earle W.|vice chair
+committees	102990	senate	13	MILITARY AND VETERAN 1 S AFFAIRS|Arnold, Ben|member	MILITARY AND VETERAN'S AFFAIRS|Arnold, Ben|member
+committees	102990	senate	13	MILITARY AND VETERAN 1 S AFFAIRS|Bourdon, William R|vice chair	MILITARY AND VETERAN'S AFFAIRS|Bourdon, William R.|vice chair
+committees	102990	senate	13	MILITARY AND VETERAN 1 S AFFAIRS|Hart, R. S Bob|chair	MILITARY AND VETERAN'S AFFAIRS|Hart, R. S.|chair
+committees	102990	senate	13	MILITARY AND VETERAN 1 S AFFAIRS|Lockhart, Lynn|member	MILITARY AND VETERAN'S AFFAIRS|Lockhart, Lynn|member
+committees	102990	senate	13	MILITARY AND VETERAN 1 S AFFAIRS|O Cook, Earle W|member	MILITARY AND VETERAN'S AFFAIRS|Cook, Earle W|member
+committees	102990	senate	13	MILITARY AND VETERAN 1 S AFFAIRS|Richardson, Wilford R|member	MILITARY AND VETERAN'S AFFAIRS|Richardson, Wilford R.|member
+committees	102990	senate	13	MILITARY AND VETERAN 1 S AFFAIRS|Smith, C. B. Bert|member	MILITARY AND VETERAN'S AFFAIRS|Smith, Jim|member
+committees	102990	senate	13	MINES AND MINING|O Cook, Earle W|chair	MINES AND MINING|Cook, Earle W.|chair
+committees	102990	senate	13	MINES AND MINING|Stanton, A. C|member	MINES AND MINING|Stanton, A. Co|member
+committees	102990	senate	13	MINES AND MINING|Thompson, Ray H|member	MINES AND MINING|Thompson, Ray H Parker|member
+committees	102990	senate	13	PLANNING AND DEVELOPMENT|Brown, Nei Ison|chair	PLANNING AND DEVELOPMENT|Brown, Neilson|chair
+committees	102990	senate	13	PLANNING AND DEVELOPMENT|Stanton, A. C|member	PLANNING AND DEVELOPMENT|Stanton, A. Co|member
+committees	102990	senate	13	PUBLIC HEAL TH|Brown, Nei Ison|member	PUBLIC HEALTH|Brown, Neilson|member
+committees	102990	senate	13	PUBLIC HEAL TH|Stanton, A. C|member	PUBLIC HEALTH|Stanton, A. Co|member
+committees	102990	senate	13	PUBLIC HEAL TH|Thompson, Ray H|member	PUBLIC HEALTH|Thompson, Ray H Parker|member
+committees	102990	senate	14	PUBLIC LANDS|Thompson, Ray H|member	PUBLIC LANDS|Thompson, Ray H Parker|member
+committees	102990	senate	14	RULES|Brown, Nei Ison|member	RULES|Brown, Neilson|member
+committees	102990	senate	14	RULES|Corbett', Hiram S Hi|member	RULES|Corbett, Hiram S.|member
+committees	102990	senate	14	RULES|Haldiman, Joe C, J r|member	RULES|Haldiman, Joe C.|member
+committees	102990	senate	14	RULES|Stanton, A. C|member	RULES|Stanton, A. Co|member
+committees	102990	senate	14	STATE INSTITUTIONS|Haldiman, Joe C, J r|member	STATE INSTITUTIONS|Haldiman, Joe C.|member
+committees	102990	senate	14	STYLE, REVISION AND COMPILATION|O Cook, Earle W|member	STYLE, REVISION AND COMPILATION|Cook, Earle W.|member
+committees	102990	senate	14	SUFFRAGE AND ELECTIONS|Hart, R. S Bob|member	SUFFRAGE AND ELECTIONS|Hart, R. S.|member
+committees	102990	senate	14	TOURIST AND INDUSTRY DEVELOPMENT|Brown, Nei Ison|member	TOURIST AND INDUSTRY DEVELOPMENT|Brown, Neilson|member
+committees	102990	senate	14	TOURIST AND INDUSTRY DEVELOPMENT|Corbett', Hiram S Hi|vice chair	TOURIST AND INDUSTRY DEVELOPMENT|Corbett, Hiram S.|vice chair
+committees	102990	senate	14	TOURIST AND INDUSTRY DEVELOPMENT|Haldiman, Joe C, J r|member	TOURIST AND INDUSTRY DEVELOPMENT|Haldiman, Joe C.|member
+committees	102990	senate	14	WELFARE AND CORRECTION|Goff, Charles|member	WELFARE AND CORRECTION|Goff, Charles S.|member
+committees	102990	senate	14	WELFARE AND CORRECTION|Hart, R. S Bob|member	WELFARE AND CORRECTION|Hart, R. S.|member
+committees	102990	senate	14	WELFARE AND CORRECTION|Smith, C. B. Bert|chair	WELFARE AND CORRECTION|Smith, Jim|chair
+committees	102990	house	27	ADMINISTRATION|Biles, G|member	ADMINISTRATION|Biles, G. O.|member
+committees	102990	house	27	ADMINISTRATION|Wilson, R. E. Bob|member	ADMINISTRATION|Wilson, R. E.|member
+committees	102990	house	27	AGRICULTURE AND IRRIGATION|Hostetter, V S. John|member	AGRICULTURE AND IRRIGATION|Hostetter, V. S., ‘|member
+committees	102990	house	27	AGRICULTURE AND IRRIGATION|Klauer, Robert L Bob|member	AGRICULTURE AND IRRIGATION|Klauer, Robert L.|member
+committees	102990	house	27	AGRICULTURE AND IRRIGATION|Stump, J P. Jess|chair	AGRICULTURE AND IRRIGATION|Stump, J. P.|chair
+committees	102990	house	27	AGRICULTURE AND IRRIGATION|Wilson, R. E. Bob|member	AGRICULTURE AND IRRIGATION|Wilson, Robert E.|member
+committees	102990	house	27	AGRICULTURE AND IRRIGATION|w Lines, Milton|member	AGRICULTURE AND IRRIGATION|Lines, Milton|member
+committees	102990	house	27	APPROPRIATIONS|Ellsworth, Louis B|chair	APPROPRIATIONS|Ellsworth, Louis B.|vice chair
+committees	102990	house	27	APPROPRIATIONS|Grimes, J.|member	APPROPRIATIONS|Grimes, J. O.|member
+committees	102990	house	27	APPROPRIATIONS|Klauer, Robert L Bob|member	APPROPRIATIONS|Klauer, Robert L.|member
+committees	102990	house	27	APPROPRIATIONS|Retzloff, Li II ian|member	APPROPRIATIONS|Retzloff, Lillian|member
+committees	102990	house	27	APPROPRIATIONS|Schaffer, Enos P Pepe|member	APPROPRIATIONS|Schaffer, Enos P.|member
+committees	102990	house	27	APPROPRIATIONS|W Petrie, Robert A|member	APPROPRIATIONS|Petrie, Robert A.|member
+committees	102990	house	27	BANKING, INSURANCE AND CORPORATIONS|Lowry, W. I.|member	BANKING, INSURANCE AND CORPORATIONS|Ge Lowry, W. I.|member
+committees	102990	house	27	BANKING, INSURANCE AND CORPORATIONS|Martin, Dick|member	BANKING, INSURANCE AND CORPORATIONS|Martin, Dick W.|member
+committees	102990	house	27	BANKING, INSURANCE AND CORPORATIONS|Wilson, R. E. Bob|member	BANKING, INSURANCE AND CORPORATIONS|Wilson, R. E.|member
+committees	102990	house	28	COUNTY AND MUNICIPAL AFFAIRS|Kennedy, James L|member	COUNTY AND MUNICIPAL AFFAIRS|Kennedy, James L. Jimmy|member
+committees	102990	house	28	COUNTY AND MUNICIPAL AFFAIRS|Lee, Norman Shorty|member	COUNTY AND MUNICIPAL AFFAIRS|Lee, Norman|member
+committees	102990	house	28	COUNTY AND MUNICIPAL AFFAIRS|Matson, Andrew Andy|member	COUNTY AND MUNICIPAL AFFAIRS|Matson, Andrew|member
+committees	102990	house	28	COUNTY AND MUNICIPAL AFFAIRS|Porter, Wi Iii am S|member	COUNTY AND MUNICIPAL AFFAIRS|Porter, William S.|member
+committees	102990	house	28	COUNTY AND MUNICIPAL AFFAIRS|w Lines, Milton|member	COUNTY AND MUNICIPAL AFFAIRS|Lines, Milton|member
+committees	102990	house	28	EDUCATION|Grimes, J.|member	EDUCATION|Grimes, J. O.|member
+committees	102990	house	28	EDUCATION|Hostetter, V S. John|member	EDUCATION|Hostetter, V. S.|member
+committees	102990	house	28	EDUCATION|Martin, Dick|member	EDUCATION|Martin, Dick W.|member
+committees	102990	house	28	EDUCATION|Stump, J P. Jess|member	EDUCATION|Stump, J. P.|member
+committees	102990	house	28	EDUCATION|W Petrie, Robert A|member	EDUCATION|Petrie, Robert A.|member
+committees	102990	house	28	FISH AND GAME|Biles, G.|member	FISH AND GAME|Biles, G. O.|member
+committees	102990	house	28	FISH AND GAME|Cook, W. L. Tay|member	FISH AND GAME|Cook, W. L.|member
+committees	102990	house	28	FISH AND GAME|Lowry, W. I.|member	FISH AND GAME|Ge Lowry, W. I.|member
+committees	102990	house	28	FISH AND GAME|Matson, Andrew Andy|member	FISH AND GAME|Matson, Andrew|member
+committees	102990	house	28	HEALTH|Hostetter, V S. John|member	HEALTH|Hostetter, V. S.|member
+committees	102990	house	28	HEALTH|Hunt, Ruth I|member	HEALTH|Hunt, Ruth|member
+committees	102990	house	28	HEALTH|Kennedy, Nea les Nick|member	HEALTH|Kennedy, James L. Jimmy|member
+committees	102990	house	28	HEALTH|Klauer, Robert L Bob|member	HEALTH|Klauer, Robert L|member
+committees	102990	house	28	HEALTH|Martin, Dick|member	HEALTH|Martin, Dick W.|member
+committees	102990	house	28	HEALTH|Retzloff, Li II ian|member	HEALTH|Retzloff, Lillian|member
+committees	102990	house	28	HEALTH|W Andersen, Carl C.|member	HEALTH|Andersen, Carl C.|member
+committees	102990	house	29	HIGHWAYS AND BRIDGES|Wilson, R. E. Bob|member	HIGHWAYS AND BRIDGES|Wilson, R. E.|member
+committees	102990	house	29	JUDICIARY|Grimes, J.|member	JUDICIARY|Grimes, J. O.|member
+committees	102990	house	29	JUDICIARY|Martin, Dick|member	JUDICIARY|Martin, Dick W.|member
+committees	102990	house	29	JUDICIARY|Schaffer, Enos P Pepe|member	JUDICIARY|Schaffer, Enos P.|member
+committees	102990	house	29	JUDICIARY|W Andersen, Carl C.|member	JUDICIARY|Anderson, Evelyn|member
+committees	102990	house	29	LABOR|Biles, G.|member	LABOR|Biles, G. O.|member
+committees	102990	house	29	LABOR|Bloomquist, Charles|member	LABOR|Bloomquist, Charles O|member
+committees	102990	house	29	LABOR|Kennedy, Nea les Nick|member	LABOR|Kennedy, James L. Jimmy|member
+committees	102990	house	29	LIVESTOCK AND PUBLIC LANDS|Cook, W. L. Tay|member	LIVESTOCK AND PUBLIC LANDS|Cook, W. L.|member
+committees	102990	house	29	LIVESTOCK AND PUBLIC LANDS|Kennedy, James L|member	LIVESTOCK AND PUBLIC LANDS|Kennedy, James L. Jimmy|member
+committees	102990	house	29	LIVESTOCK AND PUBLIC LANDS|Porter, Wi Iii am S|member	LIVESTOCK AND PUBLIC LANDS|Porter, William S.|member
+committees	102990	house	30	PLANNING AND DEVELOPMENT|Kennedy, James L|vice chair	PLANNING AND DEVELOPMENT|Kennedy, James L. Jimmy|vice chair
+committees	102990	house	30	PLANNING AND DEVELOPMENT|Minor, William|member	PLANNING AND DEVELOPMENT|Minor, William I.|member
+committees	102990	house	30	PLANNING AND DEVELOPMENT|Rosenbaum, E. C, Polly|member	PLANNING AND DEVELOPMENT|Rosenbaum, E. C.|member
+committees	102990	house	30	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Bloomquist, Charles|member	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Bloomquist, Charles O|member
+committees	102990	house	30	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Kennedy, James L|member	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Kennedy, James L. Jimmy|member
+committees	102990	house	30	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Kennedy, Nea les Nick|member	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Kennedy, James L. Jimmy|member
+committees	102990	house	30	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Lee, Norman Shorty|vice chair	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Lee, Norman|vice chair
+committees	102990	house	30	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Minor, William|member	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|Minor, William I.|member
+committees	102990	house	30	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|White, Ruth Adams|member	PUBLIC DEFENSE AND VETERAN'S AFFAIRS|White, Ruth Adams Scottsdale|member
+committees	102990	house	30	PUBLIC INSTITUTIONS|Grimes, J.|chair	PUBLIC INSTITUTIONS|Grimes, J. O.|chair
+committees	102990	house	30	PUBLIC INSTITUTIONS|Kennedy, Nea les Nick|member	PUBLIC INSTITUTIONS|Kennedy, James L. Jimmy|member
+committees	102990	house	30	PUBLIC INSTITUTIONS|Klauer, Robert L Bob|member	PUBLIC INSTITUTIONS|Klauer, Robert L.|member
+committees	102990	house	30	PUBLIC INSTITUTIONS|Lee, Norman Shorty|member	PUBLIC INSTITUTIONS|Lee, Norman|member
+committees	102990	house	30	RULES|Klauer, Robert L Bob|member	RULES|Klauer, Robert L.|member
+committees	102990	house	30	RULES|Ruppelius, Harry S|chair	RULES|Ruppelius, Harry So|chair
+committees	102990	house	30	RULES|Schaffer, Enos P Pepe|member	RULES|Schaffer, Enos P.|member
+committees	102990	house	30	RULES|Stump, J P. Jess|member	RULES|Stump, J. P.|member
+committees	102990	house	30	RULES|W Petrie, Robert A|member	RULES|Petrie, Robert A.|member
+committees	102990	house	30	RULES|Wilson, R. E. Bob|member	RULES|Wilson, R. E.|member
+committees	102990	house	31	SUFFRAGE AND ELECTIONS|Bloomquist, Charles|member	SUFFRAGE AND ELECTIONS|Bloomquist, Charles O|member
+committees	102990	house	31	SUFFRAGE AND ELECTIONS|Lee, Norman Shorty|member	SUFFRAGE AND ELECTIONS|Lee, Norman|member
+committees	102990	house	31	SUFFRAGE AND ELECTIONS|Retzloff, Li II ian|member	SUFFRAGE AND ELECTIONS|Retzloff, Lillian|member
+committees	102990	house	31	WAYS AND MEANS|W Andersen, Carl C.|member	WAYS AND MEANS|Anderson, Evelyn|member
+committees	102990	house	31	WAYS AND MEANS|W Andersen, Carl C.|member	WAYS AND MEANS|Andersen, Carl C.|member
+committees	102990	house	31	WAYS AND MEANS|W Petrie, Robert A|chair	WAYS AND MEANS|Petrie, Robert A.|chair
+committees	102990	house	31	WAYS AND MEANS|White, Ruth Adams|member	WAYS AND MEANS|White, Ruth Adams Scottsdale|member
+committees	102990	house	31	WELFARE|Retzloff, Li II ian|member	WELFARE|Retzloff, Lillian|member
+committees	102990	house	31	WELFARE|Stump, J P. Jess|member	WELFARE|Stump, J. P.|member
+members	102990	house	18	Bloomquist, Charles|Cochise||Doug las	Bloomquist, Charles O|Cochise||Douglas
+members	102990	house	19	Kennedy, James L|Pima||Jimmy .Tucson	Kennedy, James L. Jimmy|Pima||Tucson
+members	102990	house	19	Lee, Norman Shorty|Maricopa||Phoenix	Lee, Norman|Maricopa||Shorty Phoenix
+members	102990	house	19	Matson, Andrew Andy|Coconino||Flagstaff	Matson, Andrew|Coconino||Fiagstaff
+members	102990	house	19	McRae, Laura M|Maricopa||Phoenix	McRae, Laura M|Maricopa||
+members	102990	house	19	w Lines, Milton|Graham||Pima	Lines, Milton|Graham||
+members	102990	house	20	Porter, Wi Iii am S|Maricopa||Mesa	Porter, William S.|Maricopa||Mesa
+members	102990	house	20	Retzloff, Li II ian|Maricopa||Phoenix	Retzloff, Lillian|Maricopa||Phoenix
+members	102990	house	20	Rosenbaum, E. C, Polly|Gila||Globe	Rosenbaum, E. C.|Gila||Globe
+members	102990	house	20	Ruppelius, Harry S|Maricopa||Phoenix	Ruppelius, Harry So|Maricopa||Phoenix
+members	102990	house	20	Schaffer, Enos P Pepe|Pima||Tucson	Schaffer, Enos P.|Pima||Tucson
+members	102990	house	20	Stump, J P. Jess|Maricopa||Phoenix	Stump, J. P.|Maricopa||Phoenix
+members	102990	house	20	White, Ruth Adams|Maricopa||Scottsdale	White, Ruth Adams Scottsdale|Maricopa||
+members	102990	house	20	Willis, Julliette C|Pima||Tucson	Willis, Julliette C.|Pima||
+members	102990	senate	7	Arnold, Ben|Pinal||Coolidge	Arnold, Ben|Pinal||o.ooooooiiiiiiinniis Coolidge
+members	102990	senate	7	Brown, Nei Ison|Santa Cruz||Nogales	Brown, Neilson|Santa Cruz||Nogales
+members	102990	senate	7	Simer, Clay B|Navajo||Winslow	Simer, Clay B.|Navajo||weeeeee
+members	102990	senate	7	Simms, M. L|Greenlee||Clifton	Simms, M. L.|Greenlee||
+members	102990	senate	7	Smith, Jim|Graham||	Smith, Jim|Graham||Central
+members	102990	senate	7	Spikes, A. R|Cochise||Douglas	Spikes, A. R.|Cochise||eeeveeeee Douglas
+members	102990	senate	7	Stanton, A. C|Greenlee||Clifton	Stanton, A. Co|Greenlee||Clifton
+members	102990	senate	7	Sullivan, William A|Gila||Globe	Sullivan, William A.|Gila||Globe o
+members	102990	senate	7	Thompson, Ray H|Yuma||Parker	Thompson, Ray H Parker|Yuma||
+members	102990	senate	7	Vyne, Ray|Yavapai||PrescotL	Vyne, Ray|Yavapai||ooeecoeeneeeee Prescotto
+members	102991	house	1	Brayton, Nelson D.|Gila 2|D|Miami	Brayton, Nelson D.|Pima 2|D|Miami
+members	102991	house	1	Cook, W. L.|Cochise 4|D|Willcox	Cook, W. L. “Tay”|Cochise 4|D|Willcox
+members	102991	house	1	Dewitt, Laron Waldo|Maricopa 3|R|Mesa	Dewitt, Laron Waido|Maricopa 3|R|Mesa
+members	102991	house	1	Gooch, Ario O.|Maricopa 9|D|Phoenix	Gooch, Arlo O.|Maricopa 9|D|Phoenix
+members	102991	house	1	Rosenbaum, E. C.|Gila 3|D|Globe	Rosenbaum, E. C. “Polly”|Pima 3|D|Giche
+members	102991	house	2	Adams, L S.|Maricopa 15|D|Phoenix	Adams, L. .|Maricopa 15|D|Phoenix
+members	102991	house	2	Bodell, W. G.|Pima 15|R|Tucson	Bodell, W. G. “Bill”|Pima 15|R|Tucson
+members	102991	house	2	Cook, Harold L.|Pima 16|D|Tucson	Cook, Harold L.|Pima 18|D|Tucson
+members	102991	house	2	Ellis, Mabel S.|Yavapai 1|D|Prescott	Ellis, Mabel .|Yavapai 1|D|Prescott
+members	102991	house	2	Hostetter, v. s.|Pima 8|R|Tucson	Hostetter, V. §. ‘John'|Pima 8|R|Tucson
+members	102991	house	2	Hughes, John C.|Maricopa 29|D|Phoenix	Hughes, john C.|Maricopa 28|D|Phoenix
+members	102991	house	2	Jennings, Emogene M.|Maricopa 21|R|Phoenix	Jennings, Emogene M.|Maricopa 20|R|Phoenix
+members	102991	house	2	Kamp, William Joseph|Maricopa 32|D|Phoenix	Kamp, william Joseph|Maricopa 31|D|Phoenix
+members	102991	house	2	Lindner, Milton O.|Yavapai 3|D|Clarkdale	Lindner, Milton Q. “Mo”|Yavapai 3|D|Clarkdale
+members	102991	house	2	Lowry, w. I.|Maricopa 22|R|Phoenix	Lowry, W. I.|Maricopa 20|R|Phoenix
+members	102991	house	2	Rhodes, T c.|Maricopa 37|D|Avondale	Rhodes, T. C.|Maricopa 36|D|Avondale
+members	102991	house	2	Smith, Frederick S.|Pinal 2|D|Superior	Smith, Frederick S.|Pinal 1|D|Superior
+members	102991	house	2	Stephens, Bill|Maricopa 32|D|Phoenix	Stephens, Bill|Maricopa 31|D|Phoenix
+members	102991	house	2	Thode, E. Blodwen|Pinal 3|D|Casa Grande	Thode, E. Biodwen|Pinal 3|D|Casa Grande
+members	102991	house	2	Wilson, Bob E.|Maricopa 11|D|Phoenix	Wilson, Bob E.|Maricopa 10|D|Phoenix
+committees	102992	house	14	ADMINISTRATION|Dover, Lee F|chair	ADMINISTRATION|Dover, Lee Fo|chair
+committees	102992	house	14	ADMINISTRATION|Holmes, J. D|member	ADMINISTRATION|Holmes, J. Dove|member
+committees	102992	house	14	ADMINISTRATION|Miller, Cecil D|member	ADMINISTRATION|Miiler, Cecil D|member
+committees	102992	house	14	ADMINISTRATION|Wessler, Alvin|member	ADMINISTRATION|Wesster, Alvin|member
+committees	102992	house	14	AGRICULTURE AND IRRIGATION|Carson, Wiliiam M|member	AGRICULTURE AND IRRIGATION|Carson, William M|member
+committees	102992	house	14	AGRICULTURE AND IRRIGATION|Klauer, Robert L|member	AGRICULTURE AND IRRIGATION|Klaver, Robert L|member
+committees	102992	house	14	AGRICULTURE AND IRRIGATION|Thode, E. B.|member	AGRICULTURE AND IRRIGATION|Thode, E. Boovvov|member
+committees	102992	house	15	APPROPRIATIONS|Cook, Harod L|member	APPROPRIATIONS|Cook, Harold L|member
+committees	102992	house	15	APPROPRIATIONS|Dover, Lee F|member	APPROPRIATIONS|Dover, Lee Fo|member
+committees	102992	house	15	APPROPRIATIONS|Hathaway, Robert R.|chair	APPROPRIATIONS|Hathaway, Robert|chair
+committees	102992	house	15	APPROPRIATIONS|Miller, Cecil D|member	APPROPRIATIONS|Miiler, Cecil D|member
+committees	102992	house	15	APPROPRIATIONS|Walker, E.nmett S|vice chair	APPROPRIATIONS|Walker, Emmeit S.|vice chair
+committees	102992	house	15	BANKING, INSURANCE AND CORPORATIONS|Klauer, Robert L|member	BANKING, INSURANCE AND CORPORATIONS|Klaver, Robert L|member
+committees	102992	house	15	BANKING, INSURANCE AND CORPORATIONS|Miller, Cecil D|member	BANKING, INSURANCE AND CORPORATIONS|Miiler, Cecil D|member
+committees	102992	house	16	CIVIL DEFENSE AND VETERANS AFFAIRS|Carson, Wiliiam M|member	CIVIL DEFENSE AND VETERANS AFFAIRS|Carson, William M|member
+committees	102992	house	16	CIVIL DEFENSE AND VETERANS AFFAIRS|Cook, Harod L|member	CIVIL DEFENSE AND VETERANS AFFAIRS|Cook, Harold L|member
+committees	102992	house	16	CIVIL DEFENSE AND VETERANS AFFAIRS|Kret, David|member	CIVIL DEFENSE AND VETERANS AFFAIRS|Kret, David B|member
+committees	102992	house	16	CIVIL DEFENSE AND VETERANS AFFAIRS|Vipperman, W. F.|chair	CIVIL DEFENSE AND VETERANS AFFAIRS|Vipperman, W. F.|member
+committees	102992	house	17	EDUCATION|Elias, Arnold|member	EDUCATION|Ellis, Mabel S|member
+committees	102992	house	17	EDUCATION|Kret, David|member	EDUCATION|Kret, David B|member
+committees	102992	house	17	EDUCATION|Miller, Cecil D|chair	EDUCATION|Miiler, Cecil D|chair
+committees	102992	house	17	EDUCATION|Thode, E. B.|member	EDUCATION|Thode, E. Boovvov|member
+committees	102992	house	17	FISH AND GAME|Biles, G.|member	FISH AND GAME|Biles, G. O.|member
+committees	102992	house	17	FISH AND GAME|Carson, Wiliiam M|member	FISH AND GAME|Carson, William M|member
+committees	102992	house	17	FISH AND GAME|Kret, David|member	FISH AND GAME|Kret, David B|member
+committees	102992	house	18	HIGHWAYS AND BRIDGES|Hathaway, Robert R.|member	HIGHWAYS AND BRIDGES|Hathaway, Robert|member
+committees	102992	house	18	HIGHWAYS AND BRIDGES|Holmes, J. D|member	HIGHWAYS AND BRIDGES|Holmes, J. Dove|member
+committees	102992	house	18	HIGHWAYS AND BRIDGES|Scudder, Harold J|chair	HIGHWAYS AND BRIDGES|Scudder, Harold J.|member
+committees	102992	house	18	HIGHWAYS AND BRIDGES|Thode, E. B.|member	HIGHWAYS AND BRIDGES|Thode, E. Boovvov|member
+committees	102992	house	18	HIGHWAYS AND BRIDGES|Walker, E.nmett S|member	HIGHWAYS AND BRIDGES|Walker, Emmeit S.|member
+committees	102992	house	18	JUDICIARY|Klauer, Robert L|member	JUDICIARY|Klaver, Robert L|member
+committees	102992	house	19	LABOR|Biles, G.|member	LABOR|Biles, G. O.|member
+committees	102992	house	19	LABOR|Cook, Harod L|member	LABOR|Cook, Harold L|member
+committees	102992	house	19	LABOR|Dover, Lee F|member	LABOR|Dover, Lee Fo|member
+committees	102992	house	19	LABOR|Walker, E.nmett S|member	LABOR|Walker, Emmeit S.|member
+committees	102992	house	19	LIVESTOCK AND PUBLIC LANDS|Elias, Arnold|member	LIVESTOCK AND PUBLIC LANDS|Ellis, Mabel S|member
+committees	102992	house	19	LIVESTOCK AND PUBLIC LANDS|Hathaway, Robert R.|member	LIVESTOCK AND PUBLIC LANDS|Hathaway, Robert|member
+committees	102992	house	19	LIVESTOCK AND PUBLIC LANDS|Holmes, J. D|member	LIVESTOCK AND PUBLIC LANDS|Holmes, J. Dove|member
+committees	102992	house	20	MUNICIPALITIES|Carson, Wiliiam M|member	MUNICIPALITIES|Carson, William M|member
+committees	102992	house	20	MUNICIPALITIES|Cook, Harod L|chair	MUNICIPALITIES|Cook, Harold L|chair
+committees	102992	house	20	MUNICIPALITIES|Holmes, J. D|member	MUNICIPALITIES|Holmes, J. Dove|member
+committees	102992	house	20	MUNICIPALITIES|Wessler, Alvin|member	MUNICIPALITIES|Wesster, Alvin|member
+committees	102992	house	20	PLANNING AND DEVELOPMENT|Walker, E.nmett S|vice chair	PLANNING AND DEVELOPMENT|Walker, Emmeit S.|vice chair
+committees	102992	house	21	PUBLIC HEALTH|Eliot, Gerry|member	PUBLIC HEALTH|N Eliot, Gerry|member
+committees	102992	house	21	PUBLIC HEALTH|Holmes, J. D|member	PUBLIC HEALTH|Holmes, J. Dove|member
+committees	102992	house	21	PUBLIC INSTITUTIONS|Elias, Arnold|chair	PUBLIC INSTITUTIONS|Ellis, Mabel S|member
+committees	102992	house	21	PUBLIC INSTITUTIONS|Elias, Arnold|member	PUBLIC INSTITUTIONS|Elias, Arnold|chair
+committees	102992	house	21	PUBLIC INSTITUTIONS|Eliot, Gerry|member	PUBLIC INSTITUTIONS|N Eliot, Gerry|member
+committees	102992	house	21	PUBLIC INSTITUTIONS|Holmes, J. D|vice chair	PUBLIC INSTITUTIONS|Holmes, J. Dove|vice chair
+committees	102992	house	21	PUBLIC INSTITUTIONS|Klauer, Robert L|member	PUBLIC INSTITUTIONS|Klaver, Robert L|member
+committees	102992	house	22	RULES|Cook, Harod L|member	RULES|Cook, Harold L|member
+committees	102992	house	22	RULES|Cook, W. L. Tay|chair	RULES|Cook, W. L.|chair
+committees	102992	house	22	RULES|Dover, Lee F|member	RULES|Dover, Lee Fo|member
+committees	102992	house	22	RULES|Hathaway, Robert R.|vice chair	RULES|Hathaway, Robert|vice chair
+committees	102992	house	22	RULES|Klauer, Robert L|member	RULES|Klaver, Robert L|member
+committees	102992	house	22	RULES|Thode, E. B.|member	RULES|Thode, E. Boovvov|member
+committees	102992	house	22	RULES|Walker, E.nmett S|member	RULES|Walker, Emmeit S.|member
+committees	102992	house	22	STATE GOVERNMENT|Dover, Lee F|member	STATE GOVERNMENT|Dover, Lee Fo|member
+committees	102992	house	22	STATE GOVERNMENT|Hathaway, Robert R.|member	STATE GOVERNMENT|Hathaway, Robert|member
+committees	102992	house	22	STATE GOVERNMENT|Klauer, Robert L|member	STATE GOVERNMENT|Klaver, Robert L|member
+committees	102992	house	22	STATE GOVERNMENT|Thode, E. B.|chair	STATE GOVERNMENT|Thode, E. Boovvov|chair
+committees	102992	house	22	STATE GOVERNMENT|Walker, E.nmett S|member	STATE GOVERNMENT|Walker, Emmeit S.|member
+committees	102992	house	23	SUFFRAGE AND ELECTIONS|Carson, Wiliiam M|member	SUFFRAGE AND ELECTIONS|Carson, William M|member
+committees	102992	house	23	SUFFRAGE AND ELECTIONS|Elias, Arnold|member	SUFFRAGE AND ELECTIONS|Ellis, Mabel S|member
+committees	102992	house	23	TOURIST AND INDUSTRY DEVELOPMENT|Carson, Wiliiam M|chair	TOURIST AND INDUSTRY DEVELOPMENT|Carson, William M|vice chair
+committees	102992	house	23	TOURIST AND INDUSTRY DEVELOPMENT|Walker, E.nmett S|member	TOURIST AND INDUSTRY DEVELOPMENT|Walker, Emmeit S.|member
+committees	102992	house	24	WAYS AND MEANS|Cook, Harod L|member	WAYS AND MEANS|Cook, Harold L|member
+committees	102992	house	24	WAYS AND MEANS|Elias, Arnold|member	WAYS AND MEANS|Ellis, Mabel S|member
+committees	102992	house	24	WAYS AND MEANS|Klauer, Robert L|chair	WAYS AND MEANS|Klaver, Robert L|chair
+committees	102992	house	24	WAYS AND MEANS|Thode, E. B.|member	WAYS AND MEANS|Thode, E. Boovvov|member
+committees	102992	house	24	WAYS AND MEANS|w Hays, Priscilla H|member	WAYS AND MEANS|Hays, Merle E|member
+committees	102992	house	24	WELFARE|Eilis, Mabel S|vice chair	WELFARE|Ellis, Mabel S|vice chair
+committees	102992	house	24	WELFARE|w Hays, Priscilla H|member	WELFARE|Hays, Merle E|member
+committees	102992	senate	3	ADMINISTRATION|Simms, M. L|member	ADMINISTRATION|Simms, M. Lo|member
+committees	102992	senate	3	ADMINISTRATION|w Prochnow, Robert W|member	ADMINISTRATION|Prochriow, Robert W|member
+committees	102992	senate	3	AGRICULTURE AND IRRIGATION|Mickelson, John|member	AGRICULTURE AND IRRIGATION|Mickeison, John|member
+committees	102992	senate	3	AGRICULTURE AND IRRIGATION|Spikes, A. R|member	AGRICULTURE AND IRRIGATION|Spikes, A. Re|member
+committees	102992	senate	3	APPROPRIATIONS|Spikes, A. R|member	APPROPRIATIONS|Spikes, A. Re|member
+committees	102992	senate	3	APPROPRIATIONS|w Prochnow, Robert W|chair	APPROPRIATIONS|Prochriow, Robert W|chair
+committees	102992	senate	4	CONSTITUTIONAL AMENDMENTS AND REFERENDUMS|w Prochnow, Robert W|member	CONSTITUTIONAL AMENDMENTS AND REFERENDUMS|Prochriow, Robert W|member
+committees	102992	senate	4	COUNTIES AND MUNICIPALITIES|w Prochnow, Robert W|member	COUNTIES AND MUNICIPALITIES|Prochriow, Robert W|member
+committees	102992	senate	5	EDUCATION|Simms, M. L|member	EDUCATION|Simms, M. Lo|member
+committees	102992	senate	5	EDUCATION|Spikes, A. R|chair	EDUCATION|Spikes, A. Re|chair
+committees	102992	senate	5	ENROLLING AND ENGROSSING|Mickelson, John|member	ENROLLING AND ENGROSSING|Mickeison, John|member
+committees	102992	senate	5	ENROLLING AND ENGROSSING|w Prochnow, Robert W|member	ENROLLING AND ENGROSSING|Prochriow, Robert W|member
+committees	102992	senate	5	FINANCE AND REVENUE|Simms, M. L|member	FINANCE AND REVENUE|Simms, M. Lo|member
+committees	102992	senate	6	HIGHWAYS AND BRIDGES|Spikes, A. R|member	HIGHWAYS AND BRIDGES|Spikes, A. Re|member
+committees	102992	senate	6	HIGHWAYS AND BRIDGES|w Prochnow, Robert W|member	HIGHWAYS AND BRIDGES|Prochriow, Robert W|member
+committees	102992	senate	6	JUDICIARY|w Prochnow, Robert W|vice chair	JUDICIARY|Prochriow, Robert W|vice chair
+committees	102992	senate	7	LABOR AND MANAGEMENT|Spikes, A. R|member	LABOR AND MANAGEMENT|Spikes, A. Re|member
+committees	102992	senate	7	LIVESTOCK AND PUBLIC LANDS|Spikes, A. R|vice chair	LIVESTOCK AND PUBLIC LANDS|Spikes, A. Re|vice chair
+committees	102992	senate	8	RULES|Spikes, A. R|member	RULES|Spikes, A. Re|member
+committees	102992	senate	8	RULES|w Prochnow, Robert W|vice chair	RULES|Prochriow, Robert W|vice chair
+committees	102992	senate	9	STATE INSTITUTIONS|w Prochnow, Robert W|member	STATE INSTITUTIONS|Prochriow, Robert W|member
+committees	102992	senate	9	TOURIST AND INDUSTRY DEVELOPMENT|Spikes, A. R|member	TOURIST AND INDUSTRY DEVELOPMENT|Spikes, A. Re|member
+members	102992	house	11	Carson, Wiliiam M|Pima||Tucson	Carson, William M|Pima||Tucson
+members	102992	house	11	Cook, Harod L|Pima||Tucson	Cook, Harold L|Pima||Tucson
+members	102992	house	11	Cook, W. L. Tay|Cochise||Willcox	Cook, W. L.|Cochise||Willcox
+members	102992	house	11	Dover, Lee F|Navajo||Winslow	Dover, Lee Fo|Navajo||LL. Winslow
+members	102992	house	11	Eilis, Mabel S|Yavapai||Prescott	Ellis, Mabel S|Yavapai||Prescott
+members	102992	house	11	Eliot, Gerry|Maricopa||Phoenix	N Eliot, Gerry|Maricopa||Phoenix
+members	102992	house	11	Hathaway, Robert R.|Santa Cruz||Bob Nogales	Hathaway, Robert|Santa Cruz||R. Bob Nogales
+members	102992	house	11	Holmes, J. D|Maricopa||Phoenix	Holmes, J. Dove|Maricopa||Phoenix
+members	102992	house	12	Klauer, Robert L|Yuma||Yuma	Klaver, Robert L|Yuma||Yuma
+members	102992	house	12	Miller, Cecil D|Yuma||Yuma	Miiler, Cecil D|Yuma||
+members	102992	house	13	Thode, E. B.|Pinal||Casa Grande	Thode, E. Boovvov|Pinal||Casa Gr ande
+members	102992	house	13	Walker, E.nmett S|Pima||Ajo	Walker, Emmeit S.|Pima||Ajo
+members	102992	house	13	Wessler, Alvin|Pima||Tucson	Wesster, Alvin|Pima||Tucson
+members	102992	senate	2	Bennett, Frank A|Santa Cruz||Noga es	Bennett, Frank A|Santa Cruz||Nogales
+members	102992	senate	2	Blansett, Glenn|Navajo||Joseph City	Blansett, Glenn|Navajo||City
+members	102992	senate	2	Gale, Carl|Greenlee||Duncan	Gale, Carl|Greenlee||ooennt. Duncan
+members	102992	senate	2	Haldiman, Joe C.|Maricopa||Phoen x	Haldiman, Joe C.|Maricopa||Phoenix
+members	102992	senate	2	Simms, M. L|Greenlee||Clifton	Simms, M. Lo|Greenlee||Clifton
+members	102992	senate	2	Spikes, A. R|Cochise||Douglas	Spikes, A. Re|Cochise||Douglas
+members	102992	senate	2	w Prochnow, Robert W|Coconino||Flagstaff	Prochriow, Robert W|Coconino||Flagstaff
+members	102993	senate	1	Miokelson, John|Graham|D|Thatoher	Mickelson, John|Graham|D|Thatcher
+members	102993	senate	1	MoBride, Darvi|Graham|D|Thatoher	McBride, Darvil|Graham|D|Thatcher
+members	102993	senate	1	PUlsipher, Walter||D|St. Johns	Pulsipher, falter|Apache|D|St. Johns
+members	102993	house	2	Campbell, Cloves C.|Maricopa 6|D|Phoenix	Campbell, cloves C.|Greenlee 7|D|Phoenix
+members	102993	house	2	Holley, James F.|Maricopa 5|R|Tempe	Holley, James F.|Greenlee 4|R|Tempe
+members	102993	house	2	Kret, David B.|Maricopa 12|R|Scottsdale	Kret, David B.|Greenlee 12|R|Scottsdale
+members	102993	house	2	M.r.'alenzuela, David|Maricopa 6|D|Phoenix	Valenzuela, David HM.|Greenlee 6|D|Phoeniz
+members	102993	house	2	Shelley, James E|Maricopa 3|R|Tempe	Shelley, James E.|Greenlee 4|R|Tempe
+members	102993	house	2	Thompson, Leon|Maricopa 9|D|Phoenix	Thompson, Leon|Greenlee 9|D|Phoenix
+members	102993	house	2	Turley, Stan|Maricopa 1|R|	Turley, Stan|Greenlee|R|Mesa
+members	102993	house	2	UCalderon, Leonard|Maricopa 10|D|Phoenix	Calderon, Leonard M.|Greenlee 9|D|Phoenix
+members	102993	house	2	Welker, LaVerne|Maricopa 11|D|Phoenix	Welker, LaVerne|Greenlee 11|D|Phoenix
+members	102993	house	3	Bandouveris, Harry|Maricopa 20|R|Phoenix	Bandouveris, Harry|Greenlee 20|R|Phoenix
+members	102993	house	3	Brewer, Robert|Maricopa 19|R|Phoenix	Brewer, Robert|Greenlee 19|R|Phoenix
+members	102993	house	3	Burgess, Isabel|Maricopa 2|R|Phoenix	Burgess, Isabel|Greenlee 23|R|Phoenix
+members	102993	house	3	Goetze, Ray A.|Maricopa 39|R|Sun City	Goetze, Ray A.|Greenlee 39|R|Sun City
+members	102993	house	3	Goldberg, Chet|Maricopa 21|R|Phoenix	Goldberg, Chet|Greenlee 21|R|Phoenix
+members	102993	house	3	Hutto, Robert|Maricopa 17|D|Phoenix	Hutto, Robert|Greenlee 17|D|Phoeniz
+members	102993	house	3	Jenks, Dave|Maricopa 35|R|	Jenks, Dave|Greenlee 37|R|Phoenix
+members	102993	house	3	Kluender, A. E.|Maricopa 17|R|Phoenix	Kluender, A. E.|Greenlee 18|R|Phoenix
+members	102993	house	3	Pritzla, John|Maricopa 25|R|Phoenix	Pritzlaff, John|Greenlee 25|R|Phoenix
+members	102993	house	3	Rhodes, T. C.|Maricopa 40|D|Avondale	Rhodes, T. C.|Greenlee 40|D|Avondale
+members	102993	house	3	Rockwell, Elizabeth Adams|Maricopa 15|R|Phoenix	Rockwell, Elizabeth Adams|Greenlee 15|R|Phoenix
+members	102993	house	3	Ryan, Archie|Maricopa 15|D|Phoenix	Ryan, Archie|Greenlee 15|D|Phoenix
+members	102993	house	3	Sherrill, W. P.|Maricopa 2|R|Phoenix	Sherrill, W. P.|Greenlee 22|R|Phoenix
+members	102993	house	3	Vipperman, Will iam F.|Maricopa 14|D|Phoenix	Vipperman, William F|Greenlee 14|D|Phoenix
+members	102993	house	3	Wilcox, Robert C.|Maricopa 35|R|	Wilcox, Robert C.|Greenlee 34|R|Phoenix
+members	102993	house	3	YounT, james|Maricopa 30|D|Phoenix	Young, James|Greenlee 30|D|Phoenix
+members	102993	house	3	s.Barr, Burton|Maricopa 27|R|Phoenix	Barr, Burton S.|Greenlee 27|R|Phoenix
+members	102993	house	3	smith, Harold w.|Maricopa 31|D|Glendale	Smith, Harold W.|Greenlee 30|D|Glendale
+members	102993	house	5	Felix, John C.|Pinal 1|D|Florence	Feliz, John C.|Pinal 1|D|Florence
+members	102993	house	5	Gar'dner, Gladys|Yavapai 1|R|	Gardner, Gladys|Yavapai 1|R|Prescott
+members	102993	house	5	Getwier, Polly|Pinal 3|D|Casa Grande	Getzwiller, Polly|Pinal 3|D|Casa Grande
+members	102993	house	5	Palmer, David H,.|Yuma|D|Prescott	Palmer, David H|Yavapai|D|Prescott
+members	102993	house	5	Smith, Frederick S.|Pinal 1|D|Sup e rio r	Smith, Frederick S.|Pinal 2|D|Superior
+members	102993	house	5	Tenney, Boyd|Yuma|R|P'resoott	Tenney, Boyd|Yavapai|R|Prescott
+members	102993	house	6	Johnson, Charles|Yavapai 8|D|	Johnson, Charles A.|Yuma 2|D|Yuma
+members	102994	house	2	CaJ'ero, Bernardo M.|10|D|Tuoson	Cajero, Bernardo M.|10|D|Tucson
+members	102994	senate	2	Castillo, Joe|10|D|Tuoson	Castillo, Joe|10|D|Tucson
+members	102994	senate	2	Gibbings, F. T.|11|D|Tuoson	Gibbings, F. T.|11|D|Tucson
+members	102994	house	2	Hutoheson, Etta MQe|11|D|Tuoson	Hutcheson, Etta Mae|11|D|Tucson
+members	102994	house	2	Maynard, Ethel|11|D|Tuoson	Maynard, Ethel|11|D|Tucson
+members	102994	house	2	Ryan, William R.|9|D|Bisbee	Ryan, Williom R.|9|D|Bisbee
+members	102994	house	3	Eunyan, Hal|16|R|Litohfield Park	Runyan, Hal|16|R|Litchfield Park
+members	102994	senate	3	Jaoquin, Will iam C.|14|R|Tuoson	Jacquin, William C.|15|R|Tucson
+members	102994	house	3	Kinoaid, H. Thomas|13|R|	Kincaid, H. Thomas|13|R|Tucson
+members	102994	senate	3	Lena, Sam|12|D|Tuoson	Lena, Sam|12|D|Tucson
+members	102994	house	3	oenburg, Stuart Soh|17|R|Phoenix	Schoenburg, Stuart|17|R|Phoenix
+members	102994	house	5	Coppinger, Art|27|D|	Coppinger, Art|27|D|Cashion
+members	102994	house	5	Kelley, Franlr|26|R|	Kelley, Frank|26|R|Phoenix
+members	102994	senate	5	Kret, David B.|26|R|Soottsdale	Kret, David B.|26|R|Scottsdale
+members	102994	house	5	Owens, Horaoe E.|28|D|Phoen ix	Owens, Horace E.|28|D|Phoenix
+members	102994	house	5	Pena, Manuel J|27|D|	Pena, Manuel|27|D|Phoenix
+members	102994	house	5	Sossaman, James J|29|R|	Sossaman, James J.|29|R|Higley
+members	102994	house	5	Thomoson, Leon|28|D|Tempe	Thompson, Leon|28|D|Phoenix
+committees	102995	senate	14	AGRICULTURE, COMMERCE LABOR|Felix, Frank J.|member	AGRICULTURE, COMMERCE LABOR|Felix (D)|member
+committees	102995	senate	14	APPROPRIATIONS|Felix, Frank J.|vice chair	APPROPRIATIONS|Felix (D)|vice chair
+committees	102995	senate	16	GOVERNMENT|Felix, Frank J.|chair	GOVERNMENT|Felix (D)|chair
+committees	102995	senate	17	JUDICIARY|Felix, Frank J.|member	JUDICIARY|Felix (D)|member
+committees	102995	senate	19	JOINT BUDGET COMMITTEE|Felix, Frank J.|member	JOINT BUDGET COMMITTEE|Felix (D)|member
+committees	102995	house	27	APPROPRIATIONS|Dunn, Clare|member	APPROPRIATIONS|C Dunn (D)|member
+committees	102995	house	27	APPROPRIATIONS|Dunn, Pete|member	APPROPRIATIONS|P Dunn (R)|member
+committees	102995	house	29	COUNTIES MUNICIPALITIES|Marin, Manuel G.|member	COUNTIES MUNICIPALITIES|Marin (D)|member
+committees	102995	house	31	GOVERNMENT OPERATIONS|Hubbard, Keith W.|member	GOVERNMENT OPERATIONS|Hubbard (R)|member
+committees	102995	house	32	HEALTH|Marin, Manuel G.|member	HEALTH|Marin (D)|member
+committees	102995	house	34	JUDICIARY|Dunn, Pete|vice chair	JUDICIARY|P Dunn (R)|vice chair
+committees	102995	house	34	JUDICIARY|Kromka (D)|member	JUDICIARY|Kromko (D)|member
+committees	102995	house	35	NATURAL RESOURCES ENERGY|Dunn, Clare|member	NATURAL RESOURCES ENERGY|C Dunn (D)|member
+committees	102995	house	35	NATURAL RESOURCES ENERGY|Hubbard, Keith W.|member	NATURAL RESOURCES ENERGY|Hubbard (R)|member
+committees	102995	house	36	TRANSPORTATION|Hubbard, Keith W.|member	TRANSPORTATION|Hubbard (R)|member
+committees	102995	house	36	TRANSPORTATION|Kromka (D)|member	TRANSPORTATION|Kromko (D)|member
+committees	102995	house	36	TRANSPORTATION|Marin, Manuel G.|member	TRANSPORTATION|Marin (D)|member
+committees	102995	house	37	WAYS MEANS|Dunn, Clare|member	WAYS MEANS|C Dunn (D)|member
+committees	102995	house	37	WAYS MEANS|Dunn, Pete|member	WAYS MEANS|P Dunn (R)|member
+committees	102995	house	37	WAYS MEANS|Hubbard, Keith W.|chair	WAYS MEANS|Hubbard (R)|chair
+committees	102995	house	39	ETHICS|Dunn, Clare|member	ETHICS|C Dunn (D)|member
+members	102995	house	24	Lewis, Bill|17|R|Phoenix	Lewis, Bill|1|R|Phoenix
+officers	102995	house	22	Minority Leader|Bahil, Larry	Minority Leader|Bahill, Larry
+members	102996	house	5	Skell.y, Jim|28|R|Scottsda.e	Skelly, Jim|28|R|Scottsdale
+members	102996	senate	5	Usdane, Robert B.|28|R|Scottsda.e	Usdane, Robert B.|28|R|Scottsdale
+committees	102997	senate	12	APPROPRlATIONS|Huppenthal, John|member	APPROPRIATIONS|Huppenthal, Health Welfare/ Transportation John|member
+committees	102997	senate	12	APPROPRlATIONS|Turner, Warren Austin|member	APPROPRIATIONS|Turner, sources Warren Austin|member
+committees	102997	senate	12	FAMILY SERVICES|Noland, Patrida A.|member	FAMILY SERVICES|Noland, Patricia A.|member
+committees	102997	senate	12	FAMILY SERVICES|Tomer, Warren Austin|member	FAMILY SERVICES|Tumer, Warren Austin|member
+committees	102997	senate	12	FINANCE|Kaitcs, John|member	FINANCE|Kaites, John|member
+committees	102997	senate	12	GOVERNMENT|Noland, Patrida A.|vice chair	GOVERNMENT|Noland, Patricia A.|vice chair
+committees	102997	senate	12	HEALTH|Peiia, Manuel ''Lito|member	HEALTH|Pefia, Manuel “Lito”|member
+committees	102997	senate	13	JUDICIARY|Goudlnoff, Peter|member	JUDICIARY|Goudinoff, Peter|member
+committees	102997	senate	13	JUDICIARY|Kaitcs, John|vice chair	JUDICIARY|Kaites, John|vice chair
+committees	102997	senate	13	JUDICIARY|Noland, Patrida A.|chair	JUDICIARY|Noland, Patricia A.|chair
+committees	102997	senate	13	RULES|Goudlnoff, Peter|member	RULES|Goudinoff, Peter|member
+committees	102997	senate	13	RULES|Kaitcs, John|member	RULES|Kaites, John|member
+committees	102997	house	22	BANK.ING AND INSURANCE|Brock, R Fultn|member	BANKING AND INSURANCE|Brock, R. F alton|member
+committees	102997	house	22	COMMERCE|Brock, R Fultn|vice chair	COMMERCE|Brock, R. F alton|vice chair
+committees	102997	house	22	COMMERCE|Cajero, Carmen F.|member	COMMERCE|Cajero, Carmen|member
+committees	102997	house	22	ECONOMIC DEVELOPMENT, INTERNATIONAL TRADE TOURISM|Brock, R Fultn|member	ECONOMIC DEVELOPMENT, INTERNATIONAL TRADE TOURISM|Brock, R. F alton|member
+committees	102997	house	22	ECONOMIC DEVELOPMENT, INTERNATIONAL TRADE TOURISM|McGlbbon, WA|chair	ECONOMIC DEVELOPMENT, INTERNATIONAL TRADE TOURISM|McGibbon, WA|chair
+committees	102997	house	22	EDUCATION|McLendon, Robert J.|member	EDUCATION|McLendon, Robert|member
+committees	102997	house	22	ENVIRONMENT|Welers, Jim|member	ENVIRONMENT|Weiers, Jim|member
+committees	102997	house	23	GOVERNMENT OPERATIONS|Welers, Jim|member	GOVERNMENT OPERATIONS|Weiers, Jim|member
+committees	102997	house	23	HEALTH|Welers, Jim|member	HEALTH|Weiers, Jim|member
+committees	102997	house	23	HUMAN SERVICES|Ortega, Ruben R|member	HUMAN SERVICES|Ortega, Ruben F.|member
+committees	102997	house	23	JUDICIARY|Ortega, Ruben R|member	JUDICIARY|Ortega, Ruben F.|member
+committees	102997	house	23	NATURAL RESOURCES AGRICULTURE|Brown, Jack A.|member	NATURAL RESOURCES AGRICULTURE|Brown, Jack|member
+committees	102997	house	23	NATURAL RESOURCES AGRICULTURE|McGlbbon, WA|member	NATURAL RESOURCES AGRICULTURE|McGibbon, W.A.|member
+committees	102997	house	23	NATURAL RESOURCES AGRICULTURE|Ortega, Ruben R|member	NATURAL RESOURCES AGRICULTURE|Ortega, Ruben F.|member
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Cajero, Carmen F.|member	PUBLIC INSTITUTIONS UNIVERSITIES|Cajero, Carmen|member
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Conner, Pat|member	PUBLIC INSTITUTIONS UNIVERSITIES|Conner, Pat|member
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Gardner, Michael|vice chair	PUBLIC INSTITUTIONS UNIVERSITIES|Gardner, Michael|vice chair
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Groscost, Jeff|member	PUBLIC INSTITUTIONS UNIVERSITIES|Groscost, Jeff|member
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Hart, Joe|chair	PUBLIC INSTITUTIONS UNIVERSITIES|Hart, Joe|chair
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Hubbard, Phillip|member	PUBLIC INSTITUTIONS UNIVERSITIES|Hubbard, Phillip|member
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Lopez, Joe Eddie|member	PUBLIC INSTITUTIONS UNIVERSITIES|Lopez, Joe Eddie|member
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Pickens, Mar ion Lee|member	PUBLIC INSTITUTIONS UNIVERSITIES|Pickens, Marion Lee|member
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Schottel, Dan|member	PUBLIC INSTITUTIONS UNIVERSITIES|Schottel, Dan|member
+committees	102997	house	23	PUBLIC INSTITUTIONS UNIVERSITIFS|Smith, Tom|member	PUBLIC INSTITUTIONS UNIVERSITIES|Smith, Tom|member
+committees	102997	house	23	RULES|Brock, R Fultn|member	RULES|Brock, R. F alton|member
+committees	102997	house	23	RULES|Brown, Jack A.|member	RULES|Brown, Jack|member
+committees	102997	house	23	RULES|McLendon, Robert J.|member	RULES|McLendon, Robert|member
+committees	102997	house	24	RURAL NATIVE AMERICAN AFFAIRS|Brown, Jack A.|member	RURAL NATIVE AMERICAN AFFAIRS|Brown, Jack|member
+committees	102997	house	24	STATES' RIGHTS MANDATES|Ortega, Ruben R|member	STATES’ RIGHTS MANDATES|Ortega, Ruben F.|member
+committees	102997	house	24	WAYS MEANS|Brown, Jack A.|member	WAYS MEANS|Brown, Jack|member
+committees	102997	house	24	WAYS MEANS|McGlbbon, WA|member	WAYS MEANS|McGibbon, W.A.|member
+members	102997	senate	10	Goudlnoff, Peter|11|D|	Goudinoff, Peter|11|D|
+members	102997	senate	10	Kaitcs, John|16|R|	Kaites, John|16|R|
+members	102997	senate	10	Noland, Patrida A.|13|R|	Noland, Patricia A.|13|R|
+members	102997	senate	10	Peiia, Manuel ''Lito|22|D|	Pefia, Manuel “Lito”|22|D|
+members	102997	house	18	Brock, R Fultn|6|R|	Brock, R. F alton|6|R|
+members	102997	house	20	Ortega, Ruben R|8|D|	Ortega, Ruben F.|8|D|
+members	102997	house	21	Welers, Jim|16|R|	Weiers, Jim|16|R|
+officers	102997	house	16	Assistant Minority Leader|McLedon, Bob	Assistant Minority Leader|McLendon, Bob
+officers	102997	house	16	Majority Whip|Eberhan, Daid	Majority Whip|Eberhart, David
+committees	102998	senate	16	SENATE ST Appropriations|Arzberger, Gus|member	SENATE Appropriations|Arzberger, Gus|member
+committees	102998	senate	16	SENATE ST Appropriations|Bowers, Russell Rusty|member	SENATE Appropriations|Bowers, Russell “Rusty”|member
+committees	102998	senate	16	SENATE ST Appropriations|Bundgaard, Scott|member	SENATE Appropriations|Bundgaard, Scott|member
+committees	102998	senate	16	SENATE ST Appropriations|Cirillo, Edward J|vice chair	SENATE Appropriations|Cirillo, Edward J.|vice chair
+committees	102998	senate	16	SENATE ST Appropriations|Conner, Pat|member	SENATE Appropriations|Conner, Pat|member
+committees	102998	senate	16	SENATE ST Appropriations|Freestone, Tom|member	SENATE Appropriations|Freestone, Tom|member
+committees	102998	senate	16	SENATE ST Appropriations|Gnant, Randall|member	SENATE Appropriations|Gnant, Randall|member
+committees	102998	senate	16	SENATE ST Appropriations|Henderson, James|member	SENATE Appropriations|Henderson, James|member
+committees	102998	senate	16	SENATE ST Appropriations|Huppenthal, John|member	SENATE Appropriations|Huppenthal, John|member
+committees	102998	senate	16	SENATE ST Appropriations|Lopez, Joe Eddie|member	SENATE Appropriations|Lopez, Joe Eddie|member
+committees	102998	senate	16	SENATE ST Appropriations|Richardson, Gary|member	SENATE Appropriations|Richardson, Gary|member
+committees	102998	senate	16	SENATE ST Appropriations|Rios, Pete|member	SENATE Appropriations|Rios, Pete|member
+committees	102998	senate	16	SENATE ST Appropriations|Soltero, Victor|member	SENATE Appropriations|Soltero, Victor|member
+committees	102998	senate	16	SENATE ST Appropriations|Wettaw, John|member	SENATE Appropriations|Wettaw, John|member
+committees	102998	house	28	Appropriations|McLendon, Robert l|member	Appropriations|McLendon, Robert|member
+committees	102998	house	28	Banking And Insurance|l Gonzales, Sally Ann|member	Banking And Insurance|I Gonzales, Sally Ann|member
+committees	102998	house	29	Education|McLendon, Robert l|member	Education|McLendon, Robert|member
+committees	102998	house	29	Government Operations|l Gonzales, Sally Ann|member	Government Operations|I Gonzales, Sally Ann|member
+committees	102998	house	31	Public Institutions Universities|l Gonzales, Sally Ann|member	Public Institutions Universities|I Gonzales, Sally Ann|member
+committees	102998	house	31	Rules|McLendon, Robert l|member	Rules|McLendon, Robert|member
+committees	102999	senate	16	Appropriations|Ruppenthal, John|member	Appropriations|Huppenthal, John|member
+committees	102999	senate	16	Commerce, Agriculture Natural Resources|Mitchell, Hany E.|member	Commerce, Agriculture Natural Resources|Mitchell, Harry E.|member
+committees	102999	senate	16	Education|Ruppenthal, John|chair	Education|Huppenthal, John|chair
+committees	102999	senate	16	Financial Institutions Retirement|Mitchell, Hany E.|member	Financial Institutions Retirement|Mitchell, Harry E.|member
+committees	102999	senate	17	Health|Ruppenthal, John|member	Health|Huppenthal, John|member
+committees	102999	house	30	Children Family Integrated|Anderson, Mark|member	Children Family Integrated Delivery Systems|Anderson, Mark|member
+committees	102999	house	30	Children Family Integrated|Daniels, Lori S.|member	Children Family Integrated Delivery Systems|Daniels, Lori S.|member
+committees	102999	house	30	Children Family Integrated|Foster, Kathi|member	Children Family Integrated Delivery Systems|Foster, Kathi|member
+committees	102999	house	30	Children Family Integrated|Hatch-Miller, Jeff|vice chair	Children Family Integrated Delivery Systems|Hatch-Miller, Jeff|vice chair
+committees	102999	house	30	Children Family Integrated|Knaperek, Laura|chair	Children Family Integrated Delivery Systems|Knaperek, Laura|chair
+committees	102999	house	30	Children Family Integrated|Rios, Rebecca|member	Children Family Integrated Delivery Systems|Rios, Rebecca|member
+committees	102999	house	32	International 'Irade, Technology Tourism|Carruthers, Jim|member	International Trade, Technology Tourism|Carruthers, Jim|member
+committees	102999	house	32	International 'Irade, Technology Tourism|Cheuvront, Ken|member	International Trade, Technology Tourism|Cheuvront, Ken|member
+committees	102999	house	32	International 'Irade, Technology Tourism|Huffman, Steve|vice chair	International Trade, Technology Tourism|Huffman, Steve|vice chair
+committees	102999	house	32	International 'Irade, Technology Tourism|Kyle, Richard|member	International Trade, Technology Tourism|Kyle, Richard|member
+committees	102999	house	32	International 'Irade, Technology Tourism|Miranda, Richard|member	International Trade, Technology Tourism|Miranda, Richard|member
+committees	102999	house	32	International 'Irade, Technology Tourism|Wong, Barry|chair	International Trade, Technology Tourism|Wong, Barry|chair
+members	102999	senate	14	Mitchell, Hany E.|27|D|	Mitchell, Harry E.|27|D|
+officers	102999	house	20	Speaker|Groscost, Jeff	Speaker|Groscost, Jett
+committees	103000	senate	15	Appropriations|Cirillo, Edwardl|member	Appropriations|Cirillo, Edward J.|member
+committees	103000	senate	15	Commerce|Valadez, Ramn|member	Commerce|Valadez, Ramon|member
+committees	103000	senate	15	Finance|Cirillo, Edwardl|member	Finance|Cirillo, Edward J.|member
+committees	103000	senate	15	Finance|Cummiskey, Cluis|member	Finance|Cummiskey, Chris|member
+committees	103000	senate	15	Finance|Valadez, Ramn|vice chair	Finance|Valadez, Ramon|vice chair
+committees	103000	senate	15	Health|Cirillo, Edwardl|member	Health|Cirillo, Edward J.|member
+committees	103000	senate	15	Judiciary|Cummiskey, Cluis|member	Judiciary|Cummiskey, Chris|member
+committees	103000	senate	16	Rules|Cummiskey, Cluis|member	Rules|Cummiskey, Chris|member
+committees	103000	house	25	Appropriations|Ruppenthal, John|member	Appropriations|Huppenthal, John|member
+committees	103000	house	25	Commerce Economic G Development|Giffords, Gabrielle|member	Commerce Economic Development|Giffords, Gabrielle|member
+committees	103000	house	25	Commerce Economic G Development|Hatch-Miller, Jeff|member	Commerce Economic Development|Hatch-Miller, Jeff|member
+committees	103000	house	25	Commerce Economic G Development|Hershberger, Peter|member	Commerce Economic Development|Hershberger, Peter|member
+committees	103000	house	25	Commerce Economic G Development|Huffinan, Steve|member	Commerce Economic Development|Huffman, Steve|member
+committees	103000	house	25	Commerce Economic G Development|Leff, Barbara|chair	Commerce Economic Development|Leff, Barbara|chair
+committees	103000	house	25	Commerce Economic G Development|Loredo, John|member	Commerce Economic Development|Loredo, John|member
+committees	103000	house	25	Commerce Economic G Development|May, Steve|member	Commerce Economic Development|May, Steve|member
+committees	103000	house	25	Commerce Economic G Development|Norris, Debora|member	Commerce Economic Development|Norris, Debora|member
+committees	103000	house	25	Commerce Economic G Development|Somers, Carol|vice chair	Commerce Economic Development|Somers, Carol|vice chair
+committees	103000	house	25	Commerce Economic G Development|Weason, Christine|member	Commerce Economic Development|Weason, Christine|member
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Camarot, Herny|member	Energy. Utilities and Technology|Camarot, Henry|member
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Cooley, Dean|member	Energy. Utilities and Technology|Cooley, Dean|member
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Farnsworth, Eddie|vice chair	Energy. Utilities and Technology|Farnsworth, Eddie|vice chair
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Graf, Randy|member	Energy. Utilities and Technology|Graf, Randy|member
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Hatch-Miller, Jeff|chair	Energy. Utilities and Technology|Hatch-Miller, Jeff|chair
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Laughter, Sylvia|member	Energy. Utilities and Technology|Laughter, Sylvia|member
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Leff, Barbara|member	Energy. Utilities and Technology|Leff, Barbara|member
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Lugo, Bobby|member	Energy. Utilities and Technology|Lugo, Bobby|member
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Soltero, Victor|member	Energy. Utilities and Technology|Soltero, Victor|member
+committees	103000	house	25	Ener2y, Utilities and Technolo2y|Tully, Steve|member	Energy. Utilities and Technology|Tully, Steve|member
+committees	103000	house	25	Environment|Huffinan, Steve|chair	Environment|Huffman, Steve|chair
+committees	103000	house	26	Health|Ruppenthal, John|chair	Health|Huppenthal, John|chair
+committees	103000	house	26	Judiciary|Camarot, Herny|member	Judiciary|Camarot, Henry|member
+committees	103000	house	27	Retirement Government Operations|Ruppenthal, John|member	Retirement Government Operations|Huppenthal, John|member
+committees	103000	house	27	Rules|Camarot, Herny|member	Rules|Camarot, Henry|member
+committees	103000	house	27	Ways Means|Camarot, Herny|member	Ways Means|Camarot, Henry|member
+committees	103000	house	27	Ways Means|Huffinan, Steve|member	Ways Means|Huffman, Steve|member
+members	103000	senate	12	Cirillo, Edwardl|15|R|	Cirillo, Edward J.|15|R|
+members	103000	house	22	Janett, Marilyn|21|R|	Jarrett, Marilyn|21|R|
+members	103000	house	22	Ruppenthal, John|6|R|	Huppenthal, John|6|R|

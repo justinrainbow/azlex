@@ -1,0 +1,1231 @@
+# Source: Directory of the Nth Arizona Legislature, 17 volumes 1915-2002 (Arizona Legislative Council; Arizona Memory Project node 335342, files 102984-103000).
+# Facts and page numbers only; no addresses or telephone numbers (the volumes are in copyright; no prose is kept).
+# One row per legislator listed in a directory (a directory is the whole legislature, so the file keeps the legislature number).
+# page = 1-based page of the PDF file (1 = its cover); printed page numbers are missing or doubled in these scans.
+# Read by scripts/people/legislature_directories.py from the PDF text layers (OCR); names are as printed with obvious OCR repairs, so some noise remains.
+# Columns: legislature (number), chamber (house/senate), district (number from 1967; before that the county, with the district number within the county where printed),
+#   party (D/R as printed; blank where not printed), name (Surname, Given), city (home city only; blank where not printed or unreadable), node_id, page
+legislature	chamber	district	party	name	city	node_id	page
+3	senate	Apache		Colter, Fred T	Colter	102986	13
+3	senate	Cochise		Robers, C. M.	Willcox	102986	13
+3	senate	Cochise		Sutter, Fred	Bisbee	102986	13
+3	senate	Coconino		CampbelL, Hugh E.	Flagstaff	102986	13
+3	senate	Gila		Claypool, W. D.	Inspiration	102986	13
+3	senate	Gila		Kinney, Alfred	Globe	102986	13
+3	senate	Graham		Claridge, D. H.	Solomon ville	102986	13
+3	senate	Greenlee		Whipple, W. D.	Clifton	102986	14
+3	senate	Maricopa		Hall, Ernest	Phoenix	102986	14
+3	senate	Mohave		L-Iahoney, W. P.	Oatman	102986	14
+3	senate	Navajo		L.A. Ttox, F. O.	Winslow	102986	14
+3	senate	Pima		Bucha.Nan, J. Vv	Tucson	102986	14
+3	senate	Pima		Goodell, F. O.	Tucson	102986	14
+3	senate	Pinal		Devine, Jno. C.		102986	14
+3	senate	Santa Cruz		Ferguson, Ray	Patagonia	102986	14
+3	senate	Yavapai		Getchell, N. H.	Senator	102986	15
+3	senate	Yavapai		Rutherford, C. H.	Jerome	102986	15
+3	senate	Yuma		Winsor, Mulford	Yuma	102986	15
+3	house	Apache		Wiltbank, W. E.	Edgar	102986	16
+3	house	Cochise		Cook, Wm. L.	McNeal	102986	16
+3	house	Cochise		Francis, C. T.	Douglas	102986	16
+3	house	Cochise		Foster, Tom C.	Bisbee	102986	16
+3	house	Cochise		Hjghes, T. A.	Bisbee	102986	16
+3	house	Cochise		J.Lcks, M. E.	Douglas	102986	16
+3	house	Cochise		Oneil, D. C.	Douglas	102986	16
+3	house	Coconino		Cureton, C. H.	Williams	102986	17
+3	house	Gila		Faires, C. C.	Globe	102986	17
+3	house	Gila		Houser, H. C.	Globe	102986	17
+3	house	Graham		Lines, J. H.	Pima	102986	17
+3	house	Graham		Peterson, A. C.	Thatcher	102986	17
+3	house	Greenlee		Coffee, Glen L.	Clifton	102986	17
+3	house	Maricopa		Baxter, Harold	Phoenix	102986	17
+3	house	Maricopa		Goodwin, J. C.	Tempe	102986	17
+3	house	Maricopa		Green, C. C.	Glendale	102986	18
+3	house	Maricopa		Oneill, P. M.	Phoenix	102986	18
+3	house	Maricopa		Waughn, Loren F.	Phoenix	102986	18
+3	house	Maricopa		W Alton, Tholtlas P.	Phoenix	102986	18
+3	house	Mohave		Brewer, Jasper N.	Kingman	102986	18
+3	house	Navajo		Flake, Osmer D.	Linden	102986	18
+3	house	Pima		Buehman, A. R.	Tucson	102986	18
+3	house	Pima		Mallory, J. P.	Tucson	102986	18
+3	house	Pima		Richardson, J. Breck	Tucson	102986	18
+3	house	Pinal		Davis, C. Howard	Toltec	102986	18
+3	house	Santa Cruz		Marsh, Thodora	Nogales	102986	19
+3	house	Yavapai		Johns, A. A., Speaker Prescott		102986	19
+3	house	Yavapai		Mi.Ihoney, J. M.	Jerome	102986	19
+3	house	Yavapai		Perkins, M. A.	Punten ney	102986	19
+3	house	Yavapai		Sullivan, J. W.	Prescott	102986	19
+3	house	Yuma		Eddy, A. J.	Yuma	102986	19
+3	house	Yuma		Edvvards, James L.	Yuma	102986	19
+3	senate	Maricopa		Wilkinson, H. B.	Phoenix	102986	14
+9	senate			Whiting, E. J.	St. Johns	102987	5
+9	senate			Sutter, Fred	Bisbee	102987	5
+9	senate			Ross, John Wilson	Bisbee	102987	5
+9	senate			Slipher, Earl C.	Flagstaff	102987	5
+9	senate			Kinney, Alfred	Globe	102987	5
+9	senate			Lyons, John R.	Miami	102987	5
+9	senate			Kimball, Thomas	Thatcher	102987	5
+9	senate			Hill, Harry W.	Morenci	102987	5
+9	senate			Perrv, Allan K.	Phoenix	102987	5
+9	senate			Peterson, J. G.	Mesa	102987	5
+9	senate			St. CharleR, Kean	Kingman	102987	5
+9	senate			Nelson, G. W.	Winslow	102987	5
+9	senate			Donnelly, T. W.	Tucson	102987	5
+9	senate			Martenson, Merton	Tucson	102987	5
+9	senate			Truman, George	Florence	102987	5
+9	senate			Bettwy, Andrew	Nogales	102987	5
+9	senate			Favour, A. H.	Prescott	102987	5
+9	senate			McFarland, J. R.	Prescott	102987	5
+9	senate			Farmer, Hugo	l uma	102987	5
+9	house	Cochise		Oxsheer, W. E.	Bisbee	102987	12
+9	house	Cochise		Morgan, Al J.	Bisbee	102987	12
+9	house	Cochise		Cowperthwaite, Thomas	rarren	102987	12
+9	house	Cochise		Barrett, James H.	Varren	102987	12
+9	house	Cochise		Hinton, A. E.	Douglas	102987	12
+9	house	Cochise		Coxon, W.	Willcox	102987	12
+9	house	Cochise		Vallance, R. B.	Tombstone	102987	12
+9	house	Coconino		Perkins, Fred W.	Flagstaff	102987	12
+9	house	Coconino		McGonigle, Ed. T.	Flagstaff	102987	12
+9	house	Gila		Lewis, J. T.	Globe	102987	12
+9	house	Gila		RosenbaunL, Vm.	Vinkclman	102987	12
+9	house			Van Petten, D. R.		102987	12
+9	house			Taylor, F. Heber		102987	12
+9	house			Combs, J.M.		102987	12
+9	house			Barnette, J. R.		102987	12
+9	house			Christy, Wm. D.		102987	12
+9	house			Jennings, J. T.		102987	12
+9	house			Lewis, Onne		102987	12
+9	house	Maricopa		Smith, A. H.	Phoenix	102987	12
+9	house			Shumway, J. J.		102987	12
+9	house	Navajo		McQuillan, C. J.	Winslow	102987	12
+9	house			Reddington, C. T.		102987	12
+9	house			Malony, Thomas		102987	12
+9	house	Pima		Patton, O. B.	Ajo	102987	12
+9	house	Pima		Kimball, F. E. A.	ajo	102987	12
+9	house	Gila		McCormick, John	Payson	102987	13
+9	house	Gila		Kelly, R. A.	Miami	102987	13
+9	house	Greenlee		Hannon, M. J.	l iorenci	102987	13
+9	house	Greenlee		Witt, W. T.	Clifton	102987	13
+9	house	Graham		Nelson, W. L.	Safford	102987	13
+9	house	Maricopa		DiehL, H. A.	Phoenix	102987	13
+9	house	Maricopa		Moeur, Sidney B.	Phoenix	102987	13
+9	house	Maricopa		Patterson, Alice B.	Phoenix	102987	13
+9	house	Maricopa		Decker, M. V.	Phoenix	102987	13
+9	house	Maricopa		Francis, M. J.	Phoenix	102987	13
+9	house	Maricopa		Breinholt, Ione	Phoenix	102987	13
+9	house	Maricopa		Brimhall, C. M.	lesa	102987	13
+9	house	Maricopa		Lovelace, J. Lee	Chandler	102987	13
+9	house			Harring, Neil H.		102987	13
+9	house	Pima		Stewart, H. R.	Tucson	102987	13
+9	house	Pima		Morgan, S. P.	Marana	102987	13
+9	house			Richads, Thomas S.		102987	13
+9	house	Pinal		Pomeroy, J. F.	Ray	102987	13
+9	house	Santa Cruz		Jones, Annie C.	Nogales	102987	13
+9	house	Yavapai		Partridge, Byron	Prescott	102987	13
+9	house	Yavapai		Carr, Alfred B.	Prescott	102987	13
+9	house	Yavapai		Finch, R. L.	Prescott	102987	13
+9	house	Yavapai		Benham, F. L.	Clarkdale	102987	13
+9	house	Yavapai		Harris, Virginia	Jerome	102987	13
+9	house	Yuma		Wisener, William	Salome	102987	13
+9	house	Maricopa		Ivy, Vernettie O.	Wickenburg	102987	12
+9	house	Graham		Williams, S. O.	Thatcher	102987	13
+15	senate			Angius, Dan	Bisbee	102988	3
+15	senate			Babbitt, James E	Flagstaff	102988	3
+15	senate			Baker, H. H	Yuma	102988	3
+15	senate			Blake, Benjamin	Pima	102988	3
+15	senate			Bixby, S. L	Globe	102988	3
+15	senate			Colter, Bert J	Springerville	102988	3
+15	senate			Cowan, Ralph	McNeaL	102988	3
+15	senate			Coxon, William	Casa Grande	102988	3
+15	senate			Edwards, A. R	MiamL	102988	3
+15	senate			Fain, Norman	Prescott	102988	4
+15	senate			Haldiman, Joe C	Phoenix	102988	4
+15	senate			Harrison, James A	Nogales	102988	4
+15	senate			Henning, Lloyd C	Holbrook	102988	4
+15	senate			Keefe, Paul C	Clarkdale	102988	4
+15	senate			Kimball, William	Tucson	102988	4
+15	senate			Smith, Marvin E	Phoenix	102988	4
+15	senate			Smith, J. Hubert	Kingman	102988	4
+15	senate			Stanton, A. C	Clifton	102988	4
+15	house	Maricopa		Armstrong, Cliff	Tolleson	102988	17
+15	house	Maricopa		Bailey, M. R	Phoenix	102988	17
+15	house	Maricopa		Bell, Cecil A	Phoenix	102988	17
+15	house	Maricopa		Brubaker, Maxine p	Phoenix	102988	17
+15	house	Yuma		Bush, Nellie T	Parker	102988	17
+15	house	Maricopa		Carreon, C. J	Phoenix	102988	17
+15	house	Yavapai		Chambers, Robert G	Ashfork	102988	17
+15	house	Pima		Chapman, J. N	Afo	102988	17
+15	house	Coconino		Christensen, F. L	Flagstaff	102988	17
+15	house	Maricopa		Colter, Fred T	Phoenix	102988	17
+15	house	Gila		Copp, Harold	Miami	102988	17
+15	house	Yavapai		Crable, Robert	Prescott	102988	17
+15	house	Maricopa		Curry, M. E	Tempe	102988	17
+15	house	Yuma		Dudley, Albert w	Yuma	102988	17
+15	house	Pinal		Ernst, George A	Ray	102988	18
+15	house	Pima		Forbes, Robert H	Tucson	102988	18
+15	house	Greenlee		Fritz, Fred J	Clifton	102988	18
+15	house	Pinal		Goff, C. S	Casa Grande	102988	18
+15	house	Graham		Greenhalgh, J. W	Safford	102988	18
+15	house	Santa Cruz		Hathaway, W H	Nogales	102988	18
+15	house	Mohave		Jameson, E L	Kingman	102988	18
+15	house	Navajo		Kiernan, E. P	Winslow	102988	18
+15	house	Maricopa		Kilpatrick, R. F	Phoenix	102988	18
+15	house	Yavapai		Klein, Leonard	Clarkdale	102988	18
+15	house	Cochise		Lewis, H J	Douglas	102988	18
+15	house	Maricopa		Lockwood, Lorna E	Phoenix	102988	18
+15	house	Cochise		McAleb, E. B.	Willcox	102988	18
+15	house	Maricopa		McDaniel, O. L	Glendale	102988	18
+15	house	Maricopa		McGowan, T. M	Wickenburg	102988	18
+15	house	Cochise		McKinney, Howard	Warren	102988	18
+15	house	Maricopa		McRae, Laura	Phoenix	102988	18
+15	house	Pima		Martin, Roy	Tucson	102988	19
+15	house	Graham		Mattice, w. B	Pima	102988	19
+15	house	Pima		Michael, Jonathan H	Tucson	102988	19
+15	house	Maricopa		Mitchell, W. W	Phoenix	102988	19
+15	house	Maricopa		Moore, Louise A	Phoenix	102988	19
+15	house	Maricopa		Mosshammer, Frank	Phoenix	102988	19
+15	house	Yavapai		Perkins, Robert E	Prescott	102988	19
+15	house	Maricopa		Phelps, Claire w	Chandler	102988	19
+15	house	Apache		Pulsipher, Walter	St Johns	102988	19
+15	house	Pima		Rapp, John H	Tucson	102988	19
+15	house	Pima		Robles, Frank G	Tucson	102988	19
+15	house	Gila		Rosenbaum, w. G	Hayden	102988	19
+15	house	Cochise		Sharpe, F. w	Douglas	102988	19
+15	house	Pima		Stover, Gaynor IC	Tucson	102988	19
+15	house	Maricopa		Thompson, C. T	Phoenix	102988	19
+15	house	Navajo		Udall, Don T	Holbrook	102988	19
+15	house	Maricopa		Vidrine, Kirby L	Phoenix	102988	19
+15	house	Cochise		Vinson, Neal L.	Bisbee	102988	20
+15	house	Coconino		Wade, Charles F.	Williams	102988	20
+15	house	Maricopa		Williams, Roy A.	Mesa	102988	20
+19	senate	Apache		Platt, Earl	Greer	102989	1
+19	senate	Cochise		Cowan, Ralph	eNeal	102989	1
+19	senate	Cochise		Pintek, John	Douglas	102989	1
+19	house	Cochise 2		Mor.ris, Carl W.	ivarren	102989	1
+19	house	Cochise 3		Paul, Alfred		102989	1
+19	house	Cochise 4		Elliott, James A.		102989	1
+19	senate	Coconino		Christensen, F. L.		102989	1
+19	senate	Gila		Carpenter, Clarenoe L.		102989	1
+19	senate	Gila		Sullivan, Wm. A.		102989	1
+19	house	Gila 3		Rosenblum, W. G.		102989	1
+19	senate	Graham		Mattice, Warner B.	Pima	102989	1
+19	house	Graham 1		McBride, W. A.		102989	1
+19	house	Graham 2		Lines, Milton		102989	1
+19	senate	Greenlee		Fritz, Fred J.	Petroleum Clifton	102989	1
+19	senate	Maricopa		Hunt, John E.	Phoenix	102989	1
+19	senate	Maricopa		Stone, Roy D.	Phoenix	102989	1
+19	house	Maricopa 2		Ong, Wing F.	E. Jeffer	102989	1
+19	house	Maricopa 6		Kartus, Sidney		102989	1
+19	house	Maricopa 7		McRae, Laura		102989	1
+19	house	Maricopa 9		Ellsworth, Ed	Chandle	102989	1
+19	house	Maricopa 11		Wilson, John H.		102989	1
+19	house	Maricopa 12		Combs, J. M.		102989	1
+19	house	Maricopa 13		Craig, Bill		102989	1
+19	house	Maricopa 15	R	WallaclS, R. H.		102989	1
+19	house	Maricopa 18		BS'bes, J Vi		102989	2
+19	house	Maricopa 20		Bohannan, Robert Co		102989	2
+19	house	Maricopa 21		Buroh, Lewis R.		102989	2
+19	house	Maricopa 22		Armstrong, H. C.		102989	2
+19	house	Maricopa 23		Franklin, W.W.		102989	2
+19	senate	Mohave		Bollinger, C. Clyde		102989	2
+19	senate	Navajo		Simer, Clay		102989	2
+19	house	Navajo 2		stone, L. E.		102989	2
+19	senate	Pima		Kimball, William F.		102989	2
+19	senate	Pima		Mead, J. B.		102989	2
+19	house	Pima 2		Robles, Frank G.		102989	2
+19	house	Pima 3		Martin, Ray		102989	2
+19	house	Pima 4		Manager, Oliver M. Heflin. Club		102989	2
+19	senate	Pinal		Herron, James		102989	2
+19	senate	Santa Cruz		Merryweather, Hubert O.	Nogales	102989	2
+19	senate	Yavapai		Head, Sam J.	Prescott	102989	2
+19	senate	Yavapai		Franks, John R.	Prescott Prescott	102989	2
+19	house	Yavapai 2	R	Martin, Dick We		102989	2
+19	house	Yavapai 4		Bisjak, A. H.		102989	2
+19	senate	Yuma		Mansfield, Joseph D.		102989	2
+19	house	Yuma 1		Botzum, Clara Osborrle	Parker	102989	2
+19	house	Cochise 1		Allen, Wesley To		102989	1
+19	house	Coconino 1		Dryden, Chase Wo		102989	1
+19	house	Gila 2		Copp, Harold	Miami	102989	1
+19	house	Maricopa 3		Timmerman, Fletcher West		102989	1
+19	house	Maricopa 14		Callan, Js He		102989	1
+19	house	Maricopa 16		Wimberly, Harry		102989	1
+19	house	Maricopa 17	R	Webster, Ronald		102989	2
+19	house	Maricopa 19		Abels, Chase. He		102989	2
+19	house	Pinal 2		Ernst, George	Ray	102989	2
+19	house	Yavapai 1		Rush, Henry		102989	2
+19	house	Yavapai 3		Fox, Kel M.	Sedona	102989	2
+22	senate	Pinal		Arnold, Ben	Coolidge	102990	7
+22	senate	Navajo		Bourdon, William R	Snowflake	102990	7
+22	senate	Santa Cruz		Brown, Nei Ison	Nogales	102990	7
+22	senate	Gila		Carpenter, Clarence L	Miami	102990	7
+22	senate	Pima		Collins, Thomas	Tucson	102990	7
+22	senate	Mohave		O Cook, Earle W	Kingman	102990	7
+22	senate	Pima		Corbett', Hiram S Hi	Tucson	102990	7
+22	senate	Cochise		Dove, Fred	Tombstone	102990	7
+22	senate	Yuma		Giss, Harold C	Yuma	102990	7
+22	senate	Pinal		G'Jff, Charles S	Casa Grande	102990	7
+22	senate	Apache		Greer, Melvin C	St Johns	102990	7
+22	senate	Maricopa		Haldiman, Joe C, J r	Phoenix	102990	7
+22	senate	Maricopa		Hart, R. S Bob	Glendale	102990	7
+22	senate	Apache		Lockhart, Lynn	Springervi lle	102990	7
+22	senate	Mohave		Morrow, Robert E	Kingman	102990	7
+22	senate	Yavapai		Orme, Charles H. Chick	Mayer	102990	7
+22	senate	Coconino		Prochnow, Robert W	Flagstaff	102990	7
+22	senate	Graham		Richardson, Wilford R	Safford	102990	7
+22	senate	Navajo		Simer, Clay B	Winslow	102990	7
+22	senate	Greenlee		Simms, M. L	Clifton	102990	7
+22	senate	Santa Cruz		Smith, C. B. Bert	Nogales	102990	7
+22	senate	Graham		Smith, Jim		102990	7
+22	senate	Cochise		Spikes, A. R	Douglas	102990	7
+22	senate	Greenlee		Stanton, A. C	Clifton	102990	7
+22	senate	Gila		Sullivan, William A	Globe	102990	7
+22	senate	Yuma		Thompson, Ray H	Parker	102990	7
+22	senate	Coconino		Udine, Fred F	Williams	102990	7
+22	senate	Yavapai		Vyne, Ray	PrescotL	102990	7
+22	house	Maricopa		Abels, Charles H	Phoenix	102990	18
+22	house	Pima		Ackerman, Harry	Tucson	102990	18
+22	house	Pima		Alfaro, Vincente	Tucson	102990	18
+22	house	Maricopa		W Andersen, Carl C.	Phoenix	102990	18
+22	house	Maricopa		Austin, Carl	Phoenix	102990	18
+22	house	Yuma		Babbitt, David B	Parker	102990	18
+22	house	Pinal		Bagnall, Harry	Coolidge	102990	18
+22	house	Santa Cruz		Bailey, Josephine	Tumacacori	102990	18
+22	house	Greenlee		Berry, Tom W	Clifton	102990	18
+22	house	Cochise		Bloomquist, Charles	Doug las	102990	18
+22	house	Gila		Brayton, Nelson D	Miami	102990	18
+22	house	Pima		Brown, Keith S	Amado	102990	18
+22	house	Pima		Burton, M. Harold	Tucson	102990	18
+22	house	Maricopa		Campbell, David H.	Phoenix	102990	18
+22	house	Yuma		Carr, William B	Yuma	102990	18
+22	house	Maricopa		Carreon, Conrad James	Phoenix	102990	18
+22	house	Pima		Carroll, James W	Tucson	102990	18
+22	house	Cochise		Cook, W. L. Tay	Willcox	102990	18
+22	house	Cochise		Dalton, Clyde M	Bisbee	102990	18
+22	house	Navajo		Dover, Lee F	Winslow	102990	18
+22	house	Yavapai		Ellis, Mabel S	Prescott	102990	18
+22	house	Maricopa		Ellsworth, Ed	Chandler	102990	18
+22	house	Gila		Ellsworth, Louis B	Globe	102990	18
+22	house	Apache		Farr, Lorin M	St. Johns	102990	19
+22	house	Maricopa		Franklin, W. W	Phoenix	102990	19
+22	house	Pima		Fridena, Thomas D, Dr	Tucson	102990	19
+22	house	Maricopa		Harkness, William J	Phoenix	102990	19
+22	house	Pima		Holsclaw, Douglas S	Tucson	102990	19
+22	house	Pima		Hostetter, V S. John	Tucson	102990	19
+22	house	Maricopa		Hunt, Ruth I	Phoenix	102990	19
+22	house	Pima		Hutcheson, Etta Mae	Tucson	102990	19
+22	house	Maricopa		Kartus, Sidney	Phoenix	102990	19
+22	house	Pima		Kennedy, James L	Jimmy .Tucson	102990	19
+22	house	Maricopa		Kennedy, Nea les Nick	Phoenix	102990	19
+22	house	Yuma		Klauer, Robert L Bob	Yuma	102990	19
+22	house	Navajo		Larson, Augusta T	Lakeside	102990	19
+22	house	Maricopa		Lee, Norman Shorty	Phoenix	102990	19
+22	house	Maricopa		Lentz, Malcolm L	Phoenix	102990	19
+22	house	Graham		w Lines, Milton	Pima	102990	19
+22	house	Maricopa		Marion, C H	Phoenix	102990	19
+22	house	Yavapai		Martin, Dick	Prescott	102990	19
+22	house	Coconino		Matson, Andrew Andy	Flagstaff	102990	19
+22	house	Pima		Minor, William	Tucson	102990	19
+22	house	Yavapai		McCoy, A C	Ash Fork	102990	19
+22	house	Maricopa		McRae, Laura M	Phoenix	102990	19
+22	house	Maricopa		Mitchell, W W	Tempe	102990	19
+22	house	Maricopa		Myers, Robert L	Phoenix	102990	20
+22	house	Maricopa		O'Reilly, Patrick W	Phoenix	102990	20
+22	house	Maricopa		W Petrie, Robert A	Mesa	102990	20
+22	house	Maricopa		Porter, Wi Iii am S	Mesa	102990	20
+22	house	Maricopa		Pugh, S Earl	Phoenix	102990	20
+22	house	Maricopa		Raftery, Champe	Phoenix	102990	20
+22	house	Maricopa		Retzloff, Li II ian	Phoenix	102990	20
+22	house	Maricopa		Rhodes, T C	Avondale	102990	20
+22	house	Maricopa		Rogers, Del	Phoenix	102990	20
+22	house	Gila		Rosenbaum, E. C, Polly	Globe	102990	20
+22	house	Maricopa		Ruppelius, Harry S	Phoenix	102990	20
+22	house	Mohave		Rutherford, Guy	Peach Springs	102990	20
+22	house	Pima		Schaffer, Enos P Pepe	Tucson	102990	20
+22	house	Maricopa		Schellenberg, Arthur B	Phoenix	102990	20
+22	house	Coconino		Scudder, Harold J	Williams	102990	20
+22	house	Maricopa		Sims, Carl	Phoenix	102990	20
+22	house	Pinal		Smith, Frederick S	Superior	102990	20
+22	house	Maricopa		Steward, George R	Rusty .Phoenix	102990	20
+22	house	Maricopa		Stump, J P. Jess	Phoenix	102990	20
+22	house	Graham		Tidwell, E L	Safford	102990	20
+22	house	Maricopa		Warner, Hal	Wickenburg	102990	20
+22	house	Pima		Wessler, Alvin H	Tucson	102990	20
+22	house	Maricopa		White, Ruth Adams	Scottsdale	102990	20
+22	house	Pima		Willis, Julliette C	Tucson	102990	20
+22	house	Maricopa		Wilson, R. E. Bob	Phoenix	102990	20
+22	house	Pima		Wine, David S	Ajo	102990	20
+22	house	Maricopa		Wood, William Younger	Glendale	102990	20
+22	house	Greenlee		Biles, G. O.	Sonny Morenci	102990	18
+22	house	Maricopa		Grimes, J. O.	Tempe	102990	19
+22	house	Pima		Haugh, John H.	Tucson	102990	19
+22	house	Maricopa		Ge Lowry, W. I.	Ike	102990	19
+22	house	Maricopa		Phillips, James B	Phoenix	102990	20
+23	senate	Apache	D	Lockhart, Lynn	Springerville	102991	1
+23	senate	Apache	D	Greer, Melvin C	St. Johns	102991	1
+23	senate	Cochise	D	Kitchel, Dan S.	Bisbee	102991	1
+23	senate	Cochise	D	Spikes, A. R.	Douglas	102991	1
+23	senate	Coconino	D	Prochnow, Robert w.	Flagstaff	102991	1
+23	senate	Coconino	D	Udine, Fred F.	Williams	102991	1
+23	senate	Gila	D	Carpenter, Clarence L.	Miami	102991	1
+23	senate	Gila	D	Sullivan, William A.	Globe	102991	1
+23	senate	Graham	D	Mattice, w. B.	Pima	102991	1
+23	senate	Graham	D	Richardson, Wilford R.	Safford	102991	1
+23	house	Apache	D	Shreeve, James s.	St. Johns	102991	1
+23	house	Cochise 1	D	Dalton, Clyde M.	Bisbee	102991	1
+23	house	Cochise 2	D	Lewis, H. J	Douglas	102991	1
+23	house	Cochise 3	D	Bloomquist, Charles o.	Douglas	102991	1
+23	house	Cochise 4	D	Cook, W. L.	Willcox	102991	1
+23	house	Coconino 1	D	Knoles, Thos. M	Flagstaff	102991	1
+23	house	Coconino 2	D	Scudder, Harold J.	Williams	102991	1
+23	house	Gila 1	D	Ellsworth, Louis B.	Globe	102991	1
+23	senate	Greenlee	D	Simms, M. L.	Clifton	102991	1
+23	senate	Greenlee	D	Gale, Carl	Duncan	102991	1
+23	senate	Maricopa	D	Haldiman, Joe	Phoenix	102991	1
+23	senate	Maricopa	D	Murphy, Frank G.	Phoenix	102991	1
+23	senate	Mohave	D	Cook, Earle	Kingman	102991	1
+23	senate	Mohave	D	Morrow, Robert E.	Kingman	102991	1
+23	senate	Navajo	D	Richards, J. Morris	Winslow	102991	1
+23	senate	Navajo	R	Bourdon, William R.	Snowflake	102991	1
+23	senate	Pima	D	Ackerman, Harry	Tucson	102991	1
+23	senate	Pima	R	Corbett, Hiram S.	Tucson	102991	1
+23	house	Gila 2	D	Brayton, Nelson D.	Miami	102991	1
+23	house	Gila 3	D	Rosenbaum, E. C.	Globe	102991	1
+23	house	Graham 1	D	Tidwell, E. L	Safford	102991	1
+23	house	Graham 2	D	Lines, Milton	Pima	102991	1
+23	house	Greenlee 1	D	Berry, Tom W	Clifton	102991	1
+23	house	Greenlee 2	D	Biles, G. O.	Morenci	102991	1
+23	house	Maricopa 1	D	Ellsworth, Ed	Chandler	102991	1
+23	senate	Pinal	D	Goff, Charles S.	Casa Grande	102991	1
+23	senate	Pinal	D	Arnold, Ben	Coolidge	102991	1
+23	senate	Santa Cruz	D	Brown, Neilson	Nogales	102991	1
+23	senate	Santa Cruz	D	Smith, C. B	Nogales	102991	1
+23	senate	Yavapai	D	Orme, Chas. H.	Mayer	102991	1
+23	senate	Yavapai	D	Palmer, David H	Prescott	102991	1
+23	senate	Yuma	D	Thompson, Ray H.	Parker	102991	1
+23	senate	Yuma	D	Giss, Harold C.	Yuma	102991	1
+23	house	Maricopa 2	R	Hathcock, Vernon	Mesa	102991	1
+23	house	Maricopa 3	R	Dewitt, Laron Waldo	Mesa	102991	1
+23	house	Maricopa 5	D	Mitchell, W. W.	Tempe	102991	1
+23	house	Maricopa 6	D	Austin, Carl	Phoenix	102991	1
+23	house	Maricopa 7	D	Johnson, J R.	Phoenix	102991	1
+23	house	Maricopa 8	D	Sims, Carl	Phoenix	102991	1
+23	house	Maricopa 9	D	Gooch, Ario O.	Phoenix	102991	1
+23	house	Maricopa 10	D	Dent, Sherman R.	Phoenix	102991	2
+23	house	Maricopa 11	D	Wilson, Bob E.	Phoenix	102991	2
+23	house	Maricopa 12	D	Earl, Marie S.	Phoenix	102991	2
+23	house	Maricopa 13	D	Carreon, Conrad James	Phoenix	102991	2
+23	house	Maricopa 14	D	Harkness, William J	Phoenix	102991	2
+23	house	Maricopa 15	D	Adams, L S.	Phoenix	102991	2
+23	house	Maricopa 16	R	Eliot, Geraldine F.	Phoenix	102991	2
+23	house	Maricopa 17	D	Gardner, Jack E.	Phoenix	102991	2
+23	house	Maricopa 18	R	Brewer, Robert	Phoenix	102991	2
+23	house	Maricopa 19	R	Andersen, Carl c.	Phoenix	102991	2
+23	house	Maricopa 20	R	Lentz, Malcolm L.	Phoenix	102991	2
+23	house	Maricopa 21	R	Jennings, Emogene M.	Phoenix	102991	2
+23	house	Maricopa 22	R	Lowry, w. I.	Phoenix	102991	2
+23	house	Maricopa 23	D	Retzloff, Lillian	Phoenix	102991	2
+23	house	Maricopa 24	R	White, Ruth Adams	Phoenix	102991	2
+23	house	Maricopa 25	R	Burgess, Isabel	Phoenix	102991	2
+23	house	Maricopa 26	R	Campbell, David H.	Phoen x	102991	2
+23	house	Maricopa 27	D	Rogers, Del	Phoenix	102991	2
+23	house	Maricopa 28	R	Forquer, Robert C.	Phoenix	102991	2
+23	house	Maricopa 29	D	Hughes, John C.	Phoenix	102991	2
+23	house	Maricopa 30	R	Wallace, R. H.	Phoenix	102991	2
+23	house	Maricopa 31	R	Schellenberg, Arthur B.	Phoenix	102991	2
+23	house	Maricopa 32	D	Kamp, William Joseph	Phoenix	102991	2
+23	house	Maricopa 32	D	Stephens, Bill	Phoenix	102991	2
+23	house	Maricopa 34	D	Barkley, W. B.	Glendale	102991	2
+23	house	Maricopa 35	D	Bramkamp, Lewis B.	Wickenburg	102991	2
+23	house	Maricopa 36	D	Pugh, Earl S.	Phoenix	102991	2
+23	house	Maricopa 37	D	Rhodes, T c.	Avondale	102991	2
+23	house	Mohave	D	Glancy, J. J.	Kingman	102991	2
+23	house	Navajo 1	R	Larson, Augusta T	Lakeside	102991	2
+23	house	Navajo 2	D	Dover, Lee F.	Winslow	102991	2
+23	house	Pima 1	D	Seaberg, Eaner T	Ajo	102991	2
+23	house	Pima 2	D	Corbett, James N.	Tucson	102991	2
+23	house	Pima 3	D	Hutcheson, Etta Mae	Tucson	102991	2
+23	house	Pima 4	D	Carson, William M.	Tucson	102991	2
+23	house	Pima 5	D	Fridena, Thomas D.	Tucson	102991	2
+23	house	Pima 6	R	Holsclaw, Douglas S.	Tucson	102991	2
+23	house	Pima 7	R	Willis, Julliette C.	Tucson	102991	2
+23	house	Pima 8	R	Hostetter, v. s.	Tucson	102991	2
+23	house	Pima 9	D	Burton, Marvin L	Tucson	102991	2
+23	house	Pima 10	R	Wessler, Alvin	Tucson	102991	2
+23	house	Pima 11	D	Carroll, James W.	Tucson	102991	2
+23	house	Pima 12	R	Haugh, John H.	Tucson	102991	2
+23	house	Pima 13	R	Brown, Keith	Continental	102991	2
+23	house	Pima 14	D	Robles, Frank G.	Tucson	102991	2
+23	house	Pima 15	R	Bodell, W. G.	Tucson	102991	2
+23	house	Pima 16	D	Cook, Harold L.	Tucson	102991	2
+23	house	Pinal 1	D	Bagnall, Harry	Coolidge	102991	2
+23	house	Pinal 2	D	Smith, Frederick S.	Superior	102991	2
+23	house	Pinal 3	D	Thode, E. Blodwen	Casa Grande	102991	2
+23	house	Santa Cruz	D	Hathaway, Robert H.	Nogales	102991	2
+23	house	Yavapai 1	D	Ellis, Mabel S.	Prescott	102991	2
+23	house	Yavapai 2	R	Martin, Dick W.	Prescott	102991	2
+23	house	Yavapai 3	D	Lindner, Milton O.	Clarkdale	102991	2
+23	house	Yuma 1	D	Klauer, Robert L.	Yuma	102991	2
+23	house	Yuma 2	D	Smith, John C.	Somerton	102991	2
+23	house	Yuma 3	D	Lindsey, Al	Yuma	102991	2
+23	house	Maricopa 4	D	Grimes, J. O.	Tempe	102991	1
+25	senate	Apache		Anderson, Albert F	St. Johns	102992	2
+25	senate	Santa Cruz		Bennett, Frank A	Noga es	102992	2
+25	senate	Navajo		Blansett, Glenn	Joseph City	102992	2
+25	senate	Mohave		Bollinger, Thelma E	Kingman	102992	2
+25	senate	Gila		Carpenter, Clarence L	Miami	102992	2
+25	senate	Apache		Colter, Bert J	Springerville	102992	2
+25	senate	Pima		Corbett, Hiram S.	Tucson	102992	2
+25	senate	Greenlee		Gale, Carl	Duncan	102992	2
+25	senate	Yuma		Giss, Harold C	Yuma	102992	2
+25	senate	Pinal		Goff, Charles S.	Casa Grande	102992	2
+25	senate	Maricopa		Haldiman, Joe C.	Phoen x	102992	2
+25	senate	Cochise		Kitchel, Dan S	Bisbee	102992	2
+25	senate	Graham		McBride, Darvil B	Thatcher	102992	2
+25	senate	Maricopa		Mecham, Evan	Glendale	102992	2
+25	senate	Santa Cruz		Michelena, R. G	Nogales	102992	2
+25	senate	Mohave		Morrow, Robert E	Kingman	102992	2
+25	senate	Yavapai		Palmer, David H	Prescott	102992	2
+25	senate	Coconino		w Prochnow, Robert W	Flagstaff	102992	2
+25	senate	Navajo		Richards, J. Morris	Winslow	102992	2
+25	senate	Greenlee		Simms, M. L	Clifton	102992	2
+25	senate	Cochise		Spikes, A. R	Douglas	102992	2
+25	senate	Yavapai		Steiger, Sam	Prescott	102992	2
+25	senate	Gila		Sullivan, William A	Globe	102992	2
+25	senate	Yuma		Thompson, Ray H	Parker	102992	2
+25	senate	Coconino		Udine, Fred F	Williams	102992	2
+25	senate	Pima		Wine, David S	Tucson	102992	2
+25	house	Maricopa		Austin, Carl	Phoenix	102992	10
+25	house	Maricopa		Barkley, W. B	Glendale	102992	10
+25	house	Greenlee		Berry, Tom W	Clifton	102992	10
+25	house	Greenlee		Biles, G.	Morenci	102992	10
+25	house	Yuma		Botzum, Clara Osborne	Yuma	102992	10
+25	house	Gila		Brayton, Nelson D., Dr	Miami	102992	10
+25	house	Maricopa		Brewer, Robert	Phoenix	102992	10
+25	house	Maricopa		Burson, Elmer T	Phoenix	102992	10
+25	house	Maricopa		Carreon, Conrad James	Phoenix	102992	10
+25	house	Pima		Carson, Wiliiam M	Tucson	102992	11
+25	house	Pima		Cook, Harod L	Tucson	102992	11
+25	house	Cochise		Cook, W. L. Tay	Willcox	102992	11
+25	house	Maricopa		Crane, F. A.	Phoenix	102992	11
+25	house	Cochise		Dalton, Clyde M	Bisbee	102992	11
+25	house	Maricopa		DeWitt, L. Waldo	Mesa	102992	11
+25	house	Navajo		Dover, Lee F	Winslow	102992	11
+25	house	Pima		Elias, Arnold	Tucson	102992	11
+25	house	Maricopa		Eliot, Gerry	Phoenix	102992	11
+25	house	Cochise		Elliott, James A.	Douglas	102992	11
+25	house	Yavapai		Eilis, Mabel S	Prescott	102992	11
+25	house	Gila		Ellsworth, Louis B.	Globe	102992	11
+25	house	Maricopa		Eubank, George W	Phoenix	102992	11
+25	house	Pima		Fridena, Thomas D., Dr	Tucson	102992	11
+25	house	Cochise		Gilbert, Andrew J.	Warren	102992	11
+25	house	Mohave		Glancy, J. James	Kingman	102992	11
+25	house	Maricopa		Gray, Gilbert	Phoenix	102992	11
+25	house	Santa Cruz		Hathaway, Robert R.	Bob Nogales	102992	11
+25	house	Pima		Haugh, John H	Tucson	102992	11
+25	house	Pima		Hawkins, David G	Tucson	102992	11
+25	house	Maricopa		Hays, Merle E	Phoenix	102992	11
+25	house	Maricopa		w Hays, Priscilla H	Phoenix	102992	11
+25	house	Maricopa		Higgins, F. A.	Phoenix	102992	11
+25	house	Maricopa		Holmes, J. D	Phoenix	102992	11
+25	house	Pima		Holsclaw, Douglas S	Tucson	102992	11
+25	house	Graham		Hoopes, Gordon L	Safford	102992	11
+25	house	Maricopa		Humphrey, Marshall	Chandler	102992	11
+25	house	Pima		Hutcheson, Etta Mae	Tucson	102992	11
+25	house	Maricopa		Hutto, Robert	Phoenix	102992	12
+25	house	Pima		Jordan, John C	Tucson	102992	12
+25	house	Maricopa		King, Elmer G	Phoenix	102992	12
+25	house	Yuma		Klauer, Robert L	Yuma	102992	12
+25	house	Maricopa		Koch, Ralph W.	Phoenix	102992	12
+25	house	Navajo		Larson, Augusta T	Lakeside	102992	12
+25	house	Graham		Lines, Milton	Pima	102992	12
+25	house	Pima		Martin, Ray	Tucson	102992	12
+25	house	Maricopa		McCellan, Gene B	Phoenix	102992	12
+25	house	Yuma		Miller, Cecil D	Yuma	102992	12
+25	house	Pinal		Moody, Charles	Coolidge	102992	12
+25	house	Maricopa		Peck, G. W	Phoenix	102992	12
+25	house	Maricopa		Peck, Ruth	Phoenix	102992	12
+25	house	Maricopa		Porter, William S	Mesa	102992	12
+25	house	Maricopa		Pugh, Earl	Phoenix	102992	12
+25	house	Apache		Pulsipher, Walter	St. Johns	102992	12
+25	house	Maricopa		Reese, Don	Scottsdale	102992	12
+25	house	Maricopa		Rhodes, T. C.	Avondale	102992	12
+25	house	Yavapai		Rowland, Raymond	Prescott	102992	12
+25	house	Maricopa		Ryan, Archie	Phoenix	102992	12
+25	house	Maricopa		Schellenberg, Arthur	Phoenix	102992	12
+25	house	Coconino		Scudder, Harold J	Williams	102992	12
+25	house	Pinal		Smith, Frederick S	Superior	102992	12
+25	house	Maricopa		Stephens, Bill	Phoenix	102992	12
+25	house	Maricopa		Stump, Bob	Phoenix	102992	13
+25	house	Pinal		Thode, E. B.	Casa Grande	102992	13
+25	house	Maricopa		Toscano, Martin P	Phoenix	102992	13
+25	house	Pima		Traficanti, Nicholas	Tucson	102992	13
+25	house	Pima		Varn, Doris	Tucson	102992	13
+25	house	Maricopa		Van Dyke, Derek	Phoenix	102992	13
+25	house	Pima		Walker, E.nmett S	Ajo	102992	13
+25	house	Pima		Webster, Thomas C	Tucson	102992	13
+25	house	Pima		Wessler, Alvin	Tucson	102992	13
+25	house	Maricopa		Wilcox, Bob	Phoenix	102992	13
+25	house	Maricopa		Wood, John T	Phoenix	102992	13
+25	house	Pima		Ybarra, Joe D	Tucson	102992	13
+25	senate	Pinal		Arnold, Ben	Coolidge	102992	2
+25	senate	Graham		Mickeison, John	Thatcher	102992	2
+25	house	Maricopa		Kret, David B	Scottsdale	102992	12
+25	house	Maricopa		Riggs, L. Alton	Tempe	102992	12
+27	senate	Apache	D	Hall, Milford	Eagar	102993	1
+27	senate		D	PUlsipher, Walter	St. Johns	102993	1
+27	senate		D	Spikes, A. R.	Douglas	102993	1
+27	senate		D	Kitohe, Dan S.	Bisbee	102993	1
+27	senate	Coconino	D	Udine, Fred	Williams	102993	1
+27	senate	Coconino	D	Knoles, Thomas M.	Flagstaff	102993	1
+27	senate	Gila	D	Carpenter, Clarence L.	Miami	102993	1
+27	senate	Gila	D	Sullivan, William A.	Globe	102993	1
+27	senate	Graham	D	Miokelson, John	Thatoher	102993	1
+27	senate	Graham	D	MoBride, Darvi	Thatoher	102993	1
+27	house	Apache 1	D	Brown, Jack A.	St. Johns	102993	1
+27	house	Cochise 1	D	Gilbert, Andrew J.	Warren	102993	1
+27	house	Cochise 2	D	Elliott, James A.	Douglas	102993	1
+27	house	county unread, dist 3	D	Cook, w. r TTayJ		102993	1
+27	house	Coconino 1	D	Sechrist, Charles	Flagstaff	102993	1
+27	house	Coconino 2	D	Scudder, Harold J.	Williams	102993	1
+27	house	Gila 1	D	Horne, Charles . Bert	Miami	102993	1
+27	house	Gila 2	D	Rosenbaum, Polly	Globe	102993	1
+27	senate	Greenlee	D	Simms, M. L	Clifton	102993	2
+27	senate	Greenlee	D	McLaughlin, John	Clifton	102993	2
+27	senate		R	Conlan, John	Scottsdale	102993	2
+27	house	Greenlee	D	Biles, G.	Morenci	102993	2
+27	house	Maricopa 1	R	Turley, Stan		102993	2
+27	house	Maricopa 2	R	Porter, Witam S ,'		102993	2
+27	house	Maricopa 3	R	Efworth, Delos		102993	2
+27	house	Maricopa 3	R	Shelley, James E	Tempe	102993	2
+27	house	Maricopa 5	R	Holley, James F.	Tempe	102993	2
+27	house	Maricopa 6	D	M.r.'alenzuela, David	Phoenix	102993	2
+27	house	Maricopa 6	D	Campbell, Cloves C.	Phoenix	102993	2
+27	house	Maricopa 9	D	Thompson, Leon	Phoenix	102993	2
+27	house	Maricopa 10	D	UCalderon, Leonard	Phoenix	102993	2
+27	house	Maricopa 11	D	Welker, LaVerne	Phoenix	102993	2
+27	house	Maricopa 12	R	Kret, David B.	Scottsdale	102993	2
+27	house	Maricopa 14	D	Vipperman, Will iam F.	Phoenix	102993	3
+27	house	Maricopa 15	D	Ryan, Archie	Phoenix	102993	3
+27	house	Maricopa 15	R	Rockwell, Elizabeth Adams	Phoenix	102993	3
+27	house	Maricopa 17	D	Hutto, Robert	Phoenix	102993	3
+27	house	Maricopa 17	R	Kluender, A. E.	Phoenix	102993	3
+27	house	Maricopa 19	R	Brewer, Robert	Phoenix	102993	3
+27	house	Maricopa 20	R	Bandouveris, Harry	Phoenix	102993	3
+27	house	Maricopa 21	R	Goldberg, Chet	Phoenix	102993	3
+27	house	Maricopa 2	R	Sherrill, W. P.	Phoenix	102993	3
+27	house	Maricopa 2	R	Burgess, Isabel	Phoenix	102993	3
+27	house	Maricopa 25	R	Pritzla, John	Phoenix	102993	3
+27	house	Maricopa 27	R	s.Barr, Burton	Phoenix	102993	3
+27	house	Maricopa 30	D	YounT, james	Phoenix	102993	3
+27	house	Maricopa 31	D	smith, Harold w.	Glendale	102993	3
+27	house	Maricopa 32	D	Pliiinmer, M. C.	Phoenix	102993	3
+27	house	Maricopa 33	R	Jrohnson, Chris T		102993	3
+27	house	Maricopa 35	R	Wilcox, Robert C.		102993	3
+27	house	Greenlee 36	R	Oldham, R. Larry	Phoenix	102993	3
+27	house	Maricopa 35	R	Jenks, Dave		102993	3
+27	house	Maricopa 38	D	Brown, M. J.		102993	3
+27	house	Maricopa 39	R	Goetze, Ray A.	Sun City	102993	3
+27	house	Maricopa 40	D	Rhodes, T. C.	Avondale	102993	3
+27	senate		D	Morrow, Robert E.	Kingman	102993	4
+27	senate		D	Cook, Earle	Kingman	102993	4
+27	senate	Navajo	D	Blansett, Glenn	Joseph City	102993	4
+27	senate	Navajo	D	Huso, William	Show Low	102993	4
+27	senate	Pima	D	Ahee, Sol	Tucson	102993	4
+27	senate	Pima	D	Kennedy, Edward I.	Tucson	102993	4
+27	house	Mohave 1	D	Smith, Kent	Kingman	102993	4
+27	house	Navajo	D	Crosby, Frank L.	Pinetop	102993	4
+27	house	Pima 2	D	Carrillo, Tony	Tucson	102993	4
+27	house	Pima 5	D	Fridena, Thomas D.	Tucson	102993	4
+27	house	Pima 5	R	Holsclaw, Dougius	Tucson	102993	4
+27	house	county unread, dist 3	R	Va', Dors	Tucson	102993	4
+27	house	county unread, dist 3	R	Beaham, Thomas G.	Tucson	102993	4
+27	house	Pima 5	D	Justin, Neal	Tucson	102993	4
+27	house	Pima 10	R	Jacquin, William C.	Tucson	102993	4
+27	house	Pima 11	D	Martin, Ray	Tucson	102993	5
+27	house	Pima 12	R	Haugh, John H.	Tucson	102993	5
+27	house	Pima 13	R	Alexander, Scott	Tucson	102993	5
+27	house	Pinal	D	Arnold, Ben	Coolidge	102993	5
+27	house	Pinal	D	Thode, Urs. E. B.	fasa Grande	102993	5
+27	house	county unread, dist 13	D	Smith, C. B.	Nogales	102993	5
+27	house	Santa Cruz	D	Hathaway, Robert	Nogales	102993	5
+27	house	Yuma	D	Palmer, David H,.	Prescott	102993	5
+27	house	Yuma	R	Tenney, Boyd	P'resoott	102993	5
+27	house	county unread, dist 14	D	D.rra, Joe	Tucson	102993	5
+27	house	Pima 14	R	Buehl, William A.	Tucson	102993	5
+27	house	county unread, dist 16	D	Coolf, Ha rf'Jld	Tucson	102993	5
+27	house	Pinal 1	D	Felix, John C.	Florence	102993	5
+27	house	Pinal 1	D	Smith, Frederick S.	Sup e rio r	102993	5
+27	house	Pinal 3	D	Getwier, Polly	Casa Grande	102993	5
+27	house	Pinal 3	R	Allen, Jesse W.	Nogales	102993	5
+27	house	Yavapai 1	R	Gar'dner, Gladys		102993	5
+27	house	Yavapai 1	R	Lyman, Will iam D.	Prescott	102993	5
+27	house	Yavapai 3	D	van, Leo Su i		102993	5
+27	senate	Yuma	D	Thompson, Ray H.	Parker	102993	6
+27	house	Yavapai 8	D	Johnson, Charles		102993	6
+27	house	Graham 1	D	Hoopes, Gordon L.	Safford	102993	1
+27	senate	Greenlee	D	Rhodes, B. C.	Goodyear	102993	2
+27	house	Greenlee 8	D	Stump, Bob	Phoenix	102993	2
+27	house	Greenlee 13	R	Kelley, Frank J.	Phoenix	102993	2
+27	house	Greenlee 24	R	Adams, Ruth	Phoenix	102993	3
+27	house	Greenlee 26	R	Flake, Sam	Scottsdale	102993	3
+27	house	Greenlee 28	R	Peck, Ruth	Phoenix	102993	3
+27	house	Greenlee 29	D	Frantz, Al	Phoenix	102993	3
+27	house	Greenlee 34	R	Hays, Priscilla	Phoenix	102993	3
+27	house	Navajo 2	D	Simer, Clay B.	Winslow	102993	4
+27	house	Pima 1	D	Walker, E. S.	Ajo	102993	4
+27	house	Pima 2	D	Hutcheson, Etta Mae	Tucson	102993	4
+27	house	Pima 4	D	Pearce, Forrest B.	Tucson	102993	4
+27	house	Pima 14	D	Ybarra, Joe D.	Tucson	102993	5
+27	house	Yavapai 3	D	Sullivan, Leo	Jerome	102993	5
+27	senate	Yuma	D	Giss, Harold C.	Yuma	102993	6
+30	senate	6	D	Thode, E. B.	Casa Grande	102994	2
+30	senate	7	D	Hardt, A. V.	Globe	102994	2
+30	senate	10	D	Castillo, Joe	Tuoson	102994	2
+30	senate	11	D	Gibbings, F. T.	Tuoson	102994	2
+30	house	6	D	Davids, Craig E.	Coolidge	102994	2
+30	house	7	D	Guerrero, Edward G.	Globe	102994	2
+30	house	7	D	Rosenbaum, E. C.	Globe	102994	2
+30	house	8	D	Fenn, Hank	Benson	102994	2
+30	house	9	D	Pacheco, Richard	Nogales	102994	2
+30	house	9	D	Ryan, William R.	Bisbee	102994	2
+30	house	10	D	CaJ'ero, Bernardo M.	Tuoson	102994	2
+30	house	10	D	Walker, E. S.	AJ'o	102994	2
+30	house	11	D	Hutoheson, Etta MQe	Tuoson	102994	2
+30	house	11	D	Maynard, Ethel	Tuoson	102994	2
+30	senate	12	D	Lena, Sam	Tuoson	102994	3
+30	senate	14	R	Alexander, Scott	Tucson	102994	3
+30	senate	14	R	Jaoquin, Will iam C.	Tuoson	102994	3
+30	senate	17	R	Goetze, Ray A.	Sun City	102994	3
+30	house	13	R	Kinoaid, H. Thomas		102994	3
+30	house	14	D	Carlson, Helen Grace	Tucson	102994	3
+30	house	14	R	Buehl, W. A.		102994	3
+30	house	15	R	King, Charles W.	Tucson	102994	3
+30	house	16	R	Eunyan, Hal	Litohfield Park	102994	3
+30	house	17	R	iff, James B. Eatl	Sun City	102994	3
+30	house	17	R	oenburg, Stuart Soh	Phoenix	102994	3
+30	senate	19	R	Rottas, Ray	Phoenix	102994	4
+30	senate	20	R	O'Connor, Sandra D.	Paradise Valley	102994	4
+30	senate	21	R	Conlan, John B.	Phoenix	102994	4
+30	senate	22	R	Stinson, Bess B.	Phoenix	102994	4
+30	senate	23	R	Corbet, Leo	Phoenix	102994	4
+30	house	23	R	T'r, Burto n S. Ba	Phoenix	102994	4
+30	house	23	R	Peck, Ruth	Phoen ix	102994	4
+30	senate	24	R	Baldwin, Howard S.	Phoenix	102994	5
+30	senate	25	R	Camping, Trudy	Phoenix	102994	5
+30	senate	26	R	Kret, David B.	Soottsdale	102994	5
+30	senate	27	D	Stump, Bob	Tolleson	102994	5
+30	senate	28	D	Campbell, Cloves C.	Phoenix	102994	5
+30	senate	29	R	Mack, James A.	Tempe	102994	5
+30	house	24	R	Rockwell, Elizabeth Adams	Phoenix	102994	5
+30	house	25	R	Skelly, Jim	Phoenix	102994	5
+30	house	26	R	Hungerford, Bob	Scottsdale	102994	5
+30	house	26	R	Kelley, Franlr		102994	5
+30	house	27	D	Coppinger, Art		102994	5
+30	house	27	D	Pena, Manuel J		102994	5
+30	house	28	D	Owens, Horaoe E.	Phoen ix	102994	5
+30	house	28	D	Thomoson, Leon	Tempe	102994	5
+30	house	29	R	Sossaman, James J		102994	5
+30	senate	30	R	Ellsworth, Delos	Mesa	102994	6
+30	senate	8	D	Awalt, Charles	Safford	102994	2
+30	senate	9	D	McNulty, James F.	Bisbee	102994	2
+30	house	6	D	Getzwiller, Polly	Casa Grande	102994	2
+30	house	12	D	Fricks, R. P.	Tucson	102994	3
+30	house	12	D	Dewberry, J. H.	Tucson	102994	3
+30	house	13	R	Goodwin, Thomas N.	Tucson	102994	3
+30	house	14	R	Stone, David B.	Tucson	102994	3
+30	house	17	R	Ratliff, James B.	Sun City	102994	3
+30	senate	18	R	Shaughnessy, Joe	Phoenix	102994	4
+30	house	23	R	Barr, Burton S.	Phoenix	102994	4
+30	house	25	R	Jones, D. Lee	Phoenix	102994	5
+30	house	29	R	Goodwin, Michael	Tempe	102994	5
+30	house	30	R	Turley, Stan	Uesa	102994	6
+33	senate	20	D	Alston, Lela	Phoenix	102995	13
+33	senate	25	R	Camping, Trudy	Phoenix	102995	13
+33	senate	18	R	Corbet, Leo	Phoenix	102995	13
+33	senate	12	D	Dye, Sue	Tucson	102995	13
+33	senate	13	D	Farr, Morris	Tucson	102995	13
+33	senate	11	D	Felix, Frank J.	Tucson	102995	13
+33	senate	6	D	Getzwiller, Polly	Casa Grande	102995	13
+33	senate	23	D	Gutierrez, Alfredo	Phoenix	102995	13
+33	senate	4	D	Hardt, A V Bill	Globe	102995	13
+33	senate	21	R	Hayes, Timothy D	Phoenix	102995	13
+33	senate	3	D	Hubbard, Arthur .J	Ganado	102995	13
+33	senate	9	D	Hutton, John J.	Sierra Vista	102995	13
+33	house	23	D	Abril, Tony	Phoenix	102995	23
+33	house	19	R	Akers, Stan	Phoenix	102995	23
+33	house	18	R	Barr, Burton S.	Phoenix	102995	23
+33	house	5	D	Bradford, Elwood W.	Yuma	102995	23
+33	house	29	R	Carlson, Donna J	Mesa	102995	23
+33	house	11	D	Carrillo, Emilio	Tucson	102995	23
+33	house	29	R	Cooper, Jim	Mesa	102995	23
+33	house	13	D	Dunn, Clare	Tucson	102995	23
+33	house	18	R	Dunn, Pete	Phoenix	102995	23
+33	house	8	D	Elliott, James	Douglas	102995	23
+33	house	9	R	English, Bill	Sierra Vista	102995	23
+33	house	15	R	Everett, J. Herbert Herb	Youngtown	102995	23
+33	house	27	R	Flynn, Dick	Tempe	102995	23
+33	house	12	R	Goodwin, Thomas N.	Tucson	102995	23
+33	house	22	D	Hamilton, Art H.	Phoenix	102995	24
+33	house	3	D	Hanley, Benjamin	Window Rock	102995	24
+33	house	27	R	Harelson, Juanita	Tempe	102995	24
+33	house	6	R	Hartdegen, Jim	Casa Grande	102995	24
+33	house	13	R	Hawke, Larry	Tucson	102995	24
+33	house	24	R	Holman, Cal	Paradise Valley	102995	24
+33	house	21	R	Hubbard, Keith W.	Phoenix	102995	24
+33	house	30	R	Kunasek, Carl J.	Mesa	102995	24
+33	house	17	R	Lewis, Bill	Phoenix	102995	24
+33	house	6	D	Marin, Manuel G.	Phoenix	102995	24
+33	house	16	R	McCarthy, Diane B.	Glendale	102995	24
+33	house	2	R	McConnell, Sam A.	Williams	102995	24
+33	house	14	R	Mcloughlin, Emmett	Tucson	102995	24
+33	house	20	D	Moore, Gerald F.	Phoenix	102995	24
+33	house	7	D	Pacheco, Richard Dick	Nogales	102995	24
+33	house	3	R	Peaches, Daniel	Window Rock	102995	24
+33	house	5	D	Phillips, Jim	Yuma	102995	24
+33	house	15	R	Ratliff, James B.	Sun City	102995	24
+33	house	28	R	Rigel, William E. Bill	Scottsdale	102995	24
+33	house	21	R	Rockwell, Elizabeth Adams	Phoenix	102995	24
+33	house	28	R	Skelly, Jim	Scottsdale	102995	24
+33	house	30	R	Sossaman, James J.	Higley	102995	24
+33	house	25	R	Steiner, Jacque	Phoenix	102995	24
+33	house	16	R	Stewart, Don	Phoenix	102995	24
+33	house	23	D	Thompson, Leon	Phoenix	102995	24
+33	house	7	D	Villaverde, Peter	Florence	102995	24
+33	house	8	D	Vukcevich, Steve	Willcox	102995	24
+33	house	19	R	West, Tony	Phoenix	102995	24
+33	house	2	R	Wettaw, John	Flagstaff	102995	24
+33	house	22	D	Wilcox, Earl	Phoenix	102995	24
+33	house	10	R	Woodward, James A. Jim	Lake Havasu City	102995	24
+33	house	17	R	Wright, Pat	Glendale	102995	24
+33	house	24	R	Corpstein, Pete	Paradise Valley	102995	23
+33	house	26	R	Kelley, Frank	Scottsdale	102995	24
+35	senate	7	D	Swink, William L.	San Manuel	102996	2
+35	house	7	D	Pacheco, Richard	Noga.les	102996	2
+35	house	7	R	Kline, George W.	Marana	102996	2
+35	senate	8	D	Sawyer, Ed C.	Saf.ford	102996	2
+35	house	8	D	Vukcev.ich, Steve J.	Safford	102996	2
+35	house	8	R	Lane, Joe	Wi.l.lcox	102996	2
+35	senate	9	R	Hill, Jeffrey J.	Tucson	102996	2
+35	house	9	R	Baker, Bart	Hereford	102996	2
+35	house	9	R	English, Bill	Sierra Vista	102996	2
+35	senate	10	D	Gonzales, Luis Armando	Tucson	102996	2
+35	house	10	D	Cajero, Carmen	Tucson	102996	2
+35	house	10	D	Higuera, Jesus	Tucson	102996	2
+35	senate	11	D	Gutierrez, Jaime P.	Tucson	102996	2
+35	house	11	R	Morales, Mike	Tucson	102996	2
+35	senate	12	R	Mawhinney, John T.	Tucson	102996	2
+35	house	12	R	Goodwi.n, Thomas N.	Tucson	102996	2
+35	house	12	R	Jewett, Ed	Tucson	102996	2
+35	senate	13	R	Lunn, Greg	Tucson	102996	2
+35	house	13	D	Dunn, Clare	Tucson	102996	2
+35	house	13	R	Hawke, Larry	Tucson	102996	2
+35	senate	14	R	Kolbe, Jim	Tucson	102996	3
+35	house	14	R	De Long, William J.	Tucson	102996	3
+35	senate	15	R	Runyan, S. H.	Litchfield Park	102996	3
+35	house	15	R	Denny, Bob	Litchfield Park	102996	3
+35	house	15	R	Ratliff, James B.	Sun City	102996	3
+35	senate	16	D	Weeks, Marcia G.	Phoenix	102996	3
+35	house	16	R	Hungerford, Bob	Phoeni.x	102996	3
+35	house	16	R	Thomas, Rhonda	Phoenix	102996	3
+35	senate	17	R	Lindeman, Anne	Phoenix	102996	3
+35	house	17	R	Lewis, C. W.	Phoenix	102996	3
+35	house	17	R	Wri.ght, Patricia	Glendale	102996	3
+35	senate	18	R	Corbet, Leo	Phoenix	102996	3
+35	house	18	R	Barr, Bu.rton S.	Phoeni.x	102996	3
+35	house	18	R	Dunn, Pete	Phoenix	102996	3
+35	senate	19	R	Rottas, Ray	Phoenix	102996	3
+35	house	19	R	Hull, Jane Dee	Phoenix	102996	3
+35	house	19	R	West, Tony	Phoeni.x	102996	3
+35	senate	20	D	Alston, Lela	Phoenix	102996	3
+35	house	20	D	McCune, Debbie	Phoenix	102996	3
+35	house	20	R	Jordan, Lil.lian K.	Phoenix	102996	3
+35	senate	21	D	Kimball, Richard	Phoenix	102996	4
+35	house	21	R	Kenney, Donald J.	Phoenix	102996	4
+35	house	21	R	Rockwell, Elizabeth Adams	Phoenix	102996	4
+35	senate	22	D	Pena, Manuel	Phoenix	102996	4
+35	house	22	D	Hamilton, Art	Phoenix	102996	4
+35	house	22	D	Wilcox, Earl V.	Phoenix	102996	4
+35	senate	23	D	Gutierrez, Alfredo	Phoenix	102996	4
+35	house	23	D	AbrLl, Tony R.	Phoenix	102996	4
+35	house	23	D	Thompson, Leon	Phoenix	102996	4
+35	senate	24	R	Pri.tzlaff, John C.	Phoeni.x	102996	4
+35	house	24	R	Corpstein, Pete	Ariz	102996	4
+35	house	24	R	Ho.lman, Cal	Paradise Valley	102996	4
+35	senate	25	R	Steiner, Jacque	Phoenix	102996	4
+35	house	25	D	Davis, Glenn	Ad.zona	102996	4
+35	house	25	R	Jones, D. Lee	Phoenix	102996	4
+35	senate	26	R	Kay, Peter	Phoenix	102996	4
+35	house	26	R	Kelley, Frank	Scottsdale	102996	4
+35	house	26	R	Meredith, James	Phoenix	102996	4
+35	senate	27	R	Mack, James A.	Tempe	102996	4
+35	house	27	R	Harelson, Juanita	Tempe	102996	4
+35	house	27	R	Todd, Doug	Tempe	102996	4
+35	senate	28	R	Usdane, Robert B.	Scottsda.e	102996	5
+35	house	28	R	Messinger, Paul R.	Scottsda.le	102996	5
+35	house	28	R	Skell.y, Jim	Scottsda.e	102996	5
+35	senate	29	R	Taylor, Jack J.	Mesa	102996	5
+35	house	29	R	Cooper, Jim	Mesa	102996	5
+35	house	29	R	West, Donna Car.lson	Mesa	102996	5
+35	senate	30	R	Turley, Stan	Mesa	102996	5
+35	house	30	R	Kunasek, Carl J.	Mesa	102996	5
+35	house	30	R	Sossaman, James J.	Higley	102996	5
+35	house	11	D	Goudinoff, Peter	Tucson	102996	2
+35	house	14	R	Macy, Elizabeth H. Lew	Tucson	102996	3
+42	senate	8	D	Arzberger, Gus		102997	9
+42	senate	21	R	Barnes, Stan		102997	9
+42	senate	9	R	Bee, Keith A.		102997	9
+42	senate	19	R	Brewer, Janice K.		102997	9
+42	senate	17	R	Burns, Brenda		102997	9
+42	senate	5	R	Buster, Jim		102997	9
+42	senate	7	D	Chastain, Robert		102997	9
+42	senate	30	R	Chesley, Larry		102997	9
+42	senate	25	D	Cummiskey, Chris		102997	9
+42	senate	12	R	Day, Ann		102997	9
+42	senate	28	R	Gnant, Randall		102997	9
+42	senate	11	D	Goudlnoff, Peter		102997	10
+42	senate	24	R	Greene, John		102997	10
+42	senate	4	D	Hardt, A.,V. Bill		102997	10
+42	senate	20	D	Hartley, Mary		102997	10
+42	senate	3	D	Hender-son, James		102997	10
+42	senate	6	R	Huppenthal, John		102997	10
+42	senate	16	R	Kaitcs, John		102997	10
+42	senate	23	D	Kennedy, Sandra D.		102997	10
+42	senate	13	R	Noland, Patrida A.		102997	10
+42	senate	26	R	Patterson, Thomas C.		102997	10
+42	senate	22	D	Peiia, Manuel ''Lito		102997	10
+42	senate	29	R	Petersen, David		102997	10
+42	senate	27	R	Richardson, Gary		102997	10
+42	senate	14	D	Solomon, Ruth		102997	11
+42	senate	10	D	Soltero, Victor		102997	11
+42	senate	18	R	Spitzer, Marc		102997	11
+42	senate	1	R	Springer, Carol		102997	11
+42	senate	15	R	Turner, Warren Austin		102997	11
+42	senate	2	R	Wettaw, John		102997	11
+42	house	23	D	Aguirre, Linda G.		102997	18
+42	house	1	R	Aldridge, Don		102997	18
+42	house	28	R	Allen, Carolyn S.		102997	18
+42	house	29	R	Anderson, Mark		102997	18
+42	house	23	D	Armstead, David		102997	18
+42	house	24	R	Baird, Ernest		102997	18
+42	house	20	R	Blendu, Robert N		102997	18
+42	house	21	R	Bowers, Russell		102997	18
+42	house	6	R	Brock, R Fultn		102997	18
+42	house	4	D	Brown, Jack A.		102997	18
+42	house	19	R	Bundgaard, Scott		102997	18
+42	house	17	R	Burns, Robert “Bob”		102997	18
+42	house	10	D	Cajero, Carmen F.		102997	18
+42	house	25	D	Cheuvront, Ken		102997	18
+42	house	7	D	Clark, Harry D.		102997	18
+42	house	13	D	Cunningham, George		102997	19
+42	house	6	R	Daniels, Lori S		102997	19
+42	house	19	R	Eberhart, David L.		102997	19
+42	house	4	R	Farnsworth, David C.		102997	19
+42	house	20	D	Foster, Kathi		102997	19
+42	house	11	D	Garcia, Jorge Luis		102997	19
+42	house	27	R	Gardner, Michael		102997	19
+42	house	24	R	Grace, Sue		102997	19
+42	house	30	R	Groscost, Jeff		102997	19
+42	house	22	D	Hamilton, Art		102997	19
+42	house	3	D	Hanley, Benjamin		102997	19
+42	house	2	R	Hart, Joe		102997	19
+42	house	12	R	Hershberger, Freddy		102997	19
+42	house	14	D	Horton, Herschella		102997	19
+42	house	10	D	Hubbard, Phillip		102997	19
+42	house	3	D	Jackson, Jack C.		102997	19
+42	house	21	R	Jarrett, Marilyn		102997	19
+42	house	16	R	Jordan, Becky		102997	19
+42	house	30	R	Killian, Mark W.		102997	20
+42	house	15	R	King, Ned		102997	20
+42	house	27	R	Knaperek, Laura		102997	20
+42	house	22	D	Lopez, Joe Eddie		102997	20
+42	house	1	R	Lynch, Sue		102997	20
+42	house	28	R	Marsh, Wesley L		102997	20
+42	house	9	R	McGlbbon, WA		102997	20
+42	house	17	R	McGrath, Jean		102997	20
+42	house	5	D	McLendon, Robert J.		102997	20
+42	house	29	R	Mortensen, Paul T.		102997	20
+42	house	8	D	Newman, Paul		102997	20
+42	house	13	D	Nichols, Andy		102997	20
+42	house	8	D	Ortega, Ruben R		102997	20
+42	house	15	R	Overton, Jerry		102997	20
+42	house	14	D	Pickens, Mar ion Lee		102997	20
+42	house	9	R	Preble, Lou-Ann		102997	20
+42	house	11	D	Richardson, Elaine		102997	20
+42	house	7	D	Rios, Rebecca		102997	20
+42	house	12	R	Schottel, Dan		102997	20
+42	house	26	R	Shaw, Robin		102997	21
+42	house	26	R	Smith, Tom		102997	21
+42	house	25	R	Updike, Robert		102997	21
+42	house	2	R	Verkamp, John		102997	21
+42	house	16	R	Welers, Jim		102997	21
+42	house	18	R	Wong, Barry		102997	21
+42	house	5	R	Conner, Pat		102997	19
+42	house	18	R	Gerard, Susan		102997	19
+43	senate	8	D	Arzberger, Gus		102998	12
+43	senate	9	R	Bee, Keith A		102998	12
+43	senate	21	R	Bowers, Russell Rusty		102998	12
+43	senate	4	D	Brown, Jack A		102998	12
+43	senate	19	R	Bundgaard, Scott		102998	12
+43	senate	17	R	Burns, Brenda		102998	12
+43	senate	15	R	Cirillo, Edward J		102998	13
+43	senate	5	R	Conner, Pat		102998	13
+43	senate	25	D	Cummiskey, Chris		102998	13
+43	senate	13	D	Cunningham, George		102998	13
+43	senate	12	R	Day, Ann		102998	13
+43	senate	30	R	Freestone, Tom		102998	13
+43	senate	28	R	Gnant, Randall		102998	13
+43	senate	24	R	Grace, Sue		102998	13
+43	senate	20	D	Hartley, Mary		102998	14
+43	senate	6	R	Huppenthal, John		102998	14
+43	senate	16	R	Kaites, John		102998	14
+43	senate	23	D	Kennedy, Sandra D.		102998	14
+43	senate	22	D	Lopez, Joe Eddie		102998	14
+43	senate	26	R	Patterson, Tom		102998	14
+43	senate	29	R	Petersen, David A		102998	14
+43	senate	11	D	Richardson, Elaine		102998	14
+43	senate	27	R	Richardson, Gary		102998	15
+43	senate	7	D	Rios, Pete		102998	15
+43	senate	14	D	Solomon, Ruth		102998	15
+43	senate	10	D	Soltero, Victor		102998	15
+43	senate	18	R	Spitzer, Marc		102998	15
+43	senate	1	R	Springer, Carol		102998	15
+43	senate	2	R	Wettaw, John		102998	15
+43	house	23	D	Aguirre, Linda		102998	22
+43	house	1	R	Aldridge, Don		102998	22
+43	house	28	R	Allen, Carolyn S		102998	22
+43	house	29	R	Anderson, Mark		102998	22
+43	house	23	D	Armstead, David		102998	22
+43	house	4	R	Brimhall, Debra		102998	22
+43	house	17	R	Burns, Robert Bob		102998	22
+43	house	11	D	Cardamone, Carmine		102998	22
+43	house	5	R	Carruthers, Jim		102998	22
+43	house	25	D	Cheuvront, Ken		102998	23
+43	house	7	D	Clark, Harry D.		102998	23
+43	house	21	R	Cooley, Dean		102998	23
+43	house	6	R	Daniels, Lori S.		102998	23
+43	house	19	R	Eberhart, David L		102998	23
+43	house	13	D	Fagin, Brian		102998	23
+43	house	4	R	Flake, Jake		102998	23
+43	house	20	D	Foster, Kathi		102998	23
+43	house	27	R	Gardner, Michael		102998	23
+43	house	18	R	Gerard, Susan		102998	23
+43	house	15	R	Gleason, Mike		102998	24
+43	house	10	D	I Gonzales, Sally Ann		102998	24
+43	house	16	R	Gray, Linda		102998	24
+43	house	8	R	Griffin, Gail		102998	24
+43	house	30	R	Groscost, Jeff		102998	24
+43	house	22	D	Hamilton, Art		102998	24
+43	house	3	D	Hanley, Benjamin		102998	24
+43	house	2	R	Hart, Joe		102998	24
+43	house	12	R	Hershberger, Freddy		102998	24
+43	house	24	R	Horne, Tom		102998	24
+43	house	14	D	Horton, Herschella		102998	25
+43	house	3	D	Jackson, Jack C.		102998	25
+43	house	21	R	Jarrett, Marilyn		102998	25
+43	house	30	R	Johnson, Karen		102998	25
+43	house	27	R	Knaperek, Laura		102998	25
+43	house	6	R	Kyle, Richard		102998	25
+43	house	24	R	Leff, Barbara		102998	25
+43	house	22	D	Loredo, John		102998	25
+43	house	1	R	Lynch, Sue		102998	25
+43	house	28	R	Marsh, Wes		102998	25
+43	house	17	R	McGrath, Jean		102998	26
+43	house	5	D	McLendon, Robert l		102998	26
+43	house	8	D	Newman, Paul		102998	26
+43	house	13	D	Nichols, Andy		102998	26
+43	house	11	D	Norris, Debora		102998	26
+43	house	15	R	Overton, Jerry		102998	26
+43	house	14	D	Pickens, Marion Lee		102998	26
+43	house	9	R	Preble, Lou-Ann		102998	26
+43	house	7	D	Rios, Rebecca		102998	26
+43	house	12	R	Schottel, Dan		102998	27
+43	house	26	R	Shaw, Robin		102998	27
+43	house	26	R	Smith, Tom		102998	27
+43	house	29	R	Steffey, Lela		102998	27
+43	house	10	D	Valadez, Ramon		102998	27
+43	house	2	R	Verkamp, John		102998	27
+43	house	19	R	Voss, Roberta		102998	27
+43	house	25	D	Weason, Christine		102998	27
+43	house	16	R	Weiers, Jim		102998	27
+43	house	18	R	Wong, Barry		102998	27
+43	senate	3	D	Henderson, James		102998	14
+43	house	20	D	Salinger, Elise		102998	26
+44	senate	23	D	Aguirre, Linda		102999	12
+44	senate	8	D	Arzberger, Gus		102999	12
+44	senate	9	R	Bee, Keith A		102999	12
+44	senate	1	R	Bennett, Ken		102999	12
+44	senate	21	R	Bowers, Russell Rusty		102999	12
+44	senate	4	D	Brown, Jack A		102999	12
+44	senate	19	R	Bundgaard, Scott		102999	12
+44	senate	17	R	Burns, Brenda		102999	12
+44	senate	15	R	Cirillo, Edward J.		102999	13
+44	senate	25	D	Cummiskey, Chris		102999	13
+44	senate	13	D	Cunningham, George		102999	13
+44	senate	12	R	Day, Ann		102999	13
+44	senate	30	R	Freestone, Tom		102999	13
+44	senate	28	R	Gnant, Randall		102999	13
+44	senate	24	R	Grace, Sue		102999	13
+44	senate	5	D	Guenther, Herb		102999	13
+44	senate	16	R	Hamilton, Darden		102999	13
+44	senate	20	D	Hartley, Mary		102999	14
+44	senate	6	R	Ruppenthal, John		102999	14
+44	senate	3	D	Jackson, Jack C		102999	14
+44	senate	22	D	Lopez, Joe Eddie		102999	14
+44	senate	27	D	Mitchell, Hany E.		102999	14
+44	senate	29	R	Petersen, David A		102999	14
+44	senate	11	D	Richardson, Elaine		102999	14
+44	senate	7	D	Rios, Pete		102999	14
+44	senate	26	R	Smith, Tom		102999	14
+44	senate	14	D	Solomon, Ruth		102999	14
+44	senate	10	D	Soltero, Victor		102999	15
+44	senate	18	R	Spitzer, Marc		102999	15
+44	senate	2	R	Wettaw, John		102999	15
+44	house	28	R	Allen, Carolyn S.		102999	22
+44	house	29	R	Anderson, Mark		102999	22
+44	house	23	D	Avelar, Carlos		102999	22
+44	house		R	Binder, Linda		102999	22
+44	house	1	R	Blewster, Barbara B		102999	22
+44	house	4	R	Brimhall, Debra		102999	22
+44	house	20	D	Brotherton, Bill		102999	22
+44	house	17	R	Burns, Robert Bob		102999	23
+44	house	11	D	Cardamone, Carmine		102999	23
+44	house	19	R	Carpenter, Ted		102999	23
+44	house	5	R	Carruthers, Jim		102999	23
+44	house	25	D	Cheuvront, Ken		102999	23
+44	house	7	D	Clark, Harry D.		102999	23
+44	house	21	R	Cooley, Dean		102999	23
+44	house	6	R	Daniels, Lori S.		102999	23
+44	house	13	R	Dunbar, Kathleen		102999	24
+44	house	4	R	Flake, Jake		102999	24
+44	house	20	D	Foster, Kathi		102999	24
+44	house	27	R	Gardner, Michael		102999	24
+44	house	29	R	Gardner, Wayne		102999	24
+44	house	18	R	Gerard, Susan		102999	24
+44	house	15	R	Gleason, Lowell Mike		102999	24
+44	house	10	D	Gonzales, Sally Ann		102999	24
+44	house	3	R	Gordon, Tom		102999	24
+44	house	16	R	Gray, Linda		102999	25
+44	house	8	R	Griffin, Gail		102999	25
+44	house	30	R	Groscost, Jeff		102999	25
+44	house	2	R	Hart, Joe		102999	25
+44	house	26	R	Hatch-Miller, Jeff		102999	25
+44	house	24	R	Horne, Tom		102999	25
+44	house	14	D	Horton, Herschella		102999	25
+44	house	12	R	Huffman, Steve		102999	25
+44	house	21	R	Jarrett, Marilyn		102999	26
+44	house	30	R	Johnson, Karen		102999	26
+44	house	27	R	Knaperek, Laura		102999	26
+44	house	6	R	Kyle, Richard		102999	26
+44	house	23	D	Landrum, Leah		102999	26
+44	house	3	D	Laughter, Sylvia		102999	26
+44	house	24	R	Leff, Barbara		102999	26
+44	house	22	D	Loredo, John		102999	26
+44	house	8	D	Maiorana, Mark		102999	26
+44	house	28	R	Marsh, Wes		102999	27
+44	house	26	R	May, Steve		102999	27
+44	house	9	R	McGibbon, Bill		102999	27
+44	house	17	R	McGrath, Jean		102999	27
+44	house	5	D	McLendon, Robert J.		102999	27
+44	house	22	D	Miranda, Richard		102999	27
+44	house	13	D	Nichols, Andy		102999	27
+44	house	11	D	Norris, Debora		102999	27
+44	house	15	R	Overton, Jerry		102999	27
+44	house	14	D	Pickens, Marion Lee		102999	28
+44	house	9	R	Preble, Lou-Ann		102999	28
+44	house	7	D	Rios, Rebecca		102999	28
+44	house	12	R	Schottel, Dan		102999	28
+44	house	10	D	Valadez, Ramon		102999	28
+44	house	2	R	Verkamp, John		102999	28
+44	house	19	R	Voss, Roberta		102999	28
+44	house	25	D	Weason, Christine		102999	28
+44	house	16	R	Weiers, Jim		102999	29
+44	house	18	R	Wong, Barry		102999	29
+45	senate	23	D	Aguirre, Linda		103000	12
+45	senate	8	D	Arzberger, Marsha		103000	12
+45	senate	9	R	Bee, Tim		103000	12
+45	senate	1	R	Bennett, Ken		103000	12
+45	senate	30	D	Blanchard, Jay		103000	12
+45	senate	21	R	Bowers, Russell Rusty		103000	12
+45	senate	4	D	Brown, Jack A.		103000	12
+45	senate	19	R	Bundgaard, Scott		103000	12
+45	senate	17	R	Burns, Brenda		103000	12
+45	senate	15	R	Cirillo, Edwardl		103000	12
+45	senate	25	D	Cummiskey, Cluis		103000	12
+45	senate	6	R	Daniels, Lori		103000	12
+45	senate	18	R	Gerard, Susan		103000	13
+45	senate	28	R	Gnant, Randall		103000	13
+45	senate	5	D	Guenther, Herb		103000	13
+45	senate	16	R	Hamilton, Darden		103000	13
+45	senate	20	D	Hartley, Mary		103000	13
+45	senate	12	R	Hellon, Toni		103000	13
+45	senate	3	D	Jackson, Jack C		103000	13
+45	senate	22	D	Lopez, Joe Eddie		103000	13
+45	senate	24	R	Martin, Dean		103000	13
+45	senate	27	D	Mitchell, Harry E		103000	13
+45	senate	13	D	Nichols, Andy		103000	13
+45	senate	29	R	Petersen, David A		103000	13
+45	senate	11	D	Richardson, Elaine		103000	13
+45	senate	7	D	Rios, Peter		103000	13
+45	senate	26	R	Smith, Tom		103000	14
+45	senate	14	D	Solomon, Ruth		103000	14
+45	senate	10	D	Valadez, Ramon		103000	14
+45	senate	2	R	Verkamp, John		103000	14
+45	house	28	R	Allen, Carolyn S.		103000	20
+45	house	29	R	Anderson, Mark		103000	20
+45	house	23	D	Avelar, Carlos		103000	20
+45	house	1	R	Binder, Linda		103000	20
+45	house	15	R	Blendu, Robert		103000	20
+45	house	4	R	Brimhall, Debra		103000	20
+45	house	20	D	Brotherton, Bill		103000	20
+45	house	27	D	Cahill, Meg Burton		103000	20
+45	house	1	D	Camarot, Henry		103000	20
+45	house	5	D	Cannell, Robert		103000	20
+45	house	11	D	Cardamone, Carmine		103000	20
+45	house	19	R	Carpenter, Ted		103000	21
+45	house	5	R	Carruthers, Jim		103000	21
+45	house	7	D	Chase, Cheryl		103000	21
+45	house	25	D	Cheuvront, Ken		103000	21
+45	house	7	D	Clark, Mark		103000	21
+45	house	21	R	Cooley, Dean		103000	21
+45	house	30	R	Farnsworth, Eddie		103000	21
+45	house	4	R	Flake, Jake		103000	21
+45	house	20	D	Foster, Kathi		103000	21
+45	house	13	D	Giffords, Gabrielle		103000	21
+45	house	15	R	Gleason, Lowell Mike		103000	21
+45	house	9	R	Graf, Randy		103000	21
+45	house	16	R	Gray, Linda		103000	22
+45	house	18	R	Gullett, Deb		103000	22
+45	house	17	R	Hanson, Phil		103000	22
+45	house	26	R	Hatch-Miller, Jeff		103000	22
+45	house	12	R	Hershberger, Peter		103000	22
+45	house	12	R	Huffinan, Steve		103000	22
+45	house	6	R	Ruppenthal, John		103000	22
+45	house	21	R	Janett, Marilyn		103000	22
+45	house	30	R	Johnson, Karen		103000	22
+45	house	27	R	Knaperek, Laura		103000	22
+45	house	18	R	Kraft, James		103000	22
+45	house	23	D	Landrum, Leah		103000	22
+45	house	3	D	Laughter, Sylvia		103000	22
+45	house	10	D	Lopez, Linda		103000	23
+45	house	22	D	Loredo, John		103000	23
+45	house	8	D	Lugo, Bobby		103000	23
+45	house	8	D	Maiorana, Mark		103000	23
+45	house	28	R	Marsh, Wes		103000	23
+45	house	26	R	May, Steve		103000	23
+45	house	9	R	McClure, Marian		103000	23
+45	house	22	D	Miranda, Richard		103000	23
+45	house	17	R	Nelson, John		103000	23
+45	house	11	D	Norris, Debora		103000	23
+45	house	2	R	O'Halleran, Tom		103000	23
+45	house	29	R	Pearce, Russell		103000	24
+45	house	14	D	Pickens, Marion Lee		103000	24
+45	house	14	R	Poelstra, Edward		103000	24
+45	house	6	R	Robson, Robert		103000	24
+45	house	2	D	Sedillo, James		103000	24
+45	house	10	D	Soltero, Victor		103000	24
+45	house	13	R	Somers, Carol		103000	24
+45	house	3	D	Tom, Albert		103000	24
+45	house	24	R	Tully, Steve		103000	24
+45	house	19	R	Voss, Roberta		103000	24
+45	house	25	D	W easoh, Christine		103000	24
+45	house	16	R	Weiers, Jim		103000	24
+45	house	24	R	Leff, Barbara		103000	23

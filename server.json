@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.azlex/azlex",
+  "title": "Arizona statutes and session laws",
+  "description": "Arizona statutes by year, joined with the session laws and bills that changed them.",
+  "repository": { "url": "https://github.com/justinrainbow/azlex", "source": "github" },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "azlex-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "named", "name": "--db", "description": "Path to the SQLite index (default: the copy `azlex-mcp fetch-data` downloads)", "isRequired": false, "format": "filepath" }
+      ],
+      "environmentVariables": [
+        { "name": "AZLEX_DB", "description": "Path to the SQLite index, instead of --db", "isRequired": false, "format": "filepath" },
+        { "name": "AZLEX_DATA_DIR", "description": "Folder that fetch-data downloads the index into and the server reads it from", "isRequired": false, "format": "filepath" }
+      ]
+    }
+  ]
+}

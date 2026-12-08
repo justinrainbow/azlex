@@ -1,0 +1,563 @@
+# House measures whose prime sponsor get_bills gave as a senator the Senate journal's index of senators stars
+# (2026.12.06e index); the senator is now a sponsor of the measure and get_bills gives no prime sponsor.
+session	bill	senator_was_prime
+48th-legislature-1st-regular-session	HB2095	BLENDU, ROBERT N.
+48th-legislature-1st-regular-session	HB2112	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2114	ALLEN, CAROLYN S.
+48th-legislature-1st-regular-session	HB2115	ALLEN, CAROLYN S.
+48th-legislature-1st-regular-session	HB2123	GRAY, CHUCK
+48th-legislature-1st-regular-session	HB2156	ALLEN, CAROLYN S.
+48th-legislature-1st-regular-session	HB2206	JOHNSON, KAREN S.
+48th-legislature-1st-regular-session	HB2217	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2222	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2223	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2224	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2225	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2227	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2229	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2241	GRAY, LINDA
+48th-legislature-1st-regular-session	HB2242	GRAY, LINDA
+48th-legislature-1st-regular-session	HB2247	GRAY, LINDA
+48th-legislature-1st-regular-session	HB2308	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2318	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2322	ALLEN, CAROLYN S.
+48th-legislature-1st-regular-session	HB2329	RIOS, REBECCA
+48th-legislature-1st-regular-session	HB2336	GRAY, CHUCK
+48th-legislature-1st-regular-session	HB2337	GRAY, CHUCK
+48th-legislature-1st-regular-session	HB2340	ARZBERGER, MARSHA
+48th-legislature-1st-regular-session	HB2385	ARZBERGER, MARSHA
+48th-legislature-1st-regular-session	HB2394	FLAKE, JAKE
+48th-legislature-1st-regular-session	HB2402	FLAKE, JAKE
+48th-legislature-1st-regular-session	HB2434	WARING, JIM
+48th-legislature-1st-regular-session	HB2451	BLENDU, ROBERT N.
+48th-legislature-1st-regular-session	HB2459	GRAY, LINDA
+48th-legislature-1st-regular-session	HB2460	GRAY, CHUCK
+48th-legislature-1st-regular-session	HB2461	GRAY, LINDA
+48th-legislature-1st-regular-session	HB2462	GRAY, CHUCK
+48th-legislature-1st-regular-session	HB2466	GRAY, LINDA
+48th-legislature-1st-regular-session	HB2473	GRAY, LINDA
+48th-legislature-1st-regular-session	HB2475	GRAY, CHUCK
+48th-legislature-1st-regular-session	HB2483	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2488	O'HALLERAN, TOM
+48th-legislature-1st-regular-session	HB2493	BURTON CAHILL, MEG
+48th-legislature-1st-regular-session	HB2494	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2495	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2497	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2531	PESQUIERA, CHARLENE
+48th-legislature-1st-regular-session	HB2538	BURTON CAHILL, MEG
+48th-legislature-1st-regular-session	HB2539	MCCUNE DAVIS, DEBBIE
+48th-legislature-1st-regular-session	HB2541	BURTON CAHILL, MEG
+48th-legislature-1st-regular-session	HB2559	RIOS, REBECCA
+48th-legislature-1st-regular-session	HB2568	ARZBERGER, MARSHA
+48th-legislature-1st-regular-session	HB2580	ALLEN, CAROLYN S.
+48th-legislature-1st-regular-session	HB2591	MCCUNE DAVIS, DEBBIE
+48th-legislature-1st-regular-session	HB2615	LEFF, BARBARA
+48th-legislature-1st-regular-session	HB2621	HALE, ALBERT A.
+48th-legislature-1st-regular-session	HB2623	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2634	LANDRUM TAYLOR, LEAH
+48th-legislature-1st-regular-session	HB2644	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2646	RIOS, REBECCA
+48th-legislature-1st-regular-session	HB2668	BLENDU, ROBERT N.
+48th-legislature-1st-regular-session	HB2671	PESQUIERA, CHARLENE
+48th-legislature-1st-regular-session	HB2684	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2685	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2686	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2687	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2688	LANDRUM TAYLOR, LEAH
+48th-legislature-1st-regular-session	HB2691	O'HALLERAN, TOM
+48th-legislature-1st-regular-session	HB2693	O'HALLERAN, TOM
+48th-legislature-1st-regular-session	HB2701	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2702	CHEUVRONT, KEN
+48th-legislature-1st-regular-session	HB2704	MCCUNE DAVIS, DEBBIE
+48th-legislature-1st-regular-session	HB2709	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2711	MCCUNE DAVIS, DEBBIE
+48th-legislature-1st-regular-session	HB2715	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2716	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2717	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2724	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HB2725	VERSCHOOR, THAYER
+48th-legislature-1st-regular-session	HB2727	O'HALLERAN, TOM
+48th-legislature-1st-regular-session	HB2730	GRAY, LINDA
+48th-legislature-1st-regular-session	HB2731	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2732	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2750	JOHNSON, KAREN S.
+48th-legislature-1st-regular-session	HB2751	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2752	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2753	JOHNSON, KAREN S.
+48th-legislature-1st-regular-session	HB2754	O'HALLERAN, TOM
+48th-legislature-1st-regular-session	HB2764	ABOUD, PAULA
+48th-legislature-1st-regular-session	HB2770	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HB2771	O'HALLERAN, TOM
+48th-legislature-1st-regular-session	HCM2005	GRAY, LINDA
+48th-legislature-1st-regular-session	HCM2009	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HCM2010	AGUIRRE, AMANDA
+48th-legislature-1st-regular-session	HCR2021	GRAY, LINDA
+48th-legislature-1st-regular-session	HCR2022	HARPER, JACK
+48th-legislature-1st-regular-session	HCR2023	GRAY, LINDA
+48th-legislature-1st-regular-session	HCR2024	GRAY, CHUCK
+48th-legislature-1st-regular-session	HCR2034	BLENDU, ROBERT N.
+48th-legislature-1st-regular-session	HCR2046	ABOUD, PAULA
+48th-legislature-1st-regular-session	HCR2049	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HCR2051	BEE, TIMOTHY S.
+48th-legislature-1st-regular-session	HR2001	WARING, JIM
+48th-legislature-1st-regular-session	HR2002	BURTON CAHILL, MEG
+48th-legislature-2nd-regular-session	HB2029	O'HALLERAN, TOM
+48th-legislature-2nd-regular-session	HB2045	O'HALLERAN, TOM
+48th-legislature-2nd-regular-session	HB2085	GORMAN, PAMELA
+48th-legislature-2nd-regular-session	HB2089	JOHNSON, KAREN S.
+48th-legislature-2nd-regular-session	HB2091	GORMAN, PAMELA
+48th-legislature-2nd-regular-session	HB2096	GORMAN, PAMELA
+48th-legislature-2nd-regular-session	HB2098	GORMAN, PAMELA
+48th-legislature-2nd-regular-session	HB2101	GORMAN, PAMELA
+48th-legislature-2nd-regular-session	HB2203	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2205	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2339	BLENDU, ROBERT N.
+48th-legislature-2nd-regular-session	HB2343	O'HALLERAN, TOM
+48th-legislature-2nd-regular-session	HB2344	AGUIRRE, AMANDA
+48th-legislature-2nd-regular-session	HB2345	AGUIRRE, AMANDA
+48th-legislature-2nd-regular-session	HB2346	AGUIRRE, AMANDA
+48th-legislature-2nd-regular-session	HB2347	O'HALLERAN, TOM
+48th-legislature-2nd-regular-session	HB2374	RIOS, REBECCA
+48th-legislature-2nd-regular-session	HB2380	GRAY, LINDA
+48th-legislature-2nd-regular-session	HB2385	ALLEN, CAROLYN S.
+48th-legislature-2nd-regular-session	HB2387	PESQUIERA, CHARLENE
+48th-legislature-2nd-regular-session	HB2393	JOHNSON, KAREN S.
+48th-legislature-2nd-regular-session	HB2396	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2397	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2399	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2405	AGUIRRE, AMANDA
+48th-legislature-2nd-regular-session	HB2413	O'HALLERAN, TOM
+48th-legislature-2nd-regular-session	HB2414	HALE, ALBERT A.
+48th-legislature-2nd-regular-session	HB2415	HALE, ALBERT A.
+48th-legislature-2nd-regular-session	HB2416	HALE, ALBERT A.
+48th-legislature-2nd-regular-session	HB2448	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2490	MIRANDA, RICHARD
+48th-legislature-2nd-regular-session	HB2491	MIRANDA, RICHARD
+48th-legislature-2nd-regular-session	HB2493	MIRANDA, RICHARD
+48th-legislature-2nd-regular-session	HB2496	ARZBERGER, MARSHA
+48th-legislature-2nd-regular-session	HB2499	O'HALLERAN, TOM
+48th-legislature-2nd-regular-session	HB2510	ARZBERGER, MARSHA
+48th-legislature-2nd-regular-session	HB2541	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2578	PESQUIERA, CHARLENE
+48th-legislature-2nd-regular-session	HB2613	MIRANDA, RICHARD
+48th-legislature-2nd-regular-session	HB2618	ALLEN, CAROLYN S.
+48th-legislature-2nd-regular-session	HB2624	HARPER, JACK
+48th-legislature-2nd-regular-session	HB2631	HARPER, JACK
+48th-legislature-2nd-regular-session	HB2632	HARPER, JACK
+48th-legislature-2nd-regular-session	HB2644	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2645	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2646	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2647	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2651	RIOS, REBECCA
+48th-legislature-2nd-regular-session	HB2674	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2678	BLENDU, ROBERT N.
+48th-legislature-2nd-regular-session	HB2699	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2702	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2709	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2712	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2750	HARPER, JACK
+48th-legislature-2nd-regular-session	HB2762	O'HALLERAN, TOM
+48th-legislature-2nd-regular-session	HB2763	FLAKE, JAKE
+48th-legislature-2nd-regular-session	HB2765	LANDRUM TAYLOR, LEAH
+48th-legislature-2nd-regular-session	HB2791	FLAKE, JAKE
+48th-legislature-2nd-regular-session	HB2794	MCCUNE DAVIS, DEBBIE
+48th-legislature-2nd-regular-session	HB2795	HALE, ALBERT A.
+48th-legislature-2nd-regular-session	HB2796	HALE, ALBERT A.
+48th-legislature-2nd-regular-session	HB2797	HALE, ALBERT A.
+48th-legislature-2nd-regular-session	HB2798	O'HALLERAN, TOM
+48th-legislature-2nd-regular-session	HB2811	MIRANDA, RICHARD
+48th-legislature-2nd-regular-session	HB2812	MIRANDA, RICHARD
+48th-legislature-2nd-regular-session	HB2821	ARZBERGER, MARSHA
+48th-legislature-2nd-regular-session	HB2832	MIRANDA, RICHARD
+48th-legislature-2nd-regular-session	HB2837	LEFF, BARBARA
+48th-legislature-2nd-regular-session	HB2853	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HB2863	ARZBERGER, MARSHA
+48th-legislature-2nd-regular-session	HCM2012	FLAKE, JAKE
+48th-legislature-2nd-regular-session	HCR2004	HARPER, JACK
+48th-legislature-2nd-regular-session	HCR2020	GORMAN, PAMELA
+48th-legislature-2nd-regular-session	HCR2021	HARPER, JACK
+48th-legislature-2nd-regular-session	HCR2032	AGUIRRE, AMANDA
+48th-legislature-2nd-regular-session	HCR2037	GRAY, LINDA
+48th-legislature-2nd-regular-session	HCR2038	BURNS, ROBERT “BOB”
+48th-legislature-2nd-regular-session	HCR2039	BURNS, ROBERT “BOB”
+48th-legislature-2nd-regular-session	HCR2040	BURNS, ROBERT “BOB”
+48th-legislature-2nd-regular-session	HCR2041	HARPER, JACK
+48th-legislature-2nd-regular-session	HCR2042	HARPER, JACK
+48th-legislature-2nd-regular-session	HCR2043	HARPER, JACK
+48th-legislature-2nd-regular-session	HCR2056	ABOUD, PAULA
+48th-legislature-2nd-regular-session	HCR2058	RIOS, REBECCA
+48th-legislature-2nd-regular-session	HCR2063	BLENDU, ROBERT N.
+48th-legislature-2nd-regular-session	HM2003	RIOS, REBECCA
+48th-legislature-2nd-regular-session	HR2003	BEE, TIMOTHY S.
+48th-legislature-2nd-regular-session	HR2004	BEE, TIMOTHY S.
+49th-legislature-1st-regular-session	HB2066	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2069	GORMAN, PAMELA
+49th-legislature-1st-regular-session	HB2073	GORMAN, PAMELA
+49th-legislature-1st-regular-session	HB2074	GORMAN, PAMELA
+49th-legislature-1st-regular-session	HB2148	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2149	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2150	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2151	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2187	ALVAREZ, MANUEL
+49th-legislature-1st-regular-session	HB2205	WARING, JIM
+49th-legislature-1st-regular-session	HB2216	BURTON CAHILL, MEG
+49th-legislature-1st-regular-session	HB2225	BURTON CAHILL, MEG
+49th-legislature-1st-regular-session	HB2247	BURTON CAHILL, MEG
+49th-legislature-1st-regular-session	HB2249	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2255	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2256	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2259	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2282	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2290	PATON, JONATHAN
+49th-legislature-1st-regular-session	HB2293	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2297	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2300	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2358	LOPEZ, LINDA
+49th-legislature-1st-regular-session	HB2361	PEARCE, RUSSELL
+49th-legislature-1st-regular-session	HB2420	ALVAREZ, MANUEL
+49th-legislature-1st-regular-session	HB2421	RIOS, REBECCA
+49th-legislature-1st-regular-session	HB2453	GRAY, LINDA
+49th-legislature-1st-regular-session	HB2460	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2488	VERSCHOOR, THAYER
+49th-legislature-1st-regular-session	HB2489	ABOUD, PAULA
+49th-legislature-1st-regular-session	HB2491	ABOUD, PAULA
+49th-legislature-1st-regular-session	HB2496	PEARCE, RUSSELL
+49th-legislature-1st-regular-session	HB2504	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2505	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2506	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2507	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2508	AGUIRRE, AMANDA
+49th-legislature-1st-regular-session	HB2509	ALLEN, SYLVIA
+49th-legislature-1st-regular-session	HB2524	ALLEN, CAROLYN
+49th-legislature-1st-regular-session	HB2526	HALE, ALBERT
+49th-legislature-1st-regular-session	HB2527	HALE, ALBERT
+49th-legislature-1st-regular-session	HB2528	HALE, ALBERT
+49th-legislature-1st-regular-session	HB2529	HALE, ALBERT
+49th-legislature-1st-regular-session	HB2554	PEARCE, RUSSELL
+49th-legislature-1st-regular-session	HB2565	LOPEZ, LINDA
+49th-legislature-1st-regular-session	HB2583	PIERCE, STEVE
+49th-legislature-1st-regular-session	HB2590	MIRANDA, RICHARD
+49th-legislature-1st-regular-session	HB2591	MIRANDA, RICHARD
+49th-legislature-1st-regular-session	HB2592	MIRANDA, RICHARD
+49th-legislature-1st-regular-session	HB2593	MIRANDA, RICHARD
+49th-legislature-1st-regular-session	HB2599	RIOS, REBECCA
+49th-legislature-1st-regular-session	HB2601	ALVAREZ, MANUEL
+49th-legislature-1st-regular-session	HB2607	PEARCE, RUSSELL
+49th-legislature-1st-regular-session	HB2653	HUPPENTHAL, JOHN
+49th-legislature-1st-regular-session	HCM2002	BURTON CAHILL, MEG
+49th-legislature-1st-regular-session	HCM2003	BURTON CAHILL, MEG
+49th-legislature-1st-regular-session	HCR2009	BURTON CAHILL, MEG
+49th-legislature-1st-regular-session	HCR2010	BURTON CAHILL, MEG
+49th-legislature-1st-regular-session	HCR2012	PEARCE, RUSSELL
+49th-legislature-1st-regular-session	HCR2013	PEARCE, RUSSELL
+49th-legislature-1st-regular-session	HCR2022	ALLEN, CAROLYN
+49th-legislature-1st-regular-session	HCR2035	GRAY, CHUCK
+49th-legislature-2nd-regular-session	HB2283	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2291	RIOS, REBECCA
+49th-legislature-2nd-regular-session	HB2313	HALE, ALBERT
+49th-legislature-2nd-regular-session	HB2314	HALE, ALBERT
+49th-legislature-2nd-regular-session	HB2339	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2340	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2341	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2342	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2344	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2346	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2347	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2349	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2351	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2352	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2379	PEARCE, RUSSELL
+49th-legislature-2nd-regular-session	HB2381	PEARCE, RUSSELL
+49th-legislature-2nd-regular-session	HB2382	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2383	GRAY, LINDA
+49th-legislature-2nd-regular-session	HB2392	ALLEN, SYLVIA
+49th-legislature-2nd-regular-session	HB2406	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2407	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2408	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2409	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2411	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2441	GRAY, CHUCK
+49th-legislature-2nd-regular-session	HB2443	GORMAN, PAMELA
+49th-legislature-2nd-regular-session	HB2447	HALE, ALBERT
+49th-legislature-2nd-regular-session	HB2451	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2465	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2495	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2526	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2535	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2537	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2538	PEARCE, RUSSELL
+49th-legislature-2nd-regular-session	HB2547	ABOUD, PAULA
+49th-legislature-2nd-regular-session	HB2549	ABOUD, PAULA
+49th-legislature-2nd-regular-session	HB2576	NELSON, JOHN
+49th-legislature-2nd-regular-session	HB2593	ALLEN, CAROLYN
+49th-legislature-2nd-regular-session	HB2595	LEFF, BARBARA
+49th-legislature-2nd-regular-session	HB2621	PEARCE, RUSSELL
+49th-legislature-2nd-regular-session	HB2628	AGUIRRE, AMANDA
+49th-legislature-2nd-regular-session	HB2632	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2634	PATON, JONATHAN
+49th-legislature-2nd-regular-session	HB2645	LEFF, BARBARA
+49th-legislature-2nd-regular-session	HB2649	GRAY, LINDA
+49th-legislature-2nd-regular-session	HB2651	GRAY, LINDA
+49th-legislature-2nd-regular-session	HB2652	GRAY, LINDA
+49th-legislature-2nd-regular-session	HB2654	McCUNE DAVIS, DEBBIE
+49th-legislature-2nd-regular-session	HB2660	HUPPENTHAL, JOHN
+49th-legislature-2nd-regular-session	HB2669	ABOUD, PAULA
+49th-legislature-2nd-regular-session	HB2672	LEFF, BARBARA
+49th-legislature-2nd-regular-session	HB2685	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2701	AGUIRRE, AMANDA
+49th-legislature-2nd-regular-session	HB2702	BURTON CAHILL, MEG
+49th-legislature-2nd-regular-session	HB2727	MIRANDA, RICHARD
+49th-legislature-2nd-regular-session	HB2728	MIRANDA, RICHARD
+49th-legislature-2nd-regular-session	HB2739	MIRANDA, RICHARD
+49th-legislature-2nd-regular-session	HB2740	MIRANDA, RICHARD
+49th-legislature-2nd-regular-session	HB2769	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2770	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HB2784	GOULD, RON
+49th-legislature-2nd-regular-session	HCM2011	AGUIRRE, AMANDA
+49th-legislature-2nd-regular-session	HCR2013	ABOUD, PAULA
+49th-legislature-2nd-regular-session	HCR2027	HALE, ALBERT
+49th-legislature-2nd-regular-session	HCR2028	HALE, ALBERT
+49th-legislature-2nd-regular-session	HCR2034	PEARCE, RUSSELL
+49th-legislature-2nd-regular-session	HCR2035	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HCR2036	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HCR2037	PEARCE, RUSSELL
+49th-legislature-2nd-regular-session	HCR2051	MIRANDA, RICHARD
+49th-legislature-2nd-regular-session	HR2002	ANTENORI, FRANK
+49th-legislature-2nd-regular-session	HR2007	ABOUD, PAULA
+50th-legislature-1st-regular-session	HB2001	PEARCE, RUSSELL
+50th-legislature-1st-regular-session	HB2025	REAGAN, MICHELE
+50th-legislature-1st-regular-session	HB2069	MURPHY, RICK
+50th-legislature-1st-regular-session	HB2138	JACKSON JR., JACK
+50th-legislature-1st-regular-session	HB2139	GRIFFIN, GAIL
+50th-legislature-1st-regular-session	HB2144	JACKSON JR., JACK
+50th-legislature-1st-regular-session	HB2145	MURPHY, RICK
+50th-legislature-1st-regular-session	HB2288	ANTENORI, FRANK
+50th-legislature-1st-regular-session	HB2383	CAJERO BEDFORD, OLIVIA
+50th-legislature-1st-regular-session	HB2409	MELVIN, AL
+50th-legislature-1st-regular-session	HB2418	GRAY, LINDA
+50th-legislature-1st-regular-session	HB2505	PEARCE, RUSSELL
+50th-legislature-1st-regular-session	HB2551	MELVIN, AL
+50th-legislature-1st-regular-session	HB2557	CAJERO BEDFORD, OLIVIA
+50th-legislature-1st-regular-session	HB2559	ABOUD, PAULA
+50th-legislature-1st-regular-session	HB2561	GOULD, RON
+50th-legislature-1st-regular-session	HB2562	GOULD, RON
+50th-legislature-1st-regular-session	HB2564	ABOUD, PAULA
+50th-legislature-1st-regular-session	HB2566	JACKSON JR., JACK
+50th-legislature-1st-regular-session	HB2567	JACKSON JR., JACK
+50th-legislature-1st-regular-session	HB2569	JACKSON JR., JACK
+50th-legislature-1st-regular-session	HB2570	SCHAPIRA, DAVID
+50th-legislature-1st-regular-session	HB2571	ALLEN, SYLVIA
+50th-legislature-1st-regular-session	HB2573	ALLEN, SYLVIA
+50th-legislature-1st-regular-session	HB2582	BUNDGAARD, SCOTT
+50th-legislature-1st-regular-session	HB2607	ABOUD, PAULA
+50th-legislature-1st-regular-session	HB2630	LOPEZ, LINDA
+50th-legislature-1st-regular-session	HB2666	McCOMISH, JOHN
+50th-legislature-1st-regular-session	HB2708	McCOMISH, JOHN
+50th-legislature-1st-regular-session	HB2711	ABOUD, PAULA
+50th-legislature-1st-regular-session	HB2725	SHOOTER, DON
+50th-legislature-1st-regular-session	HCR2006	ALLEN, SYLVIA
+50th-legislature-1st-regular-session	HCR2015	BARTO, NANCY
+50th-legislature-1st-regular-session	HCR2025	GRAY, LINDA
+50th-legislature-1st-regular-session	HCR2029	ALLEN, SYLVIA
+50th-legislature-1st-regular-session	HCR2032	BARTO, NANCY
+50th-legislature-1st-regular-session	HM2001	ANTENORI, FRANK
+50th-legislature-1st-regular-session	HR2002	GRIFFIN, GAIL
+50th-legislature-1st-regular-session	HR2004	SINEMA, KYRSTEN
+50th-legislature-1st-regular-session	HR2007	PEARCE, RUSSELL
+50th-legislature-2nd-regular-session	HB2001	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2002	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2003	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2004	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2005	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2049	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2135	JACKSON JR., JACK
+50th-legislature-2nd-regular-session	HB2198	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2207	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HB2208	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2258	SCHAPIRA, DAVID
+50th-legislature-2nd-regular-session	HB2266	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2310	MELVIN, AL
+50th-legislature-2nd-regular-session	HB2400	KLEIN, LORI
+50th-legislature-2nd-regular-session	HB2411	ANTENORI, FRANK
+50th-legislature-2nd-regular-session	HB2458	ALLEN, SYLVIA
+50th-legislature-2nd-regular-session	HB2459	ALLEN, SYLVIA
+50th-legislature-2nd-regular-session	HB2470	DRIGGS, ADAM
+50th-legislature-2nd-regular-session	HB2490	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2499	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HB2548	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HB2562	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2581	ANTENORI, FRANK
+50th-legislature-2nd-regular-session	HB2584	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HB2597	BARTO, NANCY
+50th-legislature-2nd-regular-session	HB2620	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HB2645	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HB2649	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2650	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2652	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2654	CAJERO BEDFORD, OLIVIA
+50th-legislature-2nd-regular-session	HB2660	LANDRUM TAYLOR, LEAH
+50th-legislature-2nd-regular-session	HB2675	BARTO, NANCY
+50th-legislature-2nd-regular-session	HB2686	JACKSON JR., JACK
+50th-legislature-2nd-regular-session	HB2687	JACKSON JR., JACK
+50th-legislature-2nd-regular-session	HB2688	GALLARDO, STEVE
+50th-legislature-2nd-regular-session	HB2691	MELVIN, AL
+50th-legislature-2nd-regular-session	HB2693	SCHAPIRA, DAVID
+50th-legislature-2nd-regular-session	HB2718	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2725	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2734	GALLARDO, STEVE
+50th-legislature-2nd-regular-session	HB2735	GALLARDO, STEVE
+50th-legislature-2nd-regular-session	HB2738	LUJAN, DAVID
+50th-legislature-2nd-regular-session	HB2740	GALLARDO, STEVE
+50th-legislature-2nd-regular-session	HB2759	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2773	JACKSON JR., JACK
+50th-legislature-2nd-regular-session	HB2790	BURGES, JUDY
+50th-legislature-2nd-regular-session	HB2796	LUJAN, DAVID
+50th-legislature-2nd-regular-session	HB2797	SCHAPIRA, DAVID
+50th-legislature-2nd-regular-session	HB2812	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HB2813	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HB2838	BARTO, NANCY
+50th-legislature-2nd-regular-session	HCM2002	BURGES, JUDY
+50th-legislature-2nd-regular-session	HCR2016	GALLARDO, STEVE
+50th-legislature-2nd-regular-session	HCR2020	BURGES, JUDY
+50th-legislature-2nd-regular-session	HCR2029	ABOUD, PAULA
+50th-legislature-2nd-regular-session	HCR2032	BARTO, NANCY
+50th-legislature-2nd-regular-session	HCR2033	BARTO, NANCY
+50th-legislature-2nd-regular-session	HCR2039	BURGES, JUDY
+50th-legislature-2nd-regular-session	HCR2048	GALLARDO, STEVE
+50th-legislature-2nd-regular-session	HR2003	LOPEZ, LINDA
+50th-legislature-2nd-regular-session	HR2006	BURGES, JUDY
+50th-legislature-2nd-regular-session	HR2011	McCOMISH, JOHN
+50th-legislature-2nd-regular-session	HR2012	McCOMISH, JOHN
+51st-legislature-1st-regular-session	HB2167	WORSLEY, BOB
+51st-legislature-1st-regular-session	HB2203	YARBROUGH, STEVE
+51st-legislature-1st-regular-session	HB2234	BURGES, JUDY
+51st-legislature-1st-regular-session	HB2348	BARTO, NANCY
+51st-legislature-1st-regular-session	HB2352	BURGES, JUDY
+51st-legislature-1st-regular-session	HB2354	BURGES, JUDY
+51st-legislature-1st-regular-session	HB2410	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2411	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2412	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2413	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2414	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2415	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2416	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2417	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2418	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HB2497	FARLEY, STEVE
+51st-legislature-1st-regular-session	HB2498	CRANDELL, CHESTER
+51st-legislature-1st-regular-session	HB2506	FARLEY, STEVE
+51st-legislature-1st-regular-session	HB2507	FARLEY, STEVE
+51st-legislature-1st-regular-session	HB2514	FARLEY, STEVE
+51st-legislature-1st-regular-session	HB2522	JACKSON JR., JACK
+51st-legislature-1st-regular-session	HB2523	CAJERO BEDFORD, OLIVIA
+51st-legislature-1st-regular-session	HB2530	CRANDALL, RICH
+51st-legislature-1st-regular-session	HB2545	JACKSON JR., JACK
+51st-legislature-1st-regular-session	HB2574	BURGES, JUDY
+51st-legislature-1st-regular-session	HB2579	BURGES, JUDY
+51st-legislature-1st-regular-session	HB2625	TOVAR, ANNA
+51st-legislature-1st-regular-session	HB2631	HOBBS, KATIE
+51st-legislature-1st-regular-session	HB2649	HOBBS, KATIE
+51st-legislature-1st-regular-session	HB2657	BARTO, NANCY
+51st-legislature-1st-regular-session	HCM2003	CRANDELL, CHESTER
+51st-legislature-1st-regular-session	HCM2006	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HCR2014	BURGES, JUDY
+51st-legislature-1st-regular-session	HCR2015	BURGES, JUDY
+51st-legislature-1st-regular-session	HCR2016	BURGES, JUDY
+51st-legislature-1st-regular-session	HCR2025	GALLARDO, STEVE
+51st-legislature-1st-regular-session	HR2002	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2030	BURGES, JUDY
+51st-legislature-2nd-regular-session	HB2063	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2064	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2065	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2066	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2067	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2068	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2074	BEGAY, CARLYLE
+51st-legislature-2nd-regular-session	HB2076	BEGAY, CARLYLE
+51st-legislature-2nd-regular-session	HB2131	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2133	GRIFFIN, GAIL
+51st-legislature-2nd-regular-session	HB2137	BRADLEY, DAVID
+51st-legislature-2nd-regular-session	HB2146	WARD, KELLI
+51st-legislature-2nd-regular-session	HB2149	WARD, KELLI
+51st-legislature-2nd-regular-session	HB2200	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2202	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2208	BEGAY, CARLYLE
+51st-legislature-2nd-regular-session	HB2209	MURPHY, RICK
+51st-legislature-2nd-regular-session	HB2228	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2230	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2231	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2233	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2235	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2237	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2251	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2252	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2253	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2254	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2255	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2256	MURPHY, RICK
+51st-legislature-2nd-regular-session	HB2257	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2259	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2291	BURGES, JUDY
+51st-legislature-2nd-regular-session	HB2308	BRADLEY, DAVID
+51st-legislature-2nd-regular-session	HB2335	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2369	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2371	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2373	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2376	HOBBS, KATIE
+51st-legislature-2nd-regular-session	HB2402	BURGES, JUDY
+51st-legislature-2nd-regular-session	HB2433	BARTO, NANCY
+51st-legislature-2nd-regular-session	HB2440	PANCRAZI, LYNNE
+51st-legislature-2nd-regular-session	HB2481	BURGES, JUDY
+51st-legislature-2nd-regular-session	HB2484	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2493	FARLEY, STEVE
+51st-legislature-2nd-regular-session	HB2494	FARLEY, STEVE
+51st-legislature-2nd-regular-session	HB2495	FARLEY, STEVE
+51st-legislature-2nd-regular-session	HB2497	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2498	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2506	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2507	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2516	FARNSWORTH, DAVID
+51st-legislature-2nd-regular-session	HB2520	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2524	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2525	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2527	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2532	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2536	GRIFFIN, GAIL
+51st-legislature-2nd-regular-session	HB2542	HOBBS, KATIE
+51st-legislature-2nd-regular-session	HB2544	TOVAR, ANNA
+51st-legislature-2nd-regular-session	HB2545	FARLEY, STEVE
+51st-legislature-2nd-regular-session	HB2550	DRIGGS, ADAM
+51st-legislature-2nd-regular-session	HB2555	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2557	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2558	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2561	FARNSWORTH, DAVID
+51st-legislature-2nd-regular-session	HB2569	BRADLEY, DAVID
+51st-legislature-2nd-regular-session	HB2574	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2584	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2599	FARLEY, STEVE
+51st-legislature-2nd-regular-session	HB2602	BEGAY, CARLYLE
+51st-legislature-2nd-regular-session	HB2607	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2608	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2612	BURGES, JUDY
+51st-legislature-2nd-regular-session	HB2614	BURGES, JUDY
+51st-legislature-2nd-regular-session	HB2616	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2622	FARLEY, STEVE
+51st-legislature-2nd-regular-session	HB2627	BURGES, JUDY
+51st-legislature-2nd-regular-session	HB2628	PANCRAZI, LYNNE
+51st-legislature-2nd-regular-session	HB2649	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2650	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2655	GALLARDO, STEVE
+51st-legislature-2nd-regular-session	HB2660	MEZA, ROBERT
+51st-legislature-2nd-regular-session	HB2669	FARLEY, STEVE
+51st-legislature-2nd-regular-session	HB2683	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HB2697	MURPHY, RICK
+51st-legislature-2nd-regular-session	HCM2002	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HCM2003	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HCM2004	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HCM2005	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HCM2006	HOBBS, KATIE
+51st-legislature-2nd-regular-session	HCM2011	BRADLEY, DAVID
+51st-legislature-2nd-regular-session	HCR2004	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HCR2016	HOBBS, KATIE
+51st-legislature-2nd-regular-session	HCR2026	DALESSANDRO, ANDREA
+51st-legislature-2nd-regular-session	HM2002	BRADLEY, DAVID

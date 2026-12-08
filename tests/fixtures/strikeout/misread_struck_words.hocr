@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+ <head>
+  <title></title>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+  <meta name='ocr-system' content='tesseract 5.3.4' />
+  <meta name='ocr-capabilities' content='ocr_page ocr_carea ocr_par ocr_line ocrx_word ocrp_wconf'/>
+ </head>
+ <body>
+  <div class='ocr_page' id='page_1' title='image "page.png"; bbox 0 0 744 245; ppageno 0; scan_res 96 96'>
+   <div class='ocr_carea' id='block_1_1' title="bbox 60 47 316 81">
+    <p class='ocr_par' id='par_1_1' lang='eng' title="bbox 60 47 316 81">
+     <span class='ocr_line' id='line_1_1' title="bbox 60 47 316 81; baseline 0.008 -8; x_size 34; x_descenders 7; x_ascenders 7">
+      <span class='ocrx_word' id='word_1_1' title='bbox 60 54 92 74; x_wconf 95'>or</span>
+      <span class='ocrx_word' id='word_1_2' title='bbox 113 47 316 81; x_wconf 25'>regulations</span>
+     </span>
+    </p>
+   </div>
+   <div class='ocr_carea' id='block_1_2' title="bbox 58 124 704 203">
+    <p class='ocr_par' id='par_1_2' lang='eng' title="bbox 58 124 704 203">
+     <span class='ocr_line' id='line_1_2' title="bbox 58 124 683 164; baseline -0.002 -6; x_size 38; x_descenders 5; x_ascenders 14">
+      <span class='ocrx_word' id='word_1_3' title='bbox 58 131 146 158; x_wconf 17'>otice</span>
+      <span class='ocrx_word' id='word_1_4' title='bbox 166 124 316 163; x_wconf 96'>required</span>
+      <span class='ocrx_word' id='word_1_5' title='bbox 343 131 379 164; x_wconf 96'>by</span>
+      <span class='ocrx_word' id='word_1_6' title='bbox 402 124 529 158; x_wconf 95'>section</span>
+      <span class='ocrx_word' id='word_1_7' title='bbox 556 130 588 157; x_wconf 92'>41</span>
+      <span class='ocrx_word' id='word_1_8' title='bbox 611 130 683 158; x_wconf 94'>1002</span>
+     </span>
+     <span class='ocr_line' id='line_1_3' title="bbox 79 169 704 203; baseline 0.003 -8; x_size 34; x_descenders 7; x_ascenders 7">
+      <span class='ocrx_word' id='word_1_9' title='bbox 79 175 111 196; x_wconf 96'>or</span>
+      <span class='ocrx_word' id='word_1_10' title='bbox 132 169 318 203; x_wconf 71'>regulation</span>
+      <span class='ocrx_word' id='word_1_11' title='bbox 338 171 372 196; x_wconf 96'>to</span>
+      <span class='ocrx_word' id='word_1_12' title='bbox 394 169 426 196; x_wconf 96'>be</span>
+      <span class='ocrx_word' id='word_1_13' title='bbox 446 170 520 197; x_wconf 96'>made</span>
+      <span class='ocrx_word' id='word_1_14' title='bbox 541 169 704 197; x_wconf 95'>available</span>
+     </span>
+    </p>
+   </div>
+  </div>
+ </body>
+</html>

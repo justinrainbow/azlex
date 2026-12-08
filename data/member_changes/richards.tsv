@@ -1,0 +1,99 @@
+# Mid-legislature member changes, 1912-1966 (resignations, deaths, expulsions, members who never took the oath, and the appointees who filled the seats), read from J. Morris Richards, History of the Arizona State Legislature (Arizona Legislative Council, 1982), the session volumes on the Arizona Memory Project (node 69); the Biographies and Review & Summary volumes were used only as a check.
+# The volumes are in copyright (Arizona Legislative Council): facts and page numbers only, none of their text. A secondary source: check against the journals.
+# Columns: session_slug = the session (data/sessions.yaml slug) the successor first sat in, or in which the change happened; "<N>th-legislature" when the volume does not say which session. chamber = senate or house. county = the seat's county. left = the member who left. how = resigned, died, expelled, contest or other (other: a member-elect who never took the oath or was found not qualified, or one who moved from the county). left_date = date of the resignation, death or expulsion as the volume gives it (YYYY-MM-DD), blank when not stated. successor = the member named to the seat, blank when none is named. seated_date = date the successor was sworn in or seated. Both dates are blank when the volume does not place the event; a few are fixed from the volume's placing rather than printed beside the event (the session's opening day, a weekday counted from a dated day) or read through OCR damage to the day. node_id = the Arizona Memory node of the volume the row is read from. pages = PDF page numbers in that volume (1-based), separated by "; ". certainty = narrative when a sentence in that volume states the change, list when only the volume's members list or index marks it.
+session_slug	chamber	county	left	how	left_date	successor	seated_date	node_id	pages	certainty
+1st-legislature	senate	Yuma	Fred W. Wessel	died	1914-04-27			40823	29	narrative
+5th-legislature-special-session	house	Cochise	Dana T. Milner	resigned		Lyman H. Hays		40705	82; 88	narrative
+5th-legislature-special-session	house	Coconino	Fred W. Perkins	resigned		S. B. Gilliland		40705	82; 88	narrative
+6th-legislature-regular-session	house	Maricopa	R. E. Payton	resigned		John R. Bradshaw		40820	7-8	list
+8th-legislature-3rd-special-session	house	Pinal	Charles H. Studley, Jr.	died	1927-06-14			40814	6; 10; 18	narrative
+8th-legislature-5th-special-session	senate	Coconino	Walter Runke	resigned		E. R. Byers	1928-11-19	40814	69; 74; 76	narrative
+9th-legislature-1st-regular-session	house	Coconino	Fred W. Perkins	died	1929-01-06			40821	16	narrative
+10th-legislature-1st-regular-session	senate	Yavapai	J. R. McFarland	resigned	1931-01-14	J. F. Connor	1931-01-19	40821	38	narrative
+10th-legislature-1st-regular-session	house	Maricopa	M. J. Francis	died		Mary Francis		40821	29	list
+10th-legislature-1st-special-session	house	Cochise	William Coxon	resigned		Guy B. Pannell		40805	74; 84; 91	narrative
+10th-legislature-1st-special-session	house	Pima	Thomas Malony	died		John S. Hardwicke		40805	85; 91	narrative
+10th-legislature-1st-special-session	house	Maricopa	Gertrude Bryan Leeper	resigned		Harriet Sprague		40805	85; 91-92	narrative
+10th-legislature-1st-special-session	house	Maricopa	Renz L. Jennings	resigned		Rose F. Godfrey		40805	85; 91-92	narrative
+10th-legislature-1st-special-session	house	Maricopa	J. F. Jennings	died		Charles Jennings		40805	85; 92	narrative
+10th-legislature-1st-special-session	house	Yavapai	F. L. Benham	died		John A. Quigley		40805	86; 92	narrative
+11th-legislature-1st-special-session	house	Gila	Roy F. Kelley	died	1933-03-30	Elizabeth Kelley	1933-06-05	40836	28; 40; 73-74; 88	narrative
+11th-legislature-1st-special-session	house	Maricopa	Hugh Callahan	resigned		J. Melvin Goodson	1933-06-05	40836	29; 40; 88	narrative
+11th-legislature-1st-special-session	house	Yavapai	C. Leo Guynn	resigned		Harry Mader	1933-06-05	40836	30; 40; 88	narrative
+11th-legislature-1st-special-session	house	Cochise	E. P. A. Larrieu	died	1933-06-07	Joseph N. Curtis, Jr.		40836	28; 74	narrative
+11th-legislature-1st-special-session	house	Maricopa	J. Lee Loveless	resigned		Frank W. Beer		40836	29; 62	list
+11th-legislature-2nd-special-session	senate	Greenlee	Harry W. Hill	resigned	1933-07-10	C. C. Olney		40680	5; 13; 37-38	narrative
+11th-legislature-2nd-special-session	senate	Coconino	Earl C. Slipher	resigned	1933-07-18	George Hochderffer	1933-07-20	40680	5; 19; 37-38	narrative
+11th-legislature-2nd-special-session	senate	Gila	John P. Dougherty	resigned	1933-08-03	Daniel E. Rienhardt		40680	5; 35; 37; 47; 70	narrative
+11th-legislature-2nd-special-session	senate	Yavapai	John Francis Connor	resigned	1933-08-03	Paul C. Keefe		40680	7; 35; 37; 47; 70	narrative
+11th-legislature-3rd-special-session	senate	Greenlee	C. C. Olney	resigned		Peter Riley		40680	42; 47; 70	narrative
+11th-legislature-3rd-special-session	house	Maricopa	Frank W. Beer	resigned		James E. DeSouza		40680	43; 47; 69	narrative
+11th-legislature-3rd-special-session	house	Maricopa	Lewis Irvine	resigned		Neri Osborn, Jr.		40680	43; 47; 69	narrative
+11th-legislature-3rd-special-session	house	Pima	K. K. Surber	resigned		William Spaid		40680	44; 47; 70	narrative
+11th-legislature-3rd-special-session	house	Pinal	George P. Sellers	resigned		Ray Kenworthy		40680	44; 47; 69-70	narrative
+11th-legislature-3rd-special-session	house	Yavapai	S. A. Spear	resigned		V. A. Reichard		40680	44; 47; 69-70	narrative
+12th-legislature-1st-special-session	senate	Greenlee	Peter Riley	resigned		A. C. Stanton	1936-11-05	40842	31; 35; 68	narrative
+12th-legislature-1st-special-session	house	Pima	Thomas D. Tway	resigned		William Spaid	1936-11-05	40842	32; 35-36; 68	narrative
+12th-legislature-1st-special-session	house	Yuma	Bernard T. Caine	resigned		Eli Shelton	1936-11-05	40842	35-36; 68	narrative
+13th-legislature-4th-special-session	senate	Pima	Gus Wieden	resigned		V. Clare Dodd	1938-09-15	40803	14; 20-21; 44	narrative
+13th-legislature-4th-special-session	senate	Maricopa	Frank T. Pomeroy	resigned		James Minotto	1938-09-15	40803	13-14; 20-21; 44	narrative
+13th-legislature-4th-special-session	house	Cochise	Vernon G. Davis	resigned		E. B. McAleb	1938-09-15	40803	13; 20-21; 43	narrative
+13th-legislature-4th-special-session	house	Coconino	L. S. Williams	resigned		Charles F. Wade	1938-09-15	40803	13; 20-21; 44	narrative
+13th-legislature-4th-special-session	house	Maricopa	Phillip A. Isley	resigned		Raymond Wiggins	1938-09-15	40803	14; 20-21; 44	narrative
+13th-legislature-4th-special-session	house	Maricopa	Harry J. Sullivan	resigned		Raymond S. Hill	1938-09-15	40803	14; 20-21; 43-44	narrative
+14th-legislature-1st-special-session	senate	Yavapai	W. E. Patterson	resigned		Robert Crable	1940-09-23	40716	7; 10-11; 14; 45	narrative
+14th-legislature-1st-special-session	senate	Santa Cruz	Harold C. Roesner	resigned		Ed F. Bohlinger		40716	7	list
+14th-legislature-1st-special-session	house	Cochise	M. A. Gray	resigned		H. J. Lewis	1940-09-23	40716	5; 10-12; 45	narrative
+14th-legislature-1st-special-session	house	Navajo	William R. Bourdon	resigned		Marshall H. Flake	1940-09-23	40716	6; 10-12; 44-45	narrative
+14th-legislature-1st-special-session	house	Pima	C. J. Carreon	other		Frank G. Robles	1940-09-23	40716	10-12; 44-45	narrative
+14th-legislature-1st-special-session	house	Pinal	W. E. Mullen	died		George Ernst	1940-09-23	40716	6; 10-12; 44-45	narrative
+14th-legislature-1st-special-session	house	Santa Cruz	George F. Macdonald	resigned		W. H. Hathaway	1940-09-23	40716	7; 10-12; 45	narrative
+14th-legislature-1st-special-session	house	Yavapai	Harry J. Mader	resigned		Elliott Flood	1940-09-23	40716	7; 10-12; 45	narrative
+14th-legislature-1st-special-session	house	Maricopa	J. Melvin Goodson	resigned		Warren B. Stone	1940-09-23	40716	5; 10-12; 45	narrative
+15th-legislature-1st-regular-session	house	Yavapai	Elliott J. Flood	resigned		Robert G. Chambers	1941-01-13	40831	10; 18	narrative
+15th-legislature-1st-special-session	house	Cochise	Neal L. Vinson	resigned		William K. Caley		40845	64; 73	narrative
+15th-legislature-1st-special-session	house	Graham	J. W. Greenhalgh	died		Walter Foote		40845	64; 73	narrative
+15th-legislature-1st-special-session	house	Maricopa	Lorna E. Lockwood	resigned		Conner Johnson		40845	65; 73	narrative
+15th-legislature-1st-special-session	house	Navajo	Don T. Udall	resigned		John L. Westover		40845	65; 73-74	narrative
+15th-legislature-1st-special-session	house	Navajo	Edward P. Kiernan	resigned		Louis J. Giragi		40845	65; 74	narrative
+15th-legislature-1st-special-session	house	Pima	Jonathan H. Michael	resigned		A. Berky		40845	65; 74	narrative
+16th-legislature-1st-regular-session	house	Coconino	Clyde M. Stauffer	died	1942-11-14	F. L. Christensen		40754	80	narrative
+16th-legislature-1st-regular-session	house	Maricopa	Frank Mosshammer	resigned		W. H. Chester		40711	32	list
+16th-legislature-1st-regular-session	house	Maricopa	W. H. Wedel	resigned		Carroll Hudson		40711	32	list
+16th-legislature	house	Maricopa	Frank E. Jordan	resigned		Owen A. Kane		40711	31	list
+16th-legislature	house	Yavapai	Yale McFate	resigned		A. L. Favour		40711	33	list
+16th-legislature-1st-special-session	house	Yavapai	A. L. Favour	resigned		Ralph C. Hooker	1944-02-16	40774	14; 17-18; 46	narrative
+16th-legislature-1st-special-session	house	Maricopa	Arthur J. Barnes	resigned	1944-02-15	Lewis Herrell	1944-02-16	40774	13; 17-18; 46	narrative
+16th-legislature-1st-special-session	house	Cochise	William K. Caley	resigned	1944-02-16	Robert I. Gleason		40774	12; 17-18; 46	narrative
+17th-legislature-1st-special-session	house	Pima	Adolph Berky	died	1945-05-17	J. R. Morrison	1945-09-10	40787	38; 43-44; 93	narrative
+17th-legislature-1st-special-session	house	Graham	K. W. Lines	resigned		Milton Lines		40787	37; 43	narrative
+17th-legislature-1st-special-session	house	Cochise	Frank W. Sharpe, Jr.	resigned		James A. Elliott		40787	37; 43-44	narrative
+17th-legislature-2nd-special-session	house	Yavapai	Ralph C. Hooker	resigned		A. L. Favour	1946-04-25	40718	15; 21	narrative
+17th-legislature-2nd-special-session	house	Graham	Loren L. Follett	resigned		Charles Waughtal	1946-04-25	40718	13; 21	narrative
+17th-legislature-3rd-special-session	house	Maricopa	Talmage McGowan	died	1946-07-26	W. E. Craig	1946-09-09	40718	14; 49-51; 71	narrative
+18th-legislature-1st-special-session	senate	Pima	Hubert H. d'Autremont	died	1947-04-16	J. B. Mead	1947-06-09	40784	6; 9-10	narrative
+18th-legislature-3rd-special-session	senate	Pinal	Lloyd E. Canfil	died	1947-11-11	James Herron, Jr.	1948-01-05	40784	7; 83-84; 91	narrative
+18th-legislature-7th-special-session	senate	Graham	Wes A. Townsend	resigned		W. B. Mattice	1948-09-13	40769	12; 18	narrative
+18th-legislature-7th-special-session	house	Yavapai	Harry E. Metz	resigned		A. H. Bisjak	1948-09-15	40769	14; 18	narrative
+18th-legislature-7th-special-session	house	Maricopa	Sidney Kartus	expelled	1948-10-01	Henry A. Austin		40769	13; 38; 41	narrative
+18th-legislature-7th-special-session	house	Pima	Frank G. Robles	expelled	1948-10-01	Antonio Rios		40769	13; 38; 41	narrative
+19th-legislature-1st-regular-session	house	Gila	W. G. Rosenbaum	died	1949-01-12	Edwynne C. (Polly) Rosenbaum	1949-01-17	40833	45-49	narrative
+19th-legislature-1st-special-session	house	Pinal	George A. Ernst	died		J. Ney Miles		40780	68; 76	narrative
+20th-legislature-2nd-regular-session	house	Pima	Paul J. Riley	died		Rosalio Ronquillo		40669	46	narrative
+21st-legislature-1st-special-session	senate	Pima	James W. Ewing	died	1953-06-25	H. S. Corbett	1953-10-13	40815	72; 80; 87	narrative
+21st-legislature-1st-special-session	house	Maricopa	Elijah Allen	died		William S. Porter		40815	70; 80	narrative
+21st-legislature-1st-special-session	house	Maricopa	Jack Hays	resigned	1953-10-13	James B. Phillips		40815	71; 80-81	narrative
+21st-legislature-1st-special-session	house	Yavapai	Henry D. Rush	resigned		Mabel S. Ellis		40815	72; 80-81	narrative
+21st-legislature-1st-special-session	house	Pima	Larry Woods	resigned		Etta Mae Hutcheson		40815	72; 80-81; 88	narrative
+21st-legislature-2nd-regular-session	house	Pima	Oscar C. Cole	died		David S. Wine		40835	32; 46	narrative
+22nd-legislature-1st-regular-session	house	Santa Cruz	Robert R. Hathaway	other		Josephine Bailey (Mrs. Weldon Bailey)	1955-01-10	40782	10; 22	narrative
+22nd-legislature-1st-regular-session	house	Yavapai	A. C. McCoy	died	1955-02-28	M. O. Lindner		40807	77	narrative
+22nd-legislature-1st-special-session	house	Santa Cruz	Josephine Bailey (Mrs. Weldon Bailey)	resigned		Robert R. Hathaway	1955-10-24	40683	27; 29-30	narrative
+22nd-legislature-1st-special-session	house	Cochise	Evelyn Anderson Mulheim	resigned		H. J. (Duffy) Lewis	1955-10-24	40683	25; 29-30	narrative
+22nd-legislature-2nd-special-session	senate	Maricopa	Robert S. Hart	died	1955-11-26	Walter J. Thalheimer	1955-11-29	40683	51-52; 59; 64	narrative
+24th-legislature-2nd-regular-session	senate	Mohave	C. Clyde Bollinger	died	1959-06-03	Thelma Bollinger	1960-01-11	40804	8; 13	narrative
+25th-legislature-1st-regular-session	house	Maricopa	Robert L. Myers	other		Derek Van Dyke	1961-01-24	40801	69-72	narrative
+25th-legislature-2nd-regular-session	house	Apache	James S. Shreeve	resigned	1962-01-30			40816	23	narrative
+27th-legislature-1st-regular-session	house	Pima	Harold L. Cook	resigned		Sam Lena	1965-01-14	40795	98	narrative
+27th-legislature-3rd-special-session	senate	Maricopa	B. C. Rhodes	died	1965-06-21	George W. Peck		40822	27; 48	narrative
+27th-legislature-4th-special-session	house	Coconino	Charles W. Sechrist	died	1965-07-05	Harold L. Huffer	1965-09-13	40822	48; 56-57; 88	narrative

@@ -1,0 +1,11 @@
+LicenseRef-civicAPI
+
+Applies to: the election_results rows of the azlex index whose `read` is "civicAPI" (an unofficial count of a
+recent election, taken from civicAPI, https://civicapi.org/, until the Secretary of State's canvass replaces it).
+
+Terms, as civicAPI states them for its data: the data is free to use; for any use that is not personal, civicAPI
+asks to be credited, by a link to civicapi.org or by naming civicAPI wherever its data appears. See
+https://civicapi.org/api-documentation for civicAPI's own wording, which governs.
+
+Every other part of the index is dedicated to the public domain under CC0 1.0 (see the release manifest's
+"license" field).

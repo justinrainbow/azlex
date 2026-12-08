@@ -1,0 +1,120 @@
+"""Legislative sessions with their dates, from ``data/sessions.yaml``.
+
+The general effective date for non-emergency legislation is 91 days after
+the session adjourns sine die (Ariz. Const. art. IV, pt. 1, § 1(3)). The
+Session Laws volumes print it; where the YAML carries the printed value it
+wins (``source == "printed"``), otherwise it is computed.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+from azlex.sessions import legislature_for_year
+
+DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "sessions.yaml"
+GENERAL_EFFECTIVE_DAYS = 91
+COUNCIL_FROM = 1989  # the first year of Legislative Council's "General Effective Dates" page
+
+
+@dataclass(frozen=True)
+class Session:
+    slug: str
+    year: int
+    legislature: int
+    session: str
+    convened: dt.date
+    sine_die: dt.date
+    general_effective_date: dt.date | None
+    general_effective_date_source: str  # printed | computed | council | none (no Council date, or sine die unverified)
+    volumes: tuple[str, ...]
+    source_note: str | None = None
+    # how each date is known: "volume" (the session law volume's printed line), "journal", "news" or "unverified"
+    convened_source: str = "volume"
+    sine_die_source: str = "volume"
+    # Legislative Council's "General Effective Dates" page (1989 on): its date (a special session's measures that
+    # all took effect on signing give that day) and its note ("No Legislation")
+    council_effective_date: dt.date | None = None
+    council_note: str | None = None
+    # a long recess within the session ("Recessed March 13 to March 18, 1927"): (began, ended, note) each, in order;
+    # ``recesses: [{from: 1927-03-13, to: 1927-03-18, note: ...}]`` in data/sessions.yaml (decided 2026-11-15)
+    recesses: tuple[tuple[dt.date, dt.date, str | None], ...] = ()
+
+    @property
+    def is_regular(self) -> bool:
+        return "Regular" in self.session
+
+
+def _date(value) -> dt.date:
+    if isinstance(value, dt.date):
+        return value
+    return dt.date.fromisoformat(str(value))
+
+
+def load(path: Path = DEFAULT_PATH) -> dict[str, Session]:
+    """Sessions keyed by slug, validated against the legislature arithmetic."""
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    out: dict[str, Session] = {}
+    for row in raw["sessions"]:
+        sine_die = _date(row["sine_die"])
+        printed = row.get("general_effective_date_printed")
+        council = _date(row["council_effective_date"]) if row.get("council_effective_date") else None
+        if int(row["year"]) >= COUNCIL_FROM and "Regular" not in row["session"]:
+            # a special session from 1989 on: Legislative Council's date as its page prints it (decided 2026-11-06), the
+            # signing day where every measure took effect on it; none where the page gives none ("No Legislation", a
+            # measure referred to the ballot, or a blank)
+            ged, source = (council, "council") if council else (None, "none")
+        elif printed:
+            ged, source = _date(printed), "printed"
+        elif row.get("sine_die_source") == "unverified" and not council:
+            # a placeholder sine die (a session not yet held, 2027): 91 days from it is no date at all
+            ged, source = None, "none"
+        else:
+            ged, source = sine_die + dt.timedelta(days=GENERAL_EFFECTIVE_DAYS), "computed"
+        s = Session(
+            slug=row["slug"],
+            year=int(row["year"]),
+            legislature=int(row["legislature"]),
+            session=row["session"],
+            convened=_date(row["convened"]),
+            sine_die=sine_die,
+            general_effective_date=ged,
+            general_effective_date_source=source,
+            volumes=tuple(str(v) for v in row.get("volumes", [])),
+            source_note=row.get("source_note"),
+            convened_source=row.get("convened_source") or "volume",
+            sine_die_source=row.get("sine_die_source") or "volume",
+            council_effective_date=council,
+            council_note=row.get("council_note"),
+            recesses=tuple(
+                (_date(r["from"]), _date(r["to"]), r.get("note"))
+                for r in sorted(row.get("recesses") or [], key=lambda r: str(r["from"]))
+            ),
+        )
+        for began, ended, _ in s.recesses:
+            if not (s.convened <= began <= ended <= s.sine_die):
+                raise ValueError(f"{s.slug}: a recess {began} to {ended} outside the session or backwards")
+        if s.slug in out:
+            raise ValueError(f"duplicate session slug {s.slug}")
+        if s.convened > s.sine_die:
+            raise ValueError(f"{s.slug}: convened after sine die")
+        # a legislature sits for two calendar years; its special sessions may fall in either
+        expected = max(1, legislature_for_year(s.year))  # the 1st Legislature first met in 1912, at statehood
+        if s.legislature not in (expected, expected - 1) or (s.is_regular and s.legislature != expected):
+            raise ValueError(f"{s.slug}: legislature {s.legislature} does not fit year {s.year}")
+        if not s.slug.startswith(f"{s.legislature}"):
+            raise ValueError(f"{s.slug}: slug does not name legislature {s.legislature}")
+        out[s.slug] = s
+    return out
+
+
+def by_volume(sessions: dict[str, Session]) -> dict[str, Session]:
+    return {node_id: s for s in sessions.values() for node_id in s.volumes}
+
+
+def regular_session_for_year(sessions: dict[str, Session], year: int) -> Session | None:
+    return next((s for s in sessions.values() if s.year == year and s.is_regular), None)

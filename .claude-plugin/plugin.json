@@ -1,0 +1,17 @@
+{
+  "name": "azlex",
+  "version": "0.1.0",
+  "description": "Arizona Revised Statutes by year, joined with the session laws, bills, votes and ballot measures that changed them. Bundles the azlex MCP server and the azlex-statutes skill.",
+  "author": { "name": "Justin Rainbow" },
+  "homepage": "https://github.com/justinrainbow/azlex",
+  "repository": "https://github.com/justinrainbow/azlex",
+  "license": "MIT",
+  "keywords": ["arizona", "statutes", "legislation", "session-laws", "legal-research"],
+  "skills": ["./skills/azlex-statutes"],
+  "mcpServers": {
+    "azlex": {
+      "command": "uvx",
+      "args": ["--from", "${CLAUDE_PLUGIN_ROOT}", "azlex-mcp"]
+    }
+  }
+}

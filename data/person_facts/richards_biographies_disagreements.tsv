@@ -1,0 +1,125 @@
+# Fields where the PDF text layer and the Tesseract reading both parse and differ; the text layer's value is kept in
+# richards_biographies.tsv. Facts only.
+node_id	page	name	field	text_layer	tesseract
+40792	26	DAN ANGIUS	born	1886	1836
+40792	34	CARL AUSTIN	died	1964	1981-01-26
+40792	45	B. F. BAKER	birthplace	Bateyville, Lee County, Kentucky	Bateyvilie, Lee County, Kentucky
+40792	61	THOMAS G. BEAHAM	died	1967-05-02	1970-04-05
+40792	64	FROST L. BENHAM	died	1931-06-19	1931-06-14
+40792	68	ALLAN C. BERNARD	died	1930-07-04	1930
+40792	81	W. G.BODELL	died	1961-06-17	1930-11-07
+40686	8	JASPER N. BREWER	died	1952-11-08	1974-11-10
+40686	25	ISABEL BURGESS	service	Senate 29	House 21; Senate 29
+40686	30	ELMER T. BURSON	service	House 24	House 24-25
+40686	31	M. HAROLD BURTON	service	House 22	House 21-22
+40686	33	NELLIE T. BUSH	birthplace	Arnica, Cedar County, Missouri	Amica, Cedar County, Missouri
+40686	51	JAMES W.CARROLL	occupation	railroad man	insurance
+40686	71	JOHN R. COLEMAN	died	1960-05-12	1966-02-25
+40686	81	HAROLD L. COOK	service	House 23-24,26-27	House 23-27
+40686	83	W. L. (TAY) COOK	service	House 19,23-24,27,29	House 19,23-25,27,29
+40797	2	C. C. Crenshaw	died	1940-02-24	1940
+40797	12	AVERY G. CURRY	died	1932-11-05	1989-09-07
+40797	15	CLYDE M. DALTON	service	House 22	House 22,25
+40797	26	SHERMAN R. DENT	service	House 23-24	House 21,23-24
+40797	31	JOHN DOAN	died	1935-12-01	1940-05-18
+40797	31	JOHN DOAN	service	House 10,20	House 10,20,25
+40797	60	JOHN ELLIS	occupation	miner	rancher
+40797	64	LOUIS B. ELLSWORTH, JR.	service	House 21-23	House 21-23,25
+40797	82	Alpheus H. Favour	born	1880-10-08	1830-10-08
+40797	87	JOHN W. FINN	service	House 7	House 6-7
+40797	96	ROBERT H. FORBES	service	House 14	House 14,20
+40819	7	BENJAMIN H. FRANKLIN	born	1884-01-30	1834-01-30
+40819	7	W. W. FRANKLIN	birthplace	Mingo, Iowa	Mingo, Towa
+40819	11	J. BLAINE FREESTONE	died	1986-02-27	1959-01-07
+40819	11	J. BLAINE FREESTONE	death_place	Gilbert, Arizona	Phoenix
+40819	25	BENJAMIN H. GIBBS	born	1883-06-12	1833-06-12
+40819	59	MRS. CLARA S. HABERL	birthplace	Council Bluffs, Iowa	Council Bluffs
+40819	66	JACOB HAMBLIN	died	1939-04-01	1936-03-14
+40676	4	RAYMOND S. HILL	died	1965-12-20	1937-12-01
+40676	15	V. S. (JOHN) HOSTETTER	counties	Yuma	Pima;Yuma
+40676	21	CARROLL HUDSON	birthplace	Marble, Arkansas	Marble, Arkans
+40676	39	LEON S. JACOBS	died	1982-02-27	1942-11-09
+40676	71	WILLIAM J. KAMP	birthplace	Uion, New York	Ilion, New York
+40676	78	Roy F. Kelley	service	House 9-11	House 9-10
+40773	4	THOMAS S. KIMBALL	occupation	rancher	farmer
+40773	19	DAVID B. KRET	service	House 26-27	House 25-27
+40773	23	HUGH E. LAIRD	died	1970-04-16	1935-03-29
+40773	27	AUGUSTA TREAT LARSON	service	Leg 22-25	Leg 21-25
+40749	7	NORMAN S. (SHORTY) LEE	service	House 22	House 21-22
+40749	12	H. J. (DUFFY) LEWIS	service	House 14-17,23	House 14-17,21,23
+40749	17	MILTON O. (MO) LINDNER	service	House 24	House 23-25
+40749	22	MILTON LINES	service	House 17	House 17,25
+40749	27	J. EDWIN LOVE	birthplace	January Ik	Partridge, Kansas
+40749	36	CLARENCE R. LYNCH	birthplace	Rico, Dolores Comty, Colorado	Rico, Dolores County, Colorado
+40749	41	H A R R Y J. MADER	service	House 13-14	House 12-14
+40749	43	J. M. MAHONEY	party	Republican	Democratic
+40749	47	R. HOW ARD MARINE	died	1954-06-14	1975-12-22
+40749	47	R. HOW ARD MARINE	death_place	Prescott, Arizona	Phoenix
+40749	49	DAVID J. MARKS	service	House 13	House 12-13
+40749	54	DICK W. MARTIN	died	1962-06-04	1983-12-15
+40749	54	DICK W. MARTIN	occupation	attorney	real estate
+40749	56	Ray Martin	service	House 16,22-23,26-27	House 15
+40749	58	ANDREW (ANDY) MATSON	died	1975-10-05	1943
+40749	59	WARNER B. MATTICE	service	Senate 14,16,19-20,23	Senate 14-16,19-20,23
+40749	59	WARNER B. MATTICE	occupation	rancher	farmer
+40749	64	DARVIL B. MCBRIDE	service	Senate 27	Senate 25-27
+40749	67	Gene B. M cClelland	service	House 24	House 24-25
+40749	68	John M cCormick	service	House 3,6-7,9-10,24	House 3,6-7,9-10,24-25
+40749	95	J. NEYMILES	service	House 19-20	House 19-21
+40749	97	Cecil D. M iller	service	House 24	House 24-25
+40843	10	W. W. MITCHELL, SR.	service	House 13,15-16,22	House 13,15-16,22-23
+40843	12	CHARLES MOODY	service	House 24,26	House 24-26
+40843	13	CLINTON W. MOON	service	House 7	House 1,7
+40843	19	S. P. MORGAN	died	1953-03-21	1953
+40843	23	ROBERT E. MORROW	service	House 13,20; Senate 14,22-27	House 13,20-21; Senate 14,22-27
+40843	31	ROBERT L. MYERS	service	House 20-22,24	House 20-22,24-25
+40843	35	GUS W. NELSON	died	1960	1943-08-19
+40843	45	C. C. Olney	service	Senate 11	House 19; Leg 11
+40843	55	JOHN H. ORTHEL	died	1963-01-28	1942-05-28
+40796	5	William S. Porter	service	House 21-22,26-27	House 21-22,24-27
+40796	8	M. G. PRATT	service	House 11	House 11-12
+40796	11	ROBERT W. PROCHNOW	died	1985-05-15	1940-10-07
+40796	17	Walter Pulsipher	service	House 16,18,20; Senate 27	House 15-16,18,20; Senate 27
+40796	21	John H. Rapp	service	House 10-11,15	House 10-12,15
+40796	25	DON REESE	service	House 26	House 24-26
+40796	32	J. M ORRIS R ICH A R D S	service	Senate 24	Senate 23-25
+40796	42	DANIEL E. RIENHARDT	service	Senate 11,13-14	Senate 11-14
+40796	45	John C. R iggs	died	1943-01-04	1976-08-12
+40796	51	PETER J. R IL E Y	service	Senate 11	Senate 11-12
+40796	70	H A R R Y S.R U P P E L IU S	service	House 20,22	House 20-22
+40796	74	A R C H E C. R YA N, JR.	service	House 27	House 25-27
+40796	81	Enos P. Sch affer	service	House 20,22	House 20-22
+40796	83	Arthur B. Schellenberg	service	House 22	House 22-25
+40796	93	Frank W. Sharpe, Jr	service	House 13,17	House 12-17
+40796	96	ELI C. SHELTON	service	House 13	House 12-13
+40796	97	D R. WALTER P. SHERRILL	service	Leg 27	Leg 26-27
+40796	98	JAMES S. SHREEVE	service	House 24	House 23-25
+40826	7	DR. W. P. SIMS	died	1951-04-17	1965-02-04
+40826	19	J. HUBERT SMITH	born	1887-07-21	1837-07-21
+40826	21	JAMES M. DIM) SMITH	service	House 6-7; Senate 22,24	House 6-7; Senate 21-22,24
+40826	21	JAMES M. DIM) SMITH	occupation	rancher	farmer
+40826	38	CLYDE M. STAUFFER	birthplace	Hagerstown, Washington Coixity, Maryland	Hagerstown, Washington County, Maryland
+40826	38	CLYDE M. STAUFFER	died	1942-11-14	1952-10-12
+40826	38	CLYDE M. STAUFFER	death_place	Phoenix	Douglas, Arizona
+40826	40	SAM STEIGER	service	Leg 26	Leg 25-26
+40826	54	HARRY J. SULLIVAN	birthplace	Chicago, Cook Cointy, Illinois	Chicago, Cook County, Illinois
+40826	55	Jerry W. Sullivan	service	House 3	House 3-4
+40826	62	JOHN J. SWEENEY	birthplace	Cointy Kildare	County Kildare
+40826	66	E. BLODWEN THODE	service	House 23-24; Senate 27	House 23-25; Senate 27; Leg 21
+40826	74	MARTIN P. TOSCANO	service	House 24,26	House 24-26
+40826	79	HAROLD W. TSHUDY	birthplace	Mareville, Pennsylvania	Mansville, Pennsylvania
+40826	81	DON T. UDALL	birthplace	Eagar, Apache Cointy, Arizona	Eagar, Apache County, Arizona
+40826	81	DON T. UDALL	died	1976-03-14	1980-05-11
+40826	89	DEREK VAN DYKE	died	1987-06-10	1975-05-02
+40826	89	DEREK VAN DYKE	death_place	Carefree, Arizona	Tempe
+40826	94	LOREN F. VAUGHN	died	1959-12-10	1973-07-16
+40809	5	CHARLES F. WADE	birthplace	Alleyn County, Michigan	Allegan County, Michigan
+40809	8	ROBERT H. WALLACE	service	House 19-21,23	House 18-21,23
+40809	9	LON WALTERS	died	1951-05-20	1954-05-20
+40809	24	ALVIN H. WESSLER	service	House 20-21,26	House 20-21,24,26
+40809	27	WILLIAM D. WHIPPLE	counties	Navajo	Greenlee
+40809	36	ROBERT C. (BOB) WILCOX	service	House 25-27; Senate 29	House 25-27; Senate 28-29
+40809	37	B.T. WILKINSON	service	House 20	House 20; Senate 3-5
+40809	42	S.O. WILLIAMS	service	House 9,13	House 8-9,13
+40809	47	J. C. WILSON	service	House 11-12	House 11
+40809	58	W. T. WITT	birthplace	Center Pant, Texas	Center Point, Texas

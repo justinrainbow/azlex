@@ -1,0 +1,4747 @@
+/* azlex: a reading room for Arizona's statutes and session laws.
+   Caslon for the law itself (statute and act text, page titles), Public Sans (the US government's
+   interface face) for everything around it. One accent: statute blue. Amber is kept for caveats. */
+
+:root {
+  --paper: #f0f2ef;
+  --sheet: #ffffff;
+  --ink: #131b26;
+  --ink-2: #3c4654;
+  --muted: #5b6370;
+  --rule: #d2d7dc;
+  --rule-strong: #a9b1ba;
+  --field-edge: #808994; /* a field's border, 3:1 against the paper and the sheet */
+  --shadow-ink: #131b26; /* the one shadow, under a note or tooltip that floats over the page */
+  --blue: #1f4f8a;
+  --blue-soft: #e8eff8;
+  --amber-line: #e2b25a;
+  --amber-soft: #fbf3e1;
+  --slate-soft: #eef1f4;
+  --slate-line: #b6c0cb;
+  --error: #b42318;
+  --mark: #fde9b4;
+
+  /* the older names the pages' inline styles use */
+  --text: var(--ink);
+  --surface: var(--sheet);
+  --bg: var(--paper);
+  --line: var(--rule);
+  --accent: var(--blue);
+
+  --serif: "Libre Caslon Text", "Iowan Old Style", Georgia, serif;
+  --sans: "Public Sans Variable", "Public Sans", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* sequential blue, binned (validated as an ordinal ramp against each surface) */
+  --seq-0: #eceef0;
+  --seq-1: #86b6ef;
+  --seq-2: #5598e7;
+  --seq-3: #2a78d6;
+  --seq-4: #1c5cab;
+  --seq-5: #0d366b;
+  /* categorical slots 1-2 and the status steps (validated; status never carries meaning without icon + word) */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --party-d: #2b62a8;
+  --party-r: #c0392b;
+  --party-other: #76678f;
+  /* the Pipeline page's status marks: each 3:1 or more on paper and sheet, and always beside a word */
+  --good: #1e7a34;
+  --warning: #9a6200;
+  --critical: #b42318;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --radius: 10px;
+  /* the sticky site header on wide screens is two fixed rows and its rule, so table headings know where to stick */
+  --header-row-1: 4rem;
+  --header-row-2: 2.4rem;
+  --header-h: calc(var(--header-row-1) + var(--header-row-2) + 1px);
+  color-scheme: light;
+}
+
+/* dark: set on <html> by main.tsx from the system setting or the header toggle */
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1318;
+  --sheet: #1b232e;
+  --ink: #eef1f4;
+  --ink-2: #c3cad3;
+  --muted: #9aa3b0;
+  --rule: #2f3945;
+  --rule-strong: #46515f;
+  --field-edge: #667384; /* a field's border, 3:1 against the paper and the sheet */
+  --shadow-ink: #020406; /* the one shadow, under a note or tooltip that floats over the page */
+  --blue: #86b1ec;
+  --blue-soft: #1d2a3b;
+  --amber-line: #9c7228;
+  --amber-soft: #2c2416;
+  --slate-soft: #1d2530;
+  --slate-line: #4a5a6c;
+  --error: #f97066;
+  --good: #5cc06b;
+  --warning: #e2b25a;
+  --critical: #f97066;
+  --mark: #5a4a1c;
+  --seq-0: #252c36;
+  --seq-1: #184f95;
+  --seq-2: #2a78d6;
+  --seq-3: #5598e7;
+  --seq-4: #86b6ef;
+  --seq-5: #cde2fb;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --party-d: #5f9be6;
+  --party-r: #e8625a;
+  --party-other: #a999c9;
+}
+
+/* ---- the almanac (data-world="almanac"): the world a session's page is set in, and the site's next look. Bible-paper
+   white and near-black ink, one spot ink (almanac green) for links, focus and the reader's place, ochre only for
+   "before relying on this"; heavy and hairline rules, no boxes. Source Serif 4 for titles and reading, Libre
+   Franklin for figures, labels and navigation. Set on the root while such a page is shown, so the header takes it
+   too. ---- */
+html:root:has([data-world="almanac"]) {
+  --paper: #fafbfa;
+  --sheet: #ffffff;
+  --ink: #121417;
+  --ink-2: #3d434b;
+  --muted: #565d66;
+  --rule: #c9cdc9;
+  --rule-strong: #8e948f;
+  --field-edge: #7b827d;
+  --shadow-ink: #121417;
+  --blue: #0b5d4b;
+  --blue-soft: #e3efeb;
+  --spot: #0b5d4b;
+  --amber-line: #c98a00;
+  --amber-soft: #fdf3dc;
+  --hatch: #f6e3b4;
+  --slate-soft: #f0f2f1;
+  --slate-line: #a9b0ac;
+  --mark: #fde9b4;
+  --serif: "Source Serif 4 Variable", "Iowan Old Style", Georgia, serif;
+  --sans: "Libre Franklin Variable", "Franklin Gothic", system-ui, sans-serif;
+  --radius: 0;
+}
+html:root[data-scheme="dark"]:has([data-world="almanac"]) {
+  --paper: #101312;
+  --sheet: #181c1b;
+  --ink: #e8ebe9;
+  --ink-2: #c1c7c3;
+  --muted: #9aa29d;
+  --rule: #2c3330;
+  --rule-strong: #47504b;
+  --field-edge: #6c7570;
+  --shadow-ink: #020303;
+  --blue: #6cc4a4;
+  --blue-soft: #18302a;
+  --spot: #6cc4a4;
+  --amber-line: #d9a33a;
+  --amber-soft: #2b2414;
+  --hatch: #3a3018;
+  --slate-soft: #1a201e;
+  --slate-line: #44504a;
+  --mark: #5a4a1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  /* 17px at the browser's default text size, and larger with the reader's setting: the breakpoints are in em of the
+     same default, so the text and the layouts change together */
+  font-size: 106.25%;
+  /* room for the scrollbar is kept on every page, so moving between a short page and a long one doesn't shift the
+     layout sideways (where scrollbars are always shown) */
+  scrollbar-gutter: stable;
+  /* nothing a page holds scrolls it sideways; clip, not hidden, so sticky headings still stick */
+  overflow-x: clip;
+}
+body {
+  overflow-x: clip;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  /* a long path or hash breaks rather than pushing a phone's page sideways */
+  overflow-wrap: anywhere;
+}
+a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.2rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--s4);
+}
+h2 {
+  font-size: 1.32rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  margin: 0 0 var(--s4);
+}
+h3 {
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--ink);
+  margin: var(--s5) 0 var(--s2);
+}
+p {
+  margin: 0 0 var(--s3);
+  text-wrap: pretty;
+}
+/* prose on the page keeps a reading measure, however wide the page; tables and the law's own text set theirs */
+main p {
+  max-width: 62ch;
+}
+main p.lede {
+  max-width: 62ch;
+}
+/* small type fits more characters to the inch; this keeps it near 80 a line too */
+main p.small {
+  max-width: 58ch;
+}
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 0.88rem;
+}
+.warn-text,
+.error {
+  color: var(--error);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.lede {
+  max-width: 44rem;
+  color: var(--ink-2);
+  font-size: 1.06rem;
+  margin: calc(-1 * var(--s2)) 0 var(--s6);
+}
+
+/* ---- header ---------------------------------------------------------------- */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--sheet) 94%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule-strong);
+}
+.top-row {
+  max-width: 1180px;
+  height: var(--header-row-1);
+  margin: 0 auto;
+  padding: var(--s2) var(--s5) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.brand b {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+.brand span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.quickfind {
+  flex: 1;
+  max-width: 34rem;
+  margin-left: auto;
+  position: relative;
+}
+/* the magnifier, drawn in the theme's muted ink (a mask, so it takes a token, not a hex in a data URL) */
+.quickfind::before {
+  content: "";
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E")
+    no-repeat center;
+  pointer-events: none;
+}
+.quickfind input {
+  width: 100%;
+  font: inherit;
+  font-size: 0.98rem;
+  padding: 0.55rem 0.9rem 0.55rem 2.3rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 8px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+/* the 2px blue ring every control has (DESIGN.md), not a pale wash */
+.quickfind input:focus-visible {
+  border-color: var(--blue);
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.build-pill {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.scheme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+/* ---- a table that stacks on a phone (a person's terms, the sessions list): each row a block, its fields
+   labelled from data-label, and its .stack-head cell heading the block ---- */
+/* Breakpoints are in em (16px = 1em at the browser's default text size), so a reader who sets a larger text size in
+   the browser gets the narrower layouts (the drawer, stacked tables, the caveats above the answer) at the width where
+   the text would otherwise no longer fit; the numbers match the former pixel widths at the default size. */
+@media (max-width: 37.5em) {
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack-table,
+  .stack-table tbody {
+    display: block;
+  }
+  /* a visible caption (the roll calls' "By count" note) runs the table's width, as its blocks do */
+  .stack-table caption {
+    display: block;
+    width: auto;
+    margin-bottom: var(--s3);
+  }
+  .stack-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s1) var(--s4);
+    /* the block reaches a little into the gutter so a highlight fills it with the text still in line */
+    margin-inline: calc(-1 * var(--s2));
+    padding: var(--s3) var(--s2);
+    border-bottom: 1px solid var(--rule);
+  }
+  /* a highlighted block is one box, not each field's box with the grid's gaps between */
+  /* a stacked table never scrolls sideways, so its wrapper (and a card holding no other table) need not clip
+     the block's reach into the gutter */
+  .table-wrap:has(> .stack-table),
+  .card:has(.stack-table):not(:has(table:not(.stack-table))) {
+    overflow-x: visible;
+  }
+  .stack-table tbody tr:not(.exception):hover {
+    background: color-mix(in srgb, var(--blue-soft) 55%, transparent);
+  }
+  .stack-table tbody tr:hover td {
+    background: none;
+  }
+  .stack-table td,
+  .stack-table tbody th {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .stack-table td::before {
+    content: attr(data-label);
+    display: block;
+    /* a long label wraps in a half-width cell, even in a cell whose figure stays on one line */
+    white-space: normal;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  /* the head cell (a legislature, a session) leads the block; a long field (the sessions) runs its full width */
+  .stack-table td.stack-head,
+  .stack-table tbody th.stack-head {
+    grid-column: 1 / -1;
+    order: -1;
+    font-weight: 600;
+  }
+  .stack-table td.stack-head::before,
+  .stack-table tbody th.stack-head::before {
+    display: none;
+  }
+  .stack-table td.person-sessions,
+  .stack-table td.stack-wide {
+    grid-column: 1 / -1;
+  }
+  /* a column the head already says (a session's year) leaves the block; the head shows it */
+  .stack-table td.stack-hide {
+    display: none;
+  }
+  .stack-table .stack-year {
+    display: inline;
+    font-weight: 400;
+  }
+  /* words a stacked block needs that its table's heading row gave ("District 23") */
+  .stack-table .stack-only {
+    display: inline;
+  }
+  .stack-table .exception-why {
+    font-weight: 400;
+  }
+  /* an exception's amber is the block's, not each field's */
+  .stack-table tr.exception {
+    background: var(--amber-soft);
+    padding-inline: var(--s3);
+  }
+  .stack-table tr.exception td {
+    background: none;
+  }
+}
+
+/* ---- the page drawer, on a phone (main.tsx MenuDrawer) ---- */
+.menu-btn {
+  display: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: calc(-1 * var(--s2));
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.menu-btn:hover,
+.drawer-close:hover {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+.menu-btn:focus-visible,
+.drawer-close:focus-visible,
+.drawer a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.drawer {
+  /* a modal dialog pinned to the left edge, the full height of the screen */
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(20rem, calc(100% - 3rem));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--s3) var(--s4) var(--s6);
+  border: 0;
+  border-right: 1px solid var(--rule-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition:
+    transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+.drawer[open] {
+  transform: translateX(0);
+}
+@starting-style {
+  .drawer[open] {
+    transform: translateX(-100%);
+  }
+}
+.drawer::backdrop {
+  background: color-mix(in srgb, var(--shadow-ink) 45%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    transition: none;
+  }
+}
+/* the page behind an open drawer does not scroll */
+html:has(.drawer[open]) {
+  overflow: hidden;
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s4);
+}
+.drawer-brand {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.45rem;
+}
+.drawer-close {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: calc(-1 * var(--s2));
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.drawer-group {
+  margin: var(--s5) 0 var(--s2);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.drawer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.drawer a {
+  display: block;
+  padding: var(--s3) var(--s3);
+  margin: 0 calc(-1 * var(--s3));
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+.drawer a:hover {
+  background: var(--blue-soft);
+}
+.drawer a.active {
+  color: var(--blue);
+  font-weight: 600;
+  background: var(--blue-soft);
+}
+.scheme-toggle:hover {
+  color: var(--blue);
+  border-color: var(--rule-strong);
+}
+.top .page-nav {
+  max-width: 1180px;
+  height: var(--header-row-2);
+  margin: 0 auto;
+  padding: 0 var(--s5);
+  display: flex;
+  align-items: stretch;
+  gap: var(--s5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.top .page-nav a {
+  display: flex;
+  align-items: center;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 0.95rem;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.top .page-nav a:hover {
+  color: var(--ink);
+}
+.nav-gap {
+  flex: 0 0 1px;
+  margin: var(--s2) var(--s2) var(--s3);
+  background: var(--rule-strong);
+}
+.top .page-nav a.active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--blue);
+}
+
+/* ---- the bar holds the law's pages; the index's own pages are in the drawer at every width, so the menu button
+   shows wherever the bar does. Below the width all ten need (about 1,080px), Voter-protected moves to the drawer
+   too, and below about 930px Opinions and Repeals with it, so no link sits out of sight in a nav that scrolls with no scrollbar ---- */
+@media (min-width: 37.5625em) {
+  .menu-btn {
+    display: inline-grid;
+  }
+}
+@media (min-width: 37.5625em) and (max-width: 67.4375em) {
+  .top .page-nav .law-last {
+    display: none;
+  }
+}
+@media (min-width: 37.5625em) and (max-width: 58.0625em) {
+  .top .page-nav .law-late {
+    display: none;
+  }
+}
+@media (min-width: 37.5625em) and (max-width: 49.9375em) {
+  .top .page-nav {
+    gap: var(--s4);
+  }
+}
+/* too narrow for even the law's pages: every page in the drawer, as on a phone, and no second header row */
+@media (min-width: 37.5625em) and (max-width: 44.9375em) {
+  :root {
+    --header-row-2: 0px;
+  }
+  .top .page-nav {
+    display: none;
+  }
+}
+
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--s7) var(--s5) 96px;
+}
+
+/* ---- sections: open space with a rule; panels only for what is read or must not be missed ---- */
+
+/* no overflow on wide screens, so table headers can stick to the window (narrow screens scroll sideways instead) */
+.card {
+  border-top: 1px solid var(--rule);
+  padding: var(--s5) 0 0;
+  margin-bottom: var(--s7);
+}
+.card.error {
+  border: 1px solid var(--error);
+  border-radius: var(--radius);
+  padding: var(--s4) var(--s5);
+  color: var(--error);
+}
+.card:has(> .statute),
+.card:has(> .ocr),
+.card.asof {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  padding: var(--s5) var(--s6);
+}
+/* the sheet fits the text's measure rather than the window */
+.card:has(> .statute),
+.card:has(> .ocr) {
+  max-width: 48rem;
+}
+/* a year's table scrolls into view below the sticky header */
+.year-detail {
+  scroll-margin-top: calc(var(--header-h) + var(--s4));
+}
+.year-detail h2:focus {
+  outline: none;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+}
+.card-head h2 {
+  margin-bottom: var(--s3);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s2) var(--s5);
+  margin: 0;
+}
+.kv dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding-top: 0.1rem;
+}
+.kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.path {
+  font-size: 0.82rem;
+}
+
+/* ---- the dashboard's counts ---- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--s5) var(--s4);
+}
+.tile .n {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.tile .label {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: var(--s1);
+}
+.check h3 {
+  margin-top: var(--s4);
+}
+/* a proposition's facts: a label column and its answer, one per line */
+dl.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  gap: var(--s2) var(--s5);
+  margin: var(--s4) 0;
+}
+/* the label-and-answer pairs only: a note inside an answer keeps its own line */
+dl.facts > div {
+  display: contents;
+}
+dl.facts dt {
+  color: var(--muted);
+}
+dl.facts dd {
+  margin: 0;
+}
+.proposition-outcome {
+  font-size: 1.06rem;
+  font-weight: 600;
+  margin: var(--s3) 0;
+}
+/* what Proposition 105 means for the measure: law the reader relies on, so body size at a reading measure */
+.voter-protected {
+  max-width: 40rem;
+}
+@media (max-width: 37.5em) {
+  dl.facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  dl.facts dd {
+    margin-bottom: var(--s3);
+  }
+}
+dl.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin: 0;
+}
+dl.inline div {
+  display: flex;
+  gap: var(--s2);
+}
+dl.inline dt {
+  color: var(--muted);
+}
+dl.inline dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* ---- tables ---- */
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.94rem;
+}
+th,
+td {
+  text-align: left;
+  padding: var(--s3);
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-bottom-color: var(--rule-strong);
+  padding-top: var(--s2);
+}
+/* column headings stay in view under the site header (its height is measured into --header-h) */
+thead th {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 2;
+  background: var(--paper);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--rule-strong);
+}
+.unit-text thead th,
+.card:has(> .statute) thead th {
+  background: var(--sheet);
+}
+th:first-child,
+td:first-child {
+  padding-left: 0;
+}
+tbody tr:hover td {
+  background: color-mix(in srgb, var(--blue-soft) 55%, transparent);
+}
+.r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+tr.selected td {
+  background: var(--blue-soft);
+}
+tr.exception td {
+  background: var(--amber-soft);
+}
+.stack-year,
+.stack-only {
+  display: none;
+}
+/* a ballot measure's name, Legislative Council's subject, above its longer description */
+.measure-subject {
+  font-weight: 600;
+}
+/* stacked on a phone, the description stays light under the subject that heads the block */
+.stack-table.measures td.stack-head {
+  font-weight: 400;
+}
+/* an act the voters rejected: it never took effect, said in the ink, not in a colour */
+.voters-rejected {
+  font-weight: 600;
+}
+/* Legislative Council's own note on a session's dates, quoted as Council writes it; and the index's note on why an
+   act's effective date is not the one its clause says (a failed emergency, a proclamation the volume does not date) */
+.council-note,
+.effective-note {
+  margin: var(--s1) 0 0;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+/* how a date is known, on its own line under the date, so a row's cells stay two even lines */
+table.sessions .date-how {
+  display: block;
+}
+@media (min-width: 37.5625em) {
+  table.sessions .date-how {
+    white-space: nowrap;
+  }
+}
+/* the sessions list's decades, each a link to its first row (routes/Sessions.tsx) */
+.decades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+  margin: 0 0 var(--s4);
+}
+.decades a {
+  padding: var(--s1) 0;
+}
+table.sessions tr[id] {
+  scroll-margin-top: calc(var(--header-row-1) + var(--header-row-2) + var(--s5));
+}
+.exception-why {
+  margin-top: 2px;
+  white-space: normal;
+}
+/* a note under a filter row, read with it: what one of its choices means */
+.filters-note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* a publicity pamphlet's descriptive title, quoted as printed (often in capitals) */
+.pamphlet-title {
+  margin: var(--s3) 0;
+  max-width: 70ch;
+  font-size: 0.94rem;
+}
+
+/* a measure's text, the law put to the voters, opened under the pamphlet's facts */
+.pamphlet-text {
+  margin: var(--s4) 0;
+}
+.pamphlet-text summary {
+  cursor: pointer;
+}
+
+/* a scheduled repeal's notes, each on its own line in the cell */
+.since-note {
+  display: block;
+}
+/* a scheduled repeal a later act cancelled: the date stays as the row's place in the list, struck through; the
+   "Cancelled" note beside it says so in words */
+.cancelled-date {
+  text-decoration: line-through;
+}
+
+/* ---- caveats: what to know before relying on an answer ---- */
+
+.caveats {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--s6);
+  display: grid;
+  gap: var(--s2);
+  /* a caveat is read, so it keeps a reading measure (about 80 characters) rather than the page's full width */
+  max-width: 40rem;
+}
+/* the browser's own placeholder grey is 3.4:1 on the dark field; --muted reads at 4.5:1 or better in every theme */
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.caveats > li {
+  padding: var(--s3) var(--s4);
+  border-radius: 8px;
+  border-left: 4px solid;
+  font-size: 0.95rem;
+  /* an address in a caveat breaks rather than pushing the rail past the screen */
+  overflow-wrap: anywhere;
+}
+.caveats > li.warn {
+  background: var(--amber-soft);
+  border-color: var(--amber-line);
+}
+.caveats > li.note {
+  background: var(--slate-soft);
+  border-color: var(--slate-line);
+}
+.caveats > li.caveats-scope {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.caveat-part + .caveat-part {
+  display: block;
+  margin-top: var(--s2);
+}
+.caveat-label {
+  font-weight: 650;
+  margin-right: var(--s2);
+}
+/* A narrow screen: a long note shows its first two lines and a button for the rest; a warning stays whole. */
+@media (max-width: 68.6875em) {
+  .caveats > li.folded .caveat-body {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .caveats > li.folded .caveat-list {
+    display: none;
+  }
+  /* a note folded to two lines hides its own "show the rest" button too, so Tab never lands out of sight; "More"
+     opens the note, and the button with it */
+  .caveats > li.folded .caveat-rest-more,
+  .caveats > li.folded .caveat-ellipsis {
+    display: none;
+  }
+  .caveat-more {
+    margin-top: var(--s1);
+    font-size: 0.88rem;
+  }
+}
+/* A wide screen: the caveats are a rail beside the answer, so the answer starts under the title. What follows the
+   rail in its parent narrows beside it rather than running under it (a flow root; zero specificity, so a block
+   that is a grid or flex keeps its own display), and the parent holds the rail's full height. */
+@media (min-width: 68.75em) {
+  .caveats {
+    float: right;
+    clear: right;
+    /* above a table's pinned column headings (z-index 2), under the site header (5) */
+    position: relative;
+    z-index: 3;
+    width: 17rem;
+    max-width: none;
+    margin: 0 0 var(--s5) var(--s6);
+    gap: var(--s3);
+  }
+  .caveats > li {
+    font-size: 0.88rem;
+    padding: var(--s3);
+  }
+  .caveat-more {
+    display: none;
+  }
+  /* not a hidden element (an author rule beats the browser's display: none), a table or a disclosure */
+  :where(.caveats ~ :not([hidden], dialog, template, table, details)),
+  :where(:has(> .caveats):not(details, td, li)) {
+    display: flow-root;
+  }
+  /* a disclosure keeps its own display (a flow root would change how its summary lays out); layout containment
+     makes it a formatting context all the same, so its rule stops at the rail rather than running under it */
+  :where(.caveats ~ details) {
+    contain: layout;
+  }
+  /* notes that stay above their answer: no rail, full width, and nothing after them narrows */
+  .caveats.inline {
+    float: none;
+    width: auto;
+    margin: 0 0 var(--s4);
+  }
+  /* a race's table is 52rem at least, wider than the space beside the rail: it scrolls in its own wrapper there
+     (a race is a few rows, so its headings need not stay pinned) */
+  :where(.caveats ~ *) .table-wrap:has(> .race-table) {
+    overflow-x: auto;
+  }
+  :where(.caveats ~ *) .table-wrap:has(> .race-table) thead th {
+    position: static;
+  }
+}
+.caveat-list {
+  margin: var(--s2) 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+/* a list of acts or sessions a caveat names: each link a 24px target, the lines spaced to match */
+.caveat-list li {
+  margin: var(--s1) 0;
+}
+.caveat-list a {
+  display: inline-block;
+  vertical-align: top; /* a two-line link keeps its bullet on its first line */
+  padding: 2px 0;
+}
+.coverage {
+  margin: var(--s5) 0;
+  font-size: 0.88rem;
+}
+.coverage summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.coverage dl {
+  display: grid;
+  gap: var(--s1);
+  margin: var(--s3) 0 0;
+}
+.coverage dl div {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: var(--s4);
+}
+.coverage dt {
+  color: var(--muted);
+}
+/* the coverage notes are read as sentences, not copied as code, at a caveat's measure */
+.coverage dl {
+  max-width: 52rem;
+}
+.coverage dd {
+  margin: 0;
+  font-size: 0.88rem;
+  overflow-wrap: break-word;
+}
+
+/* ---- controls ---- */
+
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--blue);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+button.link:hover {
+  text-decoration: underline;
+}
+/* a pressed button gives way a little; one that cannot be used says so three ways: faded, the not-allowed
+   cursor, and no hover (the native disabled attribute is the fourth, for a screen reader) */
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:disabled,
+button:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: none;
+  border-color: var(--rule-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) {
+    transform: none;
+  }
+}
+button.btn,
+.filters button,
+.tabs button {
+  font: inherit;
+  font-size: 0.94rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  color: var(--ink);
+  cursor: pointer;
+}
+.filters button:hover,
+.tabs button:hover {
+  border-color: var(--blue);
+}
+.filters button[type="submit"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--sheet);
+  font-weight: 600;
+}
+select,
+input[type="date"],
+.filters input {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 8px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+  margin-bottom: var(--s5);
+}
+.filters input[type="search"] {
+  min-width: 18rem;
+  flex: 1;
+  max-width: 30rem;
+}
+.filters input[type="number"] {
+  width: 6.5rem;
+}
+.filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-2);
+}
+.check-label input {
+  margin: 0;
+}
+/* the People page's office buttons, folded under a name's results */
+.who-held {
+  margin-bottom: var(--s5);
+}
+.who-held > summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  font-size: 0.94rem;
+  padding: var(--s2) 0;
+}
+.who-held[open] > .tabs {
+  margin: var(--s2) 0 0;
+}
+/* a person's page: its sections, with their counts, in a line under the lede */
+.contents ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  margin: 0 0 var(--s6);
+  padding: var(--s3) 0;
+  border-block: 1px solid var(--rule);
+}
+.contents a {
+  display: inline-block;
+  padding-block: var(--s1);
+}
+/* a section reached from the contents clears the header */
+.card[id] {
+  scroll-margin-top: calc(var(--header-h) + var(--s4));
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s5);
+}
+.tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.tabs button {
+  border-radius: 999px;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.95rem;
+  color: var(--ink-2);
+}
+.tabs button.on {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  font-weight: 600;
+}
+.flag-with-note {
+  white-space: nowrap;
+}
+.flag {
+  display: inline-block;
+  font-size: 0.75rem;
+  border: 1px solid var(--amber-line);
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  margin-left: var(--s2);
+  color: var(--ink-2);
+  vertical-align: 1px;
+}
+td .flag:first-child {
+  margin-left: 0;
+  margin-right: var(--s2);
+}
+/* after a name, its flag keeps its space from the name, wrapped or not */
+td .flag-with-note .flag:first-child {
+  margin-left: var(--s2);
+  margin-right: 0;
+}
+
+/* ---- notes behind an info button (components/Info.tsx) ---- */
+
+.info-btn {
+  display: inline-grid;
+  place-items: center;
+  /* 24px: the least a target may be (WCAG 2.5.8) */
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 var(--s1);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  vertical-align: -6px;
+}
+.info-btn:hover,
+.info.on .info-btn {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+.info-pop {
+  position: fixed;
+  z-index: 20;
+  /* a fixed box's 100% is the window less its scrollbar, which 100vw is not */
+  width: min(22rem, calc(100% - 32px));
+  padding: var(--s3) var(--s4);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow-ink) 16%, transparent);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  font-weight: 400;
+  white-space: normal;
+  text-align: left;
+}
+.info-pop.above {
+  transform: translateY(-100%);
+}
+/* shown while the pointer is on the button or the note (the note is inside .info, so hovering it keeps .info
+   hovered), while the button has focus, or while pinned. Hiding waits 300ms, so a pointer that slips across the
+   gap or briefly off the note finds it still there; showing is immediate. Until it is placed it has no style. */
+.info {
+  display: inline;
+}
+.info-pop {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 120ms ease 300ms,
+    visibility 0s linear 420ms;
+}
+.info-pop:not([style]) {
+  display: none;
+}
+.info:hover .info-pop,
+.info:focus-within .info-pop,
+.info.on .info-pop {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+/* a sticky heading cell is its own stack: while its note is open it rises over what follows (the rail's notes) */
+thead th:has(.info:hover, .info:focus-within, .info.on) {
+  z-index: 25;
+}
+/* Escape dismissed it: hidden at once until the pointer or focus leaves (WCAG 1.4.13) */
+.info.hushed .info-pop {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+.info-line {
+  display: block;
+}
+.info-line + .info-line {
+  margin-top: var(--s2);
+}
+
+/* ---- the law itself: statute and act text, set like the book ---- */
+
+.crumbs {
+  margin: 0 0 var(--s2);
+  font-size: 0.88rem;
+}
+/* a section's catchline (or a title's name) under its number: roman, smaller and in the second ink (the user's
+   choice, 2026-11-07; an italic line under the head read as an accented heading) */
+.section-page h1 .heading {
+  display: block;
+  font-size: 1.3rem;
+  color: var(--ink-2);
+  margin-top: var(--s2);
+  max-width: 48rem;
+}
+.card.asof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin: var(--s5) 0;
+  padding: var(--s4) var(--s5);
+}
+.statute {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  line-height: 1.75;
+  max-width: 40rem;
+}
+.statute p {
+  margin: 0 0 var(--s3);
+}
+/* subsection labels hang in the margin: A. at the left, 1. one step in, (a) two */
+.statute p.sub {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr);
+}
+.statute p.lvl1 {
+  margin-left: 2.4em;
+}
+.statute p.lvl2 {
+  margin-left: 4.8em;
+}
+.statute p.lvl3 {
+  margin-left: 7.2em;
+}
+/* a cited section or title in the law's text or an act's head: a link, its number never split at the hyphen */
+a.cite {
+  white-space: nowrap;
+}
+.statute .lbl {
+  color: var(--ink-2);
+}
+.source-line {
+  margin-top: var(--s5);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule);
+}
+.citation {
+  display: flex;
+  gap: var(--s4);
+  align-items: flex-start;
+  margin-top: var(--s3);
+}
+.citation code {
+  flex: 1;
+  white-space: pre-wrap;
+  background: var(--paper);
+  border-radius: 6px;
+  padding: var(--s2) var(--s3);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.ocr {
+  font-family: var(--serif);
+  white-space: pre-wrap;
+  line-height: 1.7;
+  max-width: 42rem;
+}
+.ocr del {
+  color: var(--muted);
+}
+.ocr ins {
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-underline-offset: 3px;
+}
+.page-mark {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  margin: var(--s1) 0;
+}
+.title-text {
+  color: var(--ink-2);
+  margin: var(--s4) 0 0;
+}
+.title-text summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+/* ---- history, results, citations ---- */
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 2px solid var(--rule);
+}
+.timeline li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--s4);
+  padding: var(--s3) 0 var(--s3) var(--s4);
+  position: relative;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 1.2rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--rule-strong);
+}
+.timeline li.snap::before {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.timeline li.repeal::before {
+  border-color: var(--error);
+}
+.timeline .when {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-weight: 600;
+}
+.timeline li.repeal strong {
+  color: var(--error);
+}
+/* a clause quoted from the act: the law's own words, ruled like a quotation (amber is for caveats only) */
+.clause {
+  margin: var(--s2) 0 0;
+  padding-left: var(--s3);
+  border-left: 3px solid var(--rule-strong);
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: 0.92rem;
+}
+/* a change row's own effective clause: the act's sentence folds behind a disclosure, since a long act repeats one
+   sentence down a hundred rows; the Council's mark, already in words, shows */
+.eff-cell {
+  min-width: 16rem;
+}
+.eff-cell > .clause-fold blockquote {
+  max-width: 30rem;
+  white-space: normal;
+}
+.clause-fold summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+.clause-mark {
+  max-width: 18rem;
+  white-space: normal;
+}
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.results li {
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.results li:first-child {
+  padding-top: 0;
+}
+.results li:last-child {
+  border-bottom: 0;
+}
+.results.compact li {
+  padding: var(--s3) 0;
+}
+.snippet {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.93rem;
+  margin-top: var(--s1);
+}
+mark {
+  background: var(--mark);
+  color: var(--ink);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+/* muted text and a link keep their contrast on the highlight in every theme: ink, the link still underlined */
+mark .muted,
+mark a {
+  color: var(--ink);
+}
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s6);
+}
+.summary + .summary {
+  margin-top: var(--s5);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s3);
+}
+.summary h3 {
+  color: var(--ink);
+  margin-top: var(--s2);
+}
+.units {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.units li {
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.unit-text {
+  margin: var(--s3) 0 var(--s4);
+  padding: var(--s4) var(--s5);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.committee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0 var(--s6);
+}
+.committee-grid .card {
+  margin-bottom: var(--s5);
+}
+.committee-name {
+  color: var(--ink);
+  margin: 0 0 var(--s2);
+}
+ul.plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  line-height: 1.75;
+}
+.pass {
+  font-weight: 600;
+}
+.pass::before {
+  content: "✓ ";
+  color: var(--good);
+}
+.fail {
+  color: var(--muted);
+}
+.fail::before {
+  content: "✗ ";
+}
+.source h2 a {
+  color: var(--ink);
+}
+.cite code {
+  display: block;
+  white-space: pre-wrap;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: var(--s2) var(--s3);
+}
+.note-text {
+  border-left: 3px solid var(--slate-line);
+  padding-left: var(--s3);
+}
+
+/* ---- diffs ---- */
+
+.diff {
+  font-family: var(--serif);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.dl {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  padding: var(--s1) var(--s2);
+  border-radius: 4px;
+}
+.dl .sign {
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.dl.add {
+  background: var(--blue-soft);
+}
+/* removed text is struck through on the slate of a note: amber means "before relying on this", not "removed" */
+.dl.del {
+  background: var(--slate-soft);
+}
+.dl.hunk {
+  color: var(--muted);
+  text-align: center;
+}
+ins {
+  text-decoration: none;
+}
+/* wording a bill struck: the line in the ink, as the print sets it */
+del {
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-2);
+}
+
+/* ---- bars, heat-map, charts ---- */
+
+.bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  vertical-align: middle;
+}
+.bar .track {
+  position: relative;
+  width: 8rem;
+  height: 0.55rem;
+  background: var(--seq-0);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--seq-3);
+  border-radius: 0 4px 4px 0;
+}
+.bar .bar-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.heatmap-wrap {
+  overflow-x: auto;
+}
+.heatmap {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) repeat(var(--hm-years), minmax(14px, 1fr));
+  gap: 2px;
+  min-width: 680px;
+  font-size: 0.8rem;
+}
+.hm-corner,
+/* each row is 24px so a title's link and an absent title's link are full targets (WCAG 2.2 target size) */
+.hm-title {
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: var(--s2);
+  line-height: 24px;
+}
+.hm-title span {
+  display: inline-block;
+  width: 1.7rem;
+  text-align: right;
+  margin-right: var(--s1);
+  font-variant-numeric: tabular-nums;
+}
+.hm-year {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.hm-year:hover {
+  color: var(--blue);
+}
+/* each year's button is 24px tall. Seventy-odd years cannot each be 24px wide in a page's width: the By year
+   table's buttons open the same year at full size (WCAG 2.5.8's equivalent-control exception, which axe's
+   target-size rule cannot see); on a phone, where the grid scrolls, the columns are 24px wide */
+.hm-year {
+  min-height: 24px;
+}
+.hm-absent {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 24px;
+  color: var(--ink-2);
+  text-decoration: none;
+  padding-left: var(--s2);
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--seq-0) 0 4px, transparent 4px 8px);
+}
+.hm-absent:hover {
+  color: var(--blue);
+}
+.hm-cell {
+  height: 24px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.hm-cell:hover {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
+/* the focus ring is ink with a paper halo, so it shows against the darkest cell and the palest alike */
+.hm-cell:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--paper);
+}
+/* none archived: an edge at 3:1, so an empty cell is seen, not mistaken for the page */
+.b0 {
+  background: var(--seq-0);
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+}
+/* a year before any compilation held has the title: not a gap, so nothing is drawn */
+.pre {
+  background: none;
+}
+.sw.pre {
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.b1 {
+  background: var(--seq-1);
+}
+.b2 {
+  background: var(--seq-2);
+}
+.b3 {
+  background: var(--seq-3);
+}
+.b4 {
+  background: var(--seq-4);
+}
+.b5 {
+  background: var(--seq-5);
+}
+/* estimated share: one centred dot, so the mark never relies on colour alone; ink on the pale steps, sheet on the
+   dark ones, so it shows on each */
+.est {
+  background-image: radial-gradient(circle, var(--sheet) 0 2px, transparent 2.5px);
+}
+.b1.est,
+.b2.est {
+  background-image: radial-gradient(circle, var(--ink) 0 2px, transparent 2.5px);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin-top: var(--s4);
+  font-size: 0.84rem;
+  color: var(--ink-2);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.sw {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+.tooltip {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  max-width: 22rem;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  padding: var(--s2) var(--s3);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--shadow-ink) 14%, transparent);
+  font-size: 0.85rem;
+}
+.tooltip strong {
+  font-size: 1.05rem;
+}
+
+/* ---- pipeline ---- */
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 0 var(--s6);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 0.05rem 0.6rem;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.badge.good {
+  border-color: var(--good);
+}
+.badge.good span {
+  color: var(--good);
+}
+.badge.warning {
+  border-color: var(--warning);
+}
+.badge.warning span {
+  color: var(--warning);
+}
+.badge.critical {
+  border-color: var(--critical);
+}
+.badge.critical span {
+  color: var(--critical);
+}
+.alerts {
+  list-style: none;
+  margin: 0 0 var(--s6);
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.alerts li {
+  padding: var(--s3) var(--s4);
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  border-left: 4px solid;
+  background: var(--sheet);
+}
+.alerts li.critical {
+  border-left-color: var(--critical);
+}
+.alerts li.warning {
+  border-left-color: var(--warning);
+}
+.alerts .badge-icon {
+  margin-right: var(--s2);
+}
+.alerts li.critical .badge-icon {
+  color: var(--critical);
+}
+.alerts li.warning .badge-icon {
+  color: var(--warning);
+}
+.meter {
+  margin: var(--s4) 0;
+}
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: var(--s1);
+}
+.meter-head strong {
+  font-variant-numeric: tabular-nums;
+}
+.meter .track {
+  height: 8px;
+  background: var(--seq-0);
+  /* an edge at 3:1, so the unfilled end of the meter is seen */
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.meter .fill {
+  display: block;
+  height: 100%;
+  background: var(--series-1);
+  border-radius: 0 4px 4px 0;
+}
+.logline {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: var(--s2) var(--s3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+  margin: var(--s3) 0 0;
+}
+.probe-chart {
+  margin: var(--s5) 0 var(--s3);
+}
+.probe-chart figcaption {
+  color: var(--ink-2);
+  margin-bottom: var(--s2);
+}
+.probe-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.probe-chart .grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.probe-chart .crosshair {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.probe-chart .axis {
+  fill: var(--muted);
+  font-size: 11px;
+  font-family: var(--sans);
+}
+.probe-chart .direct {
+  fill: var(--ink);
+  font-size: 11px;
+  font-family: var(--sans);
+}
+.probe-chart .legend {
+  margin: 0 0 var(--s2);
+}
+/* the chart scales to its column, so on a phone its 11-unit text would draw about 6px tall: larger units there
+   keep it near 10px */
+@media (max-width: 37.5em) {
+  .probe-chart .axis,
+  .probe-chart .direct {
+    font-size: 18px;
+  }
+}
+.key {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+.readout {
+  min-height: 1.4rem;
+}
+
+/* ---- loading: grey bars in the shape of the answer ---- */
+
+/* the first thing Tab reaches: hidden until it has focus */
+.skip-link {
+  position: absolute;
+  left: var(--s4);
+  top: -4rem;
+  z-index: 100;
+  padding: var(--s2) var(--s4);
+  background: var(--sheet);
+  color: var(--blue);
+  border: 1px solid var(--blue);
+  border-radius: 8px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: var(--s3);
+}
+/* a page and its heading take focus from the code, not by Tab, and need no ring */
+main:focus,
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  /* the pixel sits inside its line's edge, not one past it, so a section that scrolls sideways gets no scrollbar */
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skeleton {
+  margin-bottom: var(--s6);
+}
+.sk-bar {
+  height: 0.9rem;
+  border-radius: 4px;
+  background: var(--rule);
+}
+.sk-heading {
+  height: 2.2rem;
+  width: min(24rem, 70%);
+  margin-bottom: var(--s5);
+}
+.sk-body {
+  display: grid;
+  gap: var(--s3);
+}
+/* law text loads onto its sheet, at its measure */
+.skeleton-text .sk-body {
+  max-width: 48rem;
+  padding: var(--s5) var(--s6);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+}
+.skeleton-table .sk-body {
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+.sk-row {
+  display: flex;
+  gap: var(--s4);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.skeleton-tiles .sk-body {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--s5) var(--s4);
+}
+.sk-number {
+  height: 1.75rem;
+  width: 60%;
+}
+.sk-label {
+  width: 40%;
+  margin-top: var(--s2);
+}
+/* moving to another page fades its content in, briefly; the header stays still */
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: page-in 160ms ease-out;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+/* while it loads: a slow pulse, so a long wait still looks alive; none with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sk-bar {
+    animation: sk-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes sk-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---- small screens and motion ---- */
+
+/* wording for a mouse or for touch ("hover" against "tap") */
+.on-touch {
+  display: none;
+}
+@media (hover: none) {
+  .on-pointer {
+    display: none;
+  }
+  .on-touch {
+    display: inline;
+  }
+}
+
+@media (max-width: 50em) {
+  html {
+    font-size: 16px;
+  }
+  /* iOS Safari zooms the page into any field set under 16px when it is tapped; a phone's fields are 16px */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea,
+  .quickfind input {
+    font-size: 16px;
+  }
+  .two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card,
+  .table-wrap {
+    overflow-x: auto;
+    /* a screen-reader-only label in a table (position: absolute) stays inside the scroll, not beside the page */
+    position: relative;
+  }
+  thead th {
+    position: static;
+  }
+  /* the header wraps here, so its rows size to their content, and scrolls away with the page rather than
+     holding a quarter of a phone's screen; table headings do not stick on narrow screens */
+  .top {
+    position: static;
+  }
+  .build-pill {
+    margin-left: auto;
+  }
+  .top-row {
+    height: auto;
+    padding-bottom: var(--s2);
+    flex-wrap: wrap;
+    gap: var(--s3);
+  }
+  .quickfind {
+    order: 3;
+    max-width: none;
+    flex-basis: 100%;
+  }
+  main {
+    padding: var(--s6) var(--s4) var(--s7);
+  }
+  .card:has(> .statute),
+  .card:has(> .ocr),
+  .card.asof {
+    padding: var(--s4);
+  }
+  h1 {
+    font-size: 1.8rem;
+  }
+}
+@media (max-width: 37.5em) {
+  /* the heat-map's titles stay put at the left while the years scroll under them, each column wide enough for its
+     two-digit label */
+  /* the grid is as wide as its columns, so the sticky titles have the whole width to stay in */
+  .heatmap {
+    /* the grid scrolls here anyway, so each year's button is a full 24px target */
+    grid-template-columns: 8.5rem repeat(var(--hm-years), 24px);
+    min-width: 0;
+    width: max-content;
+  }
+  /* a cell reached by keyboard scrolls clear of the titles, which stay in view while the grid scrolls */
+  .hm-cell {
+    scroll-margin-left: calc(8.5rem + 8px);
+  }
+  .hm-corner,
+  .hm-title {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
+  .hm-title span {
+    width: 1.4rem;
+  }
+  /* the brand and the light/dark toggle share the first row; the dashboard shows the build */
+  .build-pill {
+    display: none;
+  }
+  .scheme-toggle {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  /* on the narrowest screens (320px) the tagline wraps rather than pushing the toggle to a row of its own */
+  .brand {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .brand span {
+    white-space: normal;
+  }
+  /* the page links are in the drawer behind the menu button (main.tsx MenuDrawer): the header is the brand, the
+     menu and the light/dark toggle on one row, and the search under them */
+  .top .page-nav {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-grid;
+  }
+  .top-row {
+    padding-bottom: var(--s3);
+  }
+  .coverage dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  /* a phone gives the law the width: the labels' column narrows to fit "(a)", and each level steps in 1em */
+  .statute p.sub {
+    grid-template-columns: 2em minmax(0, 1fr);
+  }
+  .statute p.lvl1 {
+    margin-left: 1em;
+  }
+  .statute p.lvl2 {
+    margin-left: 2em;
+  }
+  .statute p.lvl3 {
+    margin-left: 3em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+  /* no fade, but the note still waits before it hides */
+  .info-pop {
+    transition: visibility 0s linear 300ms !important;
+  }
+  .info:hover .info-pop,
+  .info:focus-within .info-pop,
+  .info.on .info-pop {
+    transition-delay: 0s !important;
+  }
+  /* Escape hides it at once */
+  .info.hushed .info-pop {
+    transition: none !important;
+  }
+}
+
+/* ---- people ---- */
+.person-list li {
+  padding: var(--s1) 0;
+}
+.person-list li + li {
+  border-top: 1px solid var(--rule);
+}
+/* narrow enough that the terms table fits beside the caveat rail; a long list of sessions wraps */
+.person-sessions {
+  min-width: 10rem;
+}
+/* the sections a person's page leaves out, said under its contents */
+.person-absent {
+  max-width: 44rem;
+  margin: var(--s3) 0 var(--s6);
+}
+/* the committees chaired, a line under the lede */
+.person-chairs {
+  max-width: 44rem;
+  margin-top: calc(-1 * var(--s2));
+  color: var(--ink-2);
+}
+/* a term not served whole, under its sessions */
+.person-change {
+  display: block;
+  margin-top: var(--s1);
+  color: var(--ink-2);
+}
+
+/* ---- a choice of a few, all in view (the session's chamber) ---- */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--field-edge);
+  border-radius: 8px;
+  background: var(--sheet);
+}
+.segmented label {
+  position: relative;
+}
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmented label > span {
+  display: block;
+  padding: 0.34rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.94rem;
+  color: var(--ink-2);
+}
+.segmented label:hover > span {
+  color: var(--ink);
+}
+.segmented input:checked + span {
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 600;
+}
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.seg-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.segmented input:checked + span .seg-count {
+  color: inherit;
+}
+
+/* ---- a title's table of contents ---- */
+.hm-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.hm-title a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.toc details {
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--header-h) + var(--s4));
+}
+.toc summary {
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+  padding: var(--s3) 0;
+  cursor: pointer;
+}
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+.toc summary::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  margin-right: var(--s1);
+}
+.toc details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.toc summary:hover .toc-name {
+  color: var(--blue);
+}
+.toc-label {
+  font-weight: 650;
+  min-width: 7.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.toc-name {
+  font-family: var(--serif);
+  color: var(--ink);
+}
+.toc-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.toc-article h3 {
+  margin: var(--s3) 0 var(--s2) var(--s5);
+}
+.toc-sections {
+  list-style: none;
+  margin: 0 0 var(--s4) var(--s5);
+  padding: 0;
+}
+.toc-sections li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--s3);
+  padding: 0.2rem 0;
+}
+.toc-sections a {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.toc-article .toc-sections {
+  margin-left: calc(var(--s5) * 2);
+}
+@media (max-width: 37.5em) {
+  /* a chapter's row is the same at any name's length: its number and count on one line, its name under them */
+  .toc summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "mark label count" ". name name";
+  }
+  .toc summary::before {
+    grid-area: mark;
+  }
+  .toc-label {
+    grid-area: label;
+    min-width: 0;
+  }
+  .toc-name {
+    grid-area: name;
+  }
+  .toc-count {
+    grid-area: count;
+  }
+  .toc-sections,
+  .toc-article .toc-sections {
+    margin-left: 0;
+  }
+  .toc-article h3 {
+    margin-left: 0;
+  }
+  .toc-sections li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0.35rem 0;
+  }
+}
+
+/* ---- previous and next section in the title ---- */
+.pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s4);
+  margin: calc(-1 * var(--s4)) 0 var(--s7);
+}
+.pager a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.pager a:hover {
+  border-color: var(--blue);
+}
+.pager-next {
+  text-align: right;
+}
+.pager-dir {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.pager-sec {
+  color: var(--blue);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pager-heading {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+@media (max-width: 37.5em) {
+  .pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pager-next {
+    text-align: left;
+  }
+}
+
+/* ---- floor votes (components/Votes.tsx, routes/Bill.tsx) ---- */
+
+.tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  border: 1px solid var(--slate-line);
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  margin-left: var(--s2);
+  color: var(--ink-2);
+  vertical-align: 1px;
+}
+.outcome {
+  font-weight: 600;
+}
+.outcome.failed {
+  color: var(--ink-2);
+  font-style: italic;
+}
+/* ayes against nays as one bar under the count (CommitteeVotes.tsx): data colours, the numbers beside it */
+.vote-bar {
+  display: flex;
+  width: 5.5rem;
+  height: 6px;
+  margin: var(--s1) 0 0 auto;
+  background: var(--seq-0);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.vote-bar .vb-yes {
+  background: var(--series-1);
+}
+.vote-bar .vb-no {
+  background: var(--series-2);
+}
+.cv-count {
+  font-variant-numeric: tabular-nums;
+}
+/* a chamber as a half-circle of seats (Hemicycle.tsx), coloured by party: charts only, never text or links */
+.hemicycle {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+}
+.seat.d {
+  --party: var(--party-d);
+}
+.seat.r {
+  --party: var(--party-r);
+}
+.seat.other {
+  --party: var(--party-other);
+}
+.seat.unknown {
+  --party: var(--muted);
+}
+.seat.filled {
+  fill: var(--party);
+}
+.seat.ring {
+  fill: var(--bg);
+  stroke: var(--party);
+}
+.seat.pale {
+  fill: var(--party);
+  opacity: 0.28;
+}
+.seat.linked {
+  cursor: pointer;
+}
+.seat.linked:hover {
+  opacity: 0.7;
+}
+.hemi-center {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.17px;
+  fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.hemi-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin: var(--s2) 0 0;
+}
+.hemi-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.hemi-key svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.party-vote {
+  display: grid;
+  grid-template-columns: minmax(12rem, 22rem) minmax(14rem, 1fr);
+  gap: var(--s5);
+  align-items: center;
+  margin: var(--s3) 0 var(--s4);
+}
+.party-split {
+  max-width: 24rem;
+}
+.party-split td,
+.party-split th {
+  font-variant-numeric: tabular-nums;
+}
+.swatch {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  margin-right: var(--s2);
+  background: var(--party);
+}
+.swatch.d {
+  --party: var(--party-d);
+}
+.swatch.r {
+  --party: var(--party-r);
+}
+.swatch.other {
+  --party: var(--party-other);
+}
+.swatch.unknown {
+  --party: var(--muted);
+}
+/* a ballot measure's yes against no (Measures.tsx), with a tick at half */
+.split-bar {
+  position: relative;
+  display: flex;
+  width: 7rem;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--seq-0);
+}
+.split-bar .sb-yes {
+  background: var(--series-1);
+}
+.split-bar .sb-no {
+  background: var(--series-2);
+}
+.split-bar .sb-half {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--sheet);
+}
+/* party control across the legislatures (PartyControl.tsx): the counts as a table, under the charts */
+.pc-table {
+  margin: var(--s4) 0 0;
+}
+.pc-table summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.pc-table table {
+  margin-top: var(--s3);
+}
+.makeup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--s5) var(--s6);
+}
+.makeup figure {
+  margin: 0;
+}
+.makeup h2 {
+  margin-top: 0;
+}
+.makeup-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin: var(--s2) 0 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 50em) {
+  .party-vote {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.rollcalls {
+  border-top: 1px solid var(--rule);
+}
+.rollcall {
+  border-bottom: 1px solid var(--rule);
+}
+.rollcall summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto 7.5rem minmax(12rem, 1.2fr) minmax(8rem, 0.8fr) 1fr;
+  align-items: baseline;
+  gap: 0 var(--s4);
+  padding: var(--s3) 0;
+  cursor: pointer;
+}
+.rollcall summary::-webkit-details-marker {
+  display: none;
+}
+.rollcall summary::before {
+  content: "";
+  align-self: center;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+}
+.rollcall[open] > summary::before {
+  transform: rotate(45deg);
+}
+.rollcall summary:hover .rc-what {
+  color: var(--blue);
+}
+.rc-date,
+.rc-count {
+  font-variant-numeric: tabular-nums;
+}
+.rc-date {
+  color: var(--ink-2);
+}
+.rc-count {
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: right;
+}
+.rc-body {
+  padding: 0 0 var(--s4) var(--s5);
+}
+.rc-body > p {
+  max-width: 46rem;
+}
+.vote-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--s4) var(--s5);
+  margin: var(--s3) 0;
+}
+.vote-sides h3 {
+  margin: 0 0 var(--s2);
+}
+.vote-names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2 9rem;
+  column-gap: var(--s4);
+  font-size: 0.94rem;
+}
+.vote-names li {
+  break-inside: avoid;
+  padding: 0.1rem 0;
+}
+@media (max-width: 50em) {
+  .rollcall summary {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--s1) var(--s3);
+  }
+  .rc-what {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+  .rc-count {
+    grid-column: 2 / -1;
+    text-align: left;
+  }
+  .rc-body {
+    padding-left: var(--s4);
+  }
+}
+tr.group-row th {
+  padding-top: var(--s4);
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule-strong);
+}
+tbody tr.group-row:hover th {
+  background: none;
+}
+/* a person's committee seats: two columns, kept close enough to read across */
+table.seats {
+  max-width: 44rem;
+}
+/* a session's roster date, under its heading in a person's committee seats */
+tr.group-row .seat-date {
+  display: block;
+  font-weight: 400;
+}
+.by-count {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* districts of the 2022-2030 map (District.tsx, Districts.tsx) */
+.lean-bar {
+  position: relative;
+  display: inline-flex;
+  width: 5rem;
+  height: 0.6rem;
+  vertical-align: middle;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-right: var(--s2);
+}
+.lb-d {
+  background: var(--party-d);
+}
+.lb-r {
+  background: var(--party-r);
+}
+.lb-half {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--sheet);
+}
+.district-top {
+  display: grid;
+  /* minmax(0, ...): a track may shrink below its content's widest line, so the map never pushes past the screen */
+  grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: start;
+  margin-bottom: var(--s7);
+}
+.district-top h2:first-child {
+  margin-top: 0;
+}
+.district-map {
+  margin: 0;
+}
+.district-outline {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+}
+.district-outline path {
+  fill: var(--slate-soft);
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+@media (max-width: 50em) {
+  .district-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Elections: a race's candidates, a share bar in ink (not party colours: a race is not a seat diagram) */
+.election-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+  margin: var(--s4) 0;
+}
+.election-controls select {
+  font: inherit;
+  padding: var(--s1) var(--s2);
+  /* a field's edge at 3:1 (WCAG 1.4.11) */
+  border: 1px solid var(--field-edge);
+  border-radius: 4px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+.race {
+  margin: var(--s6) 0;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.race-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+.race-head h3,
+.race-head h4 {
+  margin: 0 0 var(--s2);
+}
+/* the race's answer in a sentence, above the table that is its evidence */
+.race-verdict {
+  margin: 0 0 var(--s3);
+  color: var(--ink);
+}
+.race-writeins {
+  margin: var(--s2) 0;
+  color: var(--ink-2);
+}
+.race-writeins summary {
+  cursor: pointer;
+}
+.race-table td:first-child {
+  min-width: 12rem;
+}
+.race-winner td:first-child {
+  font-weight: 600;
+}
+.race-bar-cell {
+  width: 7rem;
+}
+.race-bar {
+  display: block;
+  width: 7rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.race-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ink-2);
+}
+.race-counties {
+  margin: var(--s3) 0;
+}
+.race-counties summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+/* the same columns in every race, so the figures line up down the page */
+.race-table {
+  table-layout: fixed;
+  width: 100%;
+  /* the fixed columns below (39.5rem) and the name's 12rem: narrower, the name had no width and the party drew
+     over it */
+  min-width: 52rem;
+}
+.race-fold {
+  display: none;
+}
+/* a phone: name (party and result under it), votes, share; the party, bar and result columns fold away, so a race
+   reads without scrolling sideways */
+@media (max-width: 37.5em) {
+  .race-table {
+    min-width: 0;
+  }
+  .race-table td:first-child {
+    min-width: 0;
+  }
+  .race-table th:nth-child(2),
+  .race-table td:nth-child(2),
+  .race-table th:nth-child(5),
+  .race-table td:nth-child(5),
+  .race-table th:nth-child(6),
+  .race-table td:nth-child(6) {
+    display: none;
+  }
+  .race-table th:nth-child(3),
+  .race-table th:nth-child(4) {
+    width: 5.5rem;
+  }
+  .race-fold {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s3);
+    font-weight: 400;
+  }
+  .race-fold-result {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .segmented {
+    flex-wrap: wrap;
+  }
+}
+.segmented label > span {
+  white-space: nowrap;
+}
+.race-table th:nth-child(2) {
+  width: 9rem;
+}
+.race-table th:nth-child(3),
+.race-table th:nth-child(4) {
+  width: 6rem;
+}
+.race-table th:nth-child(5) {
+  width: 7.5rem;
+}
+.race-table th:nth-child(6) {
+  width: 11rem;
+}
+
+/* ---- charts drawn at their real width (components/Chart.tsx): a dot line, a seat-share line, a measures plot ---- */
+
+.chart-box {
+  position: relative;
+  /* the chart measures this box; it never pushes the page sideways */
+  width: 100%;
+  min-width: 0;
+}
+.chart-box svg {
+  display: block;
+  overflow: visible;
+}
+.chart-grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+/* the reference line: the even split, the majority, the 50% a measure needs */
+.chart-even {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+.chart-tick {
+  fill: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-label {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  /* a halo in the page's colour, so a line under the label does not cross its letters */
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.chart-note {
+  fill: var(--ink-2);
+  font-size: 13px;
+}
+.chart-dot {
+  /* a ring in the page's colour keeps touching dots apart */
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.chart-dot.d {
+  fill: var(--party-d);
+}
+.chart-dot.r {
+  fill: var(--party-r);
+}
+.chart-dot.even {
+  fill: var(--muted);
+}
+.chart-dot.passed {
+  fill: var(--ink-2);
+}
+.chart-dot.failed {
+  fill: var(--paper);
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+.chart-hit {
+  fill: transparent;
+}
+.chart-box a {
+  cursor: pointer;
+}
+.chart-box a:hover .chart-dot,
+.chart-box a:focus-visible .chart-dot {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.chart-box a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.chart-tip {
+  position: absolute;
+  z-index: 4;
+  transform: translateY(-100%);
+  display: grid;
+  gap: 2px;
+  max-width: 16rem;
+  padding: var(--s2) var(--s3);
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-ink) 18%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.chart-tip strong {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+/* a chart's title is its finding, in a sentence; the line under it says how to read it */
+.margin-strip,
+.share-chart,
+.measures-plot {
+  margin: var(--s5) 0 var(--s6);
+}
+.margin-strip figcaption,
+.share-chart figcaption,
+.measures-plot figcaption {
+  display: grid;
+  gap: var(--s1);
+  margin-bottom: var(--s3);
+  max-width: 44rem;
+}
+.margin-strip h3,
+.share-chart h3,
+.measures-plot h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.share-headline {
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 var(--s2);
+}
+.share-step line {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.share-step.r line {
+  stroke: var(--party-r);
+}
+.share-step.d line {
+  stroke: var(--party-d);
+}
+.share-step.even line {
+  stroke: var(--muted);
+}
+.share-step .share-riser {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.share-step.doubtful line {
+  opacity: 0.4;
+}
+.share-wash.r {
+  fill: color-mix(in srgb, var(--party-r) 12%, transparent);
+}
+.share-wash.d {
+  fill: color-mix(in srgb, var(--party-d) 12%, transparent);
+}
+.share-wash.even {
+  fill: none;
+}
+.chart-crosshair {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.share-chart .chart-box {
+  cursor: pointer;
+}
+.chart-leader {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+/* a diagram's finding in a sentence, over it */
+.chart-finding {
+  margin: var(--s1) 0 var(--s2);
+  font-weight: 600;
+  color: var(--ink);
+}
+.replaced-head {
+  margin: var(--s3) 0 var(--s1);
+}
+.replaced li {
+  margin: 2px 0;
+}
+
+/* a table's caption reads as a note above it, left-aligned with the table */
+caption:not(.sr-only) {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: var(--s2);
+}
+
+/* ---- money: an act's appropriations as the Annual Financial Report shows them spent (components/Appropriations.tsx) ---- */
+.money-year + .money-year {
+  margin-top: var(--s6);
+}
+/* a figure stays on one line; a heading ("Carried forward") may wrap */
+table.money td.r {
+  white-space: nowrap;
+}
+/* but the book a figure comes from may wrap under it, so a stacked half-width cell does not clip it */
+table.money td.r .agency-cite,
+table.money td.r .against {
+  white-space: normal;
+}
+/* the year's appropriation against its recommendation, under the figure */
+.against {
+  display: block;
+}
+/* an agency closed to its totals, a row like a roll call's (.rollcall), opening to its lines */
+.money-agencies {
+  border-top: 1px solid var(--rule);
+  margin-bottom: var(--s3);
+}
+.money-agency {
+  border-bottom: 1px solid var(--rule);
+}
+.money-agency summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 5.5rem 6.5rem 6rem;
+  align-items: baseline;
+  gap: 0 var(--s4);
+  padding: var(--s3) 0;
+  cursor: pointer;
+}
+.money-agency summary::-webkit-details-marker {
+  display: none;
+}
+.money-agency summary::before {
+  content: "";
+  align-self: center;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+}
+.money-agency[open] > summary::before {
+  transform: rotate(45deg);
+}
+.money-agency summary:hover .money-agency-name {
+  color: var(--blue);
+}
+/* the agency's name is a heading (a screen reader jumps agency to agency) set as the row's text */
+h3.money-agency-name {
+  font: inherit;
+  margin: 0;
+  color: inherit;
+}
+/* the row's focus ring inside its edges: a narrow screen's section scrolls sideways and would clip one outside */
+.money-agency summary:focus-visible {
+  outline-offset: -2px;
+}
+/* the column names over the agencies' rows, on the rows' own grid (.money-agency summary) */
+.money-agency-head {
+  display: grid;
+  grid-template-columns: 0.45rem minmax(0, 1fr) 5.5rem 6.5rem 6rem;
+  gap: 0 var(--s4);
+  padding: var(--s2) 0;
+}
+/* a sixth column, each agency's change from the year before, where that year's report is held (on a phone the
+   row stacks, the change on its own line) */
+@media (min-width: 37.5625em) {
+  .money-agencies.with-change .money-agency summary {
+    grid-template-columns: auto minmax(0, 1fr) 5.5rem 6.5rem 6rem 7.5rem;
+  }
+  .money-agency-head.with-change {
+    grid-template-columns: 0.45rem minmax(0, 1fr) 5.5rem 6.5rem 6rem 7.5rem;
+  }
+}
+/* from 900px the change's cell has room for its percent too ("−$181.9M (92%)"); narrower, the percent is in the
+   unit's words a screen reader hears, and on a phone in the words shown ("from fiscal 2024, down 92%") */
+@media (min-width: 56.25em) {
+  .money-agencies.with-change .money-agency summary {
+    grid-template-columns: auto minmax(0, 1fr) 5.5rem 6.5rem 6rem 10rem;
+  }
+  .money-agency-head.with-change {
+    grid-template-columns: 0.45rem minmax(0, 1fr) 5.5rem 6.5rem 6rem 10rem;
+  }
+}
+@media (max-width: 56.1875em) {
+  .money-agency summary > .money-change .money-pct {
+    display: none;
+  }
+}
+/* a row's figure says its unit: under the heading row, to a screen reader only; on a phone, where the heading row is
+   not shown, in muted words beside it */
+@media (min-width: 37.5625em) {
+  .money-unit {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    /* its pixel sits inside the figure's edge, not one past it (which gave a scrolling section a scrollbar) */
+    margin-left: -1px;
+  }
+}
+@media (max-width: 37.5em) {
+  .money-agency-head {
+    display: none;
+  }
+  .money-unit {
+    display: block;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  /* a fund's subtotal row: its name across the block, its figures under it */
+  .stack-table tr.money-division th {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+  }
+  /* the year and the search each a full-width field under its label */
+  .money-filters label {
+    display: grid;
+    gap: var(--s1);
+    width: 100%;
+  }
+  .money-filters select,
+  .money-filters input {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+/* a session's budget acts: each act on its own line, the lines kept apart where they wrap */
+.budget-acts li + li {
+  margin-top: var(--s1);
+}
+.budget-acts-lead {
+  margin-bottom: var(--s4);
+}
+.money-figure,
+.money-spent,
+.money-change {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.money-agency .table-wrap {
+  margin: 0 0 var(--s4);
+}
+/* a session's strike-everything amendments: the bill and what became of it stay on a line, who adopted it takes a
+   third and what it puts in the rest, so the committee names do not wrap word by word */
+@media (min-width: 37.5625em) {
+  .strikers td:nth-child(2) {
+    width: 30%;
+  }
+  .strikers td:nth-child(3) {
+    width: 50%;
+  }
+}
+/* a member's roster note in the session's table: wide enough to read in a few lines, since the table scrolls anyway */
+.role-note {
+  min-width: 24rem;
+}
+/* ---- the staff's fact sheets on a bill's page: a list of disclosures, each opening to the sheet's paragraphs ---- */
+.sheets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.sheets > li {
+  border-bottom: 1px solid var(--rule);
+}
+.sheets summary {
+  padding: var(--s3) 0;
+  cursor: pointer;
+}
+.sheets summary:hover .sheet-stage {
+  color: var(--blue);
+}
+.sheet-title {
+  display: block;
+}
+.sheet-text {
+  max-width: 40rem;
+  margin: var(--s2) 0 var(--s3);
+}
+.sheet-text p {
+  margin: 0 0 var(--s3);
+}
+.sheet-head {
+  white-space: pre-line;
+}
+/* a change's share of the year before, under the dollars */
+.year-change .change-pct {
+  display: block;
+}
+/* the words carry the hierarchy: the line's name and its change lead, the two years' figures step back, and the
+   share, the fund and the supplementals under a figure are muted, so a reader can run down the names and the
+   changes without reading every figure */
+.year-change .change-name {
+  font-weight: 600;
+}
+.year-change td.change {
+  font-weight: 600;
+  color: var(--ink);
+}
+.year-change td.r:not(.change) {
+  color: var(--ink-2);
+}
+.year-change td.r .change-pct {
+  font-weight: 400;
+  /* on a phone the two years' cells sit side by side, and a long note under a figure wraps inside its own */
+  white-space: normal;
+}
+/* an earlier budget year's line, said under its name */
+.money-bfy {
+  display: block;
+}
+/* the act that made a line, under its name on the year's page */
+.money-made {
+  display: block;
+  margin-top: 2px;
+}
+table.money .flag {
+  margin-left: var(--s2);
+}
+/* an agency's total, under its funds' lines */
+tr.money-total th,
+tr.money-total td {
+  font-weight: 600;
+  border-top: 1px solid var(--rule-strong);
+}
+/* the way to the agency's own page, first thing in an opened agency */
+.money-agency-page {
+  margin: var(--s2) 0 var(--s3);
+}
+.money-agency-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin: 0 0 var(--s4);
+}
+@media (max-width: 37.5em) {
+  .stack-table tr.money-total th {
+    grid-column: 1 / -1;
+  }
+}
+/* an older report's division, a sub-heading over its lines inside an agency */
+tr.money-division th {
+  padding-top: var(--s3);
+  font-weight: 600;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+}
+/* six columns of dollars beside the caveat rail: set a step smaller, the line's name kept readable */
+table.money {
+  font-size: 0.88rem;
+}
+table.money th,
+table.money td {
+  padding-inline: var(--s2);
+}
+table.money th:first-child,
+table.money td:first-child {
+  padding-left: 0;
+}
+/* where the six columns can be wider than the page (below 1200px) they scroll sideways in their own box, and the
+   headings do not stick: a sticky heading inside a scroll box sits over its first row. From 1200px the table fits
+   beside the rail, so the box does not scroll and the headings stick under the site's header as the page scrolls. */
+@media (max-width: 74.9375em) {
+  .money-agency thead th {
+    position: static;
+  }
+}
+/* on a phone (600px and under) the lines stack into blocks and need no scroll box */
+@media (min-width: 37.5625em) and (max-width: 74.9375em) {
+  .money-agency .table-wrap {
+    overflow-x: auto;
+  }
+}
+table.money td:first-child {
+  min-width: 10rem;
+}
+/* an act's table has a sixth column (this act) and fund subtotals in the billions: a step smaller again */
+table.money:has(th:nth-child(6)) {
+  font-size: 0.82rem;
+}
+table.money:has(th:nth-child(6)) td:first-child {
+  min-width: 8.5rem;
+}
+table.money:has(th:nth-child(6)) th,
+table.money:has(th:nth-child(6)) td {
+  padding-inline: var(--s1);
+}
+/* an agency's lines on the year's page: a figure column takes only its widest figure (a fund's subtotal) and the
+   line's name gets any width left, so a name wraps only where the figures leave it no room (AHCCCS's billions fill
+   the width beside the rail exactly; most agencies' do not) */
+.money-agency .table-wrap > table.money th.r,
+.money-agency .table-wrap > table.money td.r {
+  width: 1%;
+  white-space: nowrap;
+}
+/* under 1100px the filters wrap, so each label sits over its field and the fields line up */
+@media (max-width: 68.6875em) {
+  .money-filters label {
+    display: grid;
+    gap: var(--s1);
+  }
+}
+@media (max-width: 37.5em) {
+  /* the name on its own line, then lines and amount, then the share spent */
+  .money-agency summary {
+    grid-template-columns: auto 1fr auto;
+  }
+  .money-agency summary::before {
+    grid-area: 1 / 1;
+  }
+  .money-agency summary > .money-agency-name {
+    grid-area: 1 / 2 / 2 / 4;
+  }
+  .money-agency summary > :nth-child(2) {
+    grid-area: 2 / 2;
+  }
+  .money-agency summary > .money-figure {
+    grid-area: 2 / 3;
+  }
+  .money-agency summary > .money-spent {
+    grid-area: 3 / 2 / 4 / 4;
+    text-align: left;
+  }
+  .money-agency summary > .money-change {
+    grid-area: 4 / 2 / 5 / 4;
+    text-align: left;
+  }
+  .money-agency .table-wrap {
+    margin-left: 0;
+  }
+}
+
+/* the reports held by year (Index status): four short columns kept close enough to read across */
+table.afr-years {
+  max-width: 36rem;
+}
+
+/* ---- one agency across the years (routes/AgencyMoney.tsx) ---- */
+.agency-chart {
+  margin: 0 0 var(--s7);
+}
+.agency-chart figcaption h2 {
+  margin-bottom: var(--s1);
+}
+.agency-chart figcaption .small {
+  display: block;
+  max-width: 44rem;
+  margin-bottom: var(--s4);
+}
+.chart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.chart-line.approp,
+.chart-point.approp {
+  stroke: var(--series-1);
+}
+.chart-line.spent,
+.chart-point.spent {
+  stroke: var(--series-2);
+}
+.chart-point.approp {
+  fill: var(--series-1);
+}
+.chart-point.spent {
+  fill: var(--series-2);
+}
+/* the budget office's figure: a ring in ink, another source, never on the lines */
+.chart-ring {
+  fill: var(--paper);
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+/* The budget story on the Appropriations page: four pictures, each under its finding (an h3) and a line on how to
+   read it. The bars are HTML so their names wrap; the fills are chart colours (DESIGN.md), the text is ink. */
+.story {
+  margin: var(--s5) 0 var(--s6);
+}
+/* each picture is its own formatting context, so beside the caveat rail only the picture at the rail's height
+   narrows, and the ones below it take their full measure (the story as one block would stay narrow to its end) */
+.story-figure {
+  display: flow-root;
+  max-width: 56rem;
+  margin: 0 0 var(--s6);
+}
+@media (min-width: 68.75em) {
+  :where(.caveats ~ .story) {
+    display: block;
+  }
+}
+.story-figure figcaption h3 {
+  margin: 0 0 var(--s1);
+  font-size: 1.02rem;
+  line-height: 1.4;
+  max-width: 44rem;
+}
+.story-figure figcaption .small {
+  display: block;
+  max-width: 44rem;
+  margin-bottom: var(--s3);
+}
+/* a key: the swatch beside each name, never colour alone */
+.story-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin: 0 0 var(--s2);
+  color: var(--ink-2);
+}
+/* the budget story's swatches are <i>; a party's (the seat diagram's key, a roll call's) is a <span> with its own
+   rules above, which a bare .swatch here would repaint in the budget's blue */
+i.swatch {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.3em;
+  border-radius: 2px;
+  vertical-align: -0.05em;
+  background: var(--seq-2);
+}
+i.swatch.gf,
+.hbar-fill.gf {
+  background: var(--seq-4);
+}
+i.swatch.other,
+.hbar-fill.other {
+  background: var(--seq-2);
+}
+/* horizontal bars: name, track, value; the track's leftover is air, the bar 18px of a 26px band */
+.hbars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.hbars li {
+  display: grid;
+  grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr) auto;
+  gap: 0 var(--s3);
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 0;
+}
+.hbars li.rest {
+  margin-top: var(--s1);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+}
+.hbar-name {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.hbar-track {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 18px;
+}
+.hbar-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+.hbar-track > .hbar-fill:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.hbar-value {
+  white-space: nowrap;
+  text-align: right;
+}
+/* increases grow right of the zero line, filled; cuts grow left of it, outlined in the same colour */
+.dbars .hbar-fill {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+}
+.hbar-fill.up {
+  background: var(--series-1);
+  border-radius: 0 4px 4px 0;
+}
+.hbar-fill.down {
+  background: var(--paper);
+  border: 2px solid var(--series-1);
+  border-radius: 4px 0 0 4px;
+}
+.dbar-zero {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--ink-2);
+}
+/* one whole split into its parts, 24px tall, a 2px gap of paper between them */
+.became-bar {
+  display: flex;
+  gap: 2px;
+  height: 24px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.became-part {
+  display: block;
+  height: 100%;
+}
+.became-part.spent,
+i.swatch.spent {
+  background: var(--seq-4);
+}
+.became-part.carried,
+i.swatch.carried {
+  background: var(--seq-2);
+}
+.became-part.reverted,
+i.swatch.reverted {
+  background: var(--seq-1);
+}
+.became-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  margin: var(--s2) 0 0;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.became-key strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* the years' line: the chosen year's mark is larger and ringed in paper */
+.chart-point.chosen {
+  stroke: var(--paper);
+  stroke-width: 2.5;
+}
+.years-chart .chart-box a:focus-visible .chart-hit {
+  outline: 2px solid var(--blue);
+}
+.years-table {
+  margin-top: var(--s2);
+}
+.years-table summary {
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.years-table table {
+  margin-top: var(--s2);
+  width: auto;
+}
+@media (max-width: 37.5em) {
+  .hbars li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .hbar-name {
+    grid-column: 1;
+  }
+  .hbar-value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .hbar-track {
+    grid-column: 1 / -1;
+    height: 12px;
+  }
+}
+
+.agency-cite {
+  display: block;
+}
+/* an agency's split, merger or renaming, a line under its name */
+.reorg {
+  display: block;
+  white-space: normal;
+  font-weight: 400;
+}
+
+/* a committee roll call's names (1997-2002) open under its row: held at the left of a table that scrolls sideways,
+   no wider than the screen, so a phone sees every side without scrolling the table */
+.cv-names td {
+  padding-top: 0;
+}
+.cv-names details {
+  position: sticky;
+  left: 0;
+  max-width: calc(100vw - 2 * var(--s4));
+}
+
+/* a long act's later sections, read one at a time under its first 200 changes */
+.later-changes {
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule);
+}
+.later-changes select,
+.later-changes input {
+  margin-left: var(--s1);
+}
+
+/* ---- Printing: the law on paper. The site's chrome (header, search, theme button, skip link), the controls
+   (filters, tabs, "as of", pagers, buttons) and the hover-only parts go; every caveat prints whole, above the
+   answer, because a printed page is read without the screen's notes; the colours are the light palette whatever
+   the screen showed, on white; a note or a table row is not split across pages. ---- */
+@media print {
+  :root,
+  :root[data-scheme="dark"] {
+    --paper: #ffffff;
+    --sheet: #ffffff;
+    --ink: #000000;
+    --ink-2: #222222;
+    --muted: #444444;
+    --rule: #bbbbbb;
+    --rule-strong: #888888;
+    --blue: #1f4f8a;
+    --blue-soft: #eeeeee;
+    --amber-line: #c99a3a;
+    --amber-soft: #fbf3e1;
+    --slate-line: #9aa4ae;
+    --slate-soft: #f1f3f5;
+    --mark: #e8e8e8;
+  }
+  /* a long note's folded rest prints whole, without the ellipsis that stood for it */
+  .caveat-ellipsis {
+    display: none;
+  }
+  .caveat-rest {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  header.top,
+  .skip-link,
+  .scheme-toggle,
+  .menu-btn,
+  .build-pill,
+  .filters,
+  .tabs,
+  .asof,
+  .caveat-more,
+  .pager,
+  button,
+  dialog,
+  [role="tablist"],
+  fieldset.segmented,
+  label:has(> select),
+  label:has(> input),
+  .heatmap-wrap {
+    /* a control cannot be worked on paper; the heat map is a hover-and-click grid whose figures the years table
+       below also gives */
+    display: none !important;
+  }
+  main {
+    max-width: none;
+    padding: 0;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  /* every note whole and in flow: no rail, no fold */
+  .caveats {
+    float: none;
+    width: auto;
+    margin: 0 0 1.5rem;
+  }
+  .caveats > li.folded .caveat-body {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    overflow: visible;
+  }
+  .caveats > li.folded .caveat-list {
+    display: block;
+  }
+  .caveats > li,
+  tr,
+  .statute p,
+  details {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  /* what a disclosure holds prints open, so a roll call's names and an act section's text are on the page */
+  details > *:not(summary) {
+    display: block;
+  }
+  .table-wrap {
+    overflow: visible;
+  }
+  /* a wide table (the roll calls) fits the sheet: no minimum width, and a cell kept on one line on screen may wrap */
+  table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  td.nowrap,
+  th.nowrap {
+    white-space: normal;
+  }
+  /* a date in the first column and a count on the right stay on one line; the words between them take the wrap */
+  td.nowrap:first-child,
+  td.nowrap.r,
+  th.nowrap.r {
+    white-space: nowrap;
+  }
+  .sheet,
+  .card {
+    box-shadow: none;
+    border-color: #bbbbbb;
+  }
+}
+
+/* a measure's unofficial count in the Result column: two short lines, not one long one */
+.measures td.result-wrap {
+  min-width: 6.5rem;
+  max-width: 10rem;
+}
+/* the yes-and-no bar is a picture of the shares the Yes column gives: narrower here, so the description has room */
+.measures .split-bar {
+  width: 5rem;
+}
+/* where a measure's votes come from wraps under its heading ("Session Laws scan, corrected"), so the table fits
+   its column beside the notes rail */
+.measures td.votes-from {
+  min-width: 6rem;
+}
+
+/* an election counted but not canvassed, said under the page's lede: a warning, so amber, in a caveat's shape */
+.unofficial-note {
+  max-width: 44rem;
+  margin: 0 0 var(--s4);
+  padding: var(--s2) var(--s3);
+  background: var(--amber-soft);
+  border-left: 4px solid var(--amber-line);
+  border-radius: 4px;
+}
+
+/* ---- the almanac entry: a session's page ---- */
+.almanac {
+  --franklin: var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.almanac .entry-run .crumbs {
+  margin: 0;
+}
+.almanac .entry-run {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--s5);
+}
+.almanac .entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  margin-bottom: var(--s6);
+}
+@media (min-width: 68.75em) {
+  .almanac .entry {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: var(--s7);
+  }
+}
+.almanac h1 {
+  font-size: 2.7rem;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  margin-bottom: var(--s4);
+}
+.almanac .entry-year {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 0.5em;
+  letter-spacing: 0;
+  color: var(--spot);
+  white-space: nowrap;
+}
+.almanac .entry-finding {
+  font-family: var(--serif);
+  font-size: 1.36rem;
+  line-height: 1.42;
+  max-width: 38ch;
+  margin-bottom: var(--s5);
+}
+/* the vital statistics: a block ruled heavy above and in ink below, its cells divided by hairlines; the cells'
+   own outer rules sit under the block's edge, which clips them */
+.almanac .vitals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  margin: 0;
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  overflow: hidden;
+}
+/* each cell spans two of the block's rows, its label in the first and its figure in the second: a label that wraps
+   or a note that runs long leaves the row's other labels and figures in line */
+.almanac .vitals > div {
+  padding: var(--s2) var(--s2) var(--s2) var(--s3);
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-content: start;
+  row-gap: var(--s1);
+  margin: 0 0 -1px -1px;
+  border-left: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.almanac .vitals dt {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  line-height: 1.25;
+}
+.almanac .vitals dd {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+.almanac .vitals dd small {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--ink-2);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.almanac .vitals dd a {
+  color: inherit;
+}
+/* the one mark for a figure the record cannot settle: a dotted ochre underline, its reason a press away */
+.almanac .unsure {
+  text-decoration: underline dotted var(--amber-line) 2px;
+  text-underline-offset: 5px;
+}
+.almanac .entry-side .caveats {
+  max-width: none;
+  margin-bottom: var(--s5);
+}
+.almanac .caveats > li {
+  border-radius: 0;
+  border-left: 0;
+  border-top: 1px solid var(--ink);
+  background: none;
+  padding: var(--s3) 0 0;
+}
+.almanac .caveats > li.warn {
+  border-top: 3px solid var(--amber-line);
+  background: repeating-linear-gradient(135deg, var(--amber-soft) 0 6px, var(--hatch) 6px 7px);
+  padding: var(--s3);
+}
+.almanac .caveats > li.caveats-scope {
+  border: 0;
+  padding: 0;
+}
+/* the contents: the session's parts as a ruled list, the one shown marked by a notch, not a fill */
+.almanac .entry-side .tabs {
+  display: block;
+  margin: 0;
+}
+.almanac .entry-side .tablist {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.almanac .entry-side .tabs button {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  padding: 0.5rem 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.almanac .entry-side .tabs button:hover {
+  color: var(--spot);
+}
+.almanac .entry-side .tabs button.on {
+  color: var(--spot);
+  font-weight: 800;
+}
+/* the part shown is notched: a bar of the spot ink that breaks the list's edge into the margin */
+.almanac .entry-side .tabs button {
+  position: relative;
+}
+.almanac .entry-side .tabs button.on::before {
+  content: "";
+  position: absolute;
+  left: -0.9rem;
+  top: -1px;
+  bottom: 0;
+  width: 0.35rem;
+  background: var(--spot);
+}
+.almanac .tab-count {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+/* the rest of the record under the opening, two columns of label and value where the page is wide */
+.almanac .entry-record {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s4);
+  margin: 0 0 var(--s7);
+}
+.almanac .entry-record .kv {
+  max-width: 52rem;
+}
+.almanac .entry-record .kv dt {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+@media (max-width: 37.5em) {
+  .almanac h1 {
+    font-size: 2rem;
+  }
+  .almanac .entry-finding {
+    font-size: 1.16rem;
+  }
+  .almanac .vitals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .almanac .vitals dd {
+    font-size: 1.14rem;
+  }
+}
+/* the session's parts in the almanac: each section opens under a heavy rule with its heading in the label face;
+   tables ruled in ink under their headings and in hairlines between rows; fields and switches square, the one
+   chosen marked in ink rather than filled */
+.almanac [role="tabpanel"] .card {
+  border-top: 3px solid var(--ink);
+  padding-top: var(--s4);
+}
+.almanac h2 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.005em;
+}
+.almanac h2 .muted {
+  font-weight: 500;
+}
+.almanac th {
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+.almanac thead th {
+  box-shadow: inset 0 -1px 0 var(--ink);
+}
+.almanac td {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+.almanac tbody tr:hover td {
+  background: var(--slate-soft);
+}
+.almanac .segmented {
+  border-radius: 0;
+  border-color: var(--ink);
+  padding: 0;
+  gap: 0;
+}
+.almanac .segmented label + label > span {
+  border-left: 1px solid var(--rule);
+}
+.almanac .segmented label > span {
+  border-radius: 0;
+  font-family: var(--sans);
+}
+.almanac .segmented input:checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.almanac input[type="search"],
+.almanac input[type="date"],
+.almanac input[type="number"],
+.almanac input[type="text"],
+.almanac select,
+.almanac button.btn,
+.almanac .filters button {
+  border-radius: 0;
+}
+.almanac .chart-finding {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+/* the session's weeks: roll calls above the line in the second ink, vetoes below it in the spot green, one column a
+   week */
+.almanac .weeks {
+  margin: var(--s6) 0 0;
+}
+.almanac .weeks-finding {
+  font-size: 1rem;
+  margin-bottom: var(--s1);
+}
+.almanac .weeks figcaption p {
+  color: var(--ink-2);
+  margin-bottom: var(--s3);
+}
+.almanac .weeks-chart {
+  display: grid;
+  gap: 2px;
+  height: 4.5rem;
+  align-items: end;
+  border-bottom: 1px solid var(--ink);
+}
+.almanac .weeks-below {
+  height: 2.4rem;
+  align-items: start;
+  border-bottom: 0;
+}
+.almanac .week {
+  height: 100%;
+  display: flex;
+  align-items: inherit;
+}
+.almanac .week span {
+  display: block;
+  width: 100%;
+}
+.almanac .week-votes {
+  background: var(--ink-2);
+}
+.almanac .week-vetoes {
+  background: var(--spot);
+}
+.almanac .weeks-months {
+  display: grid;
+  gap: 2px;
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  margin-top: var(--s1);
+}
+.almanac .weeks-months span {
+  white-space: nowrap;
+  overflow: visible;
+}
+.almanac .weeks-table {
+  margin-top: var(--s3);
+  font-size: 0.88rem;
+}
+/* the running head's way on, and the thumb index of years down the window's right edge on a wide screen */
+.almanac .entry-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s1) var(--s4);
+}
+.almanac .entry-pager a {
+  color: var(--ink-2);
+}
+.almanac .entry-pager a:hover {
+  color: var(--spot);
+}
+.almanac .year-index {
+  display: none;
+}
+@media (min-width: 90em) {
+  .almanac .year-index {
+    display: block;
+    position: fixed;
+    right: 0;
+    top: calc(var(--header-h) + var(--s5));
+    width: 4.5rem;
+    max-height: calc(100vh - var(--header-h) - var(--s6));
+    overflow-y: auto;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  .almanac .year-index ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--rule);
+  }
+  .almanac .year-index a {
+    display: block;
+    padding: 0.55rem 0;
+    text-align: center;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+  }
+  .almanac .year-index a:hover {
+    color: var(--spot);
+  }
+  .almanac .year-index a.here {
+    background: var(--spot);
+    color: var(--paper);
+    margin-left: -0.9rem;
+    border-bottom-color: var(--spot);
+  }
+}
+@media print {
+  .almanac .year-index,
+  .almanac .entry-pager {
+    display: none;
+  }
+}
+/* six cells across where the page is wide, so the vitals take two rows and the weeks start in the first screen */
+@media (min-width: 68.75em) {
+  .almanac .vitals {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+/* the notes before the figures on a narrow screen, in the rail on a wide one (one copy shown at a time) */
+.almanac .entry-caveats-wide {
+  display: none;
+}
+@media (min-width: 68.75em) {
+  .almanac .entry-caveats-narrow {
+    display: none;
+  }
+  .almanac .entry-caveats-wide {
+    display: block;
+  }
+}
+@media (max-width: 37.5em) {
+  .almanac .entry-run {
+    flex-direction: column;
+  }
+  /* the title says which session this is */
+  .almanac .crumb-here {
+    display: none;
+  }
+  .almanac .entry-pager {
+    justify-content: flex-start;
+  }
+}
+.almanac .weeks-line {
+  border-bottom: 1px solid var(--ink);
+}
+/* the browser's own surfaces in the almanac's inks: selection, scrollbars, the caret, square focus rings */
+html:root:has([data-world="almanac"]) {
+  scrollbar-color: var(--rule-strong) var(--paper);
+}
+html:root:has([data-world="almanac"]) ::selection {
+  background: var(--blue-soft);
+  color: var(--ink);
+}
+.almanac :focus-visible {
+  border-radius: 0;
+}
+.almanac input,
+.almanac textarea {
+  caret-color: var(--spot);
+}
+.almanac .year-index {
+  scrollbar-width: thin;
+}
+/* the almanac's masthead: the site header on an almanac page, solid paper (no blur) over a heavy ink rule, the
+   wordmark and the pages in Libre Franklin, the page shown underlined in the spot */
+html:root:has([data-world="almanac"]) .top {
+  background: var(--paper);
+  backdrop-filter: none;
+  border-bottom: 3px solid var(--ink);
+}
+html:root:has([data-world="almanac"]) .brand b {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+html:root:has([data-world="almanac"]) .top .page-nav a {
+  font-family: var(--sans);
+  font-weight: 500;
+  border-bottom-width: 3px;
+}
+html:root:has([data-world="almanac"]) .top .page-nav a.active {
+  font-weight: 700;
+  border-bottom-color: var(--spot);
+}
+html:root:has([data-world="almanac"]) .quickfind input {
+  border-radius: 0;
+}
+/* the decades' row of links is the narrow screen's index; a wide one has them down the window's edge */
+@media (min-width: 90em) {
+  .almanac nav.decades {
+    display: none;
+  }
+}
+/* the sessions' table: each decade opens under a heavy rule, as an almanac's sections do */
+.almanac table.sessions tr[id] td {
+  border-top: 3px solid var(--ink);
+}
+/* an entry's subject under its title (a bill's short title), and a contents list of links to the page's own
+   sections, ruled like the session's */
+.almanac .entry-subject {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  color: var(--ink-2);
+  margin: calc(-1 * var(--s2)) 0 var(--s4);
+  max-width: 48ch;
+}
+.almanac .entry-contents {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--rule);
+}
+.almanac .entry-contents a {
+  display: flex;
+  gap: var(--s2);
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.almanac .entry-more {
+  margin-top: var(--s3);
+}
+/* a link on its own line under the contents: a 24px target, clear of the list above */
+.almanac .entry-more a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+.almanac .entry-contents a:hover {
+  color: var(--spot);
+}
+/* a row of tabs (search's kinds, People's offices, a map's two kinds): square, ruled in ink, the one chosen filled in
+   ink, as the chamber switch is; the session's column of tabs above keeps its own rules */
+.almanac .tabs:not(.entry-side .tabs) .tablist {
+  gap: 0;
+}
+.almanac .tabs:not(.entry-side .tabs) button {
+  border-radius: 0;
+  border-color: var(--ink);
+  font-family: var(--sans);
+  margin-left: -1px;
+}
+.almanac .tabs:not(.entry-side .tabs) button.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+/* a page without an entry opening still has the running head: its crumbs over a hairline */
+.almanac p.crumbs:not(.entry-run p) {
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--s5);
+  max-width: none;
+}
+/* a warning set in a page's own text (an unofficial count): the almanac's warning, a heavy ochre rule on the hatch */
+.almanac .unofficial-note {
+  border-left: 0;
+  border-radius: 0;
+  border-top: 3px solid var(--amber-line);
+  background: repeating-linear-gradient(135deg, var(--amber-soft) 0 6px, var(--hatch) 6px 7px);
+  padding: var(--s3);
+}
+@media print {
+  html:root:has([data-world="almanac"]),
+  html:root[data-scheme="dark"]:has([data-world="almanac"]) {
+    --paper: #ffffff;
+    --sheet: #ffffff;
+    --ink: #000000;
+    --ink-2: #222222;
+    --muted: #444444;
+    --rule: #bbbbbb;
+    --rule-strong: #888888;
+    --blue: #0b5d4b;
+    --spot: #0b5d4b;
+    --blue-soft: #eeeeee;
+    --amber-line: #c98a00;
+    --amber-soft: #fdf3dc;
+    --hatch: #f6e3b4;
+    --slate-line: #9aa4ae;
+    --slate-soft: #f1f3f5;
+    --mark: #e8e8e8;
+  }
+}
+
+/* Search: the counts found, under the box; before a search, what each list searches beside a few to try */
+.almanac .search-found {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  line-height: 1.45;
+  margin: var(--s3) 0;
+  max-width: 44rem;
+}
+.almanac .search-start {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s4);
+  border-top: 3px solid var(--ink);
+  padding-top: var(--s3);
+}
+@media (min-width: 56em) {
+  .almanac .search-start {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+.almanac .search-start h2 {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0 0 var(--s2);
+}
+.almanac .search-tips h2 + ul {
+  margin-bottom: var(--s3);
+}
+.almanac .search-scope {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  margin: 0;
+}
+.almanac .search-scope dt,
+.almanac .search-scope dd {
+  margin: 0;
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.almanac .search-scope dt {
+  font-family: var(--sans);
+  font-weight: 600;
+  padding-right: var(--s3);
+}
+.almanac .search-scope dd {
+  max-width: 40rem;
+}
+@media (max-width: 37.5em) {
+  .almanac .search-scope {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .almanac .search-scope dt {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+.almanac .search-tips ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.almanac .search-tips li {
+  padding: var(--s1) 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.almanac .search-examples li {
+  font-size: 1rem;
+}
+/* A narrow screen's notes, folded into one line under the figures (the warnings stay open above the finding). */
+.almanac .entry-notes {
+  /* the entry's own gap separates it from the contents under it */
+  margin: var(--s4) 0 0;
+  border-top: 1px solid var(--ink);
+}
+.almanac .entry-notes > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) 0;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.almanac .entry-notes > summary::-webkit-details-marker {
+  display: none;
+}
+.almanac .entry-notes > summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+}
+.almanac .entry-notes[open] > summary::before {
+  transform: rotate(45deg);
+}
+.almanac .entry-notes > .caveats {
+  margin-bottom: 0;
+}
+
+/* the front page: what the record is, one box to ask it, and the record's parts as a ruled table of contents */
+.quickfind-gap {
+  flex: 1;
+}
+.front {
+  max-width: 62rem;
+}
+.front h1 {
+  margin-bottom: var(--s3);
+}
+.front-lede {
+  font-family: var(--serif);
+  font-size: 1.36rem;
+  line-height: 1.42;
+  max-width: 38ch;
+  margin: 0 0 var(--s6);
+}
+.front-find {
+  border-top: 3px solid var(--ink);
+  padding-top: var(--s4);
+  margin-bottom: var(--s7);
+  max-width: 44rem;
+}
+.front-find label {
+  display: block;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--ink-2);
+  margin-bottom: var(--s2);
+}
+.front-field {
+  display: flex;
+  gap: 0;
+}
+.front-field input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-family: var(--sans);
+  font-size: 1.2rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--field-edge);
+  border-right: 0;
+  border-radius: 0;
+  background: var(--sheet);
+  color: var(--ink);
+}
+.front-field input[type="search"]:focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 2px;
+}
+.front-field button {
+  font: inherit;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0 1.2rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+.front-field button:hover {
+  background: var(--ink-2);
+}
+.front-field button:focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 2px;
+}
+.front-try {
+  margin: var(--s2) 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.front-record,
+.front-reading {
+  border-top: 3px solid var(--ink);
+  padding-top: var(--s4);
+  margin-bottom: var(--s6);
+}
+.front-record table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.front-record tbody th,
+.front-record td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--s3) var(--s4) var(--s3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.front-record tbody th {
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.front-record .front-years {
+  font-family: var(--sans);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.front-record td:last-child {
+  max-width: 62ch;
+  padding-right: 0;
+}
+.front-thin {
+  display: block;
+  margin-top: var(--s1);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.front-reading p {
+  max-width: 62ch;
+}
+/* a phone: the part and its years over what is held, so nothing scrolls sideways */
+@media (max-width: 37.5em) {
+  .front-lede {
+    font-size: 1.16rem;
+  }
+  .front-record thead {
+    display: none;
+  }
+  .front-record tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--rule);
+    padding: var(--s3) 0;
+  }
+  .front-record tbody th,
+  .front-record td {
+    border: 0;
+    padding: 0;
+  }
+  .front-record td:last-child {
+    grid-column: 1 / -1;
+    margin-top: var(--s1);
+  }
+}
+@media print {
+  .front-find {
+    display: none;
+  }
+}
+.front-field input[type="search"]::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* a section's history: the earlier sections that held its number, apart under a hairline */
+.almanac .earlier-sections {
+  margin-top: var(--s6);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.almanac .earlier-sections h3 {
+  margin: 0 0 var(--s2);
+}
+.almanac .earlier-sections > div + div {
+  margin-top: var(--s5);
+}

@@ -1,0 +1,1123 @@
+{
+  "collected_at": "2026-10-16T21:27:14Z",
+  "source_page": "https://azmemory.azlibrary.gov/nodes/view/64",
+  "collection": "Arizona Session Laws, 1912-present",
+  "items": [
+    {
+      "node_id": "20949",
+      "title": "Session laws, State of Arizona, 1912, First Legislature, Regular Session"
+    },
+    {
+      "node_id": "252871",
+      "title": "Session laws, State of Arizona, 1912, First Legislature, Special Session"
+    },
+    {
+      "node_id": "20954",
+      "title": "Session laws, State of Arizona, 1913, First Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252872",
+      "title": "Session laws, State of Arizona, 1913, First Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "20988",
+      "title": "Session laws, State of Arizona, 1915, Second Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252873",
+      "title": "Session laws, State of Arizona, 1915, Second Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252874",
+      "title": "Session laws, State of Arizona, 1915, Second Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "20979",
+      "title": "Session laws, State of Arizona, 1917, Third Legislature, Regular Session"
+    },
+    {
+      "node_id": "20980",
+      "title": "Session laws, State of Arizona, 1918, Third Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20992",
+      "title": "Session laws, State of Arizona, 1919, Fourth Legislature, Regular Session"
+    },
+    {
+      "node_id": "20984",
+      "title": "Session laws, State of Arizona, 1920, Fourth Legislature, Special Session"
+    },
+    {
+      "node_id": "252875",
+      "title": "Session laws, State of Arizona, 1921, Fifth Legislature, Regular Session"
+    },
+    {
+      "node_id": "20983",
+      "title": "Session laws, State of Arizona, 1922, Fifth Legislature, Special Session"
+    },
+    {
+      "node_id": "20986",
+      "title": "Session laws, State of Arizona, 1923, Sixth Legislature, Regular Session"
+    },
+    {
+      "node_id": "20931",
+      "title": "Session laws, State of Arizona, 1925, Seventh Legislature, Regular Session"
+    },
+    {
+      "node_id": "20975",
+      "title": "Session laws, State of Arizona, 1927, Eighth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252876",
+      "title": "Session laws, State of Arizona, 1927, Eighth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252877",
+      "title": "Session laws, State of Arizona, 1927, Eighth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "20972",
+      "title": "Session laws, State of Arizona, 1927, Eighth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252878",
+      "title": "Session laws, State of Arizona, 1927, Eighth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "252882",
+      "title": "Session laws, State of Arizona, 1928, Eighth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "252881",
+      "title": "Session laws, State of Arizona, 1928, Eighth Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "20965",
+      "title": "Session laws, State of Arizona, 1929, Ninth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20970",
+      "title": "Session laws, State of Arizona, 1931, Tenth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20981",
+      "title": "Session laws, State of Arizona, 1931-32, Tenth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20952",
+      "title": "Session laws, State of Arizona, 1933, Eleventh Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20987",
+      "title": "Session laws, State of Arizona, 1933, Eleventh Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20953",
+      "title": "Session laws, State of Arizona, 1934, Eleventh Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "20956",
+      "title": "Session laws, State of Arizona, 1935, Twelfth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20982",
+      "title": "Session laws, State of Arizona, 1936, Twelfth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20966",
+      "title": "Session laws, State of Arizona, 1937, Thirteenth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252883",
+      "title": "Session laws, State of Arizona, 1937, Thirteenth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252884",
+      "title": "Session laws, State of Arizona, 1937, Thirteenth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252885",
+      "title": "Session laws, State of Arizona, 1937, Thirteenth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252886",
+      "title": "Session laws, State of Arizona, 1938, Thirteenth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "20964",
+      "title": "Session laws, State of Arizona, 1939, Fourteenth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252887",
+      "title": "Session laws, State of Arizona, 1940, Fourteenth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20968",
+      "title": "Session laws, State of Arizona, 1941, Fifteenth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20967",
+      "title": "Session laws, State of Arizona, 1942, Fifteenth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252888",
+      "title": "Session laws, State of Arizona, 1943, Sixteenth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20985",
+      "title": "Session laws, State of Arizona, 1944, Acts Memorials and Resolutions of the Sixteenth Legislature, 1st and 2nd Special Sessions"
+    },
+    {
+      "node_id": "20978",
+      "title": "Session laws, State of Arizona, 1944, Acts of the Sixteenth Legislature, 1st and 2nd Special Sessions"
+    },
+    {
+      "node_id": "252889",
+      "title": "Session laws, State of Arizona, 1945, Seventeenth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20943",
+      "title": "Session laws, State of Arizona, 1945, Seventeenth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252890",
+      "title": "Session laws, State of Arizona, 1946, Seventeenth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252891",
+      "title": "Session laws, State of Arizona, 1946, Seventeenth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252892",
+      "title": "Session laws, State of Arizona, 1947, Eighteenth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252894",
+      "title": "Session laws, State of Arizona, 1947, Eighteenth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252895",
+      "title": "Session laws, State of Arizona, 1947, Eighteenth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252896",
+      "title": "Session laws, State of Arizona, 1948, Eighteenth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252897",
+      "title": "Session laws, State of Arizona, 1948, Eighteenth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "252898",
+      "title": "Session laws, State of Arizona, 1948, Eighteenth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "252899",
+      "title": "Session laws, State of Arizona, 1948, Eighteenth Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "20940",
+      "title": "Session laws, State of Arizona, 1948, Eighteenth Legislature, 7th Special Session"
+    },
+    {
+      "node_id": "252893",
+      "title": "Session laws, State of Arizona, 1949, Nineteenth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20946",
+      "title": "Session laws, State of Arizona, 1950, Nineteenth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252930",
+      "title": "Session laws, State of Arizona, 1950, Nineteenth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252932",
+      "title": "Session laws, State of Arizona, 1950-1951, Nineteenth Legislature, 1st and 2nd Special Sessions and Twentieth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252933",
+      "title": "Session laws, State of Arizona, 1951, Twentieth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20924",
+      "title": "Session laws, State of Arizona, 1952, Twentieth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20939",
+      "title": "Session laws, State of Arizona, 1952, Twentieth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252936",
+      "title": "Session laws, State of Arizona, 1953, Twentieth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20945",
+      "title": "Session laws, State of Arizona, 1953, Twenty-First Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252937",
+      "title": "Session laws, State of Arizona, 1954, Twenty-First Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20932",
+      "title": "Session laws, State of Arizona, 1955, Twenty-Second Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252941",
+      "title": "Session laws, State of Arizona, 1955, Twenty-Second Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252940",
+      "title": "Session laws, State of Arizona, 1955, Twenty-Second Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "20990",
+      "title": "Session laws, State of Arizona, 1955, Twenty-Second Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252942",
+      "title": "Session laws, State of Arizona, 1956, Twenty-Second Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20930",
+      "title": "Session laws, State of Arizona, 1957, Twenty-Third Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20989",
+      "title": "Session laws, State of Arizona, 1958, Twenty-Third Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252943",
+      "title": "Session laws, State of Arizona, 1958, Twenty-Third Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20991",
+      "title": "Session laws, State of Arizona, 1959, Twenty-Fourth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20927",
+      "title": "Session laws, State of Arizona, 1960, Twenty-Fourth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20928",
+      "title": "Session laws, State of Arizona, 1961, Twenty-Fifth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252944",
+      "title": "Session laws, State of Arizona, 1961, Twenty-Fifth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20941",
+      "title": "Session laws, State of Arizona, 1962, Twenty-Fifth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "252946",
+      "title": "Session laws, State of Arizona, 1963, Twenty-Sixth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252945",
+      "title": "Session laws, State of Arizona, 1963, Twenty-Sixth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20926",
+      "title": "Session laws, State of Arizona, 1963, Twenty-Sixth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "20938",
+      "title": "Session laws, State of Arizona, 1964, Twenty-Sixth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20942",
+      "title": "Session laws, State of Arizona, 1965, Twenty-Seventh Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252947",
+      "title": "Session laws, State of Arizona, 1965, Twenty-Seventh Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252948",
+      "title": "Session laws, State of Arizona, 1965, Twenty-Seventh Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252949",
+      "title": "Session laws, State of Arizona, 1965, Twenty-Seventh Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "20929",
+      "title": "Session laws, State of Arizona, 1965, Twenty-Seventh Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "252950",
+      "title": "Session laws, State of Arizona, 1966, Twenty-Seventh Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20963",
+      "title": "Session laws, State of Arizona, 1967, Twenty-Eighth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252951",
+      "title": "Session laws, State of Arizona, 1967, Twenty-Eighth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252953",
+      "title": "Session laws, State of Arizona, 1967, Twenty-Eighth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "20962",
+      "title": "Session laws, State of Arizona, 1967, Twenty-Eighth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252954",
+      "title": "Session laws, State of Arizona, 1968, Twenty-Eighth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "252952",
+      "title": "Session laws, State of Arizona, 1968, Twenty-Eighth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "20969",
+      "title": "Session laws, State of Arizona, 1969, Twenty-Ninth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20957",
+      "title": "Session laws, State of Arizona, 1970, Twenty-Ninth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252955",
+      "title": "Session laws, State of Arizona, 1970, Twenty-Ninth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20971",
+      "title": "Session laws, State of Arizona, 1971, Thirtieth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20944",
+      "title": "Session laws, State of Arizona, 1971, Thirtieth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252956",
+      "title": "Session laws, State of Arizona, 1972, Thirtieth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20917",
+      "title": "Session laws, State of Arizona, 1973, Volume 1, Thirty-First Legislature, 1st Regular Session, Chapters 1 to 136"
+    },
+    {
+      "node_id": "20916",
+      "title": "Session laws, State of Arizona, 1973, Volume 2, Thirty-First Legislature, 1st Regular Session, Chapters 136 to End"
+    },
+    {
+      "node_id": "20919",
+      "title": "Session laws, State of Arizona, 1974, Volume 1, Thirty-First Legislature, 2nd Regular Session, 1st and 2nd Special Sessions, Chapters 1 to 164"
+    },
+    {
+      "node_id": "252957",
+      "title": "Session laws, State of Arizona, 1974, Volume 2, Thirty-First Legislature, 1st Special Session, Chapters 1 to End"
+    },
+    {
+      "node_id": "20918",
+      "title": "Session laws, State of Arizona, 1974, Volume 2, Thirty-First Legislature, 2nd Regular Session, Chapters 165 to End"
+    },
+    {
+      "node_id": "252958",
+      "title": "Session laws, State of Arizona, 1974, Volume 2, Thirty-First Legislature, 2nd Special Session, Chapters 1 to End"
+    },
+    {
+      "node_id": "20955",
+      "title": "Session laws, State of Arizona, 1975, Thirty-Second Legislature, 1st Regular Session, Corrected Edition"
+    },
+    {
+      "node_id": "252959",
+      "title": "Session laws, State of Arizona, 1976, Thirty-Second Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20923",
+      "title": "Session laws, State of Arizona, 1976, Thirty-Second Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20936",
+      "title": "Session laws, State of Arizona, 1977, 33rd Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252960",
+      "title": "Session laws, State of Arizona, 1978, Thirty-Third Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20933",
+      "title": "Session laws, State of Arizona, 1978, Thirty-Third Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "252961",
+      "title": "Session laws, State of Arizona, 1978, Thirty-Third Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "20937",
+      "title": "Session laws, State of Arizona, 1979, Thirty-Fourth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252962",
+      "title": "Session laws, State of Arizona, 1979, Thirty-Fourth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20909",
+      "title": "Session laws, State of Arizona, 1980 Thirty-Fourth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "252963",
+      "title": "Session laws, State of Arizona, 1980 Thirty-Fourth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252964",
+      "title": "Session laws, State of Arizona, 1980 Thirty-Fourth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252965",
+      "title": "Session laws, State of Arizona, 1980 Thirty-Fourth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "252966",
+      "title": "Session laws, State of Arizona, 1980 Thirty-Fourth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "20925",
+      "title": "Session laws, State of Arizona, 1981, Thirty-Fifth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252967",
+      "title": "Session laws, State of Arizona, 1981, Thirty-Fifth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252968",
+      "title": "Session laws, State of Arizona, 1981, Thirty-Fifth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252969",
+      "title": "Session laws, State of Arizona, 1981, Thirty-Fifth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252972",
+      "title": "Session laws, State of Arizona, 1981, Thirty-Fifth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "252973",
+      "title": "Session laws, State of Arizona, 1981, Thirty-Fifth Legislature, 7th Special Session"
+    },
+    {
+      "node_id": "20935",
+      "title": "Session laws, State of Arizona, 1982, Thirty-Fifth Legislature, 2nd Regular"
+    },
+    {
+      "node_id": "252970",
+      "title": "Session laws, State of Arizona, 1982, Thirty-Fifth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "252971",
+      "title": "Session laws, State of Arizona, 1982, Thirty-Fifth Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "20934",
+      "title": "Session laws, State of Arizona, 1983, Thirty-Sixth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252974",
+      "title": "Session laws, State of Arizona, 1983, Thirty-Sixth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "20920",
+      "title": "Session laws, State of Arizona, 1984, Thirty-Sixth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "252975",
+      "title": "Session laws, State of Arizona, 1984, Thirty-Sixth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252976",
+      "title": "Session laws, State of Arizona, 1984, Thirty-Sixth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "20907",
+      "title": "Session laws, State of Arizona, 1985 Thirty-Seventh Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20908",
+      "title": "Session laws, State of Arizona, 1986 Thirty-Seventh Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20910",
+      "title": "Session laws, State of Arizona, 1987 Thirty-Eighth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "20911",
+      "title": "Session laws, State of Arizona, 1988 Thirty-Eighth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "20913",
+      "title": "Session laws, State of Arizona, 1989 Thirty-Ninth Legislature, 1st Regular Session"
+    },
+    {
+      "node_id": "252977",
+      "title": "Session laws, State of Arizona, 1989 Thirty-Ninth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252978",
+      "title": "Session laws, State of Arizona, 1989 Thirty-Ninth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "331370",
+      "title": "Session laws, State of Arizona, 1990 Thirty-Ninth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "331371",
+      "title": "Session laws, State of Arizona, 1990 Thirty-Ninth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "331372",
+      "title": "Session laws, State of Arizona, 1990 Thirty-Ninth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "20914",
+      "title": "Session laws, State of Arizona, 1990 Volume 1, Thirty-Ninth Legislature, 2nd Regular Session, Chapters 1 to 313"
+    },
+    {
+      "node_id": "20912",
+      "title": "Session laws, State of Arizona, 1990 Volume 2, Thirty-Ninth Legislature, 2nd Regular Session, Chapters 314 to End"
+    },
+    {
+      "node_id": "20921",
+      "title": "Session laws, State of Arizona, 1991 Volume 1, Fortieth Legislature, 1st Regular Session, Chapters 1 to 217"
+    },
+    {
+      "node_id": "20974",
+      "title": "Session laws, State of Arizona, 1991 Volume 2, Fortieth Legislature, 1st Regular Session, Chapters 218 to End"
+    },
+    {
+      "node_id": "252979",
+      "title": "Session laws, State of Arizona, 1991, Fortieth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252980",
+      "title": "Session laws, State of Arizona, 1991, Fortieth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252981",
+      "title": "Session laws, State of Arizona, 1991, Fortieth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252982",
+      "title": "Session laws, State of Arizona, 1991, Fortieth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "20960",
+      "title": "Session laws, State of Arizona, 1992 Volume 1, Fortieth Legislature, 2nd Regular Session, Chapters 1 to 253"
+    },
+    {
+      "node_id": "20973",
+      "title": "Session laws, State of Arizona, 1992 Volume 2, Fortieth Legislature, 2nd Regular Session, Chapters 254 to End"
+    },
+    {
+      "node_id": "252984",
+      "title": "Session laws, State of Arizona, 1992, Fortieth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "252983",
+      "title": "Session laws, State of Arizona, 1992, Fortieth Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "252985",
+      "title": "Session laws, State of Arizona, 1992, Fortieth Legislature, 7th Special Session"
+    },
+    {
+      "node_id": "252986",
+      "title": "Session laws, State of Arizona, 1992, Fortieth Legislature, 8th Special Session"
+    },
+    {
+      "node_id": "252987",
+      "title": "Session laws, State of Arizona, 1992, Fortieth Legislature, 9th Special Session"
+    },
+    {
+      "node_id": "20976",
+      "title": "Session laws, State of Arizona, 1993 Volume 1, Forty-First Legislature, 1st Regular Session, Chapters 1 to 184"
+    },
+    {
+      "node_id": "20977",
+      "title": "Session laws, State of Arizona, 1993 Volume 2, Forty-First Legislature, 1st Regular Session, Chapters 185 to End"
+    },
+    {
+      "node_id": "252988",
+      "title": "Session laws, State of Arizona, 1993, Forty-First Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252989",
+      "title": "Session laws, State of Arizona, 1993, Forty-First Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "252990",
+      "title": "Session laws, State of Arizona, 1993, Forty-First Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "252991",
+      "title": "Session laws, State of Arizona, 1993, Forty-First Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "252992",
+      "title": "Session laws, State of Arizona, 1993, Forty-First Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "252993",
+      "title": "Session laws, State of Arizona, 1993, Forty-First Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "252994",
+      "title": "Session laws, State of Arizona, 1993, Forty-First Legislature, 7th Special Session"
+    },
+    {
+      "node_id": "20958",
+      "title": "Session laws, State of Arizona, 1994 Volume 1, Forty-First Legislature, 2nd Regular Session, Chapters 1 to 275"
+    },
+    {
+      "node_id": "20961",
+      "title": "Session laws, State of Arizona, 1994 Volume 2, Forty-First Legislature, 2nd Regular Session, Chapters 276 to End"
+    },
+    {
+      "node_id": "252995",
+      "title": "Session laws, State of Arizona, 1994, Forty-First Legislature, 8th Special Session"
+    },
+    {
+      "node_id": "252996",
+      "title": "Session laws, State of Arizona, 1994, Forty-First Legislature, 9th Special Session"
+    },
+    {
+      "node_id": "20959",
+      "title": "Session laws, State of Arizona, 1995 Volume 1, Forty-Second Legislature, 1st Regular Session, Chapters 1 to 178"
+    },
+    {
+      "node_id": "20951",
+      "title": "Session laws, State of Arizona, 1995 Volume 2, Forty-Second Legislature, 1st Regular Session, Chapters 179 to End"
+    },
+    {
+      "node_id": "252997",
+      "title": "Session laws, State of Arizona, 1995, Forty-Second Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "252999",
+      "title": "Session laws, State of Arizona, 1995, Forty-Second Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "253000",
+      "title": "Session laws, State of Arizona, 1995, Forty-Second Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "253001",
+      "title": "Session laws, State of Arizona, 1995, Forty-Second Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "20915",
+      "title": "Session laws, State of Arizona, 1996 Volume 1, Forty-Second Legislature, 2nd Regular Session, Chapters 1 to 218"
+    },
+    {
+      "node_id": "20922",
+      "title": "Session laws, State of Arizona, 1996 Volume 2, Forty-Second Legislature, 2nd Regular Session, Chapters 219 to End"
+    },
+    {
+      "node_id": "253003",
+      "title": "Session laws, State of Arizona, 1996, Forty-Second Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "253004",
+      "title": "Session laws, State of Arizona, 1996, Forty-Second Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "253005",
+      "title": "Session laws, State of Arizona, 1996, Forty-Second Legislature, 7th Special Session"
+    },
+    {
+      "node_id": "20950",
+      "title": "Session laws, State of Arizona, 1997 Volume 1, Forty-Third Legislature, 1st Regular Session, Chapters 1 to 146"
+    },
+    {
+      "node_id": "20947",
+      "title": "Session laws, State of Arizona, 1997 Volume 2, Forty-Third Legislature, 1st Regular Session, Chapters 147 to 222"
+    },
+    {
+      "node_id": "20948",
+      "title": "Session laws, State of Arizona, 1997 Volume 3, Forty-Third Legislature, 1st Regular Session, Chapters 223 to End"
+    },
+    {
+      "node_id": "253008",
+      "title": "Session laws, State of Arizona, 1997, Forty-Third Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "253009",
+      "title": "Session laws, State of Arizona, 1997, Forty-Third Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "21002",
+      "title": "Session laws, State of Arizona, 1998 Volume 1, Forty-Third Legislature, 2nd Regular Session, Chapters 1 to 213"
+    },
+    {
+      "node_id": "21012",
+      "title": "Session laws, State of Arizona, 1998 Volume 2, Forty-Third Legislature, 2nd Regular Session, Chapters 214 to End"
+    },
+    {
+      "node_id": "253011",
+      "title": "Session laws, State of Arizona, 1998, Forty-Third Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "253012",
+      "title": "Session laws, State of Arizona, 1998, Forty-Third Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "253014",
+      "title": "Session laws, State of Arizona, 1998, Forty-Third Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "253017",
+      "title": "Session laws, State of Arizona, 1998, Forty-Third Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "21023",
+      "title": "Session laws, State of Arizona, 1999 Volume 1, Forty-Fourth Legislature, 1st Regular Session, Chapters 1 to 223"
+    },
+    {
+      "node_id": "253018",
+      "title": "Session laws, State of Arizona, 1999 Volume 2, Forty-Fourth Legislature, 1st Regular Session, Chapters 224 to End"
+    },
+    {
+      "node_id": "253016",
+      "title": "Session laws, State of Arizona, 1999, Forty-Fourth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "21025",
+      "title": "Session laws, State of Arizona, 1999, Forty-Fourth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "253019",
+      "title": "Session laws, State of Arizona, 1999, Forty-Fourth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "21026",
+      "title": "Session laws, State of Arizona, 2000 Volume 1, Forty-Fourth Legislature, 2nd Regular Session, Chapters 1 to 170"
+    },
+    {
+      "node_id": "20998",
+      "title": "Session laws, State of Arizona, 2000 Volume 2, Forty-Fourth Legislature, 2nd Regular Session, Chapters 171 to 284"
+    },
+    {
+      "node_id": "21004",
+      "title": "Session laws, State of Arizona, 2000 Volume 3, Forty-Fourth Legislature, 2nd Regular Session, Chapters 285 to End"
+    },
+    {
+      "node_id": "253020",
+      "title": "Session laws, State of Arizona, 2000, Forty-Fourth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "253021",
+      "title": "Session laws, State of Arizona, 2000, Forty-Fourth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "253022",
+      "title": "Session laws, State of Arizona, 2000, Forty-Fourth Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "253023",
+      "title": "Session laws, State of Arizona, 2000, Forty-Fourth Legislature, 7th Special Session"
+    },
+    {
+      "node_id": "21009",
+      "title": "Session laws, State of Arizona, 2001 Volume 1, Forty-Fifth Legislature, 1st Regular Session, Chapters 1 to 235"
+    },
+    {
+      "node_id": "21015",
+      "title": "Session laws, State of Arizona, 2001 Volume 2, Forty-Fifth Legislature, 1st Regular Session, Chapters 236 to End"
+    },
+    {
+      "node_id": "253024",
+      "title": "Session laws, State of Arizona, 2001, Forty-Fifth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "253025",
+      "title": "Session laws, State of Arizona, 2001, Forty-Fifth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "21007",
+      "title": "Session laws, State of Arizona, 2002 Volume 1, Forty-Fifth Legislature, 2nd Regular Session, Chapters 1 to 258"
+    },
+    {
+      "node_id": "21028",
+      "title": "Session laws, State of Arizona, 2002 Volume 2, Forty-Fifth Legislature, 2nd Regular Session, Chapters 259 to End"
+    },
+    {
+      "node_id": "253026",
+      "title": "Session laws, State of Arizona, 2002 Volume 2, Forty-Fifth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "253027",
+      "title": "Session laws, State of Arizona, 2002 Volume 2, Forty-Fifth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "253028",
+      "title": "Session laws, State of Arizona, 2002 Volume 2, Forty-Fifth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "253029",
+      "title": "Session laws, State of Arizona, 2002 Volume 2, Forty-Fifth Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "21000",
+      "title": "Session laws, State of Arizona, 2003 Volume 1, Forty-Sixth Legislature, 1st Regular Session, Chapters 1 to 247"
+    },
+    {
+      "node_id": "21018",
+      "title": "Session laws, State of Arizona, 2003 Volume 2, Forty-Sixth Legislature, 1st Regular Session, Chapters 248 to End"
+    },
+    {
+      "node_id": "253052",
+      "title": "Session laws, State of Arizona, 2003, Forty-Sixth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "253053",
+      "title": "Session laws, State of Arizona, 2003, Forty-Sixth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "21017",
+      "title": "Session laws, State of Arizona, 2004 Volume 1, Forty-Sixth Legislature, 2nd Regular Session, Chapters 1 to 205"
+    },
+    {
+      "node_id": "20996",
+      "title": "Session laws, State of Arizona, 2004 Volume 2, Forty-Sixth Legislature, 2nd Regular Session, Chapters 206 to End"
+    },
+    {
+      "node_id": "20995",
+      "title": "Session laws, State of Arizona, 2005 Volume 1, Forty-Seventh Legislature, 1st Regular Session, Chapters 1 to 226"
+    },
+    {
+      "node_id": "21016",
+      "title": "Session laws, State of Arizona, 2005 Volume 2, Forty-Seventh Legislature, 1st Regular Session, Chapters 227 to End"
+    },
+    {
+      "node_id": "21008",
+      "title": "Session laws, State of Arizona, 2006 Volume 1, Forty-Seventh Legislature, 2nd Regular Session, Chapters 1 to 264"
+    },
+    {
+      "node_id": "253054",
+      "title": "Session laws, State of Arizona, 2006 Volume 2, Forty-Seventh Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "21006",
+      "title": "Session laws, State of Arizona, 2006 Volume 2, Forty-Seventh Legislature, 2nd Regular Session, Chapters 265 to End"
+    },
+    {
+      "node_id": "21011",
+      "title": "Session laws, State of Arizona, 2007 Volume 1, Forty-Eighth Legislature, 1st Regular Session, Chapters 1 to 214"
+    },
+    {
+      "node_id": "21010",
+      "title": "Session laws, State of Arizona, 2007 Volume 2, Forty-Eighth Legislature, 1st Regular Session, Chapters 215 to End"
+    },
+    {
+      "node_id": "21014",
+      "title": "Session laws, State of Arizona, 2008 Volume 1, Forty-Eighth Legislature, 2nd Regular Session, Chapters 1 to 218"
+    },
+    {
+      "node_id": "21024",
+      "title": "Session laws, State of Arizona, 2008 Volume 2, Forty-Eighth Legislature, 2nd Regular Session, Chapters 219 to End"
+    },
+    {
+      "node_id": "21003",
+      "title": "Session laws, State of Arizona, 2009 Volume 1, Forty-Ninth Legislature, 1st Regular Session, Chapters 1 to 113"
+    },
+    {
+      "node_id": "21029",
+      "title": "Session laws, State of Arizona, 2009 Volume 2, Forty-Ninth Legislature, 1st Regular Session, Chapters 114 to End"
+    },
+    {
+      "node_id": "253057",
+      "title": "Session laws, State of Arizona, 2009, Forty-Ninth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "253058",
+      "title": "Session laws, State of Arizona, 2009, Forty-Ninth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "253059",
+      "title": "Session laws, State of Arizona, 2009, Forty-Ninth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "253060",
+      "title": "Session laws, State of Arizona, 2009, Forty-Ninth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "253066",
+      "title": "Session laws, State of Arizona, 2009, Forty-Ninth Legislature, 5th Special Session"
+    },
+    {
+      "node_id": "21013",
+      "title": "Session laws, State of Arizona, 2010 Volume 1, Forty-Ninth Legislature, 2nd Regular Session, Chapters 1 to 247"
+    },
+    {
+      "node_id": "21005",
+      "title": "Session laws, State of Arizona, 2010 Volume 2, Forty-Ninth Legislature, 2nd Regular Session, Chapters 248 to End"
+    },
+    {
+      "node_id": "253065",
+      "title": "Session laws, State of Arizona, 2010 Volume 2, Forty-Ninth Legislature, 6th Special Session"
+    },
+    {
+      "node_id": "253069",
+      "title": "Session laws, State of Arizona, 2010 Volume 2, Forty-Ninth Legislature, 7th Special Session"
+    },
+    {
+      "node_id": "253070",
+      "title": "Session laws, State of Arizona, 2010 Volume 2, Forty-Ninth Legislature, 8th Special Session"
+    },
+    {
+      "node_id": "253071",
+      "title": "Session laws, State of Arizona, 2010 Volume 2, Forty-Ninth Legislature, 9th Special Session"
+    },
+    {
+      "node_id": "21027",
+      "title": "Session laws, State of Arizona, 2011 Volume 1, Fiftieth Legislature, 1st Regular Session, Chapters 1 to 237"
+    },
+    {
+      "node_id": "20997",
+      "title": "Session laws, State of Arizona, 2011 Volume 2, Fiftieth Legislature, 1st Regular Session, Chapters 238 to End"
+    },
+    {
+      "node_id": "253074",
+      "title": "Session laws, State of Arizona, 2011, Fiftieth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "253075",
+      "title": "Session laws, State of Arizona, 2011, Fiftieth Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "253076",
+      "title": "Session laws, State of Arizona, 2011, Fiftieth Legislature, 3rd Special Session"
+    },
+    {
+      "node_id": "253077",
+      "title": "Session laws, State of Arizona, 2011, Fiftieth Legislature, 4th Special Session"
+    },
+    {
+      "node_id": "21001",
+      "title": "Session laws, State of Arizona, 2012 Volume 1, Fiftieth Legislature, 2nd Regular Session, Chapters 1 to 250"
+    },
+    {
+      "node_id": "20999",
+      "title": "Session laws, State of Arizona, 2012 Volume 2, Fiftieth Legislature, 2nd Regular Session, Chapters 251 to End"
+    },
+    {
+      "node_id": "21022",
+      "title": "Session laws, State of Arizona, 2013 Volume 1, Fifty-First Legislature, 1st Regular Session, Chapters 1 to 201"
+    },
+    {
+      "node_id": "21020",
+      "title": "Session laws, State of Arizona, 2013 Volume 2, Fifty-First Legislature, 1st Regular Session, Chapters 202 to End"
+    },
+    {
+      "node_id": "253078",
+      "title": "Session laws, State of Arizona, 2013, Fifty-First Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "21019",
+      "title": "Session laws, State of Arizona, 2014 Volume 1, Fifty-First Legislature, 2nd Regular Session, Chapters 1 to 194"
+    },
+    {
+      "node_id": "21021",
+      "title": "Session laws, State of Arizona, 2014 Volume 2, Fifty-First Legislature, 2nd Regular Session, Chapters 195 to End"
+    },
+    {
+      "node_id": "253081",
+      "title": "Session laws, State of Arizona, 2014, Fifty-First Legislature, 2nd Special Session"
+    },
+    {
+      "node_id": "20993",
+      "title": "Session laws, State of Arizona, 2015 Volume 1, Fifty-Second Legislature, 1st Regular Session, Chapter 1 to 200"
+    },
+    {
+      "node_id": "20994",
+      "title": "Session laws, State of Arizona, 2015 Volume 2, Fifty-Second Legislature, 1st Regular Session, Chapter 201 to End"
+    },
+    {
+      "node_id": "253084",
+      "title": "Session laws, State of Arizona, 2015, Fifty-Second Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "21035",
+      "title": "Session laws, State of Arizona, 2016 Volume 1, Fifty-Second Legislature, 2nd Regular Session, Chapter 1 to 202"
+    },
+    {
+      "node_id": "21030",
+      "title": "Session laws, State of Arizona, 2016 Volume 2, Fifty-Second Legislature, 2nd Regular Session, Chapter 203 to End"
+    },
+    {
+      "node_id": "21034",
+      "title": "Session laws, State of Arizona, 2017 Volume 1, Fifty-Third Legislature, 1st Regular Session, Chapter 1 to 184"
+    },
+    {
+      "node_id": "21032",
+      "title": "Session laws, State of Arizona, 2017 Volume 2, Fifty-Third Legislature, 1st Regular Session, Chapter 185 to End"
+    },
+    {
+      "node_id": "21033",
+      "title": "Session laws, State of Arizona, 2018 Volume 1, Fifty-Third Legislature, 2nd Regular Session, Chapters 1 to 235"
+    },
+    {
+      "node_id": "321080",
+      "title": "Session laws, State of Arizona, 2018 Volume 2, Fifty-Third Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "21031",
+      "title": "Session laws, State of Arizona, 2018 Volume 2, Fifty-Third Legislature, 2nd Regular Session, Chapter 236 to End"
+    },
+    {
+      "node_id": "21036",
+      "title": "Session laws, State of Arizona, 2019 Volume 1, Fifty-Fourth Legislature, 1st Regular Session, Chapter 1 to 191"
+    },
+    {
+      "node_id": "21037",
+      "title": "Session laws, State of Arizona, 2019 Volume 2, Fifty-Fourth Legislature, 1st Regular Session, Chapter 192 to End"
+    },
+    {
+      "node_id": "21038",
+      "title": "Session laws, State of Arizona, 2020, Fifty-Fourth Legislature, 2nd Regular Session"
+    },
+    {
+      "node_id": "256956",
+      "title": "Session laws, State of Arizona, 2021 Volume 1, Fifty-Fifth Legislature, 1st Regular Session, Chapter 1 to 232"
+    },
+    {
+      "node_id": "256958",
+      "title": "Session laws, State of Arizona, 2021 Volume 2, Fifty-Fifth Legislature, 1st Regular Session, Chapter 233 to 374"
+    },
+    {
+      "node_id": "256957",
+      "title": "Session laws, State of Arizona, 2021 Volume 3, Fifty-Fifth Legislature, 1st Regular Session, Chapter 375 to End"
+    },
+    {
+      "node_id": "321090",
+      "title": "Session laws, State of Arizona, 2021 Volume 3, Fifty-Fifth Legislature, 1st Special Session"
+    },
+    {
+      "node_id": "277546",
+      "title": "Session laws, State of Arizona, 2022 Volume 1, Fifty-Fifth Legislature, 2nd Regular Session, Chapter 1 to Chapter 234"
+    },
+    {
+      "node_id": "277547",
+      "title": "Session laws, State of Arizona, 2022 Volume 2, Fifty-Fifth Legislature, 2nd Regular Session, Chapter 235 to Chapter End"
+    },
+    {
+      "node_id": "293252",
+      "title": "Session laws, State of Arizona, 2023, Fifty-Sixth Legislature, 1st Regular Session, Chapter 1 to Chapter 205"
+    },
+    {
+      "node_id": "338597",
+      "title": "Session laws, State of Arizona, 2024, Fifty-Sixth Legislature, 2nd Regular Session, Chapter 1 to Chapter 158"
+    },
+    {
+      "node_id": "338598",
+      "title": "Session laws, State of Arizona, 2024, Fifty-Sixth Legislature, 2nd Regular Session, Chapter 159 to Chapter End"
+    }
+  ]
+}

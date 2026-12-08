@@ -1,0 +1,52 @@
+# Mid-term member changes from the 42nd Legislature (1995) on, read from the State Library's legislator pages ("Arizona
+# State Legislators: Then & Now", apps.azlibrary.gov/officials), saved by a human reviewer's browser 2026-11-25 (no code
+# fetched the site), by azlex_tools.people.azlibrary_import: facts only. An official source since 2026-11-25 (ADR 0004),
+# ranked below the journals and rosters (member_changes.combine: journal, Richards, then this file).
+# Columns as journals.tsv, plus cite: session_slug = the session the change is recorded in (the successor's, else the
+# leave's). where = "District N" (or the county). left, successor = as the pages print them (each page's own name for
+# its legislator). how = resigned, died or expelled (blank: the page does not say). left_date, appointed_date,
+# seated_date (sworn in, took the oath, seated) as the pages give them, made dates. node_id = the library's pages,
+# "Person/<id>" (URL https://apps.azlibrary.gov/officials/Legislators/Person/<id>); pages blank. certainty = "both
+# pages" (the leaver's and the successor's pages record it), "one page", or "uncertain: " and why. cite = the journal
+# a page's biography cites beside the change, as it prints it.
+session_slug	chamber	county	where	left	how	left_date	successor	appointed_date	seated_date	node_id	pages	certainty	cite
+43rd-legislature-2nd-regular-session	house	Maricopa	District 20	Elise M. Salinger	died	1998-03-16	William “Bill” L. Brotherton, Jr.		1998-03-23	Person/169; Person/1231		both pages	Journal of the House, 43rd Legislature, 1998, pp. iv, 641
+43rd-legislature-1st-regular-session	house	Maricopa	District 15	"Edwin ""Ned"" H. King, Jr."	died	1996-11-28	Lowell S. Gleason		1996-12-10	Person/519; Person/792		both pages	Journal of the House of Representatives, 43rd Legislature, 1997, pp. iv, 583
+43rd-legislature-1st-regular-session	house	Maricopa	District 29	Paul Mortensen	resigned		Lela Steffey		1997-01-17	Person/1014; Person/1315		both pages	"Journal of the House of Representatives, 43rd Legislature, pp. v, 615, 630; Van Der Werf, Martin. ""Mesa Legislator Quitting Will Lead Agency"
+44th-legislature-5th-special-session	house	Maricopa	District 29	Wayne L. Gardner	resigned	2000-06-02	Galen M. Updike		2000-06-08	Person/499; Person/1394		both pages	"Journal of the House of Representatives, 44th Legislature, 5th Special Session, 2000, pp. 2, 7; Beard, Betty. ""1st-Term Mesa Legislator to g"
+45th-legislature-1st-regular-session	house	Maricopa	District 21	Marilyn Black Jarrett	resigned		Gary L. Pierce		2001-09-24	Person/714; Person/1127		both pages	Journal of the Arizona House of Representatives, 45th Legislature, 2001, pp. vi, v
+45th-legislature-5th-special-session	house	Pima	District 11	Debora Lynn Norris	resigned	2002-05-24	Noemi Rodriguez Norris	2002-06-18		Person/1039; Person/1040		both pages	July 1, 2002 in Senate Journal, date of oath of office?
+45th-legislature-1st-regular-session	senate	Maricopa	District 21	Russell Bowers	resigned		Marilyn Black Jarrett		2001-09-12	Person/714		one page	Journal of the Arizona House of Representatives, 45th Legislature, 2001, pp. vi, v
+45th-legislature-1st-regular-session	senate	Pima	District 13	"Dr. Andrew ""Andy"" Wilkinson Nichols, M.D."	died	2001-04-19	Virginia L. Yrun		2001-04-26	Person/1036; Person/1515		both pages	Journal of the Senate, 45th Legislature, 1st Regular Session, 2001, list of members, p. 796
+46th-legislature-1st-regular-session	house	Yuma	District 24	Robert Cannell			Amanda Aguirre		2003-02-10	Person/16		one page	Journal of the House of Representatives, 46th Legislature, 1st Regular Session, 2003, p. v
+46th-legislature-1st-regular-session	house	Pima	District 29	Victor E. Soltero	resigned	2003-01-29	"Thomas ""Tom"" E. Prezelski"		2003-02-12	Person/1145; Person/1296		both pages	Journal of the House of Representatives, 46th Legislature, 1st Regular Session, 2003, p. v
+46th-legislature-1st-regular-session	senate	Yuma	District 24	Herb Guenther			Robert Clark Cannell, M.D.		2003-01-27	Person/220		one page	Journal of the House of Representatives, 46th Legislature, 1st Regular Session, 2003, p. v
+46th-legislature-2nd-regular-session	senate	Apache	District 2	Jack Jackson, Sr	resigned		Albert Austin Hale		2004-01-21	Person/577		one page	Journal of the Senate, 46th Legislature, 2nd Regular Session, 2004, p. 537
+46th-legislature-1st-regular-session	senate	Pima	District 29	Ramon Valadez			Victor E. Soltero		2003-01-29	Person/1296		one page	
+47th-legislature-2nd-regular-session	house	Maricopa	District 19	Chuck Gray			Kirk David Adams		2006-03-20	Person/12		one page	Journal of the House of Representatives, 47th Legislature, 2nd Regular Session, 2006, pp. v, 331; Journal of the Senate, 47th Legislature, 2
+47th-legislature-2nd-regular-session	senate	Maricopa	District 17	Harry E. Mitchell	resigned	2006-03-23	"Edward ""Ed"" Zachary Ableser"		2006-03-30	Person/4; Person/993		both pages	"ALIS, Kamman, Jon. ""Mitchell Announces Candidacy."" The Arizona Republic , April 13, 2006, p. B 1; Walbert, Mike. ""Tempe Legislators Adjustin"
+47th-legislature-2nd-regular-session	senate	Maricopa	District 19	Marilyn Black Jarrett	died	2006-03-10	Chuck Gray			Person/714		one page	
+48th-legislature-1st-regular-session	house	Coconino	District 2	Ann L. Kirkpatrick	resigned	2007-07-24	"Thomas ""Tom"" Chabin"		2007-09-10	Person/244; Person/797		both pages	Journal of the House of Representatives, 48th Legislature, 1st Regular Session, 2007, p. v
+48th-legislature-2nd-regular-session	house	Maricopa	District 11	Mark Anthony DeSimone	resigned		David E. Funkhouser, III		2008-08-26	Person/351; Person/485		both pages	Journal of the House of Representatives, 48th Legislature, 2nd Regular Session, 2008, p. v
+48th-legislature-2nd-regular-session	house	Pima	District 26	Lena Saradnik			Nancy Young Wright		2008-01-22	Person/1514		one page	Journal of the House of Representatives, 48th Legislature, 2nd Regular Session, 2008, p. v
+48th-legislature-2nd-regular-session	senate	Navajo	District 5	"Franklin ""Jake"" Lars Flake"	died	2008-06-08	Sylvia Allen			Person/449		one page	"del Puerto, Luige. ""Board chooses Allen to replace Flake."" Arizona Capitol Times , June 14, 2008 online; Journal of the Senate 48th Legislat"
+49th-legislature-2nd-regular-session	house	Pima	District 30	Frank Antenori	resigned	2010-03-04	"Janson Theodore ""Ted"" Vogt"		2010-03-16	Person/41; Person/1537		both pages	"ALIS, Rau, Alia Beard. ""Supervisors pick new legislator."" The Arizona Republic , March 17, 2010, p. B 2 and Journal of the House of Represen"
+49th-legislature-2nd-regular-session	house	Maricopa	District 6	"Samuel ""Sam"" Crump"	resigned	2010-02-01	Amanda A. Reeve		2010-02-17	Person/315; Person/1557		both pages	"ALIS; Wingett, Yvonne. ""District 6 representative appointed."" The Arizona Republic , February 18, 2010. p. B and Journal of the House of Rep"
+49th-legislature-1st-regular-session	house	Maricopa	District 13	Steve Gallardo			Anna Marie Tovar		2009-02-03	Person/1378		one page	"Wingett, Yvonne. ""Tolleson's vice mayor resigns for House seat."" The Arizona Republic , February 3, 2009, p. B.2; Journal of the House of Re"
+49th-legislature-2nd-regular-session	senate	Pima	District 30	Jonathon L. Paton	resigned	2010-02-22	Frank Antenori			Person/41; Person/1083		both pages	
+49th-legislature-9th-special-session	senate	Pima	District 27	Jorge Luis Garcia	died	2010-10-15	Maria Garcia		2010-11-10	Person/492; Person/1581		both pages	
+49th-legislature-2nd-regular-session	senate	Maricopa	District 6	Pamela D. Gorman	resigned	2010-01-25	"David ""Dave"" Linville Braswell"	2010-02-08		Person/540; Person/1536		both pages	
+49th-legislature-2nd-regular-session	senate	Maricopa	District 7	"James ""Jim"" F. Waring"		2010-01-28	"Thomas Edward ""Ed"" Bunch"	2010-02-10		Person/1430; Person/1535		both pages	
+50th-legislature-3rd-special-session	house	Maricopa	District 19	Kirk David Adams	resigned	2011-04-28	Justin Scott Pierce		2011-05-25	Person/12; Person/1580		both pages	
+50th-legislature-2nd-regular-session	house	Maricopa	District 13	Richard David Miranda	resigned	2012-02-20	Martin Quezada			Person/992		one page	
+50th-legislature-2nd-regular-session	house	Pima	District 29	Daniel Ryan Patterson	resigned	2012-04-11	"Nicholas ""Nick"" Anthony Fontana"		2012-04-30	Person/1084; Person/1587		both pages	
+50th-legislature-2nd-regular-session	house	Maricopa	District 17	Paul Ben Arredondo	resigned					Person/1539		one page	
+50th-legislature-2nd-regular-session	senate	Maricopa	District 4	Scott Bundgaard	resigned	2012-01-06	Judy Burges			Person/181		one page	
+50th-legislature-2nd-regular-session	senate	Maricopa	District 15	Kyrsten Sinema	resigned		David M. Lujan		2012-01-12	Person/870		one page	
+51st-legislature-1st-regular-session	senate	Apache	District 7	Jack C. Jackson, Jr.	resigned	2013-07-12	Carlyle W. Begay		2013-08-06	Person/706; Person/1616		both pages	
+51st-legislature-2nd-regular-session	senate	Pima	District 2	Linda Lopez	resigned	2014-01-13	Andrea Dalessandro			Person/861		one page	
+52nd-legislature-1st-regular-session	house	Maricopa	District 26	Andrew Sherwood			Celeste Plumlee			Person/1640		one page	
+52nd-legislature-1st-regular-session	senate	Maricopa	District 26	"Edward ""Ed"" Zachary Ableser"	resigned	2015-09-30	Andrew Sherwood			Person/4; Person/1602		both pages	
+52nd-legislature-1st-regular-session	senate	Mohave	District 5	Kelli Ward	resigned	2015-12-15				Person/1594		one page	
+53rd-legislature-2nd-regular-session	house	Yuma	District 13	"Donald ""Don"" M. Shooter"	expelled		Timothy Dunn			Person/1531		one page	
+54th-legislature-1st-regular-session	house	Yavapai	District 1	David Stringer	resigned	2019-03-27				Person/1668		one page	

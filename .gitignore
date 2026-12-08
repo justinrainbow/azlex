@@ -1,0 +1,56 @@
+.venv/
+.scrapy/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+state/
+data/raw/
+data/azmemory/pdf/
+data/feeds/*.jsonl
+*.log
+.DS_Store
+# versioned: agent definitions, project skills (ADR 0011) and the shared hooks; everything else under .claude/ is local state
+.claude/*
+!.claude/agents/
+!.claude/skills/
+!.claude/settings.json
+data/azmemory/ocr/
+# second readings of hard pages by vision-language models (azlex_tools.ocr.vlm): a build input like ocr/
+data/azmemory/vlm/
+dist/
+
+# the archive is data, not code (ADR 0006); the bare names also cover symlinks used in worktrees
+ars/
+/ars
+/data/azmemory/pdf
+/data/azmemory/ocr
+/data/azmemory/vlm
+/data/feeds
+/data/raw
+# tesseract models are downloaded, not versioned (see docs/pipeline.md)
+data/tessdata/
+# LegiScan bulk exports (CC BY 4.0), a comparison source only
+/data/legiscan
+# the State Library's legislators, from Wayback (scripts/spiders/azlibrary_legislators_wayback.py): a build input
+/data/azlibrary/*
+# ... but the library's list of legislators the maintainer exported (names and library ids, public record), tracked
+!/data/azlibrary/legislators_list_*.tsv
+
+# the browser app (ADR 0012)
+web/node_modules/
+web/dist/
+/data/research
+# a local SQLite replay database (1.5 GB), not a build input
+/replay
+# the districts the index reads, built from the IRC's maps (no licence stated) and the Census Bureau's TIGER files:
+# not redistributed; rebuild with `uv run python -m azlex_tools.elections.districts` (docs/pipeline.md)
+# (the folder's contents, not the folder: git cannot re-include a file whose folder is ignored, so a fresh
+# `git add -A`, as the code export does, would drop the school districts file)
+/data/districts/*
+!/data/districts/school_districts.tsv
+
+# hand-made strikeout/underline labels: an experiment's training data, read by no code (2026-11-22)
+/data/strikeout_labels/
+
+# a local MCP client config (copy .mcp.json.example); may name servers of your own
+.mcp.json

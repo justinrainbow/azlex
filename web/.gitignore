@@ -1,0 +1,9 @@
+test-results/
+playwright-report/
+# the design tooling's files (its settings, the design spec's sidecar, briefs, reviews, sketches and its cache): kept
+# on the machine for the tooling, never part of the repository or the release (the user's decision, 2026-11-18)
+.impeccable/
+# local settings, never committed: every file Vite loads (.env, .env.local, .env.development, .env.production and
+# their .local forms), so a tunnel's host or a token never lands in the repository
+.env
+.env.*

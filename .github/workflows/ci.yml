@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # ty is pre-1.0 and the code not yet clean under it: reported, not enforced
+      - run: uv run ty check azlex azlex_tools azlex_mcp
+        continue-on-error: true
+      # tesseract is not installed: the tests that need it skip themselves
+      - run: uv run pytest -q
+
+  # basedpyright in its standard mode (pyproject.toml [tool.basedpyright]): slower than the rest (about 9 minutes),
+  # so a job of its own beside the tests. The code has no errors and .basedpyright/baseline.json is empty (since
+  # 2026-11-22): any error fails the job. Don't add to the baseline; fix the error.
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run basedpyright
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Build the wheel and run the server entry point from it
+        run: |
+          uv build
+          uvx --from dist/*.whl azlex-mcp --help
+          uvx --from dist/*.whl azlex-mcp fetch-data --help
+      - name: Check the manifests
+        run: |
+          curl -sfL https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json -o /tmp/server.schema.json
+          uv run --no-project --with jsonschema python - <<'PY'
+          import json, jsonschema
+          schema = json.load(open("/tmp/server.schema.json"))
+          jsonschema.validators.validator_for(schema)(schema).validate(json.load(open("server.json")))
+          for p in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"):
+              json.load(open(p))
+          server = json.load(open("server.json"))
+          v = {server["version"], server["packages"][0]["version"], json.load(open(".claude-plugin/plugin.json"))["version"]}
+          import tomllib
+          v.add(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])
+          assert len(v) == 1, f"versions differ across pyproject.toml, server.json (both places) and plugin.json: {v}"
+          print("manifests ok, version", v.pop())
+          # the registry checks the PyPI package's README for "mcp-name: <server.json name>", followed by a space, a
+          # newline, a tag or "-->"; the package it names must be this project's
+          import re
+          names = re.findall(r"mcp-name:\s*(\S+?)(?=\s|<|-->|$)", open("README.md").read(), re.M)
+          assert names == [server["name"]] == ["ai.azlex/azlex"], f"server.json name {server['name']!r}, README mcp-name {names}"
+          project = tomllib.load(open("pyproject.toml", "rb"))["project"]["name"]
+          assert server["packages"][0]["identifier"] == project, f"server.json identifier {server['packages'][0]['identifier']!r} is not {project!r}"
+          print("names ok,", server["name"], project)
+          PY

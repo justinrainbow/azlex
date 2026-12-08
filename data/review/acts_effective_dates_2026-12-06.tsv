@@ -1,0 +1,62 @@
+# Whole-act effective dates (acts.parse_effective), measured on a full build against the build before this change (act_id: the 2026.12.06e index).
+# Acts whose effective kind, date, retroactive date (applies_from) or uncertainty changed; then sections whose own
+# effective kind or date changed (section rows: unit/section in chapter column).
+act_id_06e	year	session	chapter	bill	kind_before	date_before	kind_now	date_now	applies_from_now	uncertain_now	clause_now
+1921	1935	12th-legislature-1st-regular-session	100	SB5	general	1935-06-20	stated	1936-01-01		0	The provisions of this act shall become effective on and after January 1, 1936.
+3013	1947	18th-legislature-1st-regular-session	75	HB27	general	1947-06-19	stated	1947-07-01		0	Unless otherwise specifically provided herein, provisions of this Act shall become effective from and after June 30, 1947.
+3015	1947	18th-legislature-1st-regular-session	77	HB28	general	1947-06-19	stated	None		1	Unless otherwise specifically provided herein, provisions of this Act shall become effective from and after June 380, 1947.
+3308	1949	19th-legislature-1st-regular-session	80	SB12	general	1949-06-18	stated	1949-07-01		0	Unless otherwise specifically provided herein, provisions of this Act shall become effective from and after June 30, 1949.
+3635	1952	20th-legislature-2nd-regular-session	122	HB189	general	1952-06-26	stated	1952-07-01		0	Unless otherwise provided in this Act, the provisions of this Act shall become effective on and after July 1, 1952.
+4079	1954	21st-legislature-2nd-regular-session	7	SB70	general	1954-07-10	conditional	None		1	The provisions of this Act shall become operative when the Arizona game and fish commission finds that under the laws of the state of California substantially similar licenses and permits are authorized to be issued to licensees of the state of Arizona upon sub-CH -8 LAWS OF ARIZONA 11 stantially th
+3977	1954	21st-legislature-2nd-regular-session	121	HB240	general	1954-07-10	stated	1954-07-01		0	Unless otherwise provided in this Act, the provisions of this Act shall become effective on and after July 1, 1954.
+4849	1959	24th-legislature-1st-regular-session	89	HB68	general	1959-06-30	conditional	None		1	This act shall become effective July 1, 1959, and then only if Senate Bill Number 86, Twenty-fourth Legislature, First Regular Session, is enacted into law.
+5171	1961	25th-legislature-1st-regular-session	95	SB94	general	1961-06-23	stated	1962-01-01		0	- The provisions of this act shall become effective January 1, 1962.
+6137	1967	28th-legislature-1st-regular-session	70	SB88	general	1967-06-12	conditional	None		1	This act shall become effective from and after December 31, 1967 and then only if senate bill number 23, twenty-eighth legislature, first regular session, is enacted into law.
+6426	1968	28th-legislature-2nd-regular-session	84	SB211	general	1968-06-20	conditional	None		1	This act shall become effective from and after June 30, 1968, and then only if senate bill number 224, twenty-eighth legislature, second regular session, is enacted into law.
+6431	1968	28th-legislature-2nd-regular-session	89	HB231	general	1968-06-20	conditional	None		1	This act shall not become effective until January 2, 1969 and not until the Constitution of Arizona is amended by vote of the people abolishing the office of state auditor.
+6261	1968	28th-legislature-2nd-regular-session	124	HB4	general	1968-06-20	conditional	None		1	The provisions of this act shall become effective from and after December 31, 1968, but not until such time as the constitution of Arizona is amended by vote of the people to provide that mobile homes, as defined by law, shall not be subject to payment of a license tax but shall be subject to taxati
+6319	1968	28th-legislature-2nd-regular-session	177	SB262	general	1968-06-20	conditional	None		1	This act shall not become effective until January 1, 1969 and then not until the Constitution of Arizona is amended by vote of the people abolishing the office of state examiner.
+6566	1969	29th-legislature-1st-regular-session	48	SB51	general	1969-07-11	stated	1969-07-01		0	as provisions of this act shall become effective on July 1. 1969.
+6581	1969	29th-legislature-1st-regular-session	61	SB226	general	1969-07-11	stated	1969-07-01		0	ae provisions of this act shall become effective on July 1, 1969.
+6487	1969	29th-legislature-1st-regular-session	109	SB66	general	1969-07-11	stated	1970-01-01		0	es provisions of this act shall become effective on January 1, 1970.
+8014	1975	32nd-legislature-1st-regular-session	89	SB1370	general	1975-09-12	general	1975-09-12	1975-01-01	0	
+8328	1977	33rd-legislature-1st-regular-session	172	HB2319	general	1977-08-27	stated	1978-01-01		0	Except as provided by subsection A, the provisions of this act shall become effective January 1, 1978.
+8643	1978	33rd-legislature-2nd-regular-session	90	SB1130	general	1978-09-03	stated	1979-01-01		0	The provisions of this act shall become effective from and after December 31, 1978.
+8453	1978	33rd-legislature-2nd-regular-session	112	SB1411	general	1978-09-03	general	1978-09-03	1978-01-01	0	
+8732	1979	34th-legislature-1st-regular-session	145	HB2031	general	1979-07-21	general	1979-07-21	1979-01-01	0	
+9118	1980	34th-legislature-2nd-regular-session	253	SB1220	general	1980-07-31	stated	1981-01-01		0	Except as provided in subsection B of this section, the provisions of this act shall become effective from and after December 31, 1980.
+10189	1983	36th-legislature-1st-regular-session	299	HB2331	general	1983-07-27	stated	1984-01-01		0	This act is effective from and after December 31, 1983, and shall expire from and after May 31, 1984.
+10953	1985	37th-legislature-1st-regular-session	266	SB1158	general	1985-08-07	stated	1986-01-01		0	Except” as provided in subsection 8 of this section, this act becomes effective from and after December 31, 1985. ; B.
+11364	1986	37th-legislature-2nd-regular-session	268	SB1215	general	1986-08-13	stated	1986-10-01		0	This act becomes effective from and after September 30, 1986.
+11619	1987	38th-legislature-1st-regular-session	1	SB1036	general	1987-08-18	stated	1988-01-01		0	This act is effective from and after December 31, 1987 and applies only to actions filed from and after that date.
+11826	1987	38th-legislature-1st-regular-session	286	HB2365	general	1987-08-18	stated	1988-01-01		0	The provisions of this act shall be effective from and after December 31, 1987 and shall apply to all trustee's sales which are commenced, by recordation of a notice of trustee's sale, from and after December 31, 1987.
+11852	1987	38th-legislature-1st-regular-session	309	HB2046	general	1987-08-18	general	1987-08-18	1987-07-01	0	
+14543	1994	41st-legislature-2nd-regular-session	289	HB2532	general	1994-07-17	stated	1996-01-01		0	This act is effective from and after December 31, 1995.
+16085	1998	43rd-legislature-4th-special-session	4	SB1008	general	1998-08-13	conditional	None		1	This act is effective from and after September 30, 1997 but only if the Arizona health care cost containment system administration's application for a title XXI state children's health insurance program is approved by the federal health care financing administration. If the federal health care finan
+16821	2000	44th-legislature-2nd-regular-session	334	HB2451	general	2000-07-18	stated	2001-01-01		0	This act is effective and applies to taxable years beginning from and after December 31, 2000.
+17267	2001	45th-legislature-1st-regular-session	344	SB1577	general	2001-08-09	conditional	None		1	This act is effective from and after September 30, 2001, if: 1. Each county, and its successors and assignees, that is a party to any action seeking recovery of funds received by this state pursuant to the master settlement agreement entered into on November 23, 1998, between this state and certain 
+17995	2003	46th-legislature-1st-regular-session	266	HB2332	general	2003-09-18	general	2003-09-18	2003-07-01	0	
+18699	2005	47th-legislature-1st-regular-session	289	HB2139	general	2005-08-12	conditional	None		1	A. This act is effective from and after December 31, 2007 and applies retroactively to taxable years beginning from and after December 31, 2006, but only if both of the following conditions occur: 1. On or after June 1, 2005, one or more corporations must publicly announce, and report in writing to 
+18702	2005	47th-legislature-1st-regular-session	292	HB2323	general	2005-08-12	stated	2007-01-01		0	This act is effective and applies to taxable years beginning from and after December 31, 2006.
+19693	2008	48th-legislature-2nd-regular-session	43	SB1185	general	2008-09-26	general	2008-09-26	2008-09-01	0	
+20488	2010	49th-legislature-6th-special-session	2	SB1004	general	2010-05-13	conditional	None		1	This act is effective from and after June 30, 2012 only if Senate Bill 1003, forty-ninth legislature, sixth special session, relating to revenue bonds and lease-purchase finance, becomes law.
+22453	2016	52nd-legislature-2nd-regular-session	51	HB2188	general	2016-08-06	stated	2017-01-01		0	This act is effective from and after December 31, 2016.
+22412	2016	52nd-legislature-2nd-regular-session	197	HB2449	general	2016-08-06	stated	2017-01-01		0	— This act is effective and applies to taxable years beginning from and after December 31, 2016.
+22524	2016	52nd-legislature-2nd-regular-session	221	SB1270	general	2016-08-06	general	2016-08-06	2016-07-01	0	
+23113	2018	53rd-legislature-2nd-regular-session	106	SB1405	general	2018-08-03	stated	2020-01-01		0	This act is effective, and applies to taxable years beginning, from and after December 31, 2019.
+23543	2019	54th-legislature-1st-regular-session	157	HB2606	general	2019-08-27	stated	2019-10-01		0	Except as provided in section 10 of this act, this act is effective from and after September 30, 2019.
+23548	2019	54th-legislature-1st-regular-session	161	SB1453	general	2019-08-27	stated	2019-10-01		0	Except as provided in section 9 of this act, this act is effective from and after September 30, 2019.
+23549	2019	54th-legislature-1st-regular-session	162	HB2006	general	2019-08-27	stated	2019-10-01		0	Except as provided in section 9 of this act, this act is effective from and after September 30, 2019.
+23707	2019	54th-legislature-1st-regular-session	229	HB2446	general	2019-08-27	stated	2019-10-01		0	This act is effective from and after September 30, 2019.
+23730	2019	54th-legislature-1st-regular-session	252	SB1469	general	2019-08-27	stated	2020-07-01		0	This act is effective from and after June 30, 2020, except section 28-4301, Arizona Revised Statutes, as amended by Laws 2018, chapter 298, section 6 and this act, and section 41-3451, Arizona Revised Statutes, as amended by Laws 2018, chapter 298, section 8 and this act, become effective on the dat
+23739	2019	54th-legislature-1st-regular-session	261	SB1533	general	2019-08-27	stated	2019-10-01		0	Except as provided in section 11 of this act, this act is effective from and after September 30, 2019.
+23766	2019	54th-legislature-1st-regular-session	288	HB2275	general	2019-08-27	stated	2019-12-01		0	Except as provided in section 5 of this act, this act is effective from and after November 30, 2019,
+23877	2020	54th-legislature-2nd-regular-session	5	HB2749	general	2020-08-25	stated	2021-01-01		0	‘This act is effective from and after December 31, 2020,
+24353	2021	55th-legislature-1st-regular-session	425	HB2838	general	2021-09-29	stated	2022-01-01		0	This act is effective from and after December 31, 2021.
+7785	1974	31st-legislature-2nd-regular-session	166 sec. 2 (43-196)	SB1320	stated	None	general	1974-08-09			
+8264	1977	33rd-legislature-1st-regular-session	114 sec. 2 (17-332)	SB1212	stated	None	general	1977-08-27			
+8328	1977	33rd-legislature-1st-regular-session	172 sec. 13 (36-433.01)	HB2319	stated	None	general	1977-08-27			
+9118	1980	34th-legislature-2nd-regular-session	253 sec. 7 (36-1775)	SB1220	None	None	general	1980-07-31			
+10953	1985	37th-legislature-1st-regular-session	266 sec. 11 (None)	SB1158	stated	None	general	1985-08-07			
+23730	2019	54th-legislature-1st-regular-session	252 sec. 31 (28-4301)	SB1469	stated	2020-07-01	conditional	None			
+23730	2019	54th-legislature-1st-regular-session	252 sec. 57 (41-3451)	SB1469	stated	2020-07-01	conditional	None			

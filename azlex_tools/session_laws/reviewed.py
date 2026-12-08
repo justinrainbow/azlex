@@ -1,0 +1,523 @@
+"""Low-confidence changes a human reviewer checked against the page (``data/review/reviewed.md``, in git), applied to the
+index after the parser and Council's checks: the row as read gives way to the change the page prints, at high
+confidence, its basis saying what settled it.
+
+Each reviewed row names the act (year, chapter), its section, the action and the number as read; its ``corrected``
+column gives the changes the page prints, separated by ``;``:
+
+- ``repeal 41-1279.22``; ``renumber 32-741.04 > 32-730.06``; ``repeal RS1913 Civil 3003``;
+- ``add_chapter title 45 chapter 6``; ``renumber 43-1086 in title 43 chapter 10 article 5`` (a transfer); ``add_article title 12 chapter 13 article 10``;
+- ``amend Laws 1993 special-2 ch 6 § 35``; ``repeal Laws 1923 regular ch 51`` (a whole chapter);
+- ``see #346``: another row's corrections cover this one;
+- ``only: ...``: the changes are the act section's whole list for their actions; any other reading is dropped;
+- ``repeal 36-433 from 1986-04-14``: a change the page dates itself (is repealed from and after April 14, 1986), in
+  force the next day (1986-04-15), as Council lists such a date;
+- ``expire 43-1031 on 1985-01-01``: the act sets the section (as it amends it) to expire on that day;
+- ``range 13-241 through 13-253``: beside the listed repeals, the range the page prints them as; the index adds the
+  decimal sections it knows inside it (``index.range_repeals``);
+- ``vetoed: amend 37-521``: what an item-vetoed act section printed; no change, kept in ``item_vetoes``;
+- ``none``: not a change (the parser read one from text that makes none; or the Governor item-vetoed the act
+  section, the settlement then starting ``item vetoed``).
+
+A row whose action is ``missing`` stands for an act section the parser read nothing from (the OCR ran it into a
+neighbour); its corrections are added even though no reading of it is found.
+
+A correction the index already holds (Council's table added it, the parser read it) is raised to high confidence and
+given the act section; otherwise it is added. The rows read wrong are deleted.
+
+    uv run python -m azlex_tools.session_laws.reviewed dist/azlex.sqlite --dry-run
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import os
+import re
+import sqlite3
+from pathlib import Path
+
+PATH = Path("data/review/reviewed.md")
+BASIS = "reviewed against the page"
+
+
+def _absorbed(con: sqlite3.Connection, aid: int, held: str | None, row: dict) -> bool:
+    """A change the index holds under act section ``held`` belongs to the review row's act section when our OCR ran
+    that section into ``held``'s unit: the unit's text holds the row's own "Sec. N." heading, or the act has no unit N
+    and ``held`` is the one before it."""
+    import zlib
+
+    n = row["act_section"]
+    if not n or not held or held == n:
+        return False
+    # the act has no unit of the row's number and the change sits in the unit just before it (heading misread)
+    if (
+        n.isdigit()
+        and held == str(int(n) - 1)
+        and not con.execute("SELECT 1 FROM act_units WHERE act_id = ? AND number = ?", (aid, n)).fetchone()
+    ):
+        return True
+    b = con.execute("SELECT body_z FROM act_units WHERE act_id = ? AND number = ?", (aid, held)).fetchone()
+    if not b or b[0] is None:
+        return False
+    return bool(re.search(rf"\bSec\.?\s*{re.escape(n)}\s*\.", zlib.decompress(b[0]).decode(errors="replace")))
+
+
+def basis_of(settled_by: str, n: int) -> str:
+    """The change's basis, naming who settled it first: only a human reviewer's own reading says "reviewed against the page"."""
+    s = settled_by.lower()
+    if s.startswith("item vetoed"):  # the Governor struck the act section: its changes never became law
+        why = re.sub(
+            r"^item vetoed\s*(?:\((.*)\)|(.*))$", lambda m: m.group(1) or m.group(2), settled_by.strip(), flags=re.S | re.I
+        )
+        return (
+            f"item vetoed by the Governor ({why.strip()}); review row {n}"
+            if why.strip()
+            else f"item vetoed by the Governor; review row {n}"
+        )
+    if (
+        s.startswith(("your reading", "you"))
+        and not any(k in s for k in ("machines", "vision"))
+        or s.startswith("covered by")
+        and "machines" not in s
+        and "text layer" not in s
+    ):
+        # "your reading of the page" is the queue's own word for it; the served basis names the reviewer instead
+        shown = re.sub(r"\byour\b", "the reviewer's", re.sub(r"\byou\b", "the reviewer", settled_by, flags=re.I), flags=re.I)
+        head = f"{BASIS} by a human reviewer" + (f" ({shown})" if s != "your reading of the page" else "")
+    elif "council" in s and not any(k in s for k in ("machines", "vision", "text layer")):
+        head = "settled by Legislative Council's Table of Sections Affected"
+    elif any(k in s for k in ("machines", "vision", "text layer")):
+        head = f"read by machines, not checked by a person ({settled_by})"
+    else:
+        raise ValueError(f"review row {n}: cannot tell who settled it from {settled_by!r}")
+    return f"{head}; review row {n}"
+
+
+_READERS = ("text layer", "glm-ocr", "deepseek-ocr-2")
+
+
+def _readers(settled_by: str) -> int:
+    """How many independent machine readers a settlement names as agreeing ("text layer and glm-ocr agree")."""
+    s = settled_by.lower()
+    return sum(r in s for r in _READERS) if "machines" in s else 0
+
+
+_ROW = re.compile(r"^\| (\d+) \|")
+_LAWS = re.compile(r"^Laws (\d{4}) (regular|special-\d+) ch (\d+)(?: § (\w+))?$")
+
+
+def load(path: Path = PATH) -> list[dict]:
+    """The reviewed rows: {n, year, chapter, act_section, action, as_read, settled_by, changes: [dict] | see: int}."""
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text().splitlines():
+        if not _ROW.match(line):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        n, year, chapter, sec, action, as_read = cells[:6]
+        settled_by, corrected = cells[-2], cells[-1]
+        session = None
+        if m := re.fullmatch(r"(\S+)\s*\((?:(\d+)\w\w S\.S\.|regular)\)", chapter):  # "3 (3rd S.S.)", "3 (regular)"
+            chapter, session = m.group(1), (f"{m.group(2)}" if m.group(2) else "regular")
+        high = "high-confidence reading" in cells[6]
+        basis = basis_of(settled_by, int(n)) if high else ""
+        row = {"n": int(n), "year": int(year), "chapter": chapter, "session": session,
+               # a high-confidence misreading, queued as such: replaced on a human reviewer's reading, or on a machine
+               # settlement naming two or more agreeing readers (decided 2026-11-12: rows out of their act's order,
+               # then every row the readers agree against); one reader alone never replaces it
+               "replace_high": high
+               and (basis.startswith(BASIS) or _readers(settled_by) >= 2 or settled_by.lower().startswith("item vetoed")),
+               "act_section": sec or None, "action": action, "as_read": as_read or None,
+               "settled_by": settled_by,
+               # the volume the row's page is in: it tells two sessions' acts of one chapter apart
+               "node": (m.group(1) if (m := re.search(r"nodes/view/(\d+)", line)) else None),
+               "page": (int(m.group(1)) if (m := re.search(r"\[p\. (\d+)\]", line)) else None)}  # fmt: skip
+        if corrected == "none":
+            row["changes"] = []
+        elif corrected.startswith("vetoed:"):  # what the item-vetoed act section would have done: kept on record
+            row["changes"] = []
+            row["vetoed"] = [parse_change(c) for c in corrected[7:].split(";") if c.strip()]
+        elif m := re.fullmatch(r"see #(\d+)", corrected):
+            row["see"] = int(m.group(1))
+        else:
+            if corrected.startswith("only:"):  # the act section's whole list for these actions: drop any other reading
+                row["only"] = True
+                corrected = corrected[5:]
+            parsed = [parse_change(c) for c in corrected.split(";") if c.strip()]
+            row["changes"] = [c for c in parsed if c["action"] != "range"]
+            row["ranges"] = [(c["lo"], c["hi"]) for c in parsed if c["action"] == "range"]
+        out.append(row)
+    return out
+
+
+def parse_change(text: str) -> dict:
+    """``repeal 41-1279.22`` -> {action, kind, section, ...}; raises ValueError on anything else. A change the page
+    dates ("is repealed from and after April 14, 1986") ends ``from 1986-04-14``, the day printed; its effective date
+    (``eff_date``) is the next, the first day in force, and ``printed`` keeps the day for the clause."""
+    if m := re.search(r"\s+from (\d{4}-\d{2}-\d{2})\s*$", text):
+        day = dt.date.fromisoformat(m.group(1)) + dt.timedelta(days=1)
+        return {**_parse_change(text[: m.start()]), "eff_date": day.isoformat(), "printed": m.group(1)}
+    return _parse_change(text)
+
+
+def _parse_change(text: str) -> dict:
+    action, _, rest = text.strip().partition(" ")
+    rest = rest.strip()
+    if action == "range":
+        if m := re.fullmatch(r"(\d+[A-Z]?-\d+) through (\d+[A-Z]?-\d+)", rest):
+            return {"action": "range", "kind": "ars", "lo": m.group(1), "hi": m.group(2)}
+        raise ValueError(f"cannot read the correction {text!r}")
+    if m := _LAWS.match(rest):
+        return {"action": action, "kind": "session_law", "target_year": int(m.group(1)), "target_session": m.group(2),
+                "target_chapter": m.group(3), "target_section": m.group(4)}  # fmt: skip
+    if m := re.fullmatch(r"title (\d+[A-Z]?)(?: chapter (\d+(?:\.\d+)?))?(?: article (\d+(?:\.\d+)?))?", rest):
+        return {"action": action, "kind": "ars", "section": None, "scope_title": m.group(1), "scope_chapter": m.group(2),
+                "scope_article": m.group(3)}  # fmt: skip
+    if m := re.fullmatch(r"(\d+[A-Z]?-\d+(?:\.\d+)?) on (\d{4}-\d{2}-\d{2})", rest) if action == "expire" else None:
+        # "expire 43-1031 on 1985-01-01": the act's own expiration of the section (as it amended it), not a repeal
+        return {"action": "expire", "kind": "ars", "section": m.group(1), "new_number": None, "eff_date": m.group(2)}
+    scope = {}
+    if m := re.search(r"\s+in title (\d+[A-Z]?)(?: chapter (\d+(?:\.\d+)?))?(?: article (\d+(?:\.\d+)?))?$", rest):
+        # "renumber 43-1086 in title 43 chapter 10 article 5": transferred for placement there
+        scope = {"scope_title": m.group(1), "scope_chapter": m.group(2), "scope_article": m.group(3)}
+        rest = rest[: m.start()]
+    new = None
+    if " > " in rest:
+        rest, new = (s.strip() for s in rest.split(" > ", 1))
+    if m := re.fullmatch(r"RS1913 (Civil|Penal) \d+[a-z]?", rest):
+        return {"action": action, "kind": "rs1913", "section": rest, "new_number": new}
+    if re.fullmatch(r"AC1939 \d+-\d+[a-z]?", rest):
+        return {"action": action, "kind": "code1939", "section": rest, "new_number": new}
+    if re.fullmatch(r"RC1928 \d+[a-z]?", rest):
+        return {"action": action, "kind": "rc1928", "section": rest, "new_number": new}
+    if re.fullmatch(r"\d+[A-Z]?-\d+(?:\.\d+)?", rest):
+        return {"action": action, "kind": "ars", "section": rest, "new_number": new, **scope}
+    raise ValueError(f"cannot read the correction {text!r}")
+
+
+def _act(con: sqlite3.Connection, row: dict, changes: list[dict]) -> int | None:
+    """The act a reviewed row is in: the year's act of that chapter holding the row as read."""
+    # a resolution too ("1984 HCR-2001", row 134: such rows dropped)
+    ids = [
+        a for (a,) in con.execute(
+            "SELECT id FROM acts WHERE kind IN ('act', 'measure', 'resolution') AND year = ? AND chapter = ?",
+            (row["year"], row["chapter"]),
+        )
+    ]  # fmt: skip
+    if row.get("session"):  # the session the queue names, even where one act of the chapter is held (the other unsplit)
+        want = r"-regular-session" if row["session"] == "regular" else rf"-{row['session']}(?:st|nd|rd|th)-special-session"
+        named = [a for a in ids if re.search(want, _slug(con, a))]
+        if len(named) == 1:
+            return named[0]
+        if not named:
+            return None
+        ids = named  # two acts of that session's chapter: the volume and the page choose among them only
+    if len(ids) > 1 and row.get("node"):  # the volume the row's page is in (row 781: 1984 ch. 6, regular or special)
+        inside = {s for (s,) in con.execute("SELECT session_slug FROM volumes WHERE node_id = ?", (row["node"],))}
+        mine = [a for a in ids if _slug(con, a) in inside]
+        if len(mine) == 1:
+            return mine[0]
+        ids = mine or ids
+        if len(ids) > 1 and row.get("page"):  # one volume binding them all (1987's four sessions): the act on the page
+            on = [a for a in ids if con.execute(
+                "SELECT 1 FROM acts WHERE id = ? AND page_first <= ? AND ? <= COALESCE(page_last, page_first)",
+                (a, row["page"], row["page"])).fetchone()]  # fmt: skip
+            if len(on) == 1:
+                return on[0]
+    if len(ids) <= 1:
+        return ids[0] if ids else None
+    held = [a for a in ids if _as_read(con, a, row, changes)]
+    return held[0] if len(held) == 1 else None
+
+
+def _slug(con: sqlite3.Connection, aid: int) -> str:
+    return con.execute("SELECT session_slug FROM acts WHERE id = ?", (aid,)).fetchone()[0]
+
+
+def _as_read(con: sqlite3.Connection, aid: int, row: dict, changes: list[dict]) -> list[dict]:
+    """The low-confidence rows of the act section the reviewed row stands for."""
+    # a high-confidence reading is replaced only on a human reviewer's own reading of the page (a list's misread number)
+    conf = "" if row.get("replace_high") else " AND confidence = 'low'"
+    q = "SELECT * FROM act_sections WHERE act_id = ? AND NULLIF(act_section, '') IS ? AND action = ?" + conf
+    rows = con.execute(q, (aid, row["act_section"], row["action"])).fetchall()
+    cols = [d[0] for d in con.execute("SELECT * FROM act_sections LIMIT 0").description]
+    rows = [dict(zip(cols, r)) for r in rows]
+    if row["as_read"]:
+        return [r for r in rows if r["section"] == row["as_read"]]
+    if row["action"] == "mention":  # the act section's unreadable mentions, whatever number they hold
+        return [r for r in rows if r["target_kind"] != "session_law"]
+    laws = [c for c in changes if c["kind"] == "session_law"]
+    if laws:  # a session law read with the year wrong: the same chapter and section
+        same = [r for r in rows if r["target_kind"] == "session_law" and any(
+            str(r["target_chapter"]) == c["target_chapter"] and str(r["target_section"] or "") == str(c["target_section"] or "")
+            for c in laws)]  # fmt: skip
+        if same:
+            # the same sentence's other low-confidence readings of that chapter ("sections 13 and 28" for 13 and 23,
+            # 1990 ch. 363 sec. 13) go with it
+            return same + [
+                r
+                for r in rows
+                if r not in same
+                and r["target_kind"] == "session_law"
+                and r["confidence"] == "low"
+                and any(str(r["target_chapter"]) == c["target_chapter"] for c in laws)
+            ]
+        # the chapter is right and the sections misread, a correct one already raised by another step ("sections 13
+        # and 28" beside a high-confidence 13, 1990 ch. 363 sec. 13): the low-confidence readings of that chapter
+        chapter = [
+            r
+            for r in rows
+            if r["target_kind"] == "session_law"
+            and r["confidence"] == "low"
+            and any(str(r["target_chapter"]) == c["target_chapter"] for c in laws)
+        ]
+        if chapter:
+            return chapter
+        # another digit misread too: the act section's one session-law reading, for one correction
+        one = [r for r in rows if r["target_kind"] == "session_law"]
+        if len(one) == 1 and len(laws) == 1:
+            return one
+        # read as a repeal or amendment of nothing ("Laws 1978, chapter 8, Arizona Revised Statutes, is repealed")
+        return [r for r in rows if r["section"] is None and r["target_kind"] != "session_law" and r["confidence"] == "low"]
+    return [r for r in rows if r["section"] is None and r["target_kind"] != "session_law"]
+
+
+def _named(number: str, text: str | None) -> bool:
+    """``text`` names the A.R.S. number whole ("REPEALING SECTION 41-3006.16," names 41-3006.16, not 41-3006.1)."""
+    return bool(text) and re.search(rf"(?<![\d.-]){re.escape(number)}(?!\.?\d)", text or "") is not None
+
+
+def _confirmed(con: sqlite3.Connection, aid: int, number: str | None) -> bool:
+    """The act's own title, or Legislative Council's Table of Sections Affected for the act, names ``number``."""
+    if not number:
+        return False
+    title = con.execute("SELECT title_text FROM acts WHERE id = ?", (aid,)).fetchone()
+    if title and _named(number, title[0]):
+        return True
+    if not _has_table(con, "council_sections"):
+        return False
+    return any(
+        sec == number or _named(number, note)
+        for sec, note in con.execute("SELECT section, note FROM council_sections WHERE act_id = ?", (aid,))
+    )
+
+
+def _machine_overruled(con: sqlite3.Connection, aid: int, row: dict, changes: list[dict]) -> bool:
+    """A machine settlement that would replace a number the act's title or Council names with one neither names but
+    another act on the same page names in its title: the readers read that neighbouring act (review row 1251: 2006
+    ch. 67, "REPEALING SECTION 41-3006.16", Council 41-3006.16; ch. 66 on the same page 287 repeals 41-3006.26). The
+    act's own reading stands; only a person's reading replaces it."""
+    try:
+        machine = basis_of(row["settled_by"], row["n"]).startswith("read by machines")
+    except ValueError:  # a settlement the row's own load did not need to name (a "see #" row's)
+        return False
+    if not machine or not row.get("page") or not _confirmed(con, aid, row["as_read"]):
+        return False
+    numbers = [c["section"] for c in changes if c.get("kind") == "ars" and c.get("section")]
+    if not numbers or any(_confirmed(con, aid, n) for n in numbers):
+        return False
+    # the readers' number is the title's of another act printed on the page: they read that act's sentence (a title
+    # misread alone, the readers and the volume's text layer agreeing on one digit, is no such evidence)
+    return any(
+        _named(n, title)
+        for (title,) in con.execute(
+            "SELECT title_text FROM acts WHERE session_slug = (SELECT session_slug FROM acts WHERE id = ?) AND id <> ?"
+            " AND page_first <= ? AND COALESCE(page_last, page_first) >= ?",
+            (aid, aid, row["page"], row["page"]),
+        )
+        for n in numbers
+    )
+
+
+def _has_table(con: sqlite3.Connection, name: str) -> bool:
+    return con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,)).fetchone() is not None
+
+
+def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
+    from azlex_tools.index import _acts_by_session_chapter
+
+    rows = load(path)
+    by_n = {r["n"]: r for r in rows}
+    acts_by = _acts_by_session_chapter(con)
+    # not_found: the row's reading is gone (the parser reads it now, mostly); no_act: no act could be told, a real miss
+    # not_found_unsettled: of those, the rows whose changes the index does not hold at high confidence after this
+    stats = {"rows": len(rows), "deleted": 0, "raised": 0, "added": 0, "not_found": [], "not_found_unsettled": [], "no_act": [],
+             "machine_overruled": []}  # fmt: skip
+    plan = []  # every row read wrong goes first, so that one row's correction cannot raise another's misreading
+    for row in rows:
+        changes = row.get("changes") or by_n.get(row.get("see"), {}).get("changes") or []
+        aid = _act(con, row, changes)
+        if aid is None:
+            stats["no_act"].append(row["n"])
+        elif row["as_read"] and _machine_overruled(con, aid, row, changes):
+            stats["machine_overruled"].append(row["n"])  # the reading stands: the act's title or Council names it
+            continue
+        old = _as_read(con, aid, row, changes) if aid is not None else []
+        if not old and not by_n.get(row.get("see"), {}).get("only"):  # an "only:" list may have dropped it already
+            stats["not_found"].append(row["n"])
+        if aid is not None:
+            plan.append((row, aid, old[0] if old else None))
+            if row["settled_by"].lower().startswith("item vetoed") and _has_table(con, "item_vetoes"):
+                was = row.get("vetoed") or ([{"action": row["action"], "section": row["as_read"]}] if row["as_read"] else [])
+                for c in was:
+                    if con.execute(  # one record of a vetoed change, however many rows settle it
+                        "SELECT 1 FROM item_vetoes WHERE act_id = ? AND act_section IS ? AND action = ? AND section IS ?",
+                        (aid, row["act_section"], c["action"], c.get("section")),
+                    ).fetchone():
+                        continue
+                    con.execute(
+                        "INSERT INTO item_vetoes (act_id, act_section, action, section, basis) VALUES (?, ?, ?, ?, ?)",
+                        (aid, row["act_section"], c["action"], c.get("section"), basis_of(row["settled_by"], row["n"])),
+                    )
+        for r in old:
+            con.execute("DELETE FROM act_sections WHERE id = ?", (r["id"],))
+            stats["deleted"] += 1
+        if row.get("only") and aid is not None and basis_of(row["settled_by"], row["n"]).startswith(BASIS):
+            for action in {c["action"] for c in changes}:
+                listed = {c.get("section") for c in changes if c["action"] == action}
+                for rid, sec in con.execute(
+                    "SELECT id, section FROM act_sections WHERE act_id = ? AND NULLIF(act_section, '') IS ? AND action = ?"
+                    " AND section IS NOT NULL", (aid, row["act_section"], action)
+                ).fetchall():  # fmt: skip
+                    if sec not in listed:
+                        con.execute("DELETE FROM act_sections WHERE id = ?", (rid,))
+                        stats["deleted"] += 1
+    for row, aid, keep in plan:
+        if "see" in row:
+            continue
+        changes = row["changes"]
+        # the row as read is gone (the parser reads it now): raise a matching change, add none beside the parser's
+        # (a row opened for a section the parser read nothing from, action "missing", adds what the page prints)
+        only_raise = keep is None and row["action"] != "missing"
+        keep = keep or {}
+        basis = basis_of(row["settled_by"], row["n"])
+        for c in changes:
+            if c["kind"] == "session_law":
+                where = ("target_kind = 'session_law' AND target_year = ? AND target_session = ? AND target_chapter = ?"
+                         " AND target_section IS ?")  # fmt: skip
+                args = (c["target_year"], c["target_session"], c["target_chapter"], c["target_section"])
+            elif c["section"] is None:  # a chapter or an article
+                where = "section IS NULL AND scope_title IS ? AND scope_chapter IS ? AND scope_article IS ?"
+                args = (c["scope_title"], c["scope_chapter"], c["scope_article"])
+            else:
+                where, args = "section = ?", (c["section"],)
+            have = con.execute(
+                f"SELECT id, act_section FROM act_sections WHERE act_id = ? AND action = ? AND {where}",
+                (aid, c["action"], *args),
+            ).fetchall()
+            if have:
+                con.executemany(
+                    # the page's new number and placement win over the reading's
+                    # an act section our OCR ran into its neighbour (a "missing" row) is the page's, not the neighbour's
+                    "UPDATE act_sections SET confidence = 'high', act_section = CASE WHEN ? THEN ? ELSE"
+                    " COALESCE(NULLIF(act_section, ''), ?) END,"
+                    " new_number = COALESCE(?, new_number), scope_title = COALESCE(?, scope_title),"
+                    " scope_chapter = COALESCE(?, scope_chapter), scope_article = COALESCE(?, scope_article),"
+                    # the date the page gives the change itself wins over the act section's own effective date
+                    " eff_date = COALESCE(?, eff_date), eff_kind = CASE WHEN ? IS NULL THEN eff_kind ELSE 'stated' END,"
+                    " eff_clause = COALESCE(?, eff_clause) WHERE id = ?",
+                    [
+                        (
+                            _absorbed(con, aid, h[1], row) if row["action"] == "missing" else False,
+                            row["act_section"],
+                            row["act_section"],
+                            c.get("new_number"),
+                            c.get("scope_title"),
+                            c.get("scope_chapter"),
+                            c.get("scope_article"),
+                            c.get("eff_date"),
+                            c.get("eff_date"),
+                            f"from and after {c.get('printed', c['eff_date'])} (review row {row['n']})"
+                            if c.get("eff_date")
+                            else None,
+                            h[0],
+                        )
+                        for h in have
+                    ],  # fmt: skip
+                )
+                stats["raised"] += 1
+                continue
+            if only_raise:
+                continue
+            target_act = None
+            if c["kind"] == "session_law":
+                target_act = acts_by.get((c["target_year"], c["target_session"], c["target_chapter"].lstrip("0")))
+            con.execute(
+                "INSERT INTO act_sections (act_id, act_section, action, section, new_number, scope_title, scope_chapter,"
+                " scope_article, basis, target_kind, confidence, eff_kind, eff_date, eff_clause, eff_uncertain,"
+                " target_year, target_session, target_chapter, target_section, target_act_id)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,'high',?,?,?,?,?,?,?,?,?)",
+                (aid, row["act_section"], c["action"], c.get("section"), c.get("new_number"),
+                 *((c["scope_title"], c["scope_chapter"], c["scope_article"]) if "scope_title" in c
+                   else (keep.get("scope_title"), keep.get("scope_chapter"), keep.get("scope_article"))), basis, c["kind"],
+                 "stated" if c.get("eff_date") else keep.get("eff_kind"), c.get("eff_date") or keep.get("eff_date"),
+                 f"from and after {c.get('printed', c['eff_date'])} (review row {row['n']})" if c.get("eff_date") else keep.get("eff_clause"),
+                 keep.get("eff_uncertain") or 0,
+                 c.get("target_year"), c.get("target_session"), c.get("target_chapter"), c.get("target_section"),
+                 target_act),
+            )  # fmt: skip
+            stats["added"] += 1
+    # a row whose reading is gone is settled when every change it gives is held at high confidence (its "none" is
+    # settled by the reading's being gone); otherwise its correction is lost, which is the one to look into
+    for row, aid, _keep in plan:
+        if row["n"] not in stats["not_found"] or "see" in row:
+            continue
+        if any(not _held(con, aid, c) for c in row["changes"]):
+            stats["not_found_unsettled"].append(row["n"])
+    log(f"reviewed corrections: {stats}")
+    return stats
+
+
+def _held(con: sqlite3.Connection, aid: int, c: dict) -> bool:
+    """The index holds change ``c`` of act ``aid`` at high confidence."""
+    if c["kind"] == "session_law":
+        where = "target_kind = 'session_law' AND target_year = ? AND target_session = ? AND target_chapter = ? AND target_section IS ?"
+        args = (c["target_year"], c["target_session"], c["target_chapter"], c["target_section"])
+    elif c["section"] is None:
+        where = "section IS NULL AND scope_title IS ? AND scope_chapter IS ? AND scope_article IS ?"
+        args = (c["scope_title"], c["scope_chapter"], c["scope_article"])
+    else:
+        where, args = "section = ?", (c["section"],)
+    return bool(
+        con.execute(
+            f"SELECT 1 FROM act_sections WHERE act_id = ? AND action = ? AND confidence = 'high' AND {where}",
+            (aid, c["action"], *args),
+        ).fetchone()
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    ap.add_argument("db", type=Path)
+    ap.add_argument("--path", type=Path, default=PATH)
+    ap.add_argument("--dry-run", action="store_true", help="apply in a transaction and roll it back")
+    args = ap.parse_args(argv)
+    if args.dry_run:
+        con = sqlite3.connect(args.db)  # rolled back: the file is left as it was
+        apply(con, path=args.path)
+        con.rollback()
+        return 0
+    # into a copy renamed over the index, never the file in place: a staged release hard-links the index, and a
+    # write in place would change it under its MANIFEST's sha256
+    import shutil
+
+    from azlex_tools.index import _lock
+
+    lock = _lock(args.db)  # not while a build or refresh writes the index (the copy would miss its changes)
+    tmp = args.db.with_name(args.db.name + ".reviewed.tmp")
+    shutil.copyfile(args.db, tmp)
+    con = sqlite3.connect(tmp)
+    try:
+        apply(con, path=args.path)
+        con.commit()
+    finally:
+        con.close()
+    os.replace(tmp, args.db)
+    lock.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

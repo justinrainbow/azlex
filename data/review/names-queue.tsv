@@ -1,0 +1,33 @@
+# Names for a human reviewer to read on the page (scripts/review/names_queue.py), one line a roster row: what
+# the index reads (as_read, the members.md row), the page it was read from (node, page), the State Library's
+# spelling (library_name, a reference: the page may print initials). Answered in the review server.
+item	label	person_key	library_id	library_name	session	chamber	as_read	node	page
+N01	M. G. Cunniiff	cunniiff-m-g-1-senate	320	Cunniff, Michael James Glen	1st-legislature-regular-session	senate	M. G. Cunniiff	38743	13
+N02	D. A. Adam / Adams	adam-d-a-10-house	10	Adams, David Anderson	10th-legislature-1st-regular-session	house	D. A. Adam	20970	48
+N03	Christy (D. / G.)	christy-william-d-9-house	260	Christy, William G.	9th-legislature-1st-regular-session	house	William D. Christy	20965	21
+N04	Robert L. / E. Lee Moore	moore-robert-il-6-senate	1003	Moore, Robert E. Lee	6th-legislature-regular-session	senate	Robert IL. Moore	20986	10
+N04	Robert L. / E. Lee Moore	moore-robert-il-6-senate	1003	Moore, Robert E. Lee	7th-legislature-regular-session	senate	Robert L. Moore	20931	7
+N04	Robert L. / E. Lee Moore	moore-robert-il-6-senate	1003	Moore, Robert E. Lee	13th-legislature-1st-regular-session	senate	Robert L. Moore	20966	29
+N04	Robert L. / E. Lee Moore	moore-robert-il-6-senate	1003	Moore, Robert E. Lee	14th-legislature-1st-regular-session	senate	Robert L. Moore	20964	4
+N05	Studley (F. / H.)	studley-charles-f-8-house	1340	Studley, Jr., Charles Henry	8th-legislature-1st-regular-session	house	Chas. F. Studley, Jr	20975	11
+N06	Marie S. Earl	earl-marie-s-23-house	384	Earl, Marie L. Skousen	23rd-legislature-1st-regular-session	house	Marie S. Earl	20930	25
+N06	Marie S. Earl	earl-marie-s-23-house	384	Earl, Marie L. Skousen	23rd-legislature-1st-special-session	house	Marie S. Earl	20989	9
+N06	Marie S. Earl	earl-marie-s-23-house	384	Earl, Marie L. Skousen	24th-legislature-1st-regular-session	house	Marie S. Earl	20991	21
+N06	Marie S. Earl	earl-marie-s-23-house	384	Earl, Marie L. Skousen	24th-legislature-2nd-regular-session	house	Marie S. Earl (Mrs.)	20927	21
+N07	Newberry / Newbury	newberry-john-e-2-house	1033	Newbury, John Eckford	2nd-legislature-1st-regular-session	house	John E. Newberry	167306	4
+N08	Rachael / Rachel Berry	berry-rachael-2-house	112	Berry, Rachel Emma	2nd-legislature-1st-regular-session	house	Rachael Berry	167306	4
+N09	W. G. Henderson	henderson-w-g-9-house	627	Henderson, William Clark	9th-legislature-1st-regular-session	house	W. G. Henderson	20965	21
+N10	Matthews / Mattheus	matthews-d-a-5-house	910	Matthews/Mattheus, Daniel Alonzo	5th-legislature-regular-session	house	D. A. Matthews	38746	4
+N11	Snyder / Schneider	snyder-herman-l-5-house	1292	Snyder/Schneider, Herman Leo	5th-legislature-regular-session	house	Herman L. Snyder	38746	4
+N12	Jesse J. / A. Udall	udall-jesse-a-10-house	1389	Udall, Jesse Addison	10th-legislature-1st-regular-session	house	Jesse A. Udall	20970	48
+N12	Jesse J. / A. Udall	udall-jesse-a-10-house	1389	Udall, Jesse Addison	11th-legislature-1st-regular-session	house	Jesse J. Udall	20987	5
+N13	Ulm: the (C.) parse	ulm-john-scott-31-senate	1392	Ulm, John C. Scott	31st-legislature-1st-regular-session	senate	John (C.) Scott Ulm	20917	27
+N13	Ulm: the (C.) parse	ulm-john-scott-31-senate	1392	Ulm, John C. Scott	31st-legislature-2nd-regular-session	senate	John (C.) Scott Ulm	20919	28
+N14	J John Phillips	phillips-j-j-10-house	1123	Phillips, John Joseph	10th-legislature-1st-regular-session	house	J. J. Phillips	20970	49
+N14	J John Phillips	phillips-j-j-10-house	1123	Phillips, John Joseph	11th-legislature-1st-regular-session	house	John Phillips, J	20987	6
+N15	Co J. Morris Riehards	riehards-co-j-morris-25-senate	1174	Richards, Joseph Morris	25th-legislature-1st-special-session	senate	Co J. Morris Riehards	252944	7
+N16	DBridgie M. Porter (no tie id)	porter-bridgie-10-house	1138	Porter, Bridget “Bridgie” Maher	10th-legislature-1st-regular-session	house	Bridgie Porter	20970	49
+N16	DBridgie M. Porter (no tie id)	porter-bridgie-10-house	1138	Porter, Bridget “Bridgie” Maher	11th-legislature-1st-regular-session	house	Bridgie M. Porter	20987	6
+N16	DBridgie M. Porter (no tie id)	porter-bridgie-10-house	1138	Porter, Bridget “Bridgie” Maher	12th-legislature-1st-regular-session	house	Bridgie M. Porter, Mrs	20956	7
+N16	DBridgie M. Porter (no tie id)	porter-bridgie-10-house	1138	Porter, Bridget “Bridgie” Maher	12th-legislature-1st-special-session	house	DBridgie M. Porter	20982	17
+N16	DBridgie M. Porter (no tie id)	porter-bridgie-10-house	1138	Porter, Bridget “Bridgie” Maher	13th-legislature-1st-regular-session	house	DBridgie M. Porter (Mrs.)	20966	30

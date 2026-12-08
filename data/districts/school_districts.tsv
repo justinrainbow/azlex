@@ -1,0 +1,2194 @@
+# School districts by legislative district, from the Arizona House of Representatives' research volumes
+# "School Districts and Legislative Districts" (Arizona Memory Project; public domain, "NO COPYRIGHT - UNITED STATES").
+# Nodes: 331085 (FY 1987-88), 331086 (1992-93), 331087 (1994-95), 331089 (1995-96), 331088 (1999-2000).
+# Read from the volumes' table "School Districts within Legislative Districts" (Tesseract OCR, cleaned; the table
+# "Legislative Districts within School Districts" settles misread numbers). One row per (fiscal_year, ctd, legislative_district).
+# Columns, tab-separated:
+#   fiscal_year           e.g. 1987-88
+#   county                the county, from the CO of the code (checked against the county printed on the page)
+#   school_district       name as printed, OCR cleaned (one reading per year and code)
+#   ctd                   CO-TY-DT county-type-district code (type: 01 accommodation, 02 unified, 03 elementary not in a high
+#                         school district, 04 elementary in one, 05 high school, 08 joint technological education, 10 juvenile corrections)
+#   legislative_district  1-30, the lines of that year (the lines in force that year)
+#   share                 a portion or note the volume prints for the district; blank (the volumes print none: a district
+#                         in several legislative districts is simply listed under each)
+#   node_id               Arizona Memory Project node of the volume
+#   page                  1-based page of the volume's PDF
+fiscal_year	county	school_district	ctd	legislative_district	share	node_id	page
+1987-88	Mohave	Lake Havasu Unified	08-02-01	1		331085	25
+1987-88	Mohave	Kingman Elementary	08-04-04	1		331085	25
+1987-88	Mohave	Owens Whitney Elementary	08-04-06	1		331085	25
+1987-88	Mohave	Topock Elementary	08-04-12	1		331085	25
+1987-88	Mohave	Yucca Elementary	08-04-13	1		331085	25
+1987-88	Mohave	Bullhead City Elementary	08-04-15	1		331085	25
+1987-88	Mohave	Mohave Valley Elementary	08-04-16	1		331085	25
+1987-88	Mohave	Mohave UHS	08-05-30	1		331085	25
+1987-88	Yavapai	Prescott Unified	13-02-01	1		331085	25
+1987-88	Yavapai	Bagdad Unified	13-02-20	1		331085	25
+1987-88	Yavapai	Humboldt Unified	13-02-22	1		331085	25
+1987-88	Yavapai	Camp Verde Unified	13-02-28	1		331085	25
+1987-88	Yavapai	Ash Fork Unified	13-02-31	1		331085	25
+1987-88	Yavapai	Seligman Unified	13-02-40	1		331085	25
+1987-88	Yavapai	Mayer Unified	13-02-43	1		331085	25
+1987-88	Yavapai	Chino Valley Unified	13-02-51	1		331085	25
+1987-88	Yavapai	Williamson Valley Elementary	13-03-02	1		331085	25
+1987-88	Yavapai	Walnut Grove Elementary	13-03-07	1		331085	25
+1987-88	Yavapai	Champie Elementary	13-03-14	1		331085	25
+1987-88	Yavapai	Skull Valley Elementary	13-03-15	1		331085	25
+1987-88	Yavapai	Congress Elementary	13-03-17	1		331085	25
+1987-88	Yavapai	Kirkland Elementary	13-03-23	1		331085	25
+1987-88	Yavapai	Beaver Creek Elementary	13-03-26	1		331085	25
+1987-88	Yavapai	Hillside Elementary	13-03-35	1		331085	25
+1987-88	Yavapai	Crown King Elementary	13-03-41	1		331085	25
+1987-88	Yavapai	Canon Elementary	13-03-50	1		331085	25
+1987-88	Yavapai	Yarnell Elementary	13-03-52	1		331085	25
+1987-88	Yavapai	Clarkdale-Jerome Elementary	13-04-03	1		331085	25
+1987-88	Yavapai	Cottonwood-Oak Creek Elementary	13-04-06	1		331085	25
+1987-88	Yavapai	Mingus UHS	13-05-14	1		331085	25
+1987-88	Coconino	Flagstaff Unified	03-02-01	2		331085	26
+1987-88	Coconino	Williams Unified	03-02-02	2		331085	26
+1987-88	Coconino	Grand Canyon Unified	03-02-04	2		331085	26
+1987-88	Coconino	Tuba City Unified	03-02-15	2		331085	26
+1987-88	Coconino	Chevelon Butte Elementary	03-03-05	2		331085	26
+1987-88	Coconino	Maine Consolidated Elementary	03-03-10	2		331085	26
+1987-88	Gila	Payson Unified	04-02-10	2		331085	26
+1987-88	Gila	Young Elementary	04-03-05	2		331085	26
+1987-88	Gila	Pine Elementary	04-03-12	2		331085	26
+1987-88	Gila	Tonto Basin Elementary	04-03-33	2		331085	26
+1987-88	Mohave	Hackberry Elementary	08-04-03	2		331085	26
+1987-88	Mohave	Kingman Elementary	08-04-04	2		331085	26
+1987-88	Mohave	Owens Whitney Elementary	08-04-06	2		331085	26
+1987-88	Mohave	Peach Springs Elementary	08-04-08	2		331085	26
+1987-88	Mohave	Chloride Elementary	08-04-11	2		331085	26
+1987-88	Mohave	Valentine Elementary	08-04-22	2		331085	26
+1987-88	Mohave	Mohave UHS	08-05-30	2		331085	26
+1987-88	Navajo	Winslow Unified	09-02-01	2		331085	26
+1987-88	Navajo	Pinon Unified	09-02-04	2		331085	26
+1987-88	Navajo	Cedar Unified	09-02-25	2		331085	26
+1987-88	Yavapai	Camp Verde Unified	13-02-28	2		331085	26
+1987-88	Yavapai	Ash Fork Unified	13-02-31	2		331085	26
+1987-88	Yavapai	Seligman Unified	13-02-40	2		331085	26
+1987-88	Yavapai	Chino Valley Unified	13-02-51	2		331085	26
+1987-88	Yavapai	Beaver Creek Elementary	13-03-26	2		331085	26
+1987-88	Yavapai	Clarkdale-Jerome Elementary	13-04-03	2		331085	26
+1987-88	Yavapai	Cottonwood-Oak Creek Elementary	13-04-06	2		331085	26
+1987-88	Yavapai	Mingus UHS	13-05-04	2		331085	26
+1987-88	Apache	Window Rock Unified	01-02-08	3		331085	27
+1987-88	Apache	Puerco Unified	01-02-18	3		331085	27
+1987-88	Apache	Ganado Unified	01-02-20	3		331085	27
+1987-88	Apache	Chinle Unified	01-02-24	3		331085	27
+1987-88	Apache	Red Mesa Unified	01-02-27	3		331085	27
+1987-88	Coconino	Flagstaff Unified	03-02-01	3		331085	27
+1987-88	Coconino	Grand Canyon Unified	03-02-04	3		331085	27
+1987-88	Coconino	Fredonia-Moccasin Unified	03-02-06	3		331085	27
+1987-88	Coconino	Page Unified	03-02-08	3		331085	27
+1987-88	Coconino	Tuba City Unified	03-02-15	3		331085	27
+1987-88	Mohave	Colorado City Unified	08-02-14	3		331085	27
+1987-88	Mohave	Hackberry Elementary	08-04-03	3		331085	27
+1987-88	Mohave	Kingman Elementary	08-04-04	3		331085	27
+1987-88	Mohave	Peach Springs Elementary	08-04-08	3		331085	27
+1987-88	Mohave	Littlefield Elementary	08-04-09	3		331085	27
+1987-88	Mohave	Chloride Elementary	08-04-11	3		331085	27
+1987-88	Mohave	Mt. Trumbull Elementary	08-04-24	3		331085	27
+1987-88	Mohave	Mohave UHS	08-05-30	3		331085	27
+1987-88	Navajo	Winslow Unified	09-02-01	3		331085	27
+1987-88	Navajo	Joseph City Unified	09-02-02	3		331085	27
+1987-88	Navajo	Holbrook Unified	09-02-03	3		331085	27
+1987-88	Navajo	Pinon Unified	09-02-04	3		331085	27
+1987-88	Navajo	Snowflake Unified	09-02-05	3		331085	27
+1987-88	Navajo	Cedar Unified	09-02-25	3		331085	27
+1987-88	Navajo	Kayenta Unified	09-02-27	3		331085	27
+1987-88	Apache	St. Johns Unified	01-02-01	4		331085	28
+1987-88	Apache	Round Valley Unified	01-02-10	4		331085	28
+1987-88	Apache	Puerco Unified	01-02-18	4		331085	28
+1987-88	Apache	Concho Elementary	01-03-06	4		331085	28
+1987-88	Apache	Alpine Elementary	01-03-07	4		331085	28
+1987-88	Apache	Vernon Elementary	01-03-09	4		331085	28
+1987-88	Apache	McNary Elementary	01-03-23	4		331085	28
+1987-88	Gila	Globe Unified	04-02-01	4		331085	28
+1987-88	Gila	Payson Unified	04-02-10	4		331085	28
+1987-88	Gila	San Carlos Unified	04-02-20	4		331085	28
+1987-88	Gila	Miami Unified	04-02-40	4		331085	28
+1987-88	Gila	Hayden-Winkelman Unified	04-02-41	4		331085	28
+1987-88	Gila	Young Elementary	04-03-05	4		331085	28
+1987-88	Gila	Tonto Basin Elementary	04-03-33	4		331085	28
+1987-88	Graham	Safford Unified	05-02-01	4		331085	28
+1987-88	Graham	Pima Unified	05-02-06	4		331085	28
+1987-88	Graham	Ft. Thomas Unified	05-02-07	4		331085	28
+1987-88	Graham	Solomonville Elementary	05-03-05	4		331085	28
+1987-88	Greenlee	Duncan Unified	06-02-02	4		331085	28
+1987-88	Greenlee	Clifton Unified	06-02-03	4		331085	28
+1987-88	Greenlee	Morenci Unified	06-02-18	4		331085	28
+1987-88	Greenlee	Blue Elementary	06-03-22	4		331085	28
+1987-88	Greenlee	Eagle Elementary	06-03-45	4		331085	28
+1987-88	Navajo	Winslow Unified	09-02-01	4		331085	28
+1987-88	Navajo	Joseph City Unified	09-02-02	4		331085	28
+1987-88	Navajo	Holbrook Unified	09-02-03	4		331085	28
+1987-88	Navajo	Snowflake Unified	09-02-05	4		331085	28
+1987-88	Navajo	Show Low Unified	09-02-10	4		331085	28
+1987-88	Navajo	Whiteriver Unified	09-02-20	4		331085	28
+1987-88	Navajo	Pinetop-Lakeside Unified	09-02-32	4		331085	28
+1987-88	Pinal	Florence Unified	11-02-01	4		331085	28
+1987-88	Pinal	Ray Unified	11-02-03	4		331085	28
+1987-88	Pinal	Superior Unified	11-02-15	4		331085	28
+1987-88	Pinal	Apache Junction Unified	11-02-43	4		331085	28
+1987-88	Yuma	Yuma Elementary	14-04-01	5		331085	29
+1987-88	Yuma	Somerton Elementary	14-04-11	5		331085	29
+1987-88	Yuma	Crane Elementary	14-04-13	5		331085	29
+1987-88	Yuma	Hyder Elementary	14-04-16	5		331085	29
+1987-88	Yuma	Mohawk Valley Elementary	14-04-17	5		331085	29
+1987-88	Yuma	Wellton Elementary	14-04-24	5		331085	29
+1987-88	Yuma	Gadsden Elementary	14-04-32	5		331085	29
+1987-88	Yuma	Antelope UHS	14-05-50	5		331085	29
+1987-88	Yuma	Yuma UHS	14-05-70	5		331085	29
+1987-88	La Paz	Parker Unified	15-02-27	5		331085	29
+1987-88	La Paz	Quartzsite Elementary	15-04-04	5		331085	29
+1987-88	La Paz	Wenden Elementary	15-04-19	5		331085	29
+1987-88	La Paz	Bouse Elementary	15-04-26	5		331085	29
+1987-88	La Paz	Salome Elementary	15-04-30	5		331085	29
+1987-88	La Paz	Bicentennial UHS	15-05-76	5		331085	29
+1987-88	Maricopa	Gila Bend Unified	07-02-24	6		331085	30
+1987-88	Maricopa	Chandler Unified	07-02-80	6		331085	30
+1987-88	Maricopa	Sentinel Elementary	07-03-71	6		331085	30
+1987-88	Maricopa	Mobile Elementary	07-03-86	6		331085	30
+1987-88	Maricopa	Paloma Elementary	07-03-94	6		331085	30
+1987-88	Maricopa	Liberty Elementary	07-04-25	6		331085	30
+1987-88	Maricopa	Kyrene Elementary	07-04-28	6		331085	30
+1987-88	Maricopa	Buckeye Elementary	07-04-33	6		331085	30
+1987-88	Maricopa	Avondale Elementary	07-04-44	6		331085	30
+1987-88	Maricopa	Arlington Elementary	07-04-47	6		331085	30
+1987-88	Maricopa	Palo Verde Elementary	07-04-49	6		331085	30
+1987-88	Maricopa	Laveen Elementary	07-04-59	6		331085	30
+1987-88	Maricopa	Union Elementary	07-04-62	6		331085	30
+1987-88	Maricopa	Littleton Elementary	07-04-65	6		331085	30
+1987-88	Maricopa	Roosevelt Elementary	07-04-66	6		331085	30
+1987-88	Maricopa	Buckeye UHS	07-05-01	6		331085	30
+1987-88	Maricopa	Phoenix UHS	07-05-10	6		331085	30
+1987-88	Maricopa	Tempe UHS	07-05-13	6		331085	30
+1987-88	Maricopa	Tolleson UHS	07-05-14	6		331085	30
+1987-88	Maricopa	Agua Fria UHS	07-05-16	6		331085	30
+1987-88	Pima	Ajo Unified	10-02-15	6		331085	30
+1987-88	Pinal	Florence Unified	11-02-01	6		331085	30
+1987-88	Pinal	Maricopa Unified	11-02-20	6		331085	30
+1987-88	Pinal	Coolidge Unified	11-02-21	6		331085	30
+1987-88	Pinal	Casa Grande Elementary	11-04-04	6		331085	30
+1987-88	Pinal	Sacaton Elementary	11-04-18	6		331085	30
+1987-88	Pinal	Toltec Elementary	11-04-22	6		331085	30
+1987-88	Pinal	Stanfield Elementary	11-04-24	6		331085	30
+1987-88	Pinal	Casa Grande UHS	11-05-02	6		331085	30
+1987-88	Gila	Hayden-Winkelman Unified	04-02-41	7		331085	31
+1987-88	Pima	Tucson Unified	10-02-01	7		331085	31
+1987-88	Pima	Marana Unified	10-02-06	7		331085	31
+1987-88	Pima	Sahuarita Unified	10-02-30	7		331085	31
+1987-88	Pima	Indian Oasis-Baboquivari Unified	10-02-40	7		331085	31
+1987-88	Pima	San Fernando Elementary	10-03-35	7		331085	31
+1987-88	Pima	Mary E. Dill Elementary	10-03-51	7		331085	31
+1987-88	Pinal	Florence Unified	11-02-01	7		331085	31
+1987-88	Pinal	Ray Unified	11-02-03	7		331085	31
+1987-88	Pinal	Mammoth-San Manuel Unified	11-02-08	7		331085	31
+1987-88	Pinal	Superior Unified	11-02-15	7		331085	31
+1987-88	Pinal	Coolidge Unified	11-02-21	7		331085	31
+1987-88	Pinal	Apache Junction Unified	11-02-43	7		331085	31
+1987-88	Pinal	Oracle Elementary	11-03-02	7		331085	31
+1987-88	Pinal	J.O. Combs Elementary	11-03-44	7		331085	31
+1987-88	Pinal	Casa Grande Elementary	11-04-04	7		331085	31
+1987-88	Pinal	Red Rock Elementary	11-04-05	7		331085	31
+1987-88	Pinal	Eloy Elementary	11-04-11	7		331085	31
+1987-88	Pinal	Toltec Elementary	11-04-22	7		331085	31
+1987-88	Pinal	Stanfield Elementary	11-04-24	7		331085	31
+1987-88	Pinal	Picacho Elementary	11-04-33	7		331085	31
+1987-88	Pinal	Casa Grande UHS	11-05-02	7		331085	31
+1987-88	Pinal	Santa Cruz UHS	11-05-40	7		331085	31
+1987-88	Santa Cruz	Nogales Unified	12-02-01	7		331085	31
+1987-88	Santa Cruz	Santa Cruz Valley Unified	12-02-35	7		331085	31
+1987-88	Cochise	Tombstone Unified	02-02-01	8		331085	32
+1987-88	Cochise	Bisbee Unified	02-02-02	8		331085	32
+1987-88	Cochise	Willcox Unified	02-02-13	8		331085	32
+1987-88	Cochise	Bowie Unified	02-02-14	8		331085	32
+1987-88	Cochise	San Simon Unified	02-02-18	8		331085	32
+1987-88	Cochise	St. David Unified	02-02-21	8		331085	32
+1987-88	Cochise	Douglas Unified	02-02-27	8		331085	32
+1987-88	Cochise	Sierra Vista Unified	02-02-68	8		331085	32
+1987-88	Cochise	Naco Elementary	02-03-23	8		331085	32
+1987-88	Cochise	Cochise Elementary	02-03-26	8		331085	32
+1987-88	Cochise	Apache Elementary	02-03-42	8		331085	32
+1987-88	Cochise	Double Adobe Elementary	02-03-45	8		331085	32
+1987-88	Cochise	Palominas Elementary	02-03-49	8		331085	32
+1987-88	Cochise	McNeal Elementary	02-03-55	8		331085	32
+1987-88	Cochise	Rucker Elementary	02-03-66	8		331085	32
+1987-88	Cochise	Forrest Elementary	02-03-81	8		331085	32
+1987-88	Cochise	Benson Elementary	02-04-09	8		331085	32
+1987-88	Cochise	Elfrida Elementary	02-04-12	8		331085	32
+1987-88	Cochise	Pearce Elementary	02-04-22	8		331085	32
+1987-88	Cochise	Ash Creek Elementary	02-04-53	8		331085	32
+1987-88	Cochise	Pomerene Elementary	02-04-64	8		331085	32
+1987-88	Cochise	Benson UHS	02-05-09	8		331085	32
+1987-88	Cochise	Valley Union HS	02-05-22	8		331085	32
+1987-88	Graham	Safford Unified	05-02-01	8		331085	32
+1987-88	Graham	Thatcher Unified	05-02-04	8		331085	32
+1987-88	Graham	Pima Unified	05-02-06	8		331085	32
+1987-88	Graham	Ft. Thomas Unified	05-02-07	8		331085	32
+1987-88	Graham	Solomonville Elementary	05-03-05	8		331085	32
+1987-88	Graham	Klondyke Elementary	05-03-09	8		331085	32
+1987-88	Graham	Bonita Elementary	05-03-16	8		331085	32
+1987-88	Greenlee	Duncan Unified	06-02-02	8		331085	32
+1987-88	Greenlee	Clifton Unified	06-02-03	8		331085	32
+1987-88	Cochise	Sierra Vista Unified	02-02-68	9		331085	33
+1987-88	Cochise	Palominas Elementary	02-03-49	9		331085	33
+1987-88	Pima	Tucson Unified	10-02-01	9		331085	33
+1987-88	Pima	Sunnyside Unified	10-02-12	9		331085	33
+1987-88	Pima	Tanque Verde Unified	10-02-13	9		331085	33
+1987-88	Pima	Sahuarita Unified	10-02-30	9		331085	33
+1987-88	Pima	Vail Elementary	10-03-20	9		331085	33
+1987-88	Pima	San Fernando Elementary	10-03-35	9		331085	33
+1987-88	Pima	Empire Elementary	10-03-37	9		331085	33
+1987-88	Pima	Continental Elementary	10-03-39	9		331085	33
+1987-88	Pima	Redington Elementary	10-03-44	9		331085	33
+1987-88	Pima	Mary E. Dill Elementary	10-03-51	9		331085	33
+1987-88	Santa Cruz	Nogales Unified	12-02-01	9		331085	33
+1987-88	Santa Cruz	Santa Cruz Valley Unified	12-02-35	9		331085	33
+1987-88	Santa Cruz	Santa Cruz Elementary	12-03-28	9		331085	33
+1987-88	Santa Cruz	Patagonia Elementary	12-04-06	9		331085	33
+1987-88	Santa Cruz	Sonoita Elementary	12-04-25	9		331085	33
+1987-88	Santa Cruz	Patagonia UHS WES WS	12-05-20	9		331085	33
+1987-88	Pima	Tucson Unified	10-02-01	10		331085	33
+1987-88	Pima	Sunnyside Unified	10-02-12	10		331085	33
+1987-88	Pima	Tucson Unified	10-02-01	11		331085	34
+1987-88	Pima	Marana Unified	10-02-06	11		331085	34
+1987-88	Pima	Flowing Wells Unified	10-02-08	11		331085	34
+1987-88	Pima	Amphitheater Unified	10-02-10	11		331085	34
+1987-88	Pima	Marana Unified	10-02-06	12		331085	34
+1987-88	Pima	Flowing Wells Unified	10-02-08	12		331085	34
+1987-88	Pima	Amphitheater Unified	10-02-10	12		331085	34
+1987-88	Pima	Catalina Foothills Unified	10-02-16	12		331085	34
+1987-88	Pima	Tucson Unified	10-02-01	13		331085	34
+1987-88	Pima	Amphitheater Unified	10-02-10	13		331085	34
+1987-88	Pima	Tanque Verde Unified	10-02-13	13		331085	34
+1987-88	Pima	Catalina Foothills Unified	10-02-16	13		331085	34
+1987-88	Pima	Redington Elementary	10-03-44	13		331085	34
+1987-88	Pima	Tucson Unified	10-02-01	14		331085	34
+1987-88	Pima	Sunnyside Unified	10-02-12	14		331085	34
+1987-88	Pima	Tanque Verde Unified	10-02-13	14		331085	34
+1987-88	Pima	Vail Elementary	10-03-30	14		331085	34
+1987-88	Maricopa	Wickenburg Unified	07-02-09	15		331085	35
+1987-88	Maricopa	Peoria Unified	07-02-11	15		331085	35
+1987-88	Maricopa	Gila Bend Unified	07-02-24	15		331085	35
+1987-88	Maricopa	Dysart Unified	07-02-89	15		331085	35
+1987-88	Maricopa	Aguila Elementary	07-03-63	15		331085	35
+1987-88	Maricopa	Sentinel Elementary	07-03-71	15		331085	35
+1987-88	Maricopa	Morristown Elementary	07-03-75	15		331085	35
+1987-88	Maricopa	Nadaburg Elementary	07-03-81	15		331085	35
+1987-88	Maricopa	Ruth Fisher Elementary	07-03-90	15		331085	35
+1987-88	Maricopa	Tolleson Elementary	07-04-17	15		331085	35
+1987-88	Maricopa	Liberty Elementary	07-04-25	15		331085	35
+1987-88	Maricopa	Buckeye Elementary	07-04-33	15		331085	35
+1987-88	Maricopa	Avondale Elementary	07-04-44	15		331085	35
+1987-88	Maricopa	Arlington Elementary	07-04-47	15		331085	35
+1987-88	Maricopa	Palo Verde Elementary	07-04-49	15		331085	35
+1987-88	Maricopa	Littleton Elementary	07-04-65	15		331085	35
+1987-88	Maricopa	Litchfield Elementary	07-04-79	15		331085	35
+1987-88	Maricopa	Cartwright Elementary	07-04-83	15		331085	35
+1987-88	Maricopa	Pendergast Elementary	07-04-92	15		331085	35
+1987-88	Maricopa	Buckeye UHS	07-05-01	15		331085	35
+1987-88	Maricopa	Phoenix UHS	07-05-10	15		331085	35
+1987-88	Maricopa	Tolleson UHS	07-05-14	15		331085	35
+1987-88	Maricopa	Agua Fria UHS	07-05-16	15		331085	35
+1987-88	Maricopa	Peoria Unified	07-02-11	16		331085	35
+1987-88	Maricopa	Washington Elementary	07-04-06	16		331085	35
+1987-88	Maricopa	Glendale Elementary	07-04-40	16		331085	35
+1987-88	Maricopa	Alhambra Elementary	07-04-68	16		331085	35
+1987-88	Maricopa	Glendale UHS	07-05-05	16		331085	35
+1987-88	Maricopa	Phoenix UHS	07-05-10	16		331085	35
+1987-88	Maricopa	Peoria Unified	07-02-11	17		331085	36
+1987-88	Maricopa	Dysart Unified	07-02-89	17		331085	36
+1987-88	Maricopa	Glendale Elementary	07-04-40	17		331085	36
+1987-88	Maricopa	Litchfield Elementary	07-04-79	17		331085	36
+1987-88	Maricopa	Cartwright Elementary	07-04-83	17		331085	36
+1987-88	Maricopa	Pendergast Elementary	07-04-92	17		331085	36
+1987-88	Maricopa	Glendale UHS	07-05-05	17		331085	36
+1987-88	Maricopa	Phoenix UHS	07-05-10	17		331085	36
+1987-88	Maricopa	Tolleson UHS	07-05-14	17		331085	36
+1987-88	Maricopa	Agua Fria UHS	07-05-16	17		331085	36
+1987-88	Maricopa	Paradise Valley Unified	07-02-69	18		331085	36
+1987-88	Maricopa	Washington Elementary	07-04-06	18		331085	36
+1987-88	Maricopa	Osborn Elementary	07-04-08	18		331085	36
+1987-88	Maricopa	Madison Elementary	07-04-38	18		331085	36
+1987-88	Maricopa	Glendale UHS	07-05-05	18		331085	36
+1987-88	Maricopa	Phoenix UHS	07-05-10	18		331085	36
+1987-88	Maricopa	Peoria Unified	07-02-11	19		331085	36
+1987-88	Maricopa	Paradise Valley Unified	07-02-69	19		331085	36
+1987-88	Maricopa	Dysart Unified	07-02-89	19		331085	36
+1987-88	Maricopa	Deer Valley Unified	07-02-97	19		331085	36
+1987-88	Maricopa	Washington Elementary	07-04-06	19		331085	36
+1987-88	Maricopa	Glendale UHS	07-05-05	19		331085	36
+1987-88	Maricopa	Phoenix Elementary	07-04-01	20		331085	37
+1987-88	Maricopa	Isaac Elementary	07-04-05	20		331085	37
+1987-88	Maricopa	Washington Elementary	07-04-06	20		331085	37
+1987-88	Maricopa	Glendale Elementary	07-04-40	20		331085	37
+1987-88	Maricopa	Alhambra Elementary	07-04-68	20		331085	37
+1987-88	Maricopa	Cartwright Elementary	07-04-83	20		331085	37
+1987-88	Maricopa	Glendale UHS	07-05-05	20		331085	37
+1987-88	Maricopa	Phoenix UHS	07-05-10	20		331085	37
+1987-88	Maricopa	Mesa Unified	07-02-04	21		331085	37
+1987-88	Maricopa	Gilbert Unified	07-02-41	21		331085	37
+1987-88	Maricopa	Scottsdale Unified	07-02-48	21		331085	37
+1987-88	Maricopa	Tempe Elementary	07-04-03	21		331085	37
+1987-88	Maricopa	Balsz Elementary	07-04-31	21		331085	37
+1987-88	Maricopa	Phoenix UHS	07-05-10	21		331085	37
+1987-88	Maricopa	Tempe UHS	07-05-13	21		331085	37
+1987-88	Maricopa	Phoenix Elementary	07-04-01	22		331085	37
+1987-88	Maricopa	Riverside Elementary	07-04-02	22		331085	37
+1987-88	Maricopa	Isaac Elementary	07-04-05	22		331085	37
+1987-88	Maricopa	Murphy Elementary	07-04-21	22		331085	37
+1987-88	Maricopa	Fowler Elementary	07-04-45	22		331085	37
+1987-88	Maricopa	Laveen Elementary	07-04-59	22		331085	37
+1987-88	Maricopa	Roosevelt Elementary	07-04-66	22		331085	37
+1987-88	Maricopa	Alhambra Elementary	07-04-68	22		331085	37
+1987-88	Maricopa	Cartwright Elementary	07-04-83	22		331085	37
+1987-88	Maricopa	Phoenix UHS	07-05-10	22		331085	37
+1987-88	Maricopa	Tolleson UHS	07-05-14	22		331085	37
+1987-88	Maricopa	Phoenix Elementary	07-04-01	23		331085	38
+1987-88	Maricopa	Tempe Elementary	07-04-03	23		331085	38
+1987-88	Maricopa	Wilson Elementary	07-04-07	23		331085	38
+1987-88	Maricopa	Creighton Elementary	07-04-14	23		331085	38
+1987-88	Maricopa	Balsz Elementary	07-04-31	23		331085	38
+1987-88	Maricopa	Roosevelt Elementary	07-04-66	23		331085	38
+1987-88	Maricopa	Phoenix UHS	07-05-10	23		331085	38
+1987-88	Maricopa	Tempe UHS	07-05-13	23		331085	38
+1987-88	Maricopa	Scottsdale Unified	07-02-48	24		331085	38
+1987-88	Maricopa	Paradise Valley Unified	07-02-69	24		331085	38
+1987-88	Maricopa	Cave Creek Unified	07-02-93	24		331085	38
+1987-88	Maricopa	Deer Valley Unified	07-02-97	24		331085	38
+1987-88	Maricopa	Washington Elementary	07-04-06	24		331085	38
+1987-88	Maricopa	Creighton Elementary	07-04-14	24		331085	38
+1987-88	Maricopa	Madison Elementary	07-04-38	24		331085	38
+1987-88	Maricopa	Glendale UHS	07-05-05	24		331085	38
+1987-88	Maricopa	Phoenix UHS	07-05-10	24		331085	38
+1987-88	Maricopa	Phoenix Elementary	07-04-01	25		331085	38
+1987-88	Maricopa	Osborn Elementary	07-04-08	25		331085	38
+1987-88	Maricopa	Creighton Elementary	07-04-14	25		331085	38
+1987-88	Maricopa	Madison Elementary	07-04-38	25		331085	38
+1987-88	Maricopa	Alhambra Elementary	07-04-68	25		331085	38
+1987-88	Maricopa	Phoenix UHS	07-05-10	25		331085	38
+1987-88	Maricopa	Scottsdale Unified	07-02-48	26		331085	39
+1987-88	Maricopa	Creighton Elementary	07-04-14	26		331085	39
+1987-88	Maricopa	Balsz Elementary	07-04-31	26		331085	39
+1987-88	Maricopa	Phoenix UHS	07-05-10	26		331085	39
+1987-88	Maricopa	Tempe Elementary	07-04-03	27		331085	39
+1987-88	Maricopa	Kyrene Elementary	07-04-28	27		331085	39
+1987-88	Maricopa	Tempe UHS	07-05-13	27		331085	39
+1987-88	Maricopa	Scottsdale Unified	07-02-48	28		331085	39
+1987-88	Maricopa	Paradise Valley Unified	07-02-69	28		331085	39
+1987-88	Maricopa	Cave Creek Unified	07-02-93	28		331085	39
+1987-88	Maricopa	Fountain Hills Unified	07-02-98	28		331085	39
+1987-88	Maricopa	Mesa Unified	07-02-04	29		331085	39
+1987-88	Maricopa	Tempe Elementary	07-04-03	29		331085	39
+1987-88	Maricopa	Tempe UHS	07-05-13	29		331085	39
+1987-88	Maricopa	Mesa Unified	07-02-04	30		331085	40
+1987-88	Maricopa	Gilbert Unified	07-02-41	30		331085	40
+1987-88	Maricopa	Chandler Unified	07-02-80	30		331085	40
+1987-88	Maricopa	Queen Creek Unified	07-02-95	30		331085	40
+1987-88	Maricopa	Higley Elementary	07-03-60	30		331085	40
+1987-88	Maricopa	Kyrene Elementary	07-04-28	30		331085	40
+1987-88	Maricopa	Tempe UHS	07-05-13	30		331085	40
+1992-93	Mohave	Lake Havasu Unified	08-02-01	1		331086	18
+1992-93	Mohave	Kingman Elementary	08-04-04	1		331086	18
+1992-93	Mohave	Owens Whitney Elementary	08-04-06	1		331086	18
+1992-93	Mohave	Peach Springs Elementary	08-04-08	1		331086	18
+1992-93	Mohave	Topock Elementary	08-04-12	1		331086	18
+1992-93	Mohave	Yucca Elementary	08-04-13	1		331086	18
+1992-93	Mohave	Mohave Valley Elementary	08-04-16	1		331086	18
+1992-93	Mohave	Colorado River Union High School	08-05-02	1		331086	18
+1992-93	Mohave	Mohave Union High School	08-05-30	1		331086	18
+1992-93	Yavapai	Prescott Unified	13-02-01	1		331086	18
+1992-93	Yavapai	Bagdad Unified	13-02-20	1		331086	18
+1992-93	Yavapai	Humboldt Unified	13-02-22	1		331086	18
+1992-93	Yavapai	Camp Verde Unified	13-02-28	1		331086	18
+1992-93	Yavapai	Ash Fork Unified	13-02-31	1		331086	18
+1992-93	Yavapai	Seligman Unified	13-02-40	1		331086	18
+1992-93	Yavapai	Mayer Unified	13-02-43	1		331086	18
+1992-93	Yavapai	Chino Valley Unified	13-02-51	1		331086	18
+1992-93	Yavapai	Williamson Valley Elementary	13-03-02	1		331086	18
+1992-93	Yavapai	Walnut Grove Elementary	13-03-07	1		331086	18
+1992-93	Yavapai	Champie Elementary	13-03-14	1		331086	18
+1992-93	Yavapai	Skull Valley Elementary	13-03-15	1		331086	18
+1992-93	Yavapai	Congress Elementary	13-03-17	1		331086	18
+1992-93	Yavapai	Kirkland Elementary	13-03-23	1		331086	18
+1992-93	Yavapai	Beaver Creek Elementary	13-03-26	1		331086	18
+1992-93	Yavapai	Hillside Elementary	13-03-35	1		331086	18
+1992-93	Yavapai	Crown King Elementary	13-03-41	1		331086	18
+1992-93	Yavapai	Canon Elementary	13-03-50	1		331086	18
+1992-93	Yavapai	Yarnell Elementary	13-03-52	1		331086	18
+1992-93	Yavapai	Clarkdale-Jerome Elementary	13-04-03	1		331086	18
+1992-93	Yavapai	Cottonwood/Oak Creek Elementary	13-04-06	1		331086	18
+1992-93	Yavapai	Mingus Union High School	13-05-04	1		331086	18
+1992-93	Coconino	Flagstaff Unified	03-02-01	2		331086	19
+1992-93	Coconino	Williams Unified	03-02-02	2		331086	19
+1992-93	Coconino	Grand Canyon Unified	03-02-04	2		331086	19
+1992-93	Coconino	Tuba City Unified	03-02-15	2		331086	19
+1992-93	Coconino	Chevelon Butte Elementary	03-03-05	2		331086	19
+1992-93	Coconino	Maine Consolidated Elementary	03-03-10	2		331086	19
+1992-93	Gila	Payson Unified	04-02-10	2		331086	19
+1992-93	Gila	Pine/Strawberry Elementary	04-03-12	2		331086	19
+1992-93	Mohave	Hackberry Elementary	08-04-03	2		331086	19
+1992-93	Mohave	Kingman Elementary	08-04-04	2		331086	19
+1992-93	Mohave	Peach Springs Elementary	08-04-08	2		331086	19
+1992-93	Mohave	Topock Elementary	08-04-12	2		331086	19
+1992-93	Mohave	Bullhead City Elementary	08-04-15	2		331086	19
+1992-93	Mohave	Mohave Valley Elementary	08-04-16	2		331086	19
+1992-93	Mohave	Valentine Elementary	08-04-22	2		331086	19
+1992-93	Mohave	Colorado River Union High School	08-05-02	2		331086	19
+1992-93	Mohave	Mohave Union High School	08-05-30	2		331086	19
+1992-93	Navajo	Cedar Unified	09-02-25	2		331086	19
+1992-93	Yavapai	Sedona Oak Creek Unified	13-02-09	2		331086	19
+1992-93	Yavapai	Humboldt Unified	13-02-22	2		331086	19
+1992-93	Yavapai	Camp Verde Unified	13-02-28	2		331086	19
+1992-93	Yavapai	Ash Fork Unified	13-02-31	2		331086	19
+1992-93	Yavapai	Seligman Unified	13-02-40	2		331086	19
+1992-93	Yavapai	Chino Valley Unified	13-02-51	2		331086	19
+1992-93	Yavapai	Beaver Creek Elementary	13-03-26	2		331086	19
+1992-93	Yavapai	Clarkdale-Jerome Elementary	13-04-03	2		331086	19
+1992-93	Yavapai	Cottonwood/Oak Creek Elementary	13-04-06	2		331086	19
+1992-93	Yavapai	Mingus Union High School	13-05-04	2		331086	19
+1992-93	Apache	St. Johns Unified	01-02-01	3		331086	20
+1992-93	Apache	Window Rock Unified	01-02-08	3		331086	20
+1992-93	Apache	Sanders Unified	01-02-18	3		331086	20
+1992-93	Apache	Ganado Unified	01-02-20	3		331086	20
+1992-93	Apache	Chinle Unified	01-02-24	3		331086	20
+1992-93	Apache	Red Mesa Unified	01-02-27	3		331086	20
+1992-93	Coconino	Flagstaff Unified	03-02-01	3		331086	20
+1992-93	Coconino	Grand Canyon Unified	03-02-04	3		331086	20
+1992-93	Coconino	Fredonia-Moccasin Unified	03-02-06	3		331086	20
+1992-93	Coconino	Page Unified	03-02-08	3		331086	20
+1992-93	Coconino	Tuba City Unified	03-02-15	3		331086	20
+1992-93	Mohave	Colorado City Unified	08-02-14	3		331086	20
+1992-93	Mohave	Hackberry Elementary	08-04-03	3		331086	20
+1992-93	Mohave	Kingman Elementary	08-04-04	3		331086	20
+1992-93	Mohave	Peach Springs Elementary	08-04-08	3		331086	20
+1992-93	Mohave	Littlefield Elementary	08-04-09	3		331086	20
+1992-93	Mohave	Chloride Elementary	08-04-11	3		331086	20
+1992-93	Mohave	Bullhead City Elementary	08-04-15	3		331086	20
+1992-93	Mohave	Valentine Elementary	08-04-22	3		331086	20
+1992-93	Mohave	Colorado River Union High School	08-05-02	3		331086	20
+1992-93	Mohave	Mohave Union High School	08-05-30	3		331086	20
+1992-93	Navajo	Winslow Unified	09-02-01	3		331086	20
+1992-93	Navajo	Joseph City Unified	09-02-02	3		331086	20
+1992-93	Navajo	Holbrook Unified	09-02-03	3		331086	20
+1992-93	Navajo	Pinon Unified	09-02-04	3		331086	20
+1992-93	Navajo	Cedar Unified	09-02-25	3		331086	20
+1992-93	Navajo	Kayenta Unified	09-02-27	3		331086	20
+1992-93	Apache	St. Johns Unified	01-02-01	4		331086	21
+1992-93	Apache	Round Valley Unified	01-02-10	4		331086	21
+1992-93	Apache	Sanders Unified	01-02-18	4		331086	21
+1992-93	Apache	Concho Elementary	01-03-06	4		331086	21
+1992-93	Apache	Alpine Elementary	01-03-07	4		331086	21
+1992-93	Apache	Vernon Elementary	01-03-09	4		331086	21
+1992-93	Apache	McNary Elementary	01-03-23	4		331086	21
+1992-93	Gila	Globe Unified	04-02-01	4		331086	21
+1992-93	Gila	Payson Unified	04-02-10	4		331086	21
+1992-93	Gila	San Carlos Unified	04-02-20	4		331086	21
+1992-93	Gila	Miami Unified	04-02-40	4		331086	21
+1992-93	Gila	Hayden/Winkelman Unified	04-02-41	4		331086	21
+1992-93	Gila	Young Elementary	04-03-05	4		331086	21
+1992-93	Gila	Pine/Strawberry Elementary	04-03-12	4		331086	21
+1992-93	Gila	Tonto Basin Elementary	04-03-33	4		331086	21
+1992-93	Graham	Safford Unified	05-02-01	4		331086	21
+1992-93	Graham	Pima Unified	05-02-06	4		331086	21
+1992-93	Graham	Ft. Thomas Unified	05-02-07	4		331086	21
+1992-93	Graham	Solomonville Elementary	05-03-05	4		331086	21
+1992-93	Graham	Klondyke Elementary	05-03-09	4		331086	21
+1992-93	Greenlee	Duncan Unified	06-02-02	4		331086	21
+1992-93	Greenlee	Clifton Unified	06-02-03	4		331086	21
+1992-93	Greenlee	Morenci Unified	06-02-18	4		331086	21
+1992-93	Greenlee	Blue Elementary	06-03-22	4		331086	21
+1992-93	Greenlee	Eagle Elementary	06-03-45	4		331086	21
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	4		331086	22
+1992-93	Navajo	Winslow Unified	09-02-01	4		331086	21
+1992-93	Navajo	Joseph City Unified	09-02-02	4		331086	21
+1992-93	Navajo	Holbrook Unified	09-02-03	4		331086	21
+1992-93	Navajo	Snowflake Unified	09-02-05	4		331086	21
+1992-93	Navajo	Heber/Overgaard Unified	09-02-06	4		331086	21
+1992-93	Navajo	Show Low Unified	09-02-10	4		331086	21
+1992-93	Navajo	Whiteriver Unified	09-02-20	4		331086	21
+1992-93	Navajo	Blue Ridge Unified	09-02-32	4		331086	21
+1992-93	Pinal	Florence Unified	11-02-01	4		331086	22
+1992-93	Pinal	Ray Unified	11-02-03	4		331086	22
+1992-93	Pinal	Superior Unified	11-02-15	4		331086	22
+1992-93	Pinal	Coolidge Unified	11-02-21	4		331086	22
+1992-93	Pinal	Apache Junction Unified	11-02-43	4		331086	22
+1992-93	Pinal	Casa Grande Elementary	11-04-04	4		331086	22
+1992-93	Pinal	Casa Grande Union High School	11-05-02	4		331086	22
+1992-93	Mohave	Lake Havasu Unified	08-02-01	5		331086	22
+1992-93	Mohave	Owens Whitney Elementary	08-04-06	5		331086	22
+1992-93	Mohave	Mohave Union High School	08-05-30	5		331086	22
+1992-93	Yavapai	Bagdad Unified	13-02-20	5		331086	22
+1992-93	Yavapai	Congress Elementary	13-03-17	5		331086	22
+1992-93	Yavapai	Hillside Elementary	13-03-35	5		331086	22
+1992-93	Yuma	Yuma Elementary	14-04-01	5		331086	22
+1992-93	Yuma	Somerton Elementary	14-04-11	5		331086	22
+1992-93	Yuma	Crane Elementary	14-04-13	5		331086	22
+1992-93	Yuma	Hyder Elementary	14-04-16	5		331086	22
+1992-93	Yuma	Mohawk Valley Elementary	14-04-17	5		331086	22
+1992-93	Yuma	Wellton Elementary	14-04-24	5		331086	22
+1992-93	Yuma	Gadsden Elementary	14-04-32	5		331086	22
+1992-93	Yuma	Antelope Union High School	14-05-50	5		331086	22
+1992-93	Yuma	Yuma Union High School	14-05-70	5		331086	22
+1992-93	La Paz	Parker Unified	15-02-27	5		331086	22
+1992-93	La Paz	Quartzsite Elementary	15-04-04	5		331086	22
+1992-93	La Paz	Wenden Elementary	15-04-19	5		331086	22
+1992-93	La Paz	Bouse Elementary	15-04-26	5		331086	22
+1992-93	La Paz	Salome Consolidated Elementary	15-04-30	5		331086	22
+1992-93	La Paz	Bicentennial Union High School	15-05-76	5		331086	22
+1992-93	Maricopa	Mesa Unified	07-02-04	6		331086	22
+1992-93	Maricopa	Gilbert Unified	07-02-41	6		331086	22
+1992-93	Maricopa	Chandler Unified	07-02-80	6		331086	22
+1992-93	Maricopa	Kyrene Elementary	07-04-28	6		331086	22
+1992-93	Maricopa	Laveen Elementary	07-04-59	6		331086	22
+1992-93	Maricopa	Phoenix Union High School	07-05-10	6		331086	23
+1992-93	Maricopa	Tempe Union High School	07-05-13	6		331086	23
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	6		331086	23
+1992-93	Gila	Hayden/Winkelman Unified	04-02-41	7		331086	23
+1992-93	Maricopa	Mesa Unified	07-02-04	7		331086	23
+1992-93	Maricopa	Scottsdale Unified	07-02-48	7		331086	23
+1992-93	Maricopa	Chandler Unified	07-02-80	7		331086	23
+1992-93	Maricopa	Riverside Elementary	07-04-02	7		331086	23
+1992-93	Maricopa	Tempe Elementary	07-04-03	7		331086	23
+1992-93	Maricopa	Kyrene Elementary	07-04-28	7		331086	23
+1992-93	Maricopa	Avondale Elementary	07-04-44	7		331086	23
+1992-93	Maricopa	Fowler Elementary	07-04-45	7		331086	23
+1992-93	Maricopa	Laveen Elementary	07-04-59	7		331086	23
+1992-93	Maricopa	Union Elementary	07-04-62	7		331086	23
+1992-93	Maricopa	Littleton Elementary	07-04-65	7		331086	23
+1992-93	Maricopa	Roosevelt Elementary	07-04-66	7		331086	23
+1992-93	Maricopa	Phoenix Union High School	07-05-10	7		331086	23
+1992-93	Maricopa	Tempe Union High School	07-05-13	7		331086	23
+1992-93	Maricopa	Tolleson Union High School	07-05-14	7		331086	23
+1992-93	Maricopa	Agua Fria Union High School	07-05-16	7		331086	23
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	7		331086	23
+1992-93	Pinal	Florence Unified	11-02-01	7		331086	23
+1992-93	Pinal	Ray Unified	11-02-03	7		331086	23
+1992-93	Pinal	Mammoth/San Manuel Unified	11-02-08	7		331086	23
+1992-93	Pinal	Superior Unified	11-02-15	7		331086	23
+1992-93	Pinal	Maricopa Unified	11-02-20	7		331086	23
+1992-93	Pinal	Coolidge Unified	11-02-21	7		331086	23
+1992-93	Pinal	Apache Junction Unified	11-02-43	7		331086	23
+1992-93	Pinal	Oracle Elementary	11-03-02	7		331086	23
+1992-93	Pinal	J.O. Combs Elementary	11-03-44	7		331086	23
+1992-93	Pinal	Casa Grande Elementary	11-04-04	7		331086	23
+1992-93	Pinal	Eloy Elementary	11-04-11	7		331086	23
+1992-93	Pinal	Sacaton Elementary	11-04-18	7		331086	23
+1992-93	Pinal	Toltec Elementary	11-04-22	7		331086	23
+1992-93	Pinal	Stanfield Elementary	11-04-24	7		331086	23
+1992-93	Pinal	Picacho Elementary	11-04-33	7		331086	23
+1992-93	Pinal	Casa Grande Union High School	11-05-02	7		331086	23
+1992-93	Pinal	Santa Cruz Valley Union High School	11-05-40	7		331086	23
+1992-93	Cochise	Tombstone Unified	02-02-01	8		331086	24
+1992-93	Cochise	Bisbee Unified	02-02-02	8		331086	24
+1992-93	Cochise	Willcox Unified	02-02-13	8		331086	24
+1992-93	Cochise	Bowie Unified	02-02-14	8		331086	24
+1992-93	Cochise	San Simon Unified	02-02-18	8		331086	24
+1992-93	Cochise	St. David Unified	02-02-21	8		331086	24
+1992-93	Cochise	Douglas Unified	02-02-27	8		331086	24
+1992-93	Cochise	Sierra Vista Unified	02-02-68	8		331086	24
+1992-93	Cochise	Naco Elementary	02-03-23	8		331086	24
+1992-93	Cochise	Cochise Elementary	02-03-26	8		331086	24
+1992-93	Cochise	Apache Elementary	02-03-42	8		331086	24
+1992-93	Cochise	Double Adobe Elementary	02-03-45	8		331086	24
+1992-93	Cochise	Palominas Elementary	02-03-49	8		331086	24
+1992-93	Cochise	McNeal Elementary	02-03-55	8		331086	24
+1992-93	Cochise	Rucker Elementary	02-03-66	8		331086	24
+1992-93	Cochise	Forrest Elementary	02-03-81	8		331086	24
+1992-93	Cochise	Benson Elementary	02-04-09	8		331086	24
+1992-93	Cochise	Elfrida Elementary	02-04-12	8		331086	24
+1992-93	Cochise	Pearce Elementary	02-04-22	8		331086	24
+1992-93	Cochise	Ash Creek Elementary	02-04-53	8		331086	24
+1992-93	Cochise	Pomerene Elementary	02-04-64	8		331086	24
+1992-93	Cochise	Benson Union High School	02-05-09	8		331086	24
+1992-93	Cochise	Valley Union High School	02-05-22	8		331086	24
+1992-93	Graham	Safford Unified	05-02-01	8		331086	24
+1992-93	Graham	Thatcher Unified	05-02-04	8		331086	24
+1992-93	Graham	Pima Unified	05-02-06	8		331086	24
+1992-93	Graham	Ft. Thomas Unified	05-02-07	8		331086	24
+1992-93	Graham	Solomonville Elementary	05-03-05	8		331086	24
+1992-93	Graham	Klondyke Elementary	05-03-09	8		331086	24
+1992-93	Graham	Bonita Elementary	05-03-16	8		331086	24
+1992-93	Greenlee	Duncan Unified	06-02-02	8		331086	24
+1992-93	Greenlee	Clifton Unified	06-02-03	8		331086	24
+1992-93	Greenlee	Blue Elementary	06-03-22	8		331086	24
+1992-93	Greenlee	Eagle Elementary	06-03-45	8		331086	24
+1992-93	Santa Cruz	Nogales Unified	12-02-01	8		331086	24
+1992-93	Santa Cruz	Santa Cruz Elementary	12-03-28	8		331086	24
+1992-93	Santa Cruz	Patagonia Elementary	12-04-06	8		331086	24
+1992-93	Santa Cruz	Sonoita Elementary	12-04-25	8		331086	24
+1992-93	Santa Cruz	Patagonia Union High School	12-05-20	8		331086	24
+1992-93	Cochise	Sierra Vista Unified	02-02-68	9		331086	25
+1992-93	Cochise	Palominas Elementary	02-03-49	9		331086	25
+1992-93	Pima	Tucson Unified	10-02-01	9		331086	25
+1992-93	Pima	Sunnyside Unified	10-02-12	9		331086	25
+1992-93	Pima	Tanque Verde Unified	10-02-13	9		331086	25
+1992-93	Pima	Sahuarita Unified	10-02-30	9		331086	25
+1992-93	Pima	Vail Elementary	10-03-20	9		331086	25
+1992-93	Pima	Empire Elementary	10-03-37	9		331086	25
+1992-93	Pima	Continental Elementary	10-03-39	9		331086	25
+1992-93	Pima	Redington Elementary	10-03-44	9		331086	25
+1992-93	Santa Cruz	Santa Cruz Elementary	12-03-28	9		331086	25
+1992-93	Santa Cruz	Patagonia Elementary	12-04-06	9		331086	25
+1992-93	Santa Cruz	Sonoita Elementary	12-04-25	9		331086	25
+1992-93	Santa Cruz	Patagonia Union High School	12-05-20	9		331086	25
+1992-93	Pima	Tucson Unified	10-02-01	10		331086	25
+1992-93	Pima	Sunnyside Unified	10-02-12	10		331086	25
+1992-93	Pima	Sahuarita Unified	10-02-30	10		331086	25
+1992-93	Pima	Altar Valley Elementary	10-03-51	10		331086	25
+1992-93	Maricopa	Gila Bend Unified	07-02-24	11		331086	26
+1992-93	Maricopa	Sentinel Elementary	07-03-71	11		331086	26
+1992-93	Maricopa	Paloma Elementary	07-03-94	11		331086	26
+1992-93	Pima	Tucson Unified	10-02-01	11		331086	26
+1992-93	Pima	Marana Unified	10-02-06	11		331086	26
+1992-93	Pima	Flowing Wells Unified	10-02-08	11		331086	26
+1992-93	Pima	Amphitheater Unified	10-02-10	11		331086	26
+1992-93	Pima	Sunnyside Unified	10-02-12	11		331086	26
+1992-93	Pima	Ajo Unified	10-02-15	11		331086	26
+1992-93	Pima	Sahuarita Unified	10-02-30	11		331086	26
+1992-93	Pima	Indian Oasis/Baboquivari Unified	10-02-40	11		331086	26
+1992-93	Pima	San Fernando Elementary	10-03-35	11		331086	26
+1992-93	Pima	Altar Valley Elementary	10-03-51	11		331086	26
+1992-93	Pinal	Casa Grande Elementary	11-04-04	11		331086	26
+1992-93	Pinal	Stanfield Elementary	11-04-24	11		331086	26
+1992-93	Pinal	Casa Grande Union High School	11-05-02	11		331086	26
+1992-93	Santa Cruz	Nogales Unified	12-02-01	11		331086	26
+1992-93	Santa Cruz	Santa Cruz Valley Unified	12-02-35	11		331086	26
+1992-93	Santa Cruz	Santa Cruz Elementary	12-03-28	11		331086	26
+1992-93	Santa Cruz	Patagonia Elementary	12-04-06	11		331086	26
+1992-93	Santa Cruz	Sonoita Elementary	12-04-25	11		331086	26
+1992-93	Santa Cruz	Patagonia Union High School	12-05-20	11		331086	26
+1992-93	Pima	Tucson Unified	10-02-01	12		331086	26
+1992-93	Pima	Marana Unified	10-02-06	12		331086	26
+1992-93	Pima	Flowing Wells Unified	10-02-08	12		331086	26
+1992-93	Pima	Amphitheater Unified	10-02-10	12		331086	26
+1992-93	Pima	Catalina Foothills Unified	10-02-16	12		331086	26
+1992-93	Pinal	Oracle Elementary	11-03-02	12		331086	26
+1992-93	Pinal	Red Rock Elementary	11-04-05	12		331086	26
+1992-93	Pinal	Eloy Elementary	11-04-11	12		331086	26
+1992-93	Pinal	Toltec Elementary	11-04-22	12		331086	26
+1992-93	Pinal	Casa Grande Union High School	11-05-02	12		331086	26
+1992-93	Pinal	Santa Cruz Valley Union High School	11-05-40	12		331086	26
+1992-93	Pima	Tucson Unified	10-02-01	13		331086	27
+1992-93	Pima	Amphitheater Unified	10-02-10	13		331086	27
+1992-93	Pima	Tanque Verde Unified	10-02-13	13		331086	27
+1992-93	Pima	Catalina Foothills Unified	10-02-16	13		331086	27
+1992-93	Pima	Redington Elementary	10-03-44	13		331086	27
+1992-93	Pima	Tucson Unified	10-02-01	14		331086	27
+1992-93	Pima	Flowing Wells Unified	10-02-08	14		331086	27
+1992-93	Pima	Amphitheater Unified	10-02-10	14		331086	27
+1992-93	Pima	Sunnyside Unified	10-02-12	14		331086	27
+1992-93	Pima	Vail Elementary	10-03-20	14		331086	27
+1992-93	Maricopa	Wickenburg Unified	07-02-09	15		331086	27
+1992-93	Maricopa	Peoria Unified	07-02-11	15		331086	27
+1992-93	Maricopa	Gila Bend Unified	07-02-24	15		331086	27
+1992-93	Maricopa	Dysart Unified	07-02-89	15		331086	27
+1992-93	Maricopa	Aguila Elementary	07-03-63	15		331086	27
+1992-93	Maricopa	Sentinel Elementary	07-03-71	15		331086	27
+1992-93	Maricopa	Morristown Elementary	07-03-75	15		331086	27
+1992-93	Maricopa	Nadaburg Elementary	07-03-81	15		331086	27
+1992-93	Maricopa	Mobile Elementary	07-03-86	15		331086	27
+1992-93	Maricopa	Ruth Fisher Elementary	07-03-90	15		331086	27
+1992-93	Maricopa	Liberty Elementary	07-04-25	15		331086	27
+1992-93	Maricopa	Buckeye Elementary	07-04-33	15		331086	27
+1992-93	Maricopa	Avondale Elementary	07-04-44	15		331086	27
+1992-93	Maricopa	Arlington Elementary	07-04-47	15		331086	27
+1992-93	Maricopa	Palo Verde Elementary	07-04-49	15		331086	27
+1992-93	Maricopa	Littleton Elementary	07-04-65	15		331086	27
+1992-93	Maricopa	Alhambra Elementary	07-04-68	15		331086	27
+1992-93	Maricopa	Litchfield Elementary	07-04-79	15		331086	27
+1992-93	Maricopa	Cartwright Elementary	07-04-83	15		331086	27
+1992-93	Maricopa	Pendergast Elementary	07-04-92	15		331086	27
+1992-93	Maricopa	Buckeye Union High School	07-05-01	15		331086	27
+1992-93	Maricopa	Phoenix Union High School	07-05-10	15		331086	27
+1992-93	Maricopa	Tolleson Union High School	07-05-14	15		331086	27
+1992-93	Maricopa	Agua Fria Union High School	07-05-16	15		331086	27
+1992-93	Pinal	Maricopa Unified	11-02-20	15		331086	27
+1992-93	Pinal	Casa Grande Elementary	11-04-04	15		331086	27
+1992-93	Pinal	Stanfield Elementary	11-04-24	15		331086	27
+1992-93	Pinal	Casa Grande Union High School	11-05-02	15		331086	27
+1992-93	Maricopa	Peoria Unified	07-02-11	16		331086	28
+1992-93	Maricopa	Washington Elementary	07-04-06	16		331086	28
+1992-93	Maricopa	Glendale Union High School	07-05-05	16		331086	28
+1992-93	Maricopa	Peoria Unified	07-02-11	17		331086	28
+1992-93	Maricopa	Dysart Unified	07-02-89	17		331086	28
+1992-93	Maricopa	Washington Elementary	07-04-06	17		331086	28
+1992-93	Maricopa	Glendale Elementary	07-04-40	17		331086	28
+1992-93	Maricopa	Alhambra Elementary	07-04-68	17		331086	28
+1992-93	Maricopa	Litchfield Elementary	07-04-79	17		331086	28
+1992-93	Maricopa	Pendergast Elementary	07-04-92	17		331086	28
+1992-93	Maricopa	Glendale Union High School	07-05-05	17		331086	28
+1992-93	Maricopa	Phoenix Union High School	07-05-10	17		331086	28
+1992-93	Maricopa	Tolleson Union High School	07-05-14	17		331086	28
+1992-93	Maricopa	Agua Fria Union High School	07-05-16	17		331086	28
+1992-93	Maricopa	Paradise Valley Unified	07-02-69	18		331086	28
+1992-93	Maricopa	Washington Elementary	07-04-06	18		331086	28
+1992-93	Maricopa	Osborn Elementary	07-04-08	18		331086	28
+1992-93	Maricopa	Madison Elementary	07-04-38	18		331086	28
+1992-93	Maricopa	Glendale Union High School	07-05-05	18		331086	28
+1992-93	Maricopa	Phoenix Union High School	07-05-10	18		331086	28
+1992-93	Maricopa	Peoria Unified	07-02-11	19		331086	28
+1992-93	Maricopa	Paradise Valley Unified	07-02-69	19		331086	28
+1992-93	Maricopa	Dysart Unified	07-02-89	19		331086	28
+1992-93	Maricopa	Deer Valley Unified	07-02-97	19		331086	28
+1992-93	Maricopa	Dysart Unified	07-02-89	20		331086	28
+1992-93	Maricopa	Phoenix Elementary	07-04-01	20		331086	28
+1992-93	Maricopa	Isaac Elementary	07-04-05	20		331086	28
+1992-93	Maricopa	Washington Elementary	07-04-06	20		331086	28
+1992-93	Maricopa	Glendale Elementary	07-04-40	20		331086	28
+1992-93	Maricopa	Alhambra Elementary	07-04-68	20		331086	28
+1992-93	Maricopa	Cartwright Elementary	07-04-83	20		331086	28
+1992-93	Maricopa	Pendergast Elementary	07-04-92	20		331086	28
+1992-93	Maricopa	Glendale Union High School	07-05-05	20		331086	28
+1992-93	Maricopa	Phoenix Union High School	07-05-10	20		331086	28
+1992-93	Maricopa	Tolleson Union High School	07-05-14	20		331086	28
+1992-93	Maricopa	Mesa Unified	07-02-04	21		331086	29
+1992-93	Maricopa	Gilbert Unified	07-02-41	21		331086	29
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	21		331086	29
+1992-93	Pinal	Apache Junction Unified	11-02-43	21		331086	29
+1992-93	Maricopa	Phoenix Elementary	07-04-01	22		331086	29
+1992-93	Maricopa	Riverside Elementary	07-04-02	22		331086	29
+1992-93	Maricopa	Isaac Elementary	07-04-05	22		331086	29
+1992-93	Maricopa	Tolleson Elementary	07-04-17	22		331086	29
+1992-93	Maricopa	Murphy Elementary	07-04-21	22		331086	29
+1992-93	Maricopa	Avondale Elementary	07-04-44	22		331086	29
+1992-93	Maricopa	Fowler Elementary	07-04-45	22		331086	29
+1992-93	Maricopa	Laveen Elementary	07-04-59	22		331086	29
+1992-93	Maricopa	Union Elementary	07-04-62	22		331086	29
+1992-93	Maricopa	Littleton Elementary	07-04-65	22		331086	29
+1992-93	Maricopa	Roosevelt Elementary	07-04-66	22		331086	29
+1992-93	Maricopa	Alhambra Elementary	07-04-68	22		331086	29
+1992-93	Maricopa	Litchfield Elementary	07-04-79	22		331086	29
+1992-93	Maricopa	Cartwright Elementary	07-04-83	22		331086	29
+1992-93	Maricopa	Pendergast Elementary	07-04-92	22		331086	29
+1992-93	Maricopa	Phoenix Union High School	07-05-10	22		331086	29
+1992-93	Maricopa	Tolleson Union High School	07-05-14	22		331086	29
+1992-93	Maricopa	Agua Fria Union High School	07-05-16	22		331086	29
+1992-93	Maricopa	Phoenix Elementary	07-04-01	23		331086	29
+1992-93	Maricopa	Tempe Elementary	07-04-03	23		331086	29
+1992-93	Maricopa	Wilson Elementary	07-04-07	23		331086	29
+1992-93	Maricopa	Creighton Elementary	07-04-14	23		331086	29
+1992-93	Maricopa	Murphy Elementary	07-04-21	23		331086	29
+1992-93	Maricopa	Kyrene Elementary	07-04-28	23		331086	29
+1992-93	Maricopa	Balsz Elementary	07-04-31	23		331086	29
+1992-93	Maricopa	Laveen Elementary	07-04-59	23		331086	29
+1992-93	Maricopa	Roosevelt Elementary	07-04-66	23		331086	29
+1992-93	Maricopa	Phoenix Union High School	07-05-10	23		331086	29
+1992-93	Maricopa	Tempe Union High School	07-05-13	23		331086	29
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	23		331086	29
+1992-93	Maricopa	Scottsdale Unified	07-02-48	24		331086	30
+1992-93	Maricopa	Paradise Valley Unified	07-02-69	24		331086	30
+1992-93	Maricopa	Cave Creek Unified	07-02-93	24		331086	30
+1992-93	Maricopa	Deer Valley Unified	07-02-97	24		331086	30
+1992-93	Maricopa	Creighton Elementary	07-04-14	24		331086	30
+1992-93	Maricopa	Madison Elementary	07-04-38	24		331086	30
+1992-93	Maricopa	Phoenix Union High School	07-05-10	24		331086	30
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	24		331086	30
+1992-93	Maricopa	Scottsdale Unified	07-02-48	25		331086	30
+1992-93	Maricopa	Phoenix Elementary	07-04-01	25		331086	30
+1992-93	Maricopa	Tempe Elementary	07-04-03	25		331086	30
+1992-93	Maricopa	Washington Elementary	07-04-06	25		331086	30
+1992-93	Maricopa	Osborn Elementary	07-04-08	25		331086	30
+1992-93	Maricopa	Creighton Elementary	07-04-14	25		331086	30
+1992-93	Maricopa	Balsz Elementary	07-04-31	25		331086	30
+1992-93	Maricopa	Madison Elementary	07-04-38	25		331086	30
+1992-93	Maricopa	Alhambra Elementary	07-04-68	25		331086	30
+1992-93	Maricopa	Glendale Union High School	07-05-05	25		331086	30
+1992-93	Maricopa	Phoenix Union High School	07-05-10	25		331086	30
+1992-93	Maricopa	Tempe Union High School	07-05-13	25		331086	30
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	25		331086	30
+1992-93	Maricopa	Scottsdale Unified	07-02-48	26		331086	30
+1992-93	Maricopa	Tempe Elementary	07-04-03	26		331086	30
+1992-93	Maricopa	Creighton Elementary	07-04-14	26		331086	30
+1992-93	Maricopa	Balsz Elementary	07-04-31	26		331086	30
+1992-93	Maricopa	Madison Elementary	07-04-38	26		331086	30
+1992-93	Maricopa	Phoenix Union High School	07-05-10	26		331086	30
+1992-93	Maricopa	Tempe Union High School	07-05-13	26		331086	30
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	26		331086	30
+1992-93	Maricopa	Mesa Unified	07-02-04	27		331086	30
+1992-93	Maricopa	Tempe Elementary	07-04-03	27		331086	30
+1992-93	Maricopa	Kyrene Elementary	07-04-28	27		331086	30
+1992-93	Maricopa	Tempe Union High School	07-05-13	27		331086	30
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	27		331086	30
+1992-93	Maricopa	Scottsdale Unified	07-02-48	28		331086	31
+1992-93	Maricopa	Paradise Valley Unified	07-02-69	28		331086	31
+1992-93	Maricopa	Cave Creek Unified	07-02-93	28		331086	31
+1992-93	Maricopa	Deer Valley Unified	07-02-97	28		331086	31
+1992-93	Maricopa	Fountain Hills Unified	07-02-98	28		331086	31
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	28		331086	31
+1992-93	Maricopa	Mesa Unified	07-02-04	29		331086	31
+1992-93	Maricopa	Tempe Elementary	07-04-03	29		331086	31
+1992-93	Maricopa	Tempe Union High School	07-05-13	29		331086	31
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	29		331086	31
+1992-93	Maricopa	Mesa Unified	07-02-04	30		331086	31
+1992-93	Maricopa	Gilbert Unified	07-02-41	30		331086	31
+1992-93	Maricopa	Chandler Unified	07-02-80	30		331086	31
+1992-93	Maricopa	Queen Creek Unified	07-02-95	30		331086	31
+1992-93	Maricopa	Higley Elementary	07-03-60	30		331086	31
+1992-93	Maricopa	East Valley Institute of Technology	07-08-01	30		331086	31
+1994-95	Mohave	Lake Havasu Unified	08-02-01	1		331087	18
+1994-95	Mohave	Kingman Elementary	08-04-04	1		331087	18
+1994-95	Mohave	Owens Whitney Elementary	08-04-06	1		331087	18
+1994-95	Mohave	Peach Springs Elementary	08-04-08	1		331087	18
+1994-95	Mohave	Topock Elementary	08-04-12	1		331087	18
+1994-95	Mohave	Yucca Elementary	08-04-13	1		331087	18
+1994-95	Mohave	Mohave Valley Elementary	08-04-16	1		331087	18
+1994-95	Mohave	Colorado River Union High School	08-05-02	1		331087	18
+1994-95	Mohave	Mohave Union High School	08-05-30	1		331087	18
+1994-95	Yavapai	Prescott Unified	13-02-01	1		331087	18
+1994-95	Yavapai	Bagdad Unified	13-02-20	1		331087	18
+1994-95	Yavapai	Humboldt Unified	13-02-22	1		331087	18
+1994-95	Yavapai	Camp Verde Unified	13-02-28	1		331087	18
+1994-95	Yavapai	Ash Fork Unified	13-02-31	1		331087	18
+1994-95	Yavapai	Seligman Unified	13-02-40	1		331087	18
+1994-95	Yavapai	Mayer Unified	13-02-43	1		331087	18
+1994-95	Yavapai	Chino Valley Unified	13-02-51	1		331087	18
+1994-95	Yavapai	Williamson Valley Elementary	13-03-02	1		331087	18
+1994-95	Yavapai	Walnut Grove Elementary	13-03-07	1		331087	18
+1994-95	Yavapai	Champie Elementary	13-03-14	1		331087	18
+1994-95	Yavapai	Skull Valley Elementary	13-03-15	1		331087	18
+1994-95	Yavapai	Congress Elementary	13-03-17	1		331087	18
+1994-95	Yavapai	Kirkland Elementary	13-03-23	1		331087	18
+1994-95	Yavapai	Beaver Creek Elementary	13-03-26	1		331087	18
+1994-95	Yavapai	Hillside Elementary	13-03-35	1		331087	18
+1994-95	Yavapai	Crown King Elementary	13-03-41	1		331087	18
+1994-95	Yavapai	Canon Elementary	13-03-50	1		331087	18
+1994-95	Yavapai	Yarnell Elementary	13-03-52	1		331087	18
+1994-95	Yavapai	Clarkdale-Jerome Elementary	13-04-03	1		331087	18
+1994-95	Yavapai	Cottonwood/Oak Creek Elementary	13-04-06	1		331087	18
+1994-95	Yavapai	Mingus Union High School	13-05-04	1		331087	18
+1994-95	Coconino	Flagstaff Unified	03-02-01	2		331087	19
+1994-95	Coconino	Williams Unified	03-02-02	2		331087	19
+1994-95	Coconino	Grand Canyon Unified	03-02-04	2		331087	19
+1994-95	Coconino	Tuba City Unified	03-02-15	2		331087	19
+1994-95	Coconino	Chevelon Butte Elementary	03-03-05	2		331087	19
+1994-95	Coconino	Maine Consolidated Elementary	03-03-10	2		331087	19
+1994-95	Gila	Payson Unified	04-02-10	2		331087	19
+1994-95	Gila	Pine/Strawberry Elementary	04-03-12	2		331087	19
+1994-95	Mohave	Hackberry Elementary	08-04-03	2		331087	19
+1994-95	Mohave	Kingman Elementary	08-04-04	2		331087	19
+1994-95	Mohave	Peach Springs Elementary	08-04-08	2		331087	19
+1994-95	Mohave	Topock Elementary	08-04-12	2		331087	19
+1994-95	Mohave	Bullhead City Elementary	08-04-15	2		331087	19
+1994-95	Mohave	Mohave Valley Elementary	08-04-16	2		331087	19
+1994-95	Mohave	Valentine Elementary	08-04-22	2		331087	19
+1994-95	Mohave	Colorado River Union High School	08-05-02	2		331087	19
+1994-95	Mohave	Mohave Union High School	08-05-30	2		331087	19
+1994-95	Navajo	Cedar Unified	09-02-25	2		331087	19
+1994-95	Yavapai	Sedona Oak Creek Unified	13-02-09	2		331087	19
+1994-95	Yavapai	Humboldt Unified	13-02-22	2		331087	19
+1994-95	Yavapai	Camp Verde Unified	13-02-28	2		331087	19
+1994-95	Yavapai	Ash Fork Unified	13-02-31	2		331087	19
+1994-95	Yavapai	Seligman Unified	13-02-40	2		331087	19
+1994-95	Yavapai	Chino Valley Unified	13-02-51	2		331087	19
+1994-95	Yavapai	Beaver Creek Elementary	13-03-26	2		331087	19
+1994-95	Yavapai	Clarkdale-Jerome Elementary	13-04-03	2		331087	19
+1994-95	Yavapai	Cottonwood/Oak Creek Elementary	13-04-06	2		331087	19
+1994-95	Yavapai	Mingus Union High School	13-05-04	2		331087	19
+1994-95	Apache	St. Johns Unified	01-02-01	3		331087	20
+1994-95	Apache	Window Rock Unified	01-02-08	3		331087	20
+1994-95	Apache	Sanders Unified	01-02-18	3		331087	20
+1994-95	Apache	Ganado Unified	01-02-20	3		331087	20
+1994-95	Apache	Chinle Unified	01-02-24	3		331087	20
+1994-95	Apache	Red Mesa Unified	01-02-27	3		331087	20
+1994-95	Coconino	Flagstaff Unified	03-02-01	3		331087	20
+1994-95	Coconino	Grand Canyon Unified	03-02-04	3		331087	20
+1994-95	Coconino	Fredonia-Moccasin Unified	03-02-06	3		331087	20
+1994-95	Coconino	Page Unified	03-02-08	3		331087	20
+1994-95	Coconino	Tuba City Unified	03-02-15	3		331087	20
+1994-95	Mohave	Colorado City Unified	08-02-14	3		331087	20
+1994-95	Mohave	Hackberry Elementary	08-04-03	3		331087	20
+1994-95	Mohave	Kingman Elementary	08-04-04	3		331087	20
+1994-95	Mohave	Peach Springs Elementary	08-04-08	3		331087	20
+1994-95	Mohave	Littlefield Elementary	08-04-09	3		331087	20
+1994-95	Mohave	Chloride Elementary	08-04-11	3		331087	20
+1994-95	Mohave	Bullhead City Elementary	08-04-15	3		331087	20
+1994-95	Mohave	Valentine Elementary	08-04-22	3		331087	20
+1994-95	Mohave	Colorado River Union High School	08-05-02	3		331087	20
+1994-95	Mohave	Mohave Union High School	08-05-30	3		331087	20
+1994-95	Navajo	Winslow Unified	09-02-01	3		331087	20
+1994-95	Navajo	Joseph City Unified	09-02-02	3		331087	20
+1994-95	Navajo	Holbrook Unified	09-02-03	3		331087	20
+1994-95	Navajo	Pinon Unified	09-02-04	3		331087	20
+1994-95	Navajo	Cedar Unified	09-02-25	3		331087	20
+1994-95	Navajo	Kayenta Unified	09-02-27	3		331087	20
+1994-95	Apache	St. Johns Unified	01-02-01	4		331087	21
+1994-95	Apache	Round Valley Unified	01-02-10	4		331087	21
+1994-95	Apache	Sanders Unified	01-02-18	4		331087	21
+1994-95	Apache	Concho Elementary	01-03-06	4		331087	21
+1994-95	Apache	Alpine Elementary	01-03-07	4		331087	21
+1994-95	Apache	Vernon Elementary	01-03-09	4		331087	21
+1994-95	Apache	McNary Elementary	01-03-23	4		331087	21
+1994-95	Gila	Globe Unified	04-02-01	4		331087	21
+1994-95	Gila	Payson Unified	04-02-10	4		331087	21
+1994-95	Gila	San Carlos Unified	04-02-20	4		331087	21
+1994-95	Gila	Miami Unified	04-02-40	4		331087	21
+1994-95	Gila	Hayden/Winkelman Unified	04-02-41	4		331087	21
+1994-95	Gila	Young Elementary	04-03-05	4		331087	21
+1994-95	Gila	Pine/Strawberry Elementary	04-03-12	4		331087	21
+1994-95	Gila	Tonto Basin Elementary	04-03-33	4		331087	21
+1994-95	Graham	Safford Unified	05-02-01	4		331087	21
+1994-95	Graham	Thatcher Unified	05-02-04	4		331087	21
+1994-95	Graham	Pima Unified	05-02-06	4		331087	21
+1994-95	Graham	Ft. Thomas Unified	05-02-07	4		331087	21
+1994-95	Graham	Solomonville Elementary	05-03-05	4		331087	21
+1994-95	Graham	Klondyke Elementary	05-03-09	4		331087	21
+1994-95	Graham	Bonita Elementary	05-03-16	4		331087	21
+1994-95	Greenlee	Duncan Unified	06-02-02	4		331087	21
+1994-95	Greenlee	Clifton Unified	06-02-03	4		331087	21
+1994-95	Greenlee	Morenci Unified	06-02-18	4		331087	21
+1994-95	Greenlee	Blue Elementary	06-03-22	4		331087	21
+1994-95	Greenlee	Eagle Elementary	06-03-45	4		331087	21
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	4		331087	22
+1994-95	Navajo	Winslow Unified	09-02-01	4		331087	21
+1994-95	Navajo	Joseph City Unified	09-02-02	4		331087	21
+1994-95	Navajo	Holbrook Unified	09-02-03	4		331087	21
+1994-95	Navajo	Snowflake Unified	09-02-05	4		331087	21
+1994-95	Navajo	Heber/Overgaard Unified	09-02-06	4		331087	21
+1994-95	Navajo	Show Low Unified	09-02-10	4		331087	21
+1994-95	Navajo	Whiteriver Unified	09-02-20	4		331087	21
+1994-95	Navajo	Blue Ridge Unified	09-02-32	4		331087	21
+1994-95	Pinal	Florence Unified	11-02-01	4		331087	22
+1994-95	Pinal	Ray Unified	11-02-03	4		331087	22
+1994-95	Pinal	Superior Unified	11-02-15	4		331087	22
+1994-95	Pinal	Coolidge Unified	11-02-21	4		331087	22
+1994-95	Pinal	Apache Junction Unified	11-02-43	4		331087	22
+1994-95	Pinal	Casa Grande Elementary	11-04-04	4		331087	22
+1994-95	Pinal	Casa Grande Union High School	11-05-02	4		331087	22
+1994-95	Mohave	Lake Havasu Unified	08-02-01	5		331087	22
+1994-95	Mohave	Owens Whitney Elementary	08-04-06	5		331087	22
+1994-95	Mohave	Mohave Union High School	08-05-30	5		331087	22
+1994-95	Yavapai	Bagdad Unified	13-02-20	5		331087	22
+1994-95	Yavapai	Congress Elementary	13-03-17	5		331087	22
+1994-95	Yavapai	Hillside Elementary	13-03-35	5		331087	22
+1994-95	Yuma	Yuma Elementary	14-04-01	5		331087	22
+1994-95	Yuma	Somerton Elementary	14-04-11	5		331087	22
+1994-95	Yuma	Crane Elementary	14-04-13	5		331087	22
+1994-95	Yuma	Hyder Elementary	14-04-16	5		331087	22
+1994-95	Yuma	Mohawk Valley Elementary	14-04-17	5		331087	22
+1994-95	Yuma	Wellton Elementary	14-04-24	5		331087	22
+1994-95	Yuma	Gadsden Elementary	14-04-32	5		331087	22
+1994-95	Yuma	Antelope Union High School	14-05-50	5		331087	22
+1994-95	Yuma	Yuma Union High School	14-05-70	5		331087	22
+1994-95	La Paz	Parker Unified	15-02-27	5		331087	22
+1994-95	La Paz	Quartzsite Elementary	15-04-04	5		331087	22
+1994-95	La Paz	Wenden Elementary	15-04-19	5		331087	22
+1994-95	La Paz	Bouse Elementary	15-04-26	5		331087	22
+1994-95	La Paz	Salome Consolidated Elementary	15-04-30	5		331087	22
+1994-95	La Paz	Bicentennial Union High School	15-05-76	5		331087	22
+1994-95	Maricopa	Mesa Unified	07-02-04	6		331087	22
+1994-95	Maricopa	Gilbert Unified	07-02-41	6		331087	22
+1994-95	Maricopa	Chandler Unified	07-02-80	6		331087	22
+1994-95	Maricopa	Kyrene Elementary	07-04-28	6		331087	22
+1994-95	Maricopa	Laveen Elementary	07-04-59	6		331087	22
+1994-95	Maricopa	Phoenix Union High School	07-05-10	6		331087	22
+1994-95	Maricopa	Tempe Union High School	07-05-13	6		331087	22
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	6		331087	22
+1994-95	Gila	Hayden/Winkelman Unified	04-02-41	7		331087	23
+1994-95	Maricopa	Mesa Unified	07-02-04	7		331087	23
+1994-95	Maricopa	Scottsdale Unified	07-02-48	7		331087	23
+1994-95	Maricopa	Chandler Unified	07-02-80	7		331087	23
+1994-95	Maricopa	Riverside Elementary	07-04-02	7		331087	23
+1994-95	Maricopa	Tempe Elementary	07-04-03	7		331087	23
+1994-95	Maricopa	Kyrene Elementary	07-04-28	7		331087	23
+1994-95	Maricopa	Avondale Elementary	07-04-44	7		331087	23
+1994-95	Maricopa	Fowler Elementary	07-04-45	7		331087	23
+1994-95	Maricopa	Laveen Elementary	07-04-59	7		331087	23
+1994-95	Maricopa	Union Elementary	07-04-62	7		331087	23
+1994-95	Maricopa	Littleton Elementary	07-04-65	7		331087	23
+1994-95	Maricopa	Roosevelt Elementary	07-04-66	7		331087	23
+1994-95	Maricopa	Phoenix Union High School	07-05-10	7		331087	23
+1994-95	Maricopa	Tempe Union High School	07-05-13	7		331087	23
+1994-95	Maricopa	Tolleson Union High School	07-05-14	7		331087	23
+1994-95	Maricopa	Agua Fria Union High School	07-05-16	7		331087	23
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	7		331087	23
+1994-95	Pinal	Florence Unified	11-02-01	7		331087	23
+1994-95	Pinal	Ray Unified	11-02-03	7		331087	23
+1994-95	Pinal	Mammoth/San Manuel Unified	11-02-08	7		331087	23
+1994-95	Pinal	Superior Unified	11-02-15	7		331087	23
+1994-95	Pinal	Maricopa Unified	11-02-20	7		331087	23
+1994-95	Pinal	Coolidge Unified	11-02-21	7		331087	23
+1994-95	Pinal	Apache Junction Unified	11-02-43	7		331087	23
+1994-95	Pinal	Oracle Elementary	11-03-02	7		331087	23
+1994-95	Pinal	J.O. Combs Elementary	11-03-44	7		331087	23
+1994-95	Pinal	Casa Grande Elementary	11-04-04	7		331087	23
+1994-95	Pinal	Eloy Elementary	11-04-11	7		331087	23
+1994-95	Pinal	Sacaton Elementary	11-04-18	7		331087	23
+1994-95	Pinal	Toltec Elementary	11-04-22	7		331087	23
+1994-95	Pinal	Stanfield Elementary	11-04-24	7		331087	23
+1994-95	Pinal	Picacho Elementary	11-04-33	7		331087	23
+1994-95	Pinal	Casa Grande Union High School	11-05-02	7		331087	23
+1994-95	Pinal	Santa Cruz Valley Union High School	11-05-40	7		331087	23
+1994-95	Cochise	Tombstone Unified	02-02-01	8		331087	24
+1994-95	Cochise	Bisbee Unified	02-02-02	8		331087	24
+1994-95	Cochise	Willcox Unified	02-02-13	8		331087	24
+1994-95	Cochise	Bowie Unified	02-02-14	8		331087	24
+1994-95	Cochise	San Simon Unified	02-02-18	8		331087	24
+1994-95	Cochise	St. David Unified	02-02-21	8		331087	24
+1994-95	Cochise	Douglas Unified	02-02-27	8		331087	24
+1994-95	Cochise	Sierra Vista Unified	02-02-68	8		331087	24
+1994-95	Cochise	Naco Elementary	02-03-23	8		331087	24
+1994-95	Cochise	Cochise Elementary	02-03-26	8		331087	24
+1994-95	Cochise	Apache Elementary	02-03-42	8		331087	24
+1994-95	Cochise	Double Adobe Elementary	02-03-45	8		331087	24
+1994-95	Cochise	Palominas Elementary	02-03-49	8		331087	24
+1994-95	Cochise	McNeal Elementary	02-03-55	8		331087	24
+1994-95	Cochise	Rucker Elementary	02-03-66	8		331087	24
+1994-95	Cochise	Forrest Elementary	02-03-81	8		331087	24
+1994-95	Cochise	Benson Elementary	02-04-09	8		331087	24
+1994-95	Cochise	Elfrida Elementary	02-04-12	8		331087	24
+1994-95	Cochise	Pearce Elementary	02-04-22	8		331087	24
+1994-95	Cochise	Ash Creek Elementary	02-04-53	8		331087	24
+1994-95	Cochise	Benson Union High School	02-05-09	8		331087	24
+1994-95	Cochise	Valley Union High School	02-05-22	8		331087	24
+1994-95	Graham	Safford Unified	05-02-01	8		331087	24
+1994-95	Graham	Thatcher Unified	05-02-04	8		331087	24
+1994-95	Graham	Pima Unified	05-02-06	8		331087	24
+1994-95	Graham	Ft. Thomas Unified	05-02-07	8		331087	24
+1994-95	Graham	Solomonville Elementary	05-03-05	8		331087	24
+1994-95	Graham	Klondyke Elementary	05-03-09	8		331087	24
+1994-95	Graham	Bonita Elementary	05-03-16	8		331087	24
+1994-95	Greenlee	Duncan Unified	06-02-02	8		331087	24
+1994-95	Greenlee	Clifton Unified	06-02-03	8		331087	24
+1994-95	Greenlee	Morenci Unified	06-02-18	8		331087	24
+1994-95	Greenlee	Blue Elementary	06-03-22	8		331087	24
+1994-95	Greenlee	Eagle Elementary	06-03-45	8		331087	24
+1994-95	Santa Cruz	Nogales Unified	12-02-01	8		331087	24
+1994-95	Santa Cruz	Santa Cruz Elementary	12-03-28	8		331087	24
+1994-95	Santa Cruz	Patagonia Elementary	12-04-06	8		331087	24
+1994-95	Santa Cruz	Sonoita Elementary	12-04-25	8		331087	24
+1994-95	Santa Cruz	Patagonia Union High School	12-05-20	8		331087	24
+1994-95	Cochise	Tombstone Unified	02-02-01	9		331087	25
+1994-95	Cochise	Willcox Unified	02-02-13	9		331087	25
+1994-95	Cochise	St. David Unified	02-02-21	9		331087	25
+1994-95	Cochise	Sierra Vista Unified	02-02-68	9		331087	25
+1994-95	Cochise	Cochise Elementary	02-03-26	9		331087	25
+1994-95	Cochise	Palominas Elementary	02-03-49	9		331087	25
+1994-95	Cochise	Benson Elementary	02-04-09	9		331087	25
+1994-95	Cochise	Pomerene Elementary	02-04-64	9		331087	25
+1994-95	Cochise	Benson Union High School	02-05-09	9		331087	25
+1994-95	Pima	Tucson Unified	10-02-01	9		331087	25
+1994-95	Pima	Sunnyside Unified	10-02-12	9		331087	25
+1994-95	Pima	Tanque Verde Unified	10-02-13	9		331087	25
+1994-95	Pima	Sahuarita Unified	10-02-30	9		331087	25
+1994-95	Pima	Vail Elementary	10-03-20	9		331087	25
+1994-95	Pima	Empire Elementary	10-03-37	9		331087	25
+1994-95	Pima	Continental Elementary	10-03-39	9		331087	25
+1994-95	Pima	Redington Elementary	10-03-44	9		331087	25
+1994-95	Santa Cruz	Santa Cruz Valley Unified	12-02-35	9		331087	25
+1994-95	Santa Cruz	Santa Cruz Elementary	12-03-28	9		331087	25
+1994-95	Santa Cruz	Patagonia Elementary	12-04-06	9		331087	25
+1994-95	Santa Cruz	Sonoita Elementary	12-04-25	9		331087	25
+1994-95	Santa Cruz	Patagonia Union High School	12-05-20	9		331087	25
+1994-95	Pima	Tucson Unified	10-02-01	10		331087	25
+1994-95	Pima	Sunnyside Unified	10-02-12	10		331087	25
+1994-95	Pima	Sahuarita Unified	10-02-30	10		331087	25
+1994-95	Pima	Vail Elementary	10-03-20	10		331087	25
+1994-95	Pima	Altar Valley Elementary	10-03-51	10		331087	25
+1994-95	Maricopa	Gila Bend Unified	07-02-24	11		331087	26
+1994-95	Maricopa	Sentinel Elementary	07-03-71	11		331087	26
+1994-95	Maricopa	Paloma Elementary	07-03-94	11		331087	26
+1994-95	Pima	Tucson Unified	10-02-01	11		331087	26
+1994-95	Pima	Marana Unified	10-02-06	11		331087	26
+1994-95	Pima	Flowing Wells Unified	10-02-08	11		331087	26
+1994-95	Pima	Amphitheater Unified	10-02-10	11		331087	26
+1994-95	Pima	Sunnyside Unified	10-02-12	11		331087	26
+1994-95	Pima	Ajo Unified	10-02-15	11		331087	26
+1994-95	Pima	Sahuarita Unified	10-02-30	11		331087	26
+1994-95	Pima	Indian Oasis/Baboquivari Unified	10-02-40	11		331087	26
+1994-95	Pima	San Fernando Elementary	10-03-35	11		331087	26
+1994-95	Pima	Altar Valley Elementary	10-03-51	11		331087	26
+1994-95	Pinal	Casa Grande Elementary	11-04-04	11		331087	26
+1994-95	Pinal	Stanfield Elementary	11-04-24	11		331087	26
+1994-95	Pinal	Casa Grande Union High School	11-05-02	11		331087	26
+1994-95	Santa Cruz	Nogales Unified	12-02-01	11		331087	26
+1994-95	Santa Cruz	Santa Cruz Valley Unified	12-02-35	11		331087	26
+1994-95	Santa Cruz	Santa Cruz Elementary	12-03-28	11		331087	26
+1994-95	Santa Cruz	Patagonia Elementary	12-04-06	11		331087	26
+1994-95	Santa Cruz	Patagonia Union High School	12-05-20	11		331087	26
+1994-95	Pima	Tucson Unified	10-02-01	12		331087	26
+1994-95	Pima	Marana Unified	10-02-06	12		331087	26
+1994-95	Pima	Flowing Wells Unified	10-02-08	12		331087	26
+1994-95	Pima	Amphitheater Unified	10-02-10	12		331087	26
+1994-95	Pima	Catalina Foothills Unified	10-02-16	12		331087	26
+1994-95	Pinal	Oracle Elementary	11-03-02	12		331087	26
+1994-95	Pinal	Red Rock Elementary	11-04-05	12		331087	26
+1994-95	Pinal	Eloy Elementary	11-04-11	12		331087	26
+1994-95	Pinal	Toltec Elementary	11-04-22	12		331087	26
+1994-95	Pinal	Casa Grande Union High School	11-05-02	12		331087	26
+1994-95	Pinal	Santa Cruz Valley Union High School	11-05-40	12		331087	26
+1994-95	Pima	Tucson Unified	10-02-01	13		331087	27
+1994-95	Pima	Amphitheater Unified	10-02-10	13		331087	27
+1994-95	Pima	Tanque Verde Unified	10-02-13	13		331087	27
+1994-95	Pima	Catalina Foothills Unified	10-02-16	13		331087	27
+1994-95	Pima	Redington Elementary	10-03-44	13		331087	27
+1994-95	Pima	Tucson Unified	10-02-01	14		331087	27
+1994-95	Pima	Marana Unified	10-02-06	14		331087	27
+1994-95	Pima	Flowing Wells Unified	10-02-08	14		331087	27
+1994-95	Pima	Amphitheater Unified	10-02-10	14		331087	27
+1994-95	Pima	Sunnyside Unified	10-02-12	14		331087	27
+1994-95	Pima	Vail Elementary	10-03-20	14		331087	27
+1994-95	Maricopa	Wickenburg Unified	07-02-09	15		331087	27
+1994-95	Maricopa	Peoria Unified	07-02-11	15		331087	27
+1994-95	Maricopa	Gila Bend Unified	07-02-24	15		331087	27
+1994-95	Maricopa	Dysart Unified	07-02-89	15		331087	27
+1994-95	Maricopa	Aguila Elementary	07-03-63	15		331087	27
+1994-95	Maricopa	Sentinel Elementary	07-03-71	15		331087	27
+1994-95	Maricopa	Morristown Elementary	07-03-75	15		331087	27
+1994-95	Maricopa	Nadaburg Elementary	07-03-81	15		331087	27
+1994-95	Maricopa	Mobile Elementary	07-03-86	15		331087	27
+1994-95	Maricopa	Ruth Fisher Elementary	07-03-90	15		331087	27
+1994-95	Maricopa	Liberty Elementary	07-04-25	15		331087	27
+1994-95	Maricopa	Buckeye Elementary	07-04-33	15		331087	27
+1994-95	Maricopa	Avondale Elementary	07-04-44	15		331087	27
+1994-95	Maricopa	Arlington Elementary	07-04-47	15		331087	27
+1994-95	Maricopa	Palo Verde Elementary	07-04-49	15		331087	27
+1994-95	Maricopa	Littleton Elementary	07-04-65	15		331087	27
+1994-95	Maricopa	Alhambra Elementary	07-04-68	15		331087	27
+1994-95	Maricopa	Litchfield Elementary	07-04-79	15		331087	27
+1994-95	Maricopa	Cartwright Elementary	07-04-83	15		331087	27
+1994-95	Maricopa	Pendergast Elementary	07-04-92	15		331087	27
+1994-95	Maricopa	Buckeye Union High School	07-05-01	15		331087	27
+1994-95	Maricopa	Phoenix Union High School	07-05-10	15		331087	27
+1994-95	Maricopa	Tolleson Union High School	07-05-14	15		331087	27
+1994-95	Maricopa	Agua Fria Union High School	07-05-16	15		331087	27
+1994-95	Pinal	Maricopa Unified	11-02-20	15		331087	27
+1994-95	Pinal	Casa Grande Elementary	11-04-04	15		331087	27
+1994-95	Pinal	Stanfield Elementary	11-04-24	15		331087	27
+1994-95	Pinal	Casa Grande Union High School	11-05-02	15		331087	27
+1994-95	Maricopa	Peoria Unified	07-02-11	16		331087	28
+1994-95	Maricopa	Washington Elementary	07-04-06	16		331087	28
+1994-95	Maricopa	Glendale Union High School	07-05-05	16		331087	28
+1994-95	Maricopa	Peoria Unified	07-02-11	17		331087	28
+1994-95	Maricopa	Dysart Unified	07-02-89	17		331087	28
+1994-95	Maricopa	Washington Elementary	07-04-06	17		331087	28
+1994-95	Maricopa	Glendale Elementary	07-04-40	17		331087	28
+1994-95	Maricopa	Alhambra Elementary	07-04-68	17		331087	28
+1994-95	Maricopa	Litchfield Elementary	07-04-79	17		331087	28
+1994-95	Maricopa	Pendergast Elementary	07-04-92	17		331087	28
+1994-95	Maricopa	Glendale Union High School	07-05-05	17		331087	28
+1994-95	Maricopa	Phoenix Union High School	07-05-10	17		331087	28
+1994-95	Maricopa	Tolleson Union High School	07-05-14	17		331087	28
+1994-95	Maricopa	Agua Fria Union High School	07-05-16	17		331087	28
+1994-95	Maricopa	Paradise Valley Unified	07-02-69	18		331087	28
+1994-95	Maricopa	Washington Elementary	07-04-06	18		331087	28
+1994-95	Maricopa	Osborn Elementary	07-04-08	18		331087	28
+1994-95	Maricopa	Madison Elementary	07-04-38	18		331087	28
+1994-95	Maricopa	Glendale Union High School	07-05-05	18		331087	28
+1994-95	Maricopa	Phoenix Union High School	07-05-10	18		331087	28
+1994-95	Maricopa	Peoria Unified	07-02-11	19		331087	28
+1994-95	Maricopa	Paradise Valley Unified	07-02-69	19		331087	28
+1994-95	Maricopa	Dysart Unified	07-02-89	19		331087	28
+1994-95	Maricopa	Deer Valley Unified	07-02-97	19		331087	28
+1994-95	Maricopa	Dysart Unified	07-02-89	20		331087	28
+1994-95	Maricopa	Phoenix Elementary	07-04-01	20		331087	28
+1994-95	Maricopa	Isaac Elementary	07-04-05	20		331087	28
+1994-95	Maricopa	Washington Elementary	07-04-06	20		331087	28
+1994-95	Maricopa	Glendale Elementary	07-04-40	20		331087	28
+1994-95	Maricopa	Alhambra Elementary	07-04-68	20		331087	28
+1994-95	Maricopa	Cartwright Elementary	07-04-83	20		331087	28
+1994-95	Maricopa	Pendergast Elementary	07-04-92	20		331087	28
+1994-95	Maricopa	Glendale Union High School	07-05-05	20		331087	28
+1994-95	Maricopa	Phoenix Union High School	07-05-10	20		331087	28
+1994-95	Maricopa	Tolleson Union High School	07-05-14	20		331087	28
+1994-95	Maricopa	Mesa Unified	07-02-04	21		331087	29
+1994-95	Maricopa	Gilbert Unified	07-02-41	21		331087	29
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	21		331087	29
+1994-95	Pinal	Apache Junction Unified	11-02-43	21		331087	29
+1994-95	Maricopa	Phoenix Elementary	07-04-01	22		331087	29
+1994-95	Maricopa	Riverside Elementary	07-04-02	22		331087	29
+1994-95	Maricopa	Isaac Elementary	07-04-05	22		331087	29
+1994-95	Maricopa	Tolleson Elementary	07-04-17	22		331087	29
+1994-95	Maricopa	Murphy Elementary	07-04-21	22		331087	29
+1994-95	Maricopa	Avondale Elementary	07-04-44	22		331087	29
+1994-95	Maricopa	Fowler Elementary	07-04-45	22		331087	29
+1994-95	Maricopa	Laveen Elementary	07-04-59	22		331087	29
+1994-95	Maricopa	Union Elementary	07-04-62	22		331087	29
+1994-95	Maricopa	Littleton Elementary	07-04-65	22		331087	29
+1994-95	Maricopa	Roosevelt Elementary	07-04-66	22		331087	29
+1994-95	Maricopa	Alhambra Elementary	07-04-68	22		331087	29
+1994-95	Maricopa	Litchfield Elementary	07-04-79	22		331087	29
+1994-95	Maricopa	Cartwright Elementary	07-04-83	22		331087	29
+1994-95	Maricopa	Pendergast Elementary	07-04-92	22		331087	29
+1994-95	Maricopa	Phoenix Union High School	07-05-10	22		331087	29
+1994-95	Maricopa	Tolleson Union High School	07-05-14	22		331087	29
+1994-95	Maricopa	Agua Fria Union High School	07-05-16	22		331087	29
+1994-95	Maricopa	Phoenix Elementary	07-04-01	23		331087	29
+1994-95	Maricopa	Tempe Elementary	07-04-03	23		331087	29
+1994-95	Maricopa	Wilson Elementary	07-04-07	23		331087	29
+1994-95	Maricopa	Creighton Elementary	07-04-14	23		331087	29
+1994-95	Maricopa	Murphy Elementary	07-04-21	23		331087	29
+1994-95	Maricopa	Kyrene Elementary	07-04-28	23		331087	29
+1994-95	Maricopa	Balsz Elementary	07-04-31	23		331087	29
+1994-95	Maricopa	Laveen Elementary	07-04-59	23		331087	29
+1994-95	Maricopa	Roosevelt Elementary	07-04-66	23		331087	29
+1994-95	Maricopa	Phoenix Union High School	07-05-10	23		331087	29
+1994-95	Maricopa	Tempe Union High School	07-05-13	23		331087	29
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	23		331087	29
+1994-95	Maricopa	Scottsdale Unified	07-02-48	24		331087	30
+1994-95	Maricopa	Paradise Valley Unified	07-02-69	24		331087	30
+1994-95	Maricopa	Cave Creek Unified	07-02-93	24		331087	30
+1994-95	Maricopa	Deer Valley Unified	07-02-97	24		331087	30
+1994-95	Maricopa	Creighton Elementary	07-04-14	24		331087	30
+1994-95	Maricopa	Madison Elementary	07-04-38	24		331087	30
+1994-95	Maricopa	Phoenix Union High School	07-05-10	24		331087	30
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	24		331087	30
+1994-95	Maricopa	Scottsdale Unified	07-02-48	25		331087	30
+1994-95	Maricopa	Phoenix Elementary	07-04-01	25		331087	30
+1994-95	Maricopa	Tempe Elementary	07-04-03	25		331087	30
+1994-95	Maricopa	Washington Elementary	07-04-06	25		331087	30
+1994-95	Maricopa	Osborn Elementary	07-04-08	25		331087	30
+1994-95	Maricopa	Creighton Elementary	07-04-14	25		331087	30
+1994-95	Maricopa	Balsz Elementary	07-04-31	25		331087	30
+1994-95	Maricopa	Madison Elementary	07-04-38	25		331087	30
+1994-95	Maricopa	Alhambra Elementary	07-04-68	25		331087	30
+1994-95	Maricopa	Glendale Union High School	07-05-05	25		331087	30
+1994-95	Maricopa	Phoenix Union High School	07-05-10	25		331087	30
+1994-95	Maricopa	Tempe Union High School	07-05-13	25		331087	30
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	25		331087	30
+1994-95	Maricopa	Scottsdale Unified	07-02-48	26		331087	30
+1994-95	Maricopa	Tempe Elementary	07-04-03	26		331087	30
+1994-95	Maricopa	Creighton Elementary	07-04-14	26		331087	30
+1994-95	Maricopa	Balsz Elementary	07-04-31	26		331087	30
+1994-95	Maricopa	Madison Elementary	07-04-38	26		331087	30
+1994-95	Maricopa	Phoenix Union High School	07-05-10	26		331087	30
+1994-95	Maricopa	Tempe Union High School	07-05-13	26		331087	30
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	26		331087	30
+1994-95	Maricopa	Mesa Unified	07-02-04	27		331087	30
+1994-95	Maricopa	Tempe Elementary	07-04-03	27		331087	30
+1994-95	Maricopa	Kyrene Elementary	07-04-28	27		331087	30
+1994-95	Maricopa	Tempe Union High School	07-05-13	27		331087	30
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	27		331087	30
+1994-95	Maricopa	Scottsdale Unified	07-02-48	28		331087	31
+1994-95	Maricopa	Paradise Valley Unified	07-02-69	28		331087	31
+1994-95	Maricopa	Cave Creek Unified	07-02-93	28		331087	31
+1994-95	Maricopa	Deer Valley Unified	07-02-97	28		331087	31
+1994-95	Maricopa	Fountain Hills Unified	07-02-98	28		331087	31
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	28		331087	31
+1994-95	Maricopa	Mesa Unified	07-02-04	29		331087	31
+1994-95	Maricopa	Tempe Elementary	07-04-03	29		331087	31
+1994-95	Maricopa	Tempe Union High School	07-05-13	29		331087	31
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	29		331087	31
+1994-95	Maricopa	Mesa Unified	07-02-04	30		331087	31
+1994-95	Maricopa	Gilbert Unified	07-02-41	30		331087	31
+1994-95	Maricopa	Chandler Unified	07-02-80	30		331087	31
+1994-95	Maricopa	Queen Creek Unified	07-02-95	30		331087	31
+1994-95	Maricopa	Higley Elementary	07-03-60	30		331087	31
+1994-95	Maricopa	East Valley Institute of Technology	07-08-01	30		331087	31
+1995-96	Mohave	Lake Havasu Unified	08-02-01	1		331089	18
+1995-96	Mohave	Kingman Elementary	08-04-04	1		331089	18
+1995-96	Mohave	Owens Whitney Elementary	08-04-06	1		331089	18
+1995-96	Mohave	Peach Springs Elementary	08-04-08	1		331089	18
+1995-96	Mohave	Topock Elementary	08-04-12	1		331089	18
+1995-96	Mohave	Yucca Elementary	08-04-13	1		331089	18
+1995-96	Mohave	Mohave Valley Elementary	08-04-16	1		331089	18
+1995-96	Mohave	Colorado River Union High School	08-05-02	1		331089	18
+1995-96	Mohave	Peach Springs High School	08-05-07	1		331089	18
+1995-96	Mohave	Mohave Union High School	08-05-30	1		331089	18
+1995-96	Yavapai	Prescott Unified	13-02-01	1		331089	18
+1995-96	Yavapai	Bagdad Unified	13-02-20	1		331089	18
+1995-96	Yavapai	Humboldt Unified	13-02-22	1		331089	18
+1995-96	Yavapai	Camp Verde Unified	13-02-28	1		331089	18
+1995-96	Yavapai	Ash Fork Unified	13-02-31	1		331089	18
+1995-96	Yavapai	Seligman Unified	13-02-40	1		331089	18
+1995-96	Yavapai	Mayer Unified	13-02-43	1		331089	18
+1995-96	Yavapai	Chino Valley Unified	13-02-51	1		331089	18
+1995-96	Yavapai	Williamson Valley Elementary	13-03-02	1		331089	18
+1995-96	Yavapai	Walnut Grove Elementary	13-03-07	1		331089	18
+1995-96	Yavapai	Champie Elementary	13-03-14	1		331089	18
+1995-96	Yavapai	Skull Valley Elementary	13-03-15	1		331089	18
+1995-96	Yavapai	Congress Elementary	13-03-17	1		331089	18
+1995-96	Yavapai	Kirkland Elementary	13-03-23	1		331089	18
+1995-96	Yavapai	Beaver Creek Elementary	13-03-26	1		331089	18
+1995-96	Yavapai	Hillside Elementary	13-03-35	1		331089	18
+1995-96	Yavapai	Crown King Elementary	13-03-41	1		331089	18
+1995-96	Yavapai	Canon Elementary	13-03-50	1		331089	18
+1995-96	Yavapai	Yarnell Elementary	13-03-52	1		331089	18
+1995-96	Yavapai	Clarkdale-Jerome Elementary	13-04-03	1		331089	18
+1995-96	Yavapai	Cottonwood/Oak Creek Elementary	13-04-06	1		331089	18
+1995-96	Yavapai	Mingus Union High School	13-05-04	1		331089	18
+1995-96	Coconino	Flagstaff Unified	03-02-01	2		331089	19
+1995-96	Coconino	Williams Unified	03-02-02	2		331089	19
+1995-96	Coconino	Grand Canyon Unified	03-02-04	2		331089	19
+1995-96	Coconino	Tuba City Unified	03-02-15	2		331089	19
+1995-96	Coconino	Chevelon Butte Elementary	03-03-05	2		331089	19
+1995-96	Coconino	Maine Consolidated Elementary	03-03-10	2		331089	19
+1995-96	Gila	Payson Unified	04-02-10	2		331089	19
+1995-96	Gila	Pine/Strawberry Elementary	04-03-12	2		331089	19
+1995-96	Mohave	Hackberry Elementary	08-04-03	2		331089	19
+1995-96	Mohave	Kingman Elementary	08-04-04	2		331089	19
+1995-96	Mohave	Peach Springs Elementary	08-04-08	2		331089	19
+1995-96	Mohave	Topock Elementary	08-04-12	2		331089	19
+1995-96	Mohave	Bullhead City Elementary	08-04-15	2		331089	19
+1995-96	Mohave	Mohave Valley Elementary	08-04-16	2		331089	19
+1995-96	Mohave	Valentine Elementary	08-04-22	2		331089	19
+1995-96	Mohave	Colorado River Union High School	08-05-02	2		331089	19
+1995-96	Mohave	Peach Springs High School	08-05-07	2		331089	19
+1995-96	Mohave	Mohave Union High School	08-05-30	2		331089	19
+1995-96	Navajo	Cedar Unified	09-02-25	2		331089	19
+1995-96	Yavapai	Sedona Oak Creek Unified	13-02-09	2		331089	19
+1995-96	Yavapai	Humboldt Unified	13-02-22	2		331089	19
+1995-96	Yavapai	Camp Verde Unified	13-02-28	2		331089	19
+1995-96	Yavapai	Ash Fork Unified	13-02-31	2		331089	19
+1995-96	Yavapai	Seligman Unified	13-02-40	2		331089	19
+1995-96	Yavapai	Chino Valley Unified	13-02-51	2		331089	19
+1995-96	Yavapai	Beaver Creek Elementary	13-03-26	2		331089	19
+1995-96	Yavapai	Clarkdale-Jerome Elementary	13-04-03	2		331089	19
+1995-96	Yavapai	Cottonwood/Oak Creek Elementary	13-04-06	2		331089	19
+1995-96	Yavapai	Mingus Union High School	13-05-04	2		331089	19
+1995-96	Apache	St. Johns Unified	01-02-01	3		331089	20
+1995-96	Apache	Window Rock Unified	01-02-08	3		331089	20
+1995-96	Apache	Sanders Unified	01-02-18	3		331089	20
+1995-96	Apache	Ganado Unified	01-02-20	3		331089	20
+1995-96	Apache	Chinle Unified	01-02-24	3		331089	20
+1995-96	Apache	Red Mesa Unified	01-02-27	3		331089	20
+1995-96	Coconino	Flagstaff Unified	03-02-01	3		331089	20
+1995-96	Coconino	Grand Canyon Unified	03-02-04	3		331089	20
+1995-96	Coconino	Fredonia-Moccasin Unified	03-02-06	3		331089	20
+1995-96	Coconino	Page Unified	03-02-08	3		331089	20
+1995-96	Coconino	Tuba City Unified	03-02-15	3		331089	20
+1995-96	Mohave	Colorado City Unified	08-02-14	3		331089	20
+1995-96	Mohave	Hackberry Elementary	08-04-03	3		331089	20
+1995-96	Mohave	Kingman Elementary	08-04-04	3		331089	20
+1995-96	Mohave	Peach Springs Elementary	08-04-08	3		331089	20
+1995-96	Mohave	Littlefield Elementary	08-04-09	3		331089	20
+1995-96	Mohave	Chloride Elementary	08-04-11	3		331089	20
+1995-96	Mohave	Bullhead City Elementary	08-04-15	3		331089	20
+1995-96	Mohave	Valentine Elementary	08-04-22	3		331089	20
+1995-96	Mohave	Colorado River Union High School	08-05-02	3		331089	20
+1995-96	Mohave	Peach Springs High School	08-05-07	3		331089	20
+1995-96	Mohave	Mohave Union High School	08-05-30	3		331089	20
+1995-96	Navajo	Winslow Unified	09-02-01	3		331089	20
+1995-96	Navajo	Joseph City Unified	09-02-02	3		331089	20
+1995-96	Navajo	Holbrook Unified	09-02-03	3		331089	20
+1995-96	Navajo	Pinon Unified	09-02-04	3		331089	20
+1995-96	Navajo	Cedar Unified	09-02-25	3		331089	20
+1995-96	Navajo	Kayenta Unified	09-02-27	3		331089	20
+1995-96	Apache	St. Johns Unified	01-02-01	4		331089	21
+1995-96	Apache	Round Valley Unified	01-02-10	4		331089	21
+1995-96	Apache	Sanders Unified	01-02-18	4		331089	21
+1995-96	Apache	Concho Elementary	01-03-06	4		331089	21
+1995-96	Apache	Alpine Elementary	01-03-07	4		331089	21
+1995-96	Apache	Vernon Elementary	01-03-09	4		331089	21
+1995-96	Apache	McNary Elementary	01-03-23	4		331089	21
+1995-96	Gila	Globe Unified	04-02-01	4		331089	21
+1995-96	Gila	Payson Unified	04-02-10	4		331089	21
+1995-96	Gila	San Carlos Unified	04-02-20	4		331089	21
+1995-96	Gila	Miami Unified	04-02-40	4		331089	21
+1995-96	Gila	Hayden/Winkelman Unified	04-02-41	4		331089	21
+1995-96	Gila	Young Elementary	04-03-05	4		331089	21
+1995-96	Gila	Pine/Strawberry Elementary	04-03-12	4		331089	21
+1995-96	Gila	Tonto Basin Elementary	04-03-33	4		331089	21
+1995-96	Graham	Safford Unified	05-02-01	4		331089	21
+1995-96	Graham	Thatcher Unified	05-02-04	4		331089	21
+1995-96	Graham	Pima Unified	05-02-06	4		331089	21
+1995-96	Graham	Ft. Thomas Unified	05-02-07	4		331089	21
+1995-96	Graham	Solomonville Elementary	05-03-05	4		331089	21
+1995-96	Graham	Klondyke Elementary	05-03-09	4		331089	21
+1995-96	Graham	Bonita Elementary	05-03-16	4		331089	21
+1995-96	Greenlee	Duncan Unified	06-02-02	4		331089	21
+1995-96	Greenlee	Clifton Unified	06-02-03	4		331089	21
+1995-96	Greenlee	Morenci Unified	06-02-18	4		331089	21
+1995-96	Greenlee	Blue Elementary	06-03-22	4		331089	21
+1995-96	Greenlee	Eagle Elementary	06-03-45	4		331089	21
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	4		331089	22
+1995-96	Navajo	Winslow Unified	09-02-01	4		331089	21
+1995-96	Navajo	Joseph City Unified	09-02-02	4		331089	21
+1995-96	Navajo	Holbrook Unified	09-02-03	4		331089	21
+1995-96	Navajo	Snowflake Unified	09-02-05	4		331089	21
+1995-96	Navajo	Heber/Overgaard Unified	09-02-06	4		331089	21
+1995-96	Navajo	Show Low Unified	09-02-10	4		331089	21
+1995-96	Navajo	Whiteriver Unified	09-02-20	4		331089	21
+1995-96	Navajo	Blue Ridge Unified	09-02-32	4		331089	21
+1995-96	Pinal	Florence Unified	11-02-01	4		331089	22
+1995-96	Pinal	Ray Unified	11-02-03	4		331089	22
+1995-96	Pinal	Superior Unified	11-02-15	4		331089	22
+1995-96	Pinal	Coolidge Unified	11-02-21	4		331089	22
+1995-96	Pinal	Apache Junction Unified	11-02-43	4		331089	22
+1995-96	Pinal	Casa Grande Elementary	11-04-04	4		331089	22
+1995-96	Pinal	Casa Grande Union High School	11-05-02	4		331089	22
+1995-96	Mohave	Lake Havasu Unified	08-02-01	5		331089	22
+1995-96	Mohave	Owens Whitney Elementary	08-04-06	5		331089	22
+1995-96	Mohave	Mohave Union High School	08-05-30	5		331089	22
+1995-96	Yavapai	Bagdad Unified	13-02-20	5		331089	22
+1995-96	Yavapai	Congress Elementary	13-03-17	5		331089	22
+1995-96	Yavapai	Hillside Elementary	13-03-35	5		331089	22
+1995-96	Yuma	Yuma Elementary	14-04-01	5		331089	22
+1995-96	Yuma	Somerton Elementary	14-04-11	5		331089	22
+1995-96	Yuma	Crane Elementary	14-04-13	5		331089	22
+1995-96	Yuma	Hyder Elementary	14-04-16	5		331089	22
+1995-96	Yuma	Mohawk Valley Elementary	14-04-17	5		331089	22
+1995-96	Yuma	Wellton Elementary	14-04-24	5		331089	22
+1995-96	Yuma	Gadsden Elementary	14-04-32	5		331089	22
+1995-96	Yuma	Antelope Union High School	14-05-50	5		331089	22
+1995-96	Yuma	Yuma Union High School	14-05-70	5		331089	22
+1995-96	La Paz	Parker Unified	15-02-27	5		331089	22
+1995-96	La Paz	Quartzsite Elementary	15-04-04	5		331089	22
+1995-96	La Paz	Wenden Elementary	15-04-19	5		331089	22
+1995-96	La Paz	Bouse Elementary	15-04-26	5		331089	22
+1995-96	La Paz	Salome Consolidated Elementary	15-04-30	5		331089	22
+1995-96	La Paz	Bicentennial Union High School	15-05-76	5		331089	22
+1995-96	Maricopa	Mesa Unified	07-02-04	6		331089	22
+1995-96	Maricopa	Gilbert Unified	07-02-41	6		331089	22
+1995-96	Maricopa	Chandler Unified	07-02-80	6		331089	22
+1995-96	Maricopa	Kyrene Elementary	07-04-28	6		331089	22
+1995-96	Maricopa	Laveen Elementary	07-04-59	6		331089	22
+1995-96	Maricopa	Phoenix Union High School	07-05-10	6		331089	22
+1995-96	Maricopa	Tempe Union High School	07-05-13	6		331089	22
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	6		331089	22
+1995-96	Gila	Hayden/Winkelman Unified	04-02-41	7		331089	23
+1995-96	Maricopa	Mesa Unified	07-02-04	7		331089	23
+1995-96	Maricopa	Scottsdale Unified	07-02-48	7		331089	23
+1995-96	Maricopa	Chandler Unified	07-02-80	7		331089	23
+1995-96	Maricopa	Riverside Elementary	07-04-02	7		331089	23
+1995-96	Maricopa	Tempe Elementary	07-04-03	7		331089	23
+1995-96	Maricopa	Kyrene Elementary	07-04-28	7		331089	23
+1995-96	Maricopa	Avondale Elementary	07-04-44	7		331089	23
+1995-96	Maricopa	Fowler Elementary	07-04-45	7		331089	23
+1995-96	Maricopa	Laveen Elementary	07-04-59	7		331089	23
+1995-96	Maricopa	Union Elementary	07-04-62	7		331089	23
+1995-96	Maricopa	Littleton Elementary	07-04-65	7		331089	23
+1995-96	Maricopa	Roosevelt Elementary	07-04-66	7		331089	23
+1995-96	Maricopa	Phoenix Union High School	07-05-10	7		331089	23
+1995-96	Maricopa	Tempe Union High School	07-05-13	7		331089	23
+1995-96	Maricopa	Tolleson Union High School	07-05-14	7		331089	23
+1995-96	Maricopa	Agua Fria Union High School	07-05-16	7		331089	23
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	7		331089	23
+1995-96	Pinal	Florence Unified	11-02-01	7		331089	23
+1995-96	Pinal	Ray Unified	11-02-03	7		331089	23
+1995-96	Pinal	Mammoth/San Manuel Unified	11-02-08	7		331089	23
+1995-96	Pinal	Superior Unified	11-02-15	7		331089	23
+1995-96	Pinal	Maricopa Unified	11-02-20	7		331089	23
+1995-96	Pinal	Coolidge Unified	11-02-21	7		331089	23
+1995-96	Pinal	Apache Junction Unified	11-02-43	7		331089	23
+1995-96	Pinal	Oracle Elementary	11-03-02	7		331089	23
+1995-96	Pinal	J.O. Combs Elementary	11-03-44	7		331089	23
+1995-96	Pinal	Casa Grande Elementary	11-04-04	7		331089	23
+1995-96	Pinal	Eloy Elementary	11-04-11	7		331089	23
+1995-96	Pinal	Sacaton Elementary	11-04-18	7		331089	23
+1995-96	Pinal	Toltec Elementary	11-04-22	7		331089	23
+1995-96	Pinal	Stanfield Elementary	11-04-24	7		331089	23
+1995-96	Pinal	Picacho Elementary	11-04-33	7		331089	23
+1995-96	Pinal	Casa Grande Union High School	11-05-02	7		331089	23
+1995-96	Pinal	Santa Cruz Valley Union High School	11-05-40	7		331089	23
+1995-96	Cochise	Tombstone Unified	02-02-01	8		331089	24
+1995-96	Cochise	Bisbee Unified	02-02-02	8		331089	24
+1995-96	Cochise	Willcox Unified	02-02-13	8		331089	24
+1995-96	Cochise	Bowie Unified	02-02-14	8		331089	24
+1995-96	Cochise	San Simon Unified	02-02-18	8		331089	24
+1995-96	Cochise	St. David Unified	02-02-21	8		331089	24
+1995-96	Cochise	Douglas Unified	02-02-27	8		331089	24
+1995-96	Cochise	Sierra Vista Unified	02-02-68	8		331089	24
+1995-96	Cochise	Naco Elementary	02-03-23	8		331089	24
+1995-96	Cochise	Cochise Elementary	02-03-26	8		331089	24
+1995-96	Cochise	Apache Elementary	02-03-42	8		331089	24
+1995-96	Cochise	Double Adobe Elementary	02-03-45	8		331089	24
+1995-96	Cochise	Palominas Elementary	02-03-49	8		331089	24
+1995-96	Cochise	McNeal Elementary	02-03-55	8		331089	24
+1995-96	Cochise	Rucker Elementary	02-03-66	8		331089	24
+1995-96	Cochise	Forrest Elementary	02-03-81	8		331089	24
+1995-96	Cochise	Benson Elementary	02-04-09	8		331089	24
+1995-96	Cochise	Elfrida Elementary	02-04-12	8		331089	24
+1995-96	Cochise	Pearce Elementary	02-04-22	8		331089	24
+1995-96	Cochise	Ash Creek Elementary	02-04-53	8		331089	24
+1995-96	Cochise	Benson Union High School	02-05-09	8		331089	24
+1995-96	Cochise	Valley Union High School	02-05-22	8		331089	24
+1995-96	Graham	Safford Unified	05-02-01	8		331089	24
+1995-96	Graham	Thatcher Unified	05-02-04	8		331089	24
+1995-96	Graham	Pima Unified	05-02-06	8		331089	24
+1995-96	Graham	Ft. Thomas Unified	05-02-07	8		331089	24
+1995-96	Graham	Solomonville Elementary	05-03-05	8		331089	24
+1995-96	Graham	Klondyke Elementary	05-03-09	8		331089	24
+1995-96	Graham	Bonita Elementary	05-03-16	8		331089	24
+1995-96	Greenlee	Duncan Unified	06-02-02	8		331089	24
+1995-96	Greenlee	Clifton Unified	06-02-03	8		331089	24
+1995-96	Greenlee	Morenci Unified	06-02-18	8		331089	24
+1995-96	Greenlee	Blue Elementary	06-03-22	8		331089	24
+1995-96	Greenlee	Eagle Elementary	06-03-45	8		331089	24
+1995-96	Santa Cruz	Nogales Unified	12-02-01	8		331089	24
+1995-96	Santa Cruz	Santa Cruz Elementary	12-03-28	8		331089	24
+1995-96	Santa Cruz	Patagonia Elementary	12-04-06	8		331089	24
+1995-96	Santa Cruz	Sonoita Elementary	12-04-25	8		331089	24
+1995-96	Santa Cruz	Patagonia Union High School	12-05-20	8		331089	24
+1995-96	Cochise	Tombstone Unified	02-02-01	9		331089	25
+1995-96	Cochise	Willcox Unified	02-02-13	9		331089	25
+1995-96	Cochise	St. David Unified	02-02-21	9		331089	25
+1995-96	Cochise	Sierra Vista Unified	02-02-68	9		331089	25
+1995-96	Cochise	Cochise Elementary	02-03-26	9		331089	25
+1995-96	Cochise	Palominas Elementary	02-03-49	9		331089	25
+1995-96	Cochise	Benson Elementary	02-04-09	9		331089	25
+1995-96	Cochise	Pomerene Elementary	02-04-64	9		331089	25
+1995-96	Cochise	Benson Union High School	02-05-09	9		331089	25
+1995-96	Pima	Tucson Unified	10-02-01	9		331089	25
+1995-96	Pima	Sunnyside Unified	10-02-12	9		331089	25
+1995-96	Pima	Tanque Verde Unified	10-02-13	9		331089	25
+1995-96	Pima	Sahuarita Unified	10-02-30	9		331089	25
+1995-96	Pima	Vail Elementary	10-03-20	9		331089	25
+1995-96	Pima	Empire Elementary	10-03-37	9		331089	25
+1995-96	Pima	Continental Elementary	10-03-39	9		331089	25
+1995-96	Pima	Redington Elementary	10-03-44	9		331089	25
+1995-96	Santa Cruz	Santa Cruz Valley Unified	12-02-35	9		331089	25
+1995-96	Santa Cruz	Santa Cruz Elementary	12-03-28	9		331089	25
+1995-96	Santa Cruz	Patagonia Elementary	12-04-06	9		331089	25
+1995-96	Santa Cruz	Sonoita Elementary	12-04-25	9		331089	25
+1995-96	Santa Cruz	Patagonia Union High School	12-05-20	9		331089	25
+1995-96	Pima	Tucson Unified	10-02-01	10		331089	25
+1995-96	Pima	Sunnyside Unified	10-02-12	10		331089	25
+1995-96	Pima	Sahuarita Unified	10-02-30	10		331089	25
+1995-96	Pima	Vail Elementary	10-03-20	10		331089	25
+1995-96	Pima	Altar Valley Elementary	10-03-51	10		331089	25
+1995-96	Maricopa	Gila Bend Unified	07-02-24	11		331089	26
+1995-96	Maricopa	Sentinel Elementary	07-03-71	11		331089	26
+1995-96	Maricopa	Paloma Elementary	07-03-94	11		331089	26
+1995-96	Pima	Tucson Unified	10-02-01	11		331089	26
+1995-96	Pima	Marana Unified	10-02-06	11		331089	26
+1995-96	Pima	Flowing Wells Unified	10-02-08	11		331089	26
+1995-96	Pima	Amphitheater Unified	10-02-10	11		331089	26
+1995-96	Pima	Sunnyside Unified	10-02-12	11		331089	26
+1995-96	Pima	Ajo Unified	10-02-15	11		331089	26
+1995-96	Pima	Sahuarita Unified	10-02-30	11		331089	26
+1995-96	Pima	Indian Oasis/Baboquivari Unified	10-02-40	11		331089	26
+1995-96	Pima	San Fernando Elementary	10-03-35	11		331089	26
+1995-96	Pima	Altar Valley Elementary	10-03-51	11		331089	26
+1995-96	Pinal	Casa Grande Elementary	11-04-04	11		331089	26
+1995-96	Pinal	Stanfield Elementary	11-04-24	11		331089	26
+1995-96	Pinal	Casa Grande Union High School	11-05-02	11		331089	26
+1995-96	Santa Cruz	Nogales Unified	12-02-01	11		331089	26
+1995-96	Santa Cruz	Santa Cruz Valley Unified	12-02-35	11		331089	26
+1995-96	Santa Cruz	Santa Cruz Elementary	12-03-28	11		331089	26
+1995-96	Santa Cruz	Patagonia Elementary	12-04-06	11		331089	26
+1995-96	Santa Cruz	Patagonia Union High School	12-05-20	11		331089	26
+1995-96	Pima	Tucson Unified	10-02-01	12		331089	26
+1995-96	Pima	Marana Unified	10-02-06	12		331089	26
+1995-96	Pima	Flowing Wells Unified	10-02-08	12		331089	26
+1995-96	Pima	Amphitheater Unified	10-02-10	12		331089	26
+1995-96	Pima	Catalina Foothills Unified	10-02-16	12		331089	26
+1995-96	Pinal	Oracle Elementary	11-03-02	12		331089	26
+1995-96	Pinal	Red Rock Elementary	11-04-05	12		331089	26
+1995-96	Pinal	Eloy Elementary	11-04-11	12		331089	26
+1995-96	Pinal	Toltec Elementary	11-04-22	12		331089	26
+1995-96	Pinal	Casa Grande Union High School	11-05-02	12		331089	26
+1995-96	Pinal	Santa Cruz Valley Union High School	11-05-40	12		331089	26
+1995-96	Pima	Tucson Unified	10-02-01	13		331089	27
+1995-96	Pima	Amphitheater Unified	10-02-10	13		331089	27
+1995-96	Pima	Tanque Verde Unified	10-02-13	13		331089	27
+1995-96	Pima	Catalina Foothills Unified	10-02-16	13		331089	27
+1995-96	Pima	Redington Elementary	10-03-44	13		331089	27
+1995-96	Pima	Tucson Unified	10-02-01	14		331089	27
+1995-96	Pima	Marana Unified	10-02-06	14		331089	27
+1995-96	Pima	Flowing Wells Unified	10-02-08	14		331089	27
+1995-96	Pima	Amphitheater Unified	10-02-10	14		331089	27
+1995-96	Pima	Sunnyside Unified	10-02-12	14		331089	27
+1995-96	Pima	Vail Elementary	10-03-20	14		331089	27
+1995-96	Maricopa	Wickenburg Unified	07-02-09	15		331089	27
+1995-96	Maricopa	Peoria Unified	07-02-11	15		331089	27
+1995-96	Maricopa	Gila Bend Unified	07-02-24	15		331089	27
+1995-96	Maricopa	Dysart Unified	07-02-89	15		331089	27
+1995-96	Maricopa	Aguila Elementary	07-03-63	15		331089	27
+1995-96	Maricopa	Sentinel Elementary	07-03-71	15		331089	27
+1995-96	Maricopa	Morristown Elementary	07-03-75	15		331089	27
+1995-96	Maricopa	Nadaburg Elementary	07-03-81	15		331089	27
+1995-96	Maricopa	Mobile Elementary	07-03-86	15		331089	27
+1995-96	Maricopa	Ruth Fisher Elementary	07-03-90	15		331089	27
+1995-96	Maricopa	Liberty Elementary	07-04-25	15		331089	27
+1995-96	Maricopa	Buckeye Elementary	07-04-33	15		331089	27
+1995-96	Maricopa	Avondale Elementary	07-04-44	15		331089	27
+1995-96	Maricopa	Arlington Elementary	07-04-47	15		331089	27
+1995-96	Maricopa	Palo Verde Elementary	07-04-49	15		331089	27
+1995-96	Maricopa	Littleton Elementary	07-04-65	15		331089	27
+1995-96	Maricopa	Alhambra Elementary	07-04-68	15		331089	27
+1995-96	Maricopa	Litchfield Elementary	07-04-79	15		331089	27
+1995-96	Maricopa	Cartwright Elementary	07-04-83	15		331089	27
+1995-96	Maricopa	Pendergast Elementary	07-04-92	15		331089	27
+1995-96	Maricopa	Buckeye Union High School	07-05-01	15		331089	27
+1995-96	Maricopa	Phoenix Union High School	07-05-10	15		331089	27
+1995-96	Maricopa	Tolleson Union High School	07-05-14	15		331089	27
+1995-96	Maricopa	Agua Fria Union High School	07-05-16	15		331089	27
+1995-96	Pinal	Maricopa Unified	11-02-20	15		331089	27
+1995-96	Pinal	Casa Grande Elementary	11-04-04	15		331089	27
+1995-96	Pinal	Stanfield Elementary	11-04-24	15		331089	27
+1995-96	Pinal	Casa Grande Union High School	11-05-02	15		331089	27
+1995-96	Maricopa	Peoria Unified	07-02-11	16		331089	28
+1995-96	Maricopa	Washington Elementary	07-04-06	16		331089	28
+1995-96	Maricopa	Glendale Union High School	07-05-05	16		331089	28
+1995-96	Maricopa	Peoria Unified	07-02-11	17		331089	28
+1995-96	Maricopa	Dysart Unified	07-02-89	17		331089	28
+1995-96	Maricopa	Washington Elementary	07-04-06	17		331089	28
+1995-96	Maricopa	Glendale Elementary	07-04-40	17		331089	28
+1995-96	Maricopa	Alhambra Elementary	07-04-68	17		331089	28
+1995-96	Maricopa	Litchfield Elementary	07-04-79	17		331089	28
+1995-96	Maricopa	Pendergast Elementary	07-04-92	17		331089	28
+1995-96	Maricopa	Glendale Union High School	07-05-05	17		331089	28
+1995-96	Maricopa	Phoenix Union High School	07-05-10	17		331089	28
+1995-96	Maricopa	Tolleson Union High School	07-05-14	17		331089	28
+1995-96	Maricopa	Agua Fria Union High School	07-05-16	17		331089	28
+1995-96	Maricopa	Paradise Valley Unified	07-02-69	18		331089	28
+1995-96	Maricopa	Washington Elementary	07-04-06	18		331089	28
+1995-96	Maricopa	Osborn Elementary	07-04-08	18		331089	28
+1995-96	Maricopa	Madison Elementary	07-04-38	18		331089	28
+1995-96	Maricopa	Glendale Union High School	07-05-05	18		331089	28
+1995-96	Maricopa	Phoenix Union High School	07-05-10	18		331089	28
+1995-96	Maricopa	Peoria Unified	07-02-11	19		331089	28
+1995-96	Maricopa	Paradise Valley Unified	07-02-69	19		331089	28
+1995-96	Maricopa	Dysart Unified	07-02-89	19		331089	28
+1995-96	Maricopa	Deer Valley Unified	07-02-97	19		331089	28
+1995-96	Maricopa	Dysart Unified	07-02-89	20		331089	28
+1995-96	Maricopa	Phoenix Elementary	07-04-01	20		331089	28
+1995-96	Maricopa	Isaac Elementary	07-04-05	20		331089	28
+1995-96	Maricopa	Washington Elementary	07-04-06	20		331089	28
+1995-96	Maricopa	Glendale Elementary	07-04-40	20		331089	28
+1995-96	Maricopa	Alhambra Elementary	07-04-68	20		331089	28
+1995-96	Maricopa	Cartwright Elementary	07-04-83	20		331089	28
+1995-96	Maricopa	Pendergast Elementary	07-04-92	20		331089	28
+1995-96	Maricopa	Glendale Union High School	07-05-05	20		331089	28
+1995-96	Maricopa	Phoenix Union High School	07-05-10	20		331089	28
+1995-96	Maricopa	Tolleson Union High School	07-05-14	20		331089	28
+1995-96	Maricopa	Mesa Unified	07-02-04	21		331089	29
+1995-96	Maricopa	Gilbert Unified	07-02-41	21		331089	29
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	21		331089	29
+1995-96	Pinal	Apache Junction Unified	11-02-43	21		331089	29
+1995-96	Maricopa	Phoenix Elementary	07-04-01	22		331089	29
+1995-96	Maricopa	Riverside Elementary	07-04-02	22		331089	29
+1995-96	Maricopa	Isaac Elementary	07-04-05	22		331089	29
+1995-96	Maricopa	Tolleson Elementary	07-04-17	22		331089	29
+1995-96	Maricopa	Murphy Elementary	07-04-21	22		331089	29
+1995-96	Maricopa	Avondale Elementary	07-04-44	22		331089	29
+1995-96	Maricopa	Fowler Elementary	07-04-45	22		331089	29
+1995-96	Maricopa	Laveen Elementary	07-04-59	22		331089	29
+1995-96	Maricopa	Union Elementary	07-04-62	22		331089	29
+1995-96	Maricopa	Littleton Elementary	07-04-65	22		331089	29
+1995-96	Maricopa	Roosevelt Elementary	07-04-66	22		331089	29
+1995-96	Maricopa	Alhambra Elementary	07-04-68	22		331089	29
+1995-96	Maricopa	Litchfield Elementary	07-04-79	22		331089	29
+1995-96	Maricopa	Cartwright Elementary	07-04-83	22		331089	29
+1995-96	Maricopa	Pendergast Elementary	07-04-92	22		331089	29
+1995-96	Maricopa	Phoenix Union High School	07-05-10	22		331089	29
+1995-96	Maricopa	Tolleson Union High School	07-05-14	22		331089	29
+1995-96	Maricopa	Agua Fria Union High School	07-05-16	22		331089	29
+1995-96	Maricopa	Phoenix Elementary	07-04-01	23		331089	29
+1995-96	Maricopa	Tempe Elementary	07-04-03	23		331089	29
+1995-96	Maricopa	Wilson Elementary	07-04-07	23		331089	29
+1995-96	Maricopa	Creighton Elementary	07-04-14	23		331089	29
+1995-96	Maricopa	Murphy Elementary	07-04-21	23		331089	29
+1995-96	Maricopa	Kyrene Elementary	07-04-28	23		331089	29
+1995-96	Maricopa	Balsz Elementary	07-04-31	23		331089	29
+1995-96	Maricopa	Laveen Elementary	07-04-59	23		331089	29
+1995-96	Maricopa	Roosevelt Elementary	07-04-66	23		331089	29
+1995-96	Maricopa	Phoenix Union High School	07-05-10	23		331089	29
+1995-96	Maricopa	Tempe Union High School	07-05-13	23		331089	29
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	23		331089	29
+1995-96	Maricopa	Scottsdale Unified	07-02-48	24		331089	30
+1995-96	Maricopa	Paradise Valley Unified	07-02-69	24		331089	30
+1995-96	Maricopa	Cave Creek Unified	07-02-93	24		331089	30
+1995-96	Maricopa	Deer Valley Unified	07-02-97	24		331089	30
+1995-96	Maricopa	Creighton Elementary	07-04-14	24		331089	30
+1995-96	Maricopa	Madison Elementary	07-04-38	24		331089	30
+1995-96	Maricopa	Phoenix Union High School	07-05-10	24		331089	30
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	24		331089	30
+1995-96	Maricopa	Scottsdale Unified	07-02-48	25		331089	30
+1995-96	Maricopa	Phoenix Elementary	07-04-01	25		331089	30
+1995-96	Maricopa	Tempe Elementary	07-04-03	25		331089	30
+1995-96	Maricopa	Washington Elementary	07-04-06	25		331089	30
+1995-96	Maricopa	Osborn Elementary	07-04-08	25		331089	30
+1995-96	Maricopa	Creighton Elementary	07-04-14	25		331089	30
+1995-96	Maricopa	Balsz Elementary	07-04-31	25		331089	30
+1995-96	Maricopa	Madison Elementary	07-04-38	25		331089	30
+1995-96	Maricopa	Alhambra Elementary	07-04-68	25		331089	30
+1995-96	Maricopa	Glendale Union High School	07-05-05	25		331089	30
+1995-96	Maricopa	Phoenix Union High School	07-05-10	25		331089	30
+1995-96	Maricopa	Tempe Union High School	07-05-13	25		331089	30
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	25		331089	30
+1995-96	Maricopa	Scottsdale Unified	07-02-48	26		331089	30
+1995-96	Maricopa	Tempe Elementary	07-04-03	26		331089	30
+1995-96	Maricopa	Creighton Elementary	07-04-14	26		331089	30
+1995-96	Maricopa	Balsz Elementary	07-04-31	26		331089	30
+1995-96	Maricopa	Madison Elementary	07-04-38	26		331089	30
+1995-96	Maricopa	Phoenix Union High School	07-05-10	26		331089	30
+1995-96	Maricopa	Tempe Union High School	07-05-13	26		331089	30
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	26		331089	30
+1995-96	Maricopa	Mesa Unified	07-02-04	27		331089	30
+1995-96	Maricopa	Tempe Elementary	07-04-03	27		331089	30
+1995-96	Maricopa	Kyrene Elementary	07-04-28	27		331089	30
+1995-96	Maricopa	Tempe Union High School	07-05-13	27		331089	30
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	27		331089	30
+1995-96	Maricopa	Scottsdale Unified	07-02-48	28		331089	31
+1995-96	Maricopa	Paradise Valley Unified	07-02-69	28		331089	31
+1995-96	Maricopa	Cave Creek Unified	07-02-93	28		331089	31
+1995-96	Maricopa	Deer Valley Unified	07-02-97	28		331089	31
+1995-96	Maricopa	Fountain Hills Unified	07-02-98	28		331089	31
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	28		331089	31
+1995-96	Maricopa	Mesa Unified	07-02-04	29		331089	31
+1995-96	Maricopa	Tempe Elementary	07-04-03	29		331089	31
+1995-96	Maricopa	Tempe Union High School	07-05-13	29		331089	31
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	29		331089	31
+1995-96	Maricopa	Mesa Unified	07-02-04	30		331089	31
+1995-96	Maricopa	Gilbert Unified	07-02-41	30		331089	31
+1995-96	Maricopa	Chandler Unified	07-02-80	30		331089	31
+1995-96	Maricopa	Queen Creek Unified	07-02-95	30		331089	31
+1995-96	Maricopa	Higley Elementary	07-03-60	30		331089	31
+1995-96	Maricopa	East Valley Institute of Technology	07-08-01	30		331089	31
+1999-2000	Mohave	Lake Havasu Unified	08-02-01	1		331088	20
+1999-2000	Mohave	Peach Springs Unified	08-02-07	1		331088	20
+1999-2000	Mohave	Kingman Elementary	08-04-04	1		331088	20
+1999-2000	Mohave	Owens Whitney Elementary	08-04-06	1		331088	20
+1999-2000	Mohave	Topock Elementary	08-04-12	1		331088	20
+1999-2000	Mohave	Yucca Elementary	08-04-13	1		331088	20
+1999-2000	Mohave	Mohave Valley Elementary	08-04-16	1		331088	20
+1999-2000	Mohave	Colorado River Union High School	08-05-02	1		331088	20
+1999-2000	Mohave	Mohave Union High School	08-05-30	1		331088	20
+1999-2000	Yavapai	Prescott Unified	13-02-01	1		331088	20
+1999-2000	Yavapai	Bagdad Unified	13-02-20	1		331088	20
+1999-2000	Yavapai	Humboldt Unified	13-02-22	1		331088	20
+1999-2000	Yavapai	Camp Verde Unified	13-02-28	1		331088	20
+1999-2000	Yavapai	Ash Fork Joint Unified	13-02-31	1		331088	20
+1999-2000	Yavapai	Seligman Unified	13-02-40	1		331088	20
+1999-2000	Yavapai	Mayer Unified	13-02-43	1		331088	20
+1999-2000	Yavapai	Chino Valley Unified	13-02-51	1		331088	20
+1999-2000	Yavapai	Williamson Valley Elementary	13-03-02	1		331088	20
+1999-2000	Yavapai	Walnut Grove Elementary	13-03-07	1		331088	20
+1999-2000	Yavapai	Champie Elementary	13-03-14	1		331088	20
+1999-2000	Yavapai	Skull Valley Elementary	13-03-15	1		331088	20
+1999-2000	Yavapai	Congress Elementary	13-03-17	1		331088	20
+1999-2000	Yavapai	Kirkland Elementary	13-03-23	1		331088	20
+1999-2000	Yavapai	Beaver Creek Elementary	13-03-26	1		331088	20
+1999-2000	Yavapai	Hillside Elementary	13-03-35	1		331088	20
+1999-2000	Yavapai	Crown King Elementary	13-03-41	1		331088	20
+1999-2000	Yavapai	Canon Elementary	13-03-50	1		331088	20
+1999-2000	Yavapai	Yarnell Elementary	13-03-52	1		331088	20
+1999-2000	Yavapai	Clarkdale-Jerome Elementary	13-04-03	1		331088	20
+1999-2000	Yavapai	Cottonwood/Oak Creek Elementary	13-04-06	1		331088	20
+1999-2000	Yavapai	Mingus Union High School	13-05-04	1		331088	20
+1999-2000	Coconino	Esperanza Academy	03-01-99	2		331088	21
+1999-2000	Coconino	Flagstaff Unified	03-02-01	2		331088	21
+1999-2000	Coconino	Williams Unified	03-02-02	2		331088	21
+1999-2000	Coconino	Grand Canyon Unified	03-02-04	2		331088	21
+1999-2000	Coconino	Tuba City Unified	03-02-15	2		331088	21
+1999-2000	Coconino	Chevelon Butte Elementary	03-03-05	2		331088	21
+1999-2000	Coconino	Maine Consolidated Elementary	03-03-10	2		331088	21
+1999-2000	Gila	Payson Unified	04-02-10	2		331088	21
+1999-2000	Gila	Pine/Strawberry Elementary	04-03-12	2		331088	21
+1999-2000	Mohave	Peach Springs Unified	08-02-07	2		331088	21
+1999-2000	Mohave	Hackberry Elementary	08-04-03	2		331088	21
+1999-2000	Mohave	Kingman Elementary	08-04-04	2		331088	21
+1999-2000	Mohave	Topock Elementary	08-04-12	2		331088	21
+1999-2000	Mohave	Bullhead City Elementary	08-04-15	2		331088	21
+1999-2000	Mohave	Mohave Valley Elementary	08-04-16	2		331088	21
+1999-2000	Mohave	Valentine Elementary	08-04-22	2		331088	21
+1999-2000	Mohave	Colorado River Union High School	08-05-02	2		331088	21
+1999-2000	Yavapai	Sedona Oak Creek Joint Unified	13-02-09	2		331088	21
+1999-2000	Yavapai	Humboldt Unified	13-02-22	2		331088	21
+1999-2000	Yavapai	Camp Verde Unified	13-02-28	2		331088	21
+1999-2000	Yavapai	Ash Fork Joint Unified	13-02-31	2		331088	21
+1999-2000	Yavapai	Seligman Unified	13-02-40	2		331088	21
+1999-2000	Yavapai	Chino Valley Unified	13-02-51	2		331088	21
+1999-2000	Yavapai	Beaver Creek Elementary	13-03-26	2		331088	21
+1999-2000	Yavapai	Clarkdale-Jerome Elementary	13-04-03	2		331088	21
+1999-2000	Yavapai	Cottonwood/Oak Creek Elementary	13-04-06	2		331088	21
+1999-2000	Yavapai	Mingus Union High School	13-05-04	2		331088	21
+1999-2000	Apache	St. Johns Unified	01-02-01	3		331088	22
+1999-2000	Apache	Window Rock Unified	01-02-08	3		331088	22
+1999-2000	Apache	Sanders Unified	01-02-18	3		331088	22
+1999-2000	Apache	Ganado Unified	01-02-20	3		331088	22
+1999-2000	Apache	Chinle Unified	01-02-24	3		331088	22
+1999-2000	Apache	Red Mesa Unified	01-02-27	3		331088	22
+1999-2000	Coconino	Esperanza Academy	03-01-99	3		331088	22
+1999-2000	Coconino	Flagstaff Unified	03-02-01	3		331088	22
+1999-2000	Coconino	Grand Canyon Unified	03-02-04	3		331088	22
+1999-2000	Coconino	Fredonia-Moccasin Unified	03-02-06	3		331088	22
+1999-2000	Coconino	Page Unified	03-02-08	3		331088	22
+1999-2000	Coconino	Tuba City Unified	03-02-15	3		331088	22
+1999-2000	Mohave	Peach Springs Unified	08-02-07	3		331088	22
+1999-2000	Mohave	Colorado City Unified	08-02-14	3		331088	22
+1999-2000	Mohave	Hackberry Elementary	08-04-03	3		331088	22
+1999-2000	Mohave	Kingman Elementary	08-04-04	3		331088	22
+1999-2000	Mohave	Littlefield Elementary	08-04-09	3		331088	22
+1999-2000	Mohave	Chloride Elementary	08-04-11	3		331088	22
+1999-2000	Mohave	Bullhead City Elementary	08-04-15	3		331088	22
+1999-2000	Mohave	Valentine Elementary	08-04-22	3		331088	22
+1999-2000	Mohave	Colorado River Union High School	08-05-02	3		331088	22
+1999-2000	Mohave	Mohave Union High School	08-05-30	3		331088	22
+1999-2000	Navajo	Winslow Unified	09-02-01	3		331088	22
+1999-2000	Navajo	Joseph City Unified	09-02-02	3		331088	22
+1999-2000	Navajo	Holbrook Unified	09-02-03	3		331088	22
+1999-2000	Navajo	Pinon Unified	09-02-04	3		331088	22
+1999-2000	Navajo	Cedar Unified	09-02-25	3		331088	22
+1999-2000	Navajo	Kayenta Unified	09-02-27	3		331088	22
+1999-2000	Apache	St. Johns Unified	01-02-01	4		331088	23
+1999-2000	Apache	Round Valley Unified	01-02-10	4		331088	23
+1999-2000	Apache	Sanders Unified	01-02-18	4		331088	23
+1999-2000	Apache	Concho Elementary	01-03-06	4		331088	23
+1999-2000	Apache	Alpine Elementary	01-03-07	4		331088	23
+1999-2000	Apache	Vernon Elementary	01-03-09	4		331088	23
+1999-2000	Apache	McNary Elementary	01-03-23	4		331088	23
+1999-2000	Gila	Globe Unified	04-02-01	4		331088	23
+1999-2000	Gila	Payson Unified	04-02-10	4		331088	23
+1999-2000	Gila	San Carlos Unified	04-02-20	4		331088	23
+1999-2000	Gila	Miami Unified	04-02-40	4		331088	23
+1999-2000	Gila	Hayden/Winkelman Unified	04-02-41	4		331088	23
+1999-2000	Gila	Young Elementary	04-03-05	4		331088	23
+1999-2000	Gila	Pine/Strawberry Elementary	04-03-12	4		331088	23
+1999-2000	Gila	Tonto Basin Elementary	04-03-33	4		331088	23
+1999-2000	Graham	Dan Hinton Accommodation School	05-01-99	4		331088	23
+1999-2000	Graham	Safford Unified	05-02-01	4		331088	23
+1999-2000	Graham	Thatcher Unified	05-02-04	4		331088	23
+1999-2000	Graham	Pima Unified	05-02-06	4		331088	23
+1999-2000	Graham	Ft. Thomas Unified	05-02-07	4		331088	23
+1999-2000	Graham	Solomonville Elementary	05-03-05	4		331088	23
+1999-2000	Graham	Klondyke Elementary	05-03-09	4		331088	23
+1999-2000	Graham	Bonita Elementary	05-03-16	4		331088	23
+1999-2000	Greenlee	Greenlee Alternative	06-01-00	4		331088	23
+1999-2000	Greenlee	Greenlee Accommodation School	06-01-99	4		331088	23
+1999-2000	Greenlee	Duncan Unified	06-02-02	4		331088	23
+1999-2000	Greenlee	Clifton Unified	06-02-03	4		331088	23
+1999-2000	Greenlee	Morenci Unified	06-02-18	4		331088	23
+1999-2000	Greenlee	Blue Elementary	06-03-22	4		331088	23
+1999-2000	Greenlee	Eagle Elementary	06-03-45	4		331088	23
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	4		331088	24
+1999-2000	Navajo	Winslow Unified	09-02-01	4		331088	24
+1999-2000	Navajo	Joseph City Unified	09-02-02	4		331088	24
+1999-2000	Navajo	Holbrook Unified	09-02-03	4		331088	24
+1999-2000	Navajo	Snowflake Unified	09-02-05	4		331088	24
+1999-2000	Navajo	Heber/Overgaard Unified	09-02-06	4		331088	24
+1999-2000	Navajo	Show Low Unified	09-02-10	4		331088	24
+1999-2000	Navajo	Whiteriver Unified	09-02-20	4		331088	24
+1999-2000	Navajo	Blue Ridge Unified	09-02-32	4		331088	24
+1999-2000	Pinal	Florence Unified	11-02-01	4		331088	24
+1999-2000	Pinal	Ray Unified	11-02-03	4		331088	24
+1999-2000	Pinal	Superior Unified	11-02-15	4		331088	24
+1999-2000	Pinal	Coolidge Unified	11-02-21	4		331088	24
+1999-2000	Pinal	Apache Junction Unified	11-02-43	4		331088	24
+1999-2000	Pinal	Casa Grande Elementary	11-04-04	4		331088	24
+1999-2000	Pinal	Casa Grande Union High School	11-05-02	4		331088	24
+1999-2000	Mohave	Lake Havasu Unified	08-02-01	5		331088	24
+1999-2000	Mohave	Owens Whitney Elementary	08-04-06	5		331088	24
+1999-2000	Mohave	Mohave Union High School	08-05-30	5		331088	24
+1999-2000	Yavapai	Bagdad Unified	13-02-20	5		331088	24
+1999-2000	Yavapai	Congress Elementary	13-03-17	5		331088	24
+1999-2000	Yavapai	Hillside Elementary	13-03-35	5		331088	24
+1999-2000	Yuma	Yuma County Accommodation	14-01-99	5		331088	24
+1999-2000	Yuma	Yuma Elementary	14-04-01	5		331088	24
+1999-2000	Yuma	Somerton Elementary	14-04-11	5		331088	24
+1999-2000	Yuma	Crane Elementary	14-04-13	5		331088	24
+1999-2000	Yuma	Hyder Elementary	14-04-16	5		331088	24
+1999-2000	Yuma	Mohawk Valley Elementary	14-04-17	5		331088	24
+1999-2000	Yuma	Wellton Elementary	14-04-24	5		331088	24
+1999-2000	Yuma	Gadsden Elementary	14-04-32	5		331088	24
+1999-2000	Yuma	Antelope Union High School	14-05-50	5		331088	24
+1999-2000	Yuma	Yuma Union High School	14-05-70	5		331088	24
+1999-2000	La Paz	Parker Unified	15-02-27	5		331088	25
+1999-2000	La Paz	Quartzsite Elementary	15-04-04	5		331088	25
+1999-2000	La Paz	Wenden Elementary	15-04-19	5		331088	25
+1999-2000	La Paz	Bouse Elementary	15-04-26	5		331088	25
+1999-2000	La Paz	Salome Consolidated Elementary	15-04-30	5		331088	25
+1999-2000	La Paz	Bicentennial Union High School	15-05-76	5		331088	25
+1999-2000	Maricopa	Mesa Unified	07-02-04	6		331088	25
+1999-2000	Maricopa	Gilbert Unified	07-02-41	6		331088	25
+1999-2000	Maricopa	Chandler Unified	07-02-80	6		331088	25
+1999-2000	Maricopa	Kyrene Elementary	07-04-28	6		331088	25
+1999-2000	Maricopa	Laveen Elementary	07-04-59	6		331088	25
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	6		331088	25
+1999-2000	Maricopa	Tempe Union High School	07-05-13	6		331088	25
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	6		331088	25
+1999-2000	Gila	Hayden/Winkelman Unified	04-02-41	7		331088	25
+1999-2000	Maricopa	Mesa Unified	07-02-04	7		331088	25
+1999-2000	Maricopa	Scottsdale Unified	07-02-48	7		331088	25
+1999-2000	Maricopa	Chandler Unified	07-02-80	7		331088	25
+1999-2000	Maricopa	Riverside Elementary	07-04-02	7		331088	25
+1999-2000	Maricopa	Tempe Elementary	07-04-03	7		331088	25
+1999-2000	Maricopa	Kyrene Elementary	07-04-28	7		331088	25
+1999-2000	Maricopa	Avondale Elementary	07-04-44	7		331088	25
+1999-2000	Maricopa	Fowler Elementary	07-04-45	7		331088	25
+1999-2000	Maricopa	Laveen Elementary	07-04-59	7		331088	25
+1999-2000	Maricopa	Union Elementary	07-04-62	7		331088	25
+1999-2000	Maricopa	Littleton Elementary	07-04-65	7		331088	25
+1999-2000	Maricopa	Roosevelt Elementary	07-04-66	7		331088	25
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	7		331088	25
+1999-2000	Maricopa	Tempe Union High School	07-05-13	7		331088	25
+1999-2000	Maricopa	Tolleson Union High School	07-05-14	7		331088	25
+1999-2000	Maricopa	Agua Fria Union High School	07-05-16	7		331088	25
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	7		331088	25
+1999-2000	Pinal	Florence Unified	11-02-01	7		331088	26
+1999-2000	Pinal	Ray Unified	11-02-03	7		331088	26
+1999-2000	Pinal	Mammoth/San Manuel Unified	11-02-08	7		331088	26
+1999-2000	Pinal	Superior Unified	11-02-15	7		331088	26
+1999-2000	Pinal	Maricopa Unified	11-02-20	7		331088	26
+1999-2000	Pinal	Coolidge Unified	11-02-21	7		331088	26
+1999-2000	Pinal	Apache Junction Unified	11-02-43	7		331088	26
+1999-2000	Pinal	Oracle Elementary	11-03-02	7		331088	26
+1999-2000	Pinal	J.O. Combs Elementary	11-03-44	7		331088	26
+1999-2000	Pinal	Casa Grande Elementary	11-04-04	7		331088	26
+1999-2000	Pinal	Eloy Elementary	11-04-11	7		331088	26
+1999-2000	Pinal	Sacaton Elementary	11-04-18	7		331088	26
+1999-2000	Pinal	Toltec Elementary	11-04-22	7		331088	26
+1999-2000	Pinal	Stanfield Elementary	11-04-24	7		331088	26
+1999-2000	Pinal	Picacho Elementary	11-04-33	7		331088	26
+1999-2000	Pinal	Casa Grande Union High School	11-05-02	7		331088	26
+1999-2000	Pinal	Santa Cruz Valley Union High School	11-05-40	7		331088	26
+1999-2000	Cochise	Ft. Huachuca	02-01-00	8		331088	27
+1999-2000	Cochise	Tombstone Unified	02-02-01	8		331088	26
+1999-2000	Cochise	Bisbee Unified	02-02-02	8		331088	26
+1999-2000	Cochise	Willcox Unified	02-02-13	8		331088	26
+1999-2000	Cochise	Bowie Unified	02-02-14	8		331088	26
+1999-2000	Cochise	San Simon Unified	02-02-18	8		331088	26
+1999-2000	Cochise	St. David Unified	02-02-21	8		331088	26
+1999-2000	Cochise	Douglas Unified	02-02-27	8		331088	26
+1999-2000	Cochise	Sierra Vista Unified	02-02-68	8		331088	26
+1999-2000	Cochise	Naco Elementary	02-03-23	8		331088	26
+1999-2000	Cochise	Cochise Elementary	02-03-26	8		331088	26
+1999-2000	Cochise	Apache Elementary	02-03-42	8		331088	26
+1999-2000	Cochise	Double Adobe Elementary	02-03-45	8		331088	26
+1999-2000	Cochise	Palominas Elementary	02-03-49	8		331088	26
+1999-2000	Cochise	McNeal Elementary	02-03-55	8		331088	26
+1999-2000	Cochise	Rucker Elementary	02-03-66	8		331088	26
+1999-2000	Cochise	Forrest Elementary	02-03-81	8		331088	26
+1999-2000	Cochise	Benson Elementary	02-04-09	8		331088	26
+1999-2000	Cochise	Elfrida Elementary	02-04-12	8		331088	26
+1999-2000	Cochise	Pearce Elementary	02-04-22	8		331088	26
+1999-2000	Cochise	Ash Creek Elementary	02-04-53	8		331088	27
+1999-2000	Cochise	Benson Union High School	02-05-09	8		331088	27
+1999-2000	Cochise	Valley Union High School	02-05-22	8		331088	27
+1999-2000	Graham	Dan Hinton Accommodation School	05-01-99	8		331088	27
+1999-2000	Graham	Safford Unified	05-02-01	8		331088	27
+1999-2000	Graham	Thatcher Unified	05-02-04	8		331088	27
+1999-2000	Graham	Pima Unified	05-02-06	8		331088	27
+1999-2000	Graham	Ft. Thomas Unified	05-02-07	8		331088	27
+1999-2000	Graham	Solomonville Elementary	05-03-05	8		331088	27
+1999-2000	Graham	Klondyke Elementary	05-03-09	8		331088	27
+1999-2000	Graham	Bonita Elementary	05-03-16	8		331088	27
+1999-2000	Greenlee	Greenlee Alternative	06-01-00	8		331088	27
+1999-2000	Greenlee	Greenlee Accommodation School	06-01-99	8		331088	27
+1999-2000	Greenlee	Duncan Unified	06-02-02	8		331088	27
+1999-2000	Greenlee	Clifton Unified	06-02-03	8		331088	27
+1999-2000	Greenlee	Morenci Unified	06-02-18	8		331088	27
+1999-2000	Greenlee	Blue Elementary	06-03-22	8		331088	27
+1999-2000	Greenlee	Eagle Elementary	06-03-45	8		331088	27
+1999-2000	Santa Cruz	Nogales Unified	12-02-01	8		331088	27
+1999-2000	Santa Cruz	Santa Cruz Elementary	12-03-28	8		331088	27
+1999-2000	Santa Cruz	Patagonia Elementary	12-04-06	8		331088	27
+1999-2000	Santa Cruz	Sonoita Elementary	12-04-25	8		331088	27
+1999-2000	Santa Cruz	Patagonia Union High School	12-05-20	8		331088	27
+1999-2000	Cochise	Tombstone Unified	02-02-01	9		331088	28
+1999-2000	Cochise	Willcox Unified	02-02-13	9		331088	28
+1999-2000	Cochise	St. David Unified	02-02-21	9		331088	28
+1999-2000	Cochise	Sierra Vista Unified	02-02-68	9		331088	28
+1999-2000	Cochise	Cochise Elementary	02-03-26	9		331088	28
+1999-2000	Cochise	Palominas Elementary	02-03-49	9		331088	28
+1999-2000	Cochise	Benson Elementary	02-04-09	9		331088	28
+1999-2000	Cochise	Pomerene Elementary	02-04-64	9		331088	28
+1999-2000	Cochise	Benson Union High School	02-05-09	9		331088	28
+1999-2000	Pima	Pima Accommodation	10-01-00	9		331088	28
+1999-2000	Pima	Tucson Unified	10-02-01	9		331088	28
+1999-2000	Pima	Sunnyside Unified	10-02-12	9		331088	28
+1999-2000	Pima	Tanque Verde Unified	10-02-13	9		331088	28
+1999-2000	Pima	Sahuarita Unified	10-02-30	9		331088	28
+1999-2000	Pima	Vail Elementary	10-03-20	9		331088	28
+1999-2000	Pima	Empire Elementary	10-03-37	9		331088	28
+1999-2000	Pima	Continental Elementary	10-03-39	9		331088	28
+1999-2000	Pima	Redington Elementary	10-03-44	9		331088	28
+1999-2000	Santa Cruz	Santa Cruz Valley Unified	12-02-35	9		331088	28
+1999-2000	Santa Cruz	Santa Cruz Elementary	12-03-28	9		331088	28
+1999-2000	Santa Cruz	Patagonia Elementary	12-04-06	9		331088	28
+1999-2000	Santa Cruz	Sonoita Elementary	12-04-25	9		331088	28
+1999-2000	Santa Cruz	Patagonia Union High School	12-05-20	9		331088	28
+1999-2000	Pima	Pima Accommodation	10-01-00	10		331088	28
+1999-2000	Pima	Tucson Unified	10-02-01	10		331088	28
+1999-2000	Pima	Sunnyside Unified	10-02-12	10		331088	28
+1999-2000	Pima	Sahuarita Unified	10-02-30	10		331088	28
+1999-2000	Pima	Vail Elementary	10-03-20	10		331088	28
+1999-2000	Pima	Altar Valley Elementary	10-03-51	10		331088	28
+1999-2000	Maricopa	Gila Bend Unified	07-02-24	11		331088	29
+1999-2000	Maricopa	Sentinel Elementary	07-03-71	11		331088	29
+1999-2000	Maricopa	Paloma Elementary	07-03-94	11		331088	29
+1999-2000	Pima	Pima Accommodation	10-01-00	11		331088	29
+1999-2000	Pima	Tucson Unified	10-02-01	11		331088	29
+1999-2000	Pima	Marana Unified	10-02-06	11		331088	29
+1999-2000	Pima	Flowing Wells Unified	10-02-08	11		331088	29
+1999-2000	Pima	Amphitheater Unified	10-02-10	11		331088	29
+1999-2000	Pima	Sunnyside Unified	10-02-12	11		331088	29
+1999-2000	Pima	Ajo Unified	10-02-15	11		331088	29
+1999-2000	Pima	Sahuarita Unified	10-02-30	11		331088	29
+1999-2000	Pima	Indian Oasis/Baboquivari Unified	10-02-40	11		331088	29
+1999-2000	Pima	San Fernando Elementary	10-03-35	11		331088	29
+1999-2000	Pima	Altar Valley Elementary	10-03-51	11		331088	29
+1999-2000	Pinal	Casa Grande Elementary	11-04-04	11		331088	29
+1999-2000	Pinal	Stanfield Elementary	11-04-24	11		331088	29
+1999-2000	Pinal	Casa Grande Union High School	11-05-02	11		331088	29
+1999-2000	Santa Cruz	Nogales Unified	12-02-01	11		331088	29
+1999-2000	Santa Cruz	Santa Cruz Valley Unified	12-02-35	11		331088	29
+1999-2000	Santa Cruz	Santa Cruz Elementary	12-03-28	11		331088	29
+1999-2000	Santa Cruz	Patagonia Elementary	12-04-06	11		331088	29
+1999-2000	Santa Cruz	Patagonia Union High School	12-05-20	11		331088	29
+1999-2000	Pima	Pima Accommodation	10-01-00	12		331088	30
+1999-2000	Pima	Tucson Unified	10-02-01	12		331088	30
+1999-2000	Pima	Marana Unified	10-02-06	12		331088	30
+1999-2000	Pima	Flowing Wells Unified	10-02-08	12		331088	30
+1999-2000	Pima	Amphitheater Unified	10-02-10	12		331088	30
+1999-2000	Pima	Catalina Foothills Unified	10-02-16	12		331088	30
+1999-2000	Pinal	Oracle Elementary	11-03-02	12		331088	30
+1999-2000	Pinal	Red Rock Elementary	11-04-05	12		331088	30
+1999-2000	Pinal	Eloy Elementary	11-04-11	12		331088	30
+1999-2000	Pinal	Toltec Elementary	11-04-22	12		331088	30
+1999-2000	Pinal	Casa Grande Union High School	11-05-02	12		331088	30
+1999-2000	Pinal	Santa Cruz Valley Union High School	11-05-40	12		331088	30
+1999-2000	Pima	Pima Accommodation	10-01-00	13		331088	30
+1999-2000	Pima	Tucson Unified	10-02-01	13		331088	30
+1999-2000	Pima	Amphitheater Unified	10-02-10	13		331088	30
+1999-2000	Pima	Tanque Verde Unified	10-02-13	13		331088	30
+1999-2000	Pima	Catalina Foothills Unified	10-02-16	13		331088	30
+1999-2000	Pima	Redington Elementary	10-03-44	13		331088	30
+1999-2000	Pima	Tucson Unified	10-02-01	14		331088	30
+1999-2000	Pima	Marana Unified	10-02-06	14		331088	30
+1999-2000	Pima	Flowing Wells Unified	10-02-08	14		331088	30
+1999-2000	Pima	Amphitheater Unified	10-02-10	14		331088	30
+1999-2000	Pima	Sunnyside Unified	10-02-12	14		331088	30
+1999-2000	Pima	Vail Elementary	10-03-20	14		331088	30
+1999-2000	Maricopa	Wickenburg Unified	07-02-09	15		331088	30
+1999-2000	Maricopa	Peoria Unified	07-02-11	15		331088	30
+1999-2000	Maricopa	Gila Bend Unified	07-02-24	15		331088	30
+1999-2000	Maricopa	Dysart Unified	07-02-89	15		331088	30
+1999-2000	Maricopa	Aguila Elementary	07-03-63	15		331088	30
+1999-2000	Maricopa	Sentinel Elementary	07-03-71	15		331088	30
+1999-2000	Maricopa	Morristown Elementary	07-03-75	15		331088	30
+1999-2000	Maricopa	Nadaburg Elementary	07-03-81	15		331088	30
+1999-2000	Maricopa	Mobile Elementary	07-03-86	15		331088	31
+1999-2000	Maricopa	Ruth Fisher Elementary	07-03-90	15		331088	31
+1999-2000	Maricopa	Liberty Elementary	07-04-25	15		331088	31
+1999-2000	Maricopa	Buckeye Elementary	07-04-33	15		331088	31
+1999-2000	Maricopa	Avondale Elementary	07-04-44	15		331088	31
+1999-2000	Maricopa	Arlington Elementary	07-04-47	15		331088	31
+1999-2000	Maricopa	Palo Verde Elementary	07-04-49	15		331088	31
+1999-2000	Maricopa	Littleton Elementary	07-04-65	15		331088	31
+1999-2000	Maricopa	Alhambra Elementary	07-04-68	15		331088	31
+1999-2000	Maricopa	Litchfield Elementary	07-04-79	15		331088	31
+1999-2000	Maricopa	Cartwright Elementary	07-04-83	15		331088	31
+1999-2000	Maricopa	Pendergast Elementary	07-04-92	15		331088	31
+1999-2000	Maricopa	Buckeye Union High School	07-05-01	15		331088	31
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	15		331088	31
+1999-2000	Maricopa	Tolleson Union High School	07-05-14	15		331088	31
+1999-2000	Maricopa	Agua Fria Union High School	07-05-16	15		331088	31
+1999-2000	Pinal	Maricopa Unified	11-02-20	15		331088	31
+1999-2000	Pinal	Casa Grande Elementary	11-04-04	15		331088	31
+1999-2000	Pinal	Stanfield Elementary	11-04-24	15		331088	31
+1999-2000	Pinal	Casa Grande Union High School	11-05-02	15		331088	31
+1999-2000	Maricopa	Peoria Unified	07-02-11	16		331088	31
+1999-2000	Maricopa	Washington Elementary	07-04-06	16		331088	31
+1999-2000	Maricopa	Glendale Union High School	07-05-05	16		331088	31
+1999-2000	Maricopa	Peoria Unified	07-02-11	17		331088	31
+1999-2000	Maricopa	Dysart Unified	07-02-89	17		331088	31
+1999-2000	Maricopa	Washington Elementary	07-04-06	17		331088	31
+1999-2000	Maricopa	Glendale Elementary	07-04-40	17		331088	31
+1999-2000	Maricopa	Alhambra Elementary	07-04-68	17		331088	31
+1999-2000	Maricopa	Litchfield Elementary	07-04-79	17		331088	31
+1999-2000	Maricopa	Pendergast Elementary	07-04-92	17		331088	31
+1999-2000	Maricopa	Glendale Union High School	07-05-05	17		331088	31
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	17		331088	31
+1999-2000	Maricopa	Tolleson Union High School	07-05-14	17		331088	31
+1999-2000	Maricopa	Agua Fria Union High School	07-05-16	17		331088	31
+1999-2000	Maricopa	Paradise Valley Unified	07-02-69	18		331088	32
+1999-2000	Maricopa	Washington Elementary	07-04-06	18		331088	32
+1999-2000	Maricopa	Osborn Elementary	07-04-08	18		331088	32
+1999-2000	Maricopa	Madison Elementary	07-04-38	18		331088	32
+1999-2000	Maricopa	Glendale Union High School	07-05-05	18		331088	32
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	18		331088	32
+1999-2000	Maricopa	Peoria Unified	07-02-11	19		331088	32
+1999-2000	Maricopa	Paradise Valley Unified	07-02-69	19		331088	32
+1999-2000	Maricopa	Dysart Unified	07-02-89	19		331088	32
+1999-2000	Maricopa	Deer Valley Unified	07-02-97	19		331088	32
+1999-2000	Maricopa	Dysart Unified	07-02-89	20		331088	32
+1999-2000	Maricopa	Phoenix Elementary	07-04-01	20		331088	32
+1999-2000	Maricopa	Isaac Elementary	07-04-05	20		331088	32
+1999-2000	Maricopa	Washington Elementary	07-04-06	20		331088	32
+1999-2000	Maricopa	Glendale Elementary	07-04-40	20		331088	32
+1999-2000	Maricopa	Alhambra Elementary	07-04-68	20		331088	32
+1999-2000	Maricopa	Cartwright Elementary	07-04-83	20		331088	32
+1999-2000	Maricopa	Pendergast Elementary	07-04-92	20		331088	32
+1999-2000	Maricopa	Glendale Union High School	07-05-05	20		331088	32
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	20		331088	32
+1999-2000	Maricopa	Tolleson Union High School	07-05-14	20		331088	32
+1999-2000	Maricopa	Mesa Unified	07-02-04	21		331088	32
+1999-2000	Maricopa	Gilbert Unified	07-02-41	21		331088	32
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	21		331088	32
+1999-2000	Pinal	Apache Junction Unified	11-02-43	21		331088	32
+1999-2000	Maricopa	Phoenix Elementary	07-04-01	22		331088	33
+1999-2000	Maricopa	Riverside Elementary	07-04-02	22		331088	33
+1999-2000	Maricopa	Isaac Elementary	07-04-05	22		331088	33
+1999-2000	Maricopa	Tolleson Elementary	07-04-17	22		331088	33
+1999-2000	Maricopa	Murphy Elementary	07-04-21	22		331088	33
+1999-2000	Maricopa	Avondale Elementary	07-04-44	22		331088	33
+1999-2000	Maricopa	Fowler Elementary	07-04-45	22		331088	33
+1999-2000	Maricopa	Laveen Elementary	07-04-59	22		331088	33
+1999-2000	Maricopa	Union Elementary	07-04-62	22		331088	33
+1999-2000	Maricopa	Littleton Elementary	07-04-65	22		331088	33
+1999-2000	Maricopa	Roosevelt Elementary	07-04-66	22		331088	33
+1999-2000	Maricopa	Alhambra Elementary	07-04-68	22		331088	33
+1999-2000	Maricopa	Litchfield Elementary	07-04-79	22		331088	33
+1999-2000	Maricopa	Cartwright Elementary	07-04-83	22		331088	33
+1999-2000	Maricopa	Pendergast Elementary	07-04-92	22		331088	33
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	22		331088	33
+1999-2000	Maricopa	Tolleson Union High School	07-05-14	22		331088	33
+1999-2000	Maricopa	Agua Fria Union High School	07-05-16	22		331088	33
+1999-2000	Maricopa	Phoenix Elementary	07-04-01	23		331088	33
+1999-2000	Maricopa	Tempe Elementary	07-04-03	23		331088	33
+1999-2000	Maricopa	Wilson Elementary	07-04-07	23		331088	33
+1999-2000	Maricopa	Creighton Elementary	07-04-14	23		331088	33
+1999-2000	Maricopa	Murphy Elementary	07-04-21	23		331088	33
+1999-2000	Maricopa	Kyrene Elementary	07-04-28	23		331088	33
+1999-2000	Maricopa	Balsz Elementary	07-04-31	23		331088	33
+1999-2000	Maricopa	Laveen Elementary	07-04-59	23		331088	33
+1999-2000	Maricopa	Roosevelt Elementary	07-04-66	23		331088	33
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	23		331088	33
+1999-2000	Maricopa	Tempe Union High School	07-05-13	23		331088	33
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	23		331088	33
+1999-2000	Maricopa	Scottsdale Unified	07-02-48	24		331088	34
+1999-2000	Maricopa	Paradise Valley Unified	07-02-69	24		331088	34
+1999-2000	Maricopa	Cave Creek Unified	07-02-93	24		331088	34
+1999-2000	Maricopa	Deer Valley Unified	07-02-97	24		331088	34
+1999-2000	Maricopa	Creighton Elementary	07-04-14	24		331088	34
+1999-2000	Maricopa	Madison Elementary	07-04-38	24		331088	34
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	24		331088	34
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	24		331088	34
+1999-2000	Maricopa	Scottsdale Unified	07-02-48	25		331088	34
+1999-2000	Maricopa	Phoenix Elementary	07-04-01	25		331088	34
+1999-2000	Maricopa	Tempe Elementary	07-04-03	25		331088	34
+1999-2000	Maricopa	Washington Elementary	07-04-06	25		331088	34
+1999-2000	Maricopa	Osborn Elementary	07-04-08	25		331088	34
+1999-2000	Maricopa	Creighton Elementary	07-04-14	25		331088	34
+1999-2000	Maricopa	Balsz Elementary	07-04-31	25		331088	34
+1999-2000	Maricopa	Madison Elementary	07-04-38	25		331088	34
+1999-2000	Maricopa	Alhambra Elementary	07-04-68	25		331088	34
+1999-2000	Maricopa	Glendale Union High School	07-05-05	25		331088	34
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	25		331088	34
+1999-2000	Maricopa	Tempe Union High School	07-05-13	25		331088	34
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	25		331088	34
+1999-2000	Maricopa	Scottsdale Unified	07-02-48	26		331088	34
+1999-2000	Maricopa	Tempe Elementary	07-04-03	26		331088	34
+1999-2000	Maricopa	Creighton Elementary	07-04-14	26		331088	34
+1999-2000	Maricopa	Balsz Elementary	07-04-31	26		331088	34
+1999-2000	Maricopa	Madison Elementary	07-04-38	26		331088	34
+1999-2000	Maricopa	Phoenix Union High School	07-05-10	26		331088	34
+1999-2000	Maricopa	Tempe Union High School	07-05-13	26		331088	34
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	26		331088	34
+1999-2000	Maricopa	Mesa Unified	07-02-04	27		331088	35
+1999-2000	Maricopa	Tempe Elementary	07-04-03	27		331088	35
+1999-2000	Maricopa	Kyrene Elementary	07-04-28	27		331088	35
+1999-2000	Maricopa	Tempe Union High School	07-05-13	27		331088	35
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	27		331088	35
+1999-2000	Maricopa	Scottsdale Unified	07-02-48	28		331088	35
+1999-2000	Maricopa	Paradise Valley Unified	07-02-69	28		331088	35
+1999-2000	Maricopa	Cave Creek Unified	07-02-93	28		331088	35
+1999-2000	Maricopa	Deer Valley Unified	07-02-97	28		331088	35
+1999-2000	Maricopa	Fountain Hills Unified	07-02-98	28		331088	35
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	28		331088	35
+1999-2000	Maricopa	Mesa Unified	07-02-04	29		331088	35
+1999-2000	Maricopa	Tempe Elementary	07-04-03	29		331088	35
+1999-2000	Maricopa	Tempe Union High School	07-05-13	29		331088	35
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	29		331088	35
+1999-2000	Maricopa	Mesa Unified	07-02-04	30		331088	35
+1999-2000	Maricopa	Gilbert Unified	07-02-41	30		331088	35
+1999-2000	Maricopa	Higley Unified	07-02-60	30		331088	35
+1999-2000	Maricopa	Chandler Unified	07-02-80	30		331088	35
+1999-2000	Maricopa	Queen Creek Unified	07-02-95	30		331088	35
+1999-2000	Maricopa	East Valley Institute of Technology	07-08-01	30		331088	35

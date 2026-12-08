@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "azlex": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/azlex", "azlex-mcp"],
+      "env": {"AZLEX_DB": "/path/to/azlex/dist/azlex.sqlite"}
+    }
+  }
+}

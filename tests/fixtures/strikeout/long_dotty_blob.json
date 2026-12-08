@@ -1,0 +1,47 @@
+{
+"source": "20911:553 (Arizona Session Laws, azmemory volume 20911, page 553), best model",
+"page_width": 1680,
+"page_height": 2730,
+"crop_top": 259,
+"lines": [
+{
+"bbox": [
+129,
+284,
+1522,
+322
+],
+"baseline": [
+-0.004,
+-6.0
+],
+"xheight": 19.0,
+"words": [
+[
+129,
+286,
+1029,
+36,
+"sale-signed-ty-the-guaer-ef-the-hidee-er-ivasteeky-and",
+0
+],
+[
+1183,
+285,
+169,
+27,
+"LIVESTOCK",
+96
+],
+[
+1375,
+284,
+147,
+27,
+"OFFICERS",
+95
+]
+]
+}
+]
+}

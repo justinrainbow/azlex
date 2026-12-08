@@ -1,0 +1,6 @@
+# A measure's statewide votes as the session's ballot-measures.md reads them (as_yes, as_no), and the figures a human
+# reviewer checked against the sources (yes, no), read by index._index_session_measures: a row whose figures are still
+# the ones as read takes the checked ones and the note in its votes_source; a row read otherwise is left as it is.
+session	number	election	as_yes	as_no	yes	no	note
+53rd-legislature-1st-regular-session	123	2016 Special	536365	518349	536365	516949	no 516,949 as Legislative Council's election results memo and the Secretary of State's canvass give it, and as the county figures on the page add up; the page OCR read 518,349 (checked by a human reviewer, 2026-12-05)
+50th-legislature-1st-regular-session	112	2010 General	792697	792825	792664	792858	the official recount's figures, as Legislative Council's election results memo gives them; the canvass the volume prints gave 792,697 yes and 792,825 no before the recount (checked by a human reviewer, 2026-12-05)

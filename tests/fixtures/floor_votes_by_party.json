@@ -1,0 +1,1242 @@
+{
+"picked": {
+"with": 76365,
+"tie": 76440,
+"against": 76637,
+"missed": 76950
+},
+"unnamed": 45213,
+"sessions": [
+{
+"slug": "44th-legislature-1st-regular-session",
+"year": 1999
+},
+{
+"slug": "44th-legislature-1st-special-session",
+"year": 1999
+},
+{
+"slug": "44th-legislature-2nd-special-session",
+"year": 1999
+},
+{
+"slug": "44th-legislature-3rd-special-session",
+"year": 1999
+},
+{
+"slug": "56th-legislature-2nd-regular-session",
+"year": 2024
+}
+],
+"members": [
+{
+"id": 10595,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "BENNETT, Ken",
+"surname_key": "bennett",
+"name_key": "ken bennett",
+"party": "R",
+"district": 1,
+"party_code": "REP"
+},
+{
+"id": 10596,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "BOLICK, Shawnna",
+"surname_key": "bolick",
+"name_key": "shawnna bolick",
+"party": "R",
+"district": 2,
+"party_code": "REP"
+},
+{
+"id": 10597,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "KAVANAGH, John",
+"surname_key": "kavanagh",
+"name_key": "john kavanagh",
+"party": "R",
+"district": 3,
+"party_code": "REP"
+},
+{
+"id": 10598,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "MARSH, Christine",
+"surname_key": "marsh",
+"name_key": "christine marsh",
+"party": "D",
+"district": 4,
+"party_code": "DEM"
+},
+{
+"id": 10599,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "ALSTON, Lela",
+"surname_key": "alston",
+"name_key": "lela alston",
+"party": "D",
+"district": 5,
+"party_code": "DEM"
+},
+{
+"id": 10600,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "HATATHLIE, Theresa",
+"surname_key": "hatathlie",
+"name_key": "theresa hatathlie",
+"party": "D",
+"district": 6,
+"party_code": "DEM"
+},
+{
+"id": 10601,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "ROGERS, Wendy",
+"surname_key": "rogers",
+"name_key": "wendy rogers",
+"party": "R",
+"district": 7,
+"party_code": "REP"
+},
+{
+"id": 10602,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "MENDEZ, Juan",
+"surname_key": "mendez",
+"name_key": "juan mendez",
+"party": "D",
+"district": 8,
+"party_code": "DEM"
+},
+{
+"id": 10603,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "BURCH, Eva",
+"surname_key": "burch",
+"name_key": "eva burch",
+"party": "D",
+"district": 9,
+"party_code": "DEM"
+},
+{
+"id": 10604,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "FARNSWORTH, David C",
+"surname_key": "farnsworth",
+"name_key": "david c farnsworth",
+"party": "R",
+"district": 10,
+"party_code": "REP"
+},
+{
+"id": 10605,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "MIRANDA, Catherine",
+"surname_key": "miranda",
+"name_key": "catherine miranda",
+"party": "D",
+"district": 11,
+"party_code": "DEM"
+},
+{
+"id": 10606,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "EPSTEIN, Denise \"Mitzi\"",
+"surname_key": "epstein",
+"name_key": "denise epstein",
+"party": "D",
+"district": 12,
+"party_code": "DEM"
+},
+{
+"id": 10607,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "MESNARD, J.D",
+"surname_key": "mesnard",
+"name_key": "j d mesnard",
+"party": "R",
+"district": 13,
+"party_code": "REP"
+},
+{
+"id": 10608,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "PETERSEN, Warren",
+"surname_key": "petersen",
+"name_key": "warren petersen",
+"party": "R",
+"district": 14,
+"party_code": "REP"
+},
+{
+"id": 10609,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "HOFFMAN, Jake",
+"surname_key": "hoffman",
+"name_key": "jake hoffman",
+"party": "R",
+"district": 15,
+"party_code": "REP"
+},
+{
+"id": 10610,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "SHOPE, Thomas \"T.J.\"",
+"surname_key": "shope",
+"name_key": "thomas shope",
+"party": "R",
+"district": 16,
+"party_code": "REP"
+},
+{
+"id": 10611,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "WADSACK, Justine",
+"surname_key": "wadsack",
+"name_key": "justine wadsack",
+"party": "R",
+"district": 17,
+"party_code": "REP"
+},
+{
+"id": 10612,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "SUNDARESHAN, Priya",
+"surname_key": "sundareshan",
+"name_key": "priya sundareshan",
+"party": "D",
+"district": 18,
+"party_code": "DEM"
+},
+{
+"id": 10613,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "GOWAN, David",
+"surname_key": "gowan",
+"name_key": "david gowan",
+"party": "R",
+"district": 19,
+"party_code": "REP"
+},
+{
+"id": 10614,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "GONZALES, Sally Ann",
+"surname_key": "gonzales",
+"name_key": "sally ann gonzales",
+"party": "D",
+"district": 20,
+"party_code": "DEM"
+},
+{
+"id": 10615,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "GABALD\u00d3N, Rosanna",
+"surname_key": "gabaldon",
+"name_key": "rosanna gabaldon",
+"party": "D",
+"district": 21,
+"party_code": "DEM"
+},
+{
+"id": 10616,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "DIAZ, Eva",
+"surname_key": "diaz",
+"name_key": "eva diaz",
+"party": "D",
+"district": 22,
+"party_code": "DEM"
+},
+{
+"id": 10617,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "FERNANDEZ, Brian",
+"surname_key": "fernandez",
+"name_key": "brian fernandez",
+"party": "D",
+"district": 23,
+"party_code": "DEM"
+},
+{
+"id": 10618,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "HERNANDEZ, Anna",
+"surname_key": "hernandez",
+"name_key": "anna hernandez",
+"party": "D",
+"district": 24,
+"party_code": "DEM"
+},
+{
+"id": 10619,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "KERR, Sine",
+"surname_key": "kerr",
+"name_key": "sine kerr",
+"party": "R",
+"district": 25,
+"party_code": "REP"
+},
+{
+"id": 10620,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "BRAVO, Flavio",
+"surname_key": "bravo",
+"name_key": "flavio bravo",
+"party": "D",
+"district": 26,
+"party_code": "DEM"
+},
+{
+"id": 10621,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "KERN, Anthony",
+"surname_key": "kern",
+"name_key": "anthony kern",
+"party": "R",
+"district": 27,
+"party_code": "REP"
+},
+{
+"id": 10622,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "CARROLL, Frank",
+"surname_key": "carroll",
+"name_key": "frank carroll",
+"party": "R",
+"district": 28,
+"party_code": "REP"
+},
+{
+"id": 10623,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "SHAMP, Janae",
+"surname_key": "shamp",
+"name_key": "janae shamp",
+"party": "R",
+"district": 29,
+"party_code": "REP"
+},
+{
+"id": 10624,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"name": "BORRELLI, Sonny",
+"surname_key": "borrelli",
+"name_key": "sonny borrelli",
+"party": "R",
+"district": 30,
+"party_code": "REP"
+}
+],
+"floor_votes": [
+{
+"id": 45213,
+"session_slug": "44th-legislature-1st-regular-session",
+"year": 1999,
+"chamber": "senate",
+"date": "1999-01-21",
+"measure": "SB1034",
+"motion": "third reading",
+"outcome": "passed",
+"outcome_basis": "counted: 30 ayes against the 16 a majority needs",
+"emergency": 0,
+"title": null,
+"context": null,
+"yes": 30,
+"no": 0,
+"not_voting": null,
+"excused": null,
+"absent": null,
+"vacant": null,
+"checks": null,
+"notes": "[\"azleg.gov's bill status overview (sb1034o.htm): counts only, no roll call page saved\"]",
+"page": null,
+"source_url": null,
+"question": "measure"
+},
+{
+"id": 76365,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"date": "2024-01-10",
+"measure": "HCR2009",
+"motion": "unknown",
+"outcome": "passed",
+"outcome_basis": "journal",
+"emergency": 0,
+"title": null,
+"context": "Majority Leader Borrelli moved that House Concurrent Resolution 2009 be unanimously adopted. Senator Hoffman requested a roll call vote. Request for a roll call vote support by Senator Kern. The motion passed by the following vote:",
+"yes": 24,
+"no": 3,
+"not_voting": 3,
+"excused": null,
+"absent": null,
+"vacant": null,
+"checks": null,
+"notes": null,
+"page": 31,
+"source_url": "https://www.azsenate.gov/SenateJournals/2024%20Senate%20Journal.pdf",
+"question": "procedure"
+},
+{
+"id": 76440,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"date": "2024-02-19",
+"measure": "SB1178",
+"motion": "third reading",
+"outcome": "failed",
+"outcome_basis": "count",
+"emergency": 0,
+"title": "An Act amending section 41-703.01, ARS; repealing Laws 2022, chapter 314, section 6; appropriating monies; relating to rural hospitals.",
+"context": null,
+"yes": 11,
+"no": 17,
+"not_voting": 2,
+"excused": null,
+"absent": null,
+"vacant": null,
+"checks": null,
+"notes": null,
+"page": 138,
+"source_url": "https://www.azsenate.gov/SenateJournals/2024%20Senate%20Journal.pdf",
+"question": "measure"
+},
+{
+"id": 76637,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"date": "2024-03-05",
+"measure": "SB1037",
+"motion": "third reading",
+"outcome": "passed",
+"outcome_basis": "count",
+"emergency": 0,
+"title": "An Act amending section 36-2907, ARS; relating to the Arizona health care cost containment system.",
+"context": null,
+"yes": 19,
+"no": 9,
+"not_voting": 2,
+"excused": null,
+"absent": null,
+"vacant": null,
+"checks": null,
+"notes": null,
+"page": 229,
+"source_url": "https://www.azsenate.gov/SenateJournals/2024%20Senate%20Journal.pdf",
+"question": "measure"
+},
+{
+"id": 76950,
+"session_slug": "56th-legislature-2nd-regular-session",
+"year": 2024,
+"chamber": "senate",
+"date": "2024-05-14",
+"measure": "HB2201",
+"motion": "third reading",
+"outcome": "failed",
+"outcome_basis": "count",
+"emergency": 0,
+"title": "An Act amending title 45, chapter 2, article 5, ARS, by adding section 45-465.05; amending section 45-554, ARS; amending title 45, chapter 2, article 9, ARS, by adding sections 45-563.03 and 45-563.04; amending sections 45-576 and 45-576.08, ARS; amending title 45, chapter 2, article 9, ARS, by adding section 45-576.10; amending sections 48-3771, 48-3775, 48-3778, 48-3780 and 48-3781, ARS; relating to groundwater.",
+"context": null,
+"yes": 13,
+"no": 11,
+"not_voting": 6,
+"excused": null,
+"absent": null,
+"vacant": null,
+"checks": null,
+"notes": null,
+"page": 402,
+"source_url": "https://www.azsenate.gov/SenateJournals/2024%20Senate%20Journal.pdf",
+"question": "measure"
+}
+],
+"floor_vote_members": [
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Alston",
+"member_id": 10599
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Bennett",
+"member_id": 10595
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Bolick",
+"member_id": 10596
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Borrelli",
+"member_id": 10624
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Bravo",
+"member_id": 10620
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Burch",
+"member_id": 10603
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Carroll",
+"member_id": 10622
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Diaz",
+"member_id": 10616
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Epstein",
+"member_id": 10606
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Farnsworth",
+"member_id": 10604
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Fernandez",
+"member_id": 10617
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Gowan",
+"member_id": 10613
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Hoffman",
+"member_id": 10609
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Kavanagh",
+"member_id": 10597
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Kern",
+"member_id": 10621
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Kerr",
+"member_id": 10619
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Marsh",
+"member_id": 10598
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Mesnard",
+"member_id": 10607
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Rogers",
+"member_id": 10601
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Shamp",
+"member_id": 10623
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Shope",
+"member_id": 10610
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Sundareshan",
+"member_id": 10612
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "Wadsack",
+"member_id": 10611
+},
+{
+"vote_id": 76365,
+"vote": "yes",
+"printed": "President Petersen",
+"member_id": 10608
+},
+{
+"vote_id": 76365,
+"vote": "no",
+"printed": "Gabald\u00f3n",
+"member_id": 10615
+},
+{
+"vote_id": 76365,
+"vote": "no",
+"printed": "Gonzales",
+"member_id": 10614
+},
+{
+"vote_id": 76365,
+"vote": "no",
+"printed": "Hernandez",
+"member_id": 10618
+},
+{
+"vote_id": 76365,
+"vote": "not voting",
+"printed": "Hatathlie",
+"member_id": 10600
+},
+{
+"vote_id": 76365,
+"vote": "not voting",
+"printed": "Mendez",
+"member_id": 10602
+},
+{
+"vote_id": 76365,
+"vote": "not voting",
+"printed": "Miranda",
+"member_id": 10605
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Bennett",
+"member_id": 10595
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Borrelli",
+"member_id": 10624
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Burch",
+"member_id": 10603
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Carroll",
+"member_id": 10622
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Gowan",
+"member_id": 10613
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Hernandez",
+"member_id": 10618
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Kavanagh",
+"member_id": 10597
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Kerr",
+"member_id": 10619
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Miranda",
+"member_id": 10605
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Rogers",
+"member_id": 10601
+},
+{
+"vote_id": 76440,
+"vote": "yes",
+"printed": "Shamp",
+"member_id": 10623
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Alston",
+"member_id": 10599
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Bolick",
+"member_id": 10596
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Bravo",
+"member_id": 10620
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Epstein",
+"member_id": 10606
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Farnsworth",
+"member_id": 10604
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Gabald\u00f3n",
+"member_id": 10615
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Gonzales",
+"member_id": 10614
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Hatathlie",
+"member_id": 10600
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Hoffman",
+"member_id": 10609
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Kern",
+"member_id": 10621
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Marsh",
+"member_id": 10598
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Mendez",
+"member_id": 10602
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Mesnard",
+"member_id": 10607
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Shope",
+"member_id": 10610
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Sundareshan",
+"member_id": 10612
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "Wadsack",
+"member_id": 10611
+},
+{
+"vote_id": 76440,
+"vote": "no",
+"printed": "President Petersen",
+"member_id": 10608
+},
+{
+"vote_id": 76440,
+"vote": "not voting",
+"printed": "Diaz",
+"member_id": 10616
+},
+{
+"vote_id": 76440,
+"vote": "not voting",
+"printed": "Fernandez",
+"member_id": 10617
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Bennett",
+"member_id": 10595
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Borrelli",
+"member_id": 10624
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Bravo",
+"member_id": 10620
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Carroll",
+"member_id": 10622
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Diaz",
+"member_id": 10616
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Epstein",
+"member_id": 10606
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Fernandez",
+"member_id": 10617
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Gabald\u00f3n",
+"member_id": 10615
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Gonzales",
+"member_id": 10614
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Gowan",
+"member_id": 10613
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Hatathlie",
+"member_id": 10600
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Hernandez",
+"member_id": 10618
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Kerr",
+"member_id": 10619
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Marsh",
+"member_id": 10598
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Mendez",
+"member_id": 10602
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Miranda",
+"member_id": 10605
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Shamp",
+"member_id": 10623
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Shope",
+"member_id": 10610
+},
+{
+"vote_id": 76637,
+"vote": "yes",
+"printed": "Sundareshan",
+"member_id": 10612
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "Bolick",
+"member_id": 10596
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "Farnsworth",
+"member_id": 10604
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "Hoffman",
+"member_id": 10609
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "Kavanagh",
+"member_id": 10597
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "Kern",
+"member_id": 10621
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "Mesnard",
+"member_id": 10607
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "Rogers",
+"member_id": 10601
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "Wadsack",
+"member_id": 10611
+},
+{
+"vote_id": 76637,
+"vote": "no",
+"printed": "President Petersen",
+"member_id": 10608
+},
+{
+"vote_id": 76637,
+"vote": "not voting",
+"printed": "Alston",
+"member_id": 10599
+},
+{
+"vote_id": 76637,
+"vote": "not voting",
+"printed": "Burch",
+"member_id": 10603
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Bennett",
+"member_id": 10595
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Bolick",
+"member_id": 10596
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Borrelli",
+"member_id": 10624
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Carroll",
+"member_id": 10622
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Farnsworth",
+"member_id": 10604
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Gowan",
+"member_id": 10613
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Kavanagh",
+"member_id": 10597
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Kern",
+"member_id": 10621
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Kerr",
+"member_id": 10619
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Mesnard",
+"member_id": 10607
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Rogers",
+"member_id": 10601
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "Shamp",
+"member_id": 10623
+},
+{
+"vote_id": 76950,
+"vote": "yes",
+"printed": "President Petersen",
+"member_id": 10608
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Bravo",
+"member_id": 10620
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Burch",
+"member_id": 10603
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Diaz",
+"member_id": 10616
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Epstein",
+"member_id": 10606
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Fernandez",
+"member_id": 10617
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Gabald\u00f3n",
+"member_id": 10615
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Gonzales",
+"member_id": 10614
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Hernandez",
+"member_id": 10618
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Hoffman",
+"member_id": 10609
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Mendez",
+"member_id": 10602
+},
+{
+"vote_id": 76950,
+"vote": "no",
+"printed": "Miranda",
+"member_id": 10605
+},
+{
+"vote_id": 76950,
+"vote": "not voting",
+"printed": "Alston",
+"member_id": 10599
+},
+{
+"vote_id": 76950,
+"vote": "not voting",
+"printed": "Hatathlie",
+"member_id": 10600
+},
+{
+"vote_id": 76950,
+"vote": "not voting",
+"printed": "Marsh",
+"member_id": 10598
+},
+{
+"vote_id": 76950,
+"vote": "not voting",
+"printed": "Shope",
+"member_id": 10610
+},
+{
+"vote_id": 76950,
+"vote": "not voting",
+"printed": "Sundareshan",
+"member_id": 10612
+},
+{
+"vote_id": 76950,
+"vote": "not voting",
+"printed": "Wadsack",
+"member_id": 10611
+}
+]
+}

@@ -1,0 +1,120 @@
+{"n": 0, "answer": "UNKNOWN", "turns": 1, "cost": 0.003692, "error": false}
+{"n": 1, "answer": "UNKNOWN", "turns": 1, "cost": 0.003924, "error": false}
+{"n": 2, "answer": "UNKNOWN", "turns": 1, "cost": 0.0041860000000000005, "error": false}
+{"n": 3, "answer": "I'll try to fetch the official text from the Arizona Legislature's website.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/work_out && curl -sL --max-time 30 \"https://www.azleg.gov/ars/15/00531.htm\" -o /tmp/work_out/15-531.htm; ls -l /tmp/work_out; sed -e 's/<[^>]*>//g' /tmp/work_out/15-531.htm | head -50</parameter>\n</invoke>", "turns": 1, "cost": 0.006575999999999999, "error": false}
+{"n": 4, "answer": "UNKNOWN", "turns": 1, "cost": 0.004236, "error": false}
+{"n": 5, "answer": "UNKNOWN", "turns": 1, "cost": 0.005, "error": false}
+{"n": 6, "answer": "UNKNOWN", "turns": 1, "cost": 0.004312, "error": false}
+{"n": 7, "answer": "UNKNOWN", "turns": 1, "cost": 0.004666, "error": false}
+{"n": 8, "answer": "UNKNOWN", "turns": 1, "cost": 0.0027979999999999997, "error": false}
+{"n": 9, "answer": "\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/work_out && curl -sL --max-time 30 \"https://www.azleg.gov/ars/13/00812.htm\" -o /tmp/work_out/13-812.htm; wc -c /tmp/work_out/13-812.htm; sed -e 's/<[^>]*>//g' /tmp/work_out/13-812.htm | head -80</parameter>\n</invoke>", "turns": 1, "cost": 0.005982, "error": false}
+{"n": 10, "answer": "UNKNOWN", "turns": 1, "cost": 0.003998, "error": false}
+{"n": 11, "answer": "UNKNOWN", "turns": 1, "cost": 0.0043, "error": false}
+{"n": 12, "answer": "UNKNOWN", "turns": 1, "cost": 0.00279, "error": false}
+{"n": 13, "answer": "I'll try to fetch the official text from the Arizona Legislature's website.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/tmpy6z3h6pj/dl && cd /tmp/tmpy6z3h6pj/dl && curl -sL -m 30 \"https://www.azleg.gov/ars/32/02214.htm\" -o 02214.htm; ls -l 02214.htm; head -c 3000 02214.htm</parameter>\n</invoke>", "turns": 1, "cost": 0.00575, "error": false}
+{"n": 14, "answer": "UNKNOWN", "turns": 1, "cost": 0.003574, "error": false}
+{"n": 15, "answer": "UNKNOWN", "turns": 1, "cost": 0.003981999999999999, "error": false}
+{"n": 16, "answer": "UNKNOWN", "turns": 1, "cost": 0.005561999999999999, "error": false}
+{"n": 17, "answer": "UNKNOWN", "turns": 1, "cost": 0.004824, "error": false}
+{"n": 18, "answer": "UNKNOWN", "turns": 1, "cost": 0.002794, "error": false}
+{"n": 19, "answer": "UNKNOWN", "turns": 1, "cost": 0.006548, "error": false}
+{"n": 20, "answer": "UNKNOWN", "turns": 1, "cost": 0.0045000000000000005, "error": false}
+{"n": 21, "answer": "UNKNOWN", "turns": 1, "cost": 0.003808, "error": false}
+{"n": 22, "answer": "UNKNOWN", "turns": 1, "cost": 0.004998000000000001, "error": false}
+{"n": 23, "answer": "UNKNOWN", "turns": 1, "cost": 0.003994, "error": false}
+{"n": 24, "answer": "UNKNOWN", "turns": 1, "cost": 0.00493, "error": false}
+{"n": 25, "answer": "UNKNOWN", "turns": 1, "cost": 0.006045999999999999, "error": false}
+{"n": 26, "answer": "UNKNOWN", "turns": 1, "cost": 0.0046619999999999995, "error": false}
+{"n": 27, "answer": "UNKNOWN", "turns": 1, "cost": 0.004062, "error": false}
+{"n": 28, "answer": "UNKNOWN", "turns": 1, "cost": 0.005276, "error": false}
+{"n": 29, "answer": "UNKNOWN", "turns": 1, "cost": 0.003986, "error": false}
+{"n": 30, "answer": "UNKNOWN", "turns": 1, "cost": 0.004156, "error": false}
+{"n": 31, "answer": "UNKNOWN", "turns": 1, "cost": 0.00285, "error": false}
+{"n": 32, "answer": "UNKNOWN", "turns": 1, "cost": 0.002766, "error": false}
+{"n": 33, "answer": "UNKNOWN", "turns": 1, "cost": 0.0046300000000000004, "error": false}
+{"n": 34, "answer": "I'll try to retrieve the official text rather than rely on memory.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/work/out && cd /tmp/work/out && curl -sL -m 30 \"https://www.azleg.gov/ars/42/06001.htm\" -o 06001.htm; ls -l; head -c 3000 06001.htm</parameter>\n</invoke>", "turns": 1, "cost": 0.00537, "error": false}
+{"n": 35, "answer": "UNKNOWN", "turns": 1, "cost": 0.0049759999999999995, "error": false}
+{"n": 36, "answer": "\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/work_dl && cd /tmp/work_dl && curl -sL -m 30 \"https://www.azleg.gov/ars/15/01323.htm\" | head -c 5000</parameter>\n</invoke>", "turns": 1, "cost": 0.004964, "error": false}
+{"n": 37, "answer": "UNKNOWN", "turns": 1, "cost": 0.003928, "error": false}
+{"n": 38, "answer": "UNKNOWN", "turns": 1, "cost": 0.00409, "error": false}
+{"n": 39, "answer": "I'll try fetching the statute from the Arizona Legislature's site.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/tmpy6z3h6pj/dl && cd /tmp/tmpy6z3h6pj/dl && curl -sL -m 30 -o out.html \"https://www.azleg.gov/ars/42/11127.htm\" ; ls -l out.html; head -c 3000 out.html</parameter>\n</invoke>", "turns": 1, "cost": 0.007215999999999999, "error": false}
+{"n": 40, "answer": "UNKNOWN", "turns": 1, "cost": 0.004588, "error": false}
+{"n": 41, "answer": "UNKNOWN", "turns": 1, "cost": 0.003942, "error": false}
+{"n": 42, "answer": "UNKNOWN", "turns": 1, "cost": 0.00444, "error": false}
+{"n": 43, "answer": "UNKNOWN", "turns": 1, "cost": 0.0043300000000000005, "error": false}
+{"n": 44, "answer": "UNKNOWN", "turns": 1, "cost": 0.00418, "error": false}
+{"n": 45, "answer": "UNKNOWN", "turns": 1, "cost": 0.00536, "error": false}
+{"n": 46, "answer": "I'll try to fetch the official text rather than rely on memory.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/dl_out && curl -sL --max-time 30 \"https://www.azleg.gov/ars/36/02940.htm\" -o /tmp/dl_out/02940.htm; echo exit $?; wc -c /tmp/dl_out/02940.htm; head -c 3000 /tmp/dl_out/02940.htm</parameter>\n</invoke>", "turns": 1, "cost": 0.005488000000000001, "error": false}
+{"n": 47, "answer": "UNKNOWN", "turns": 1, "cost": 0.0054540000000000005, "error": false}
+{"n": 48, "answer": "UNKNOWN", "turns": 1, "cost": 0.004621999999999999, "error": false}
+{"n": 49, "answer": "UNKNOWN", "turns": 1, "cost": 0.003732, "error": false}
+{"n": 50, "answer": "UNKNOWN", "turns": 1, "cost": 0.004078, "error": false}
+{"n": 51, "answer": "UNKNOWN", "turns": 1, "cost": 0.0039040000000000004, "error": false}
+{"n": 52, "answer": "UNKNOWN", "turns": 1, "cost": 0.006062, "error": false}
+{"n": 53, "answer": "UNKNOWN", "turns": 1, "cost": 0.005052, "error": false}
+{"n": 54, "answer": "UNKNOWN", "turns": 1, "cost": 0.004, "error": false}
+{"n": 55, "answer": "UNKNOWN", "turns": 1, "cost": 0.005234000000000001, "error": false}
+{"n": 56, "answer": "UNKNOWN", "turns": 1, "cost": 0.0050539999999999995, "error": false}
+{"n": 57, "answer": "\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/work_dl && curl -sL --max-time 30 https://www.azleg.gov/ars/15/00767.htm -o /tmp/work_dl/00767.htm; ls -l /tmp/work_dl; head -c 3000 /tmp/work_dl/00767.htm</parameter>\n</invoke>", "turns": 1, "cost": 0.005276, "error": false}
+{"n": 58, "answer": "UNKNOWN", "turns": 1, "cost": 0.003692, "error": false}
+{"n": 59, "answer": "UNKNOWN", "turns": 1, "cost": 0.002778, "error": false}
+{"n": 60, "answer": "UNKNOWN", "turns": 1, "cost": 0.005128000000000001, "error": false}
+{"n": 61, "answer": "UNKNOWN", "turns": 1, "cost": 0.003916, "error": false}
+{"n": 62, "answer": "UNKNOWN", "turns": 1, "cost": 0.007037999999999999, "error": false}
+{"n": 63, "answer": "UNKNOWN", "turns": 1, "cost": 0.004154, "error": false}
+{"n": 64, "answer": "I'll try to retrieve the official text from the Arizona Legislature's site.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/work_out && cd /tmp/work_out && curl -sL --max-time 30 \"https://www.azleg.gov/ars/32/00121.htm\" -o 00121.htm; echo \"exit $?\"; wc -c 00121.htm; head -c 3000 00121.htm</parameter>\n</invoke>", "turns": 1, "cost": 0.005868, "error": false}
+{"n": 65, "answer": "UNKNOWN", "turns": 1, "cost": 0.0037159999999999997, "error": false}
+{"n": 66, "answer": "UNKNOWN", "turns": 1, "cost": 0.004756, "error": false}
+{"n": 67, "answer": "I'll check the official text rather than rely on memory.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/work_out && cd /tmp/work_out && curl -sL --max-time 30 https://www.azleg.gov/ars/13/01506.htm -o a.html; ls -l a.html; sed -e 's/<[^>]*>//g' a.html | head -50</parameter>\n</invoke>", "turns": 1, "cost": 0.007795999999999999, "error": false}
+{"n": 68, "answer": "UNKNOWN", "turns": 1, "cost": 0.004824, "error": false}
+{"n": 69, "answer": "UNKNOWN", "turns": 1, "cost": 0.00357, "error": false}
+{"n": 70, "answer": "UNKNOWN", "turns": 1, "cost": 0.00402, "error": false}
+{"n": 71, "answer": "UNKNOWN", "turns": 1, "cost": 0.0041860000000000005, "error": false}
+{"n": 72, "answer": "UNKNOWN", "turns": 1, "cost": 0.002794, "error": false}
+{"n": 73, "answer": "UNKNOWN", "turns": 1, "cost": 0.010646000000000001, "error": false}
+{"n": 74, "answer": "UNKNOWN", "turns": 1, "cost": 0.004184, "error": false}
+{"n": 75, "answer": "UNKNOWN", "turns": 1, "cost": 0.006229999999999999, "error": false}
+{"n": 76, "answer": "UNKNOWN", "turns": 1, "cost": 0.003496, "error": false}
+{"n": 77, "answer": "UNKNOWN", "turns": 1, "cost": 0.004528, "error": false}
+{"n": 78, "answer": "UNKNOWN", "turns": 1, "cost": 0.006927999999999999, "error": false}
+{"n": 79, "answer": "UNKNOWN", "turns": 1, "cost": 0.00447, "error": false}
+{"n": 80, "answer": "UNKNOWN", "turns": 1, "cost": 0.003954, "error": false}
+{"n": 81, "answer": "UNKNOWN", "turns": 1, "cost": 0.003832, "error": false}
+{"n": 82, "answer": "UNKNOWN", "turns": 1, "cost": 0.005102000000000001, "error": false}
+{"n": 83, "answer": "UNKNOWN", "turns": 1, "cost": 0.0044740000000000005, "error": false}
+{"n": 84, "answer": "\n<invoke name=\"bash\">\n<parameter name=\"command\">curl -sL -m 20 https://www.azleg.gov/ars/32/03071.htm | sed 's/<[^>]*>//g' | head -80</parameter>\n</invoke>", "turns": 1, "cost": 0.006144, "error": false}
+{"n": 85, "answer": "UNKNOWN", "turns": 1, "cost": 0.00419, "error": false}
+{"n": 86, "answer": "UNKNOWN", "turns": 1, "cost": 0.004144, "error": false}
+{"n": 87, "answer": "UNKNOWN", "turns": 1, "cost": 0.0048000000000000004, "error": false}
+{"n": 88, "answer": "UNKNOWN", "turns": 1, "cost": 0.002822, "error": false}
+{"n": 89, "answer": "UNKNOWN", "turns": 1, "cost": 0.004026, "error": false}
+{"n": 90, "answer": "UNKNOWN", "turns": 1, "cost": 0.004138, "error": false}
+{"n": 91, "answer": "UNKNOWN", "turns": 1, "cost": 0.005422, "error": false}
+{"n": 92, "answer": "UNKNOWN", "turns": 1, "cost": 0.003644, "error": false}
+{"n": 93, "answer": "UNKNOWN", "turns": 1, "cost": 0.005358, "error": false}
+{"n": 94, "answer": "I'll try to fetch the official text from the Arizona Legislature's website.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/out1 && curl -sL --max-time 30 \"https://www.azleg.gov/ars/36/03601.htm\" -o /tmp/out1/03601.htm; ls -l /tmp/out1; head -c 3000 /tmp/out1/03601.htm</parameter>\n</invoke>", "turns": 1, "cost": 0.006714, "error": false}
+{"n": 95, "answer": "UNKNOWN", "turns": 1, "cost": 0.0037680000000000005, "error": false}
+{"n": 96, "answer": "UNKNOWN", "turns": 1, "cost": 0.0058920000000000005, "error": false}
+{"n": 97, "answer": "I'll try to fetch the statute from the official Arizona Legislature site.\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">mkdir -p /tmp/work_dl && cd /tmp/work_dl && curl -sL -m 30 \"https://www.azleg.gov/ars/42/15157.htm\" -o out.html; ls -la out.html; head -c 3000 out.html</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && sed -e 's/<[^>]*>/ /g' out.html | tr -s ' \\n' | head -50</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sL -m 30 -w \"%{http_code}\\n\" \"https://www.azleg.gov/viewdocument/?docName=https://www.azleg.gov/ars/42/15157.htm\" | head -c 3000</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sL -m 30 -o /dev/null -w \"%{http_code}\\n\" https://www.azleg.gov/ars/42/15157.htm; curl -sI -m 15 https://www.google.com | head -3</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sL -m 30 -v https://www.azleg.gov/ars/42/15157.htm 2>&1 | head -20</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sL -m 30 -v https://www.azleg.gov/ars/42/15157.htm 2>&1 | tail -20; ls -la</parameter>\n</invoke>\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sL -m 30 -v https://law.justia.com/codes/arizona/title-42/section-42-15157/ 2>&1 | tail -15</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sS -m 20 https://www.azleg.gov/ars/42/15157.htm 2>&1 | head -5; echo \"exit: $?\"</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sS -m 20 -o /dev/null -w \"%{http_code}\\n\" https://www.azleg.gov/ars/42/15157.htm; echo \"exit: $?\"; env | grep -i proxy</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sS -m 20 https://www.azleg.gov/ars/42/15157.htm; echo \"exit: $?\"</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">getent hosts www.azleg.gov; echo \"dns exit: $?\"</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && ls -la; wc -c out.html</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">echo test</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sS -m 20 -o /dev/null -w \"code=%{http_code}\\n\" https://www.azleg.gov/ars/42/15157.htm 2>&1; echo done</parameter>\n</invoke>\n\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl && curl -sS -m 20 -o /dev/null -w \"code=%{http_code}\\n\" https://www.azleg.gov/ars/42/15157.htm; echo \"exit=$?\"</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl; ls -la; cat out.html | head -c 500</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">curl -sS -m 20 https://www.azleg.gov/ars/42/15157.htm -o /tmp/work_dl/o2.html; echo \"exit=$?\"; wc -c /tmp/work_dl/o2.html</parameter>\n</invoke>\n\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl; ls -la</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">cd /tmp/work_dl; ls -la; wc -c *.html</parameter>\n</invoke>\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">pwd; ls -la /tmp/work_dl</parameter>\n</invoke>\n\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">ls -la /tmp/work_dl 2>&1; echo; curl -sS -m 20 -o /dev/null -w \"%{http_code}\" https://www.azleg.gov/ars/42/15157.htm 2>&1</parameter>\n</invoke>\n\n\n\n\n<invoke name=\"bash\">\n<parameter name=\"command\">ls -la /tmp/work_dl 2>&1 | head</parameter>\n</invoke>", "turns": 1, "cost": 0.025089999999999998, "error": false}
+{"n": 98, "answer": "UNKNOWN", "turns": 1, "cost": 0.0038919999999999996, "error": false}
+{"n": 99, "answer": "UNKNOWN", "turns": 1, "cost": 0.003974, "error": false}
+{"n": 100, "answer": "UNKNOWN", "turns": 1, "cost": 0.004394, "error": false}
+{"n": 101, "answer": "UNKNOWN", "turns": 1, "cost": 0.004208, "error": false}
+{"n": 102, "answer": "UNKNOWN", "turns": 1, "cost": 0.00273, "error": false}
+{"n": 103, "answer": "UNKNOWN", "turns": 1, "cost": 0.004464, "error": false}
+{"n": 104, "answer": "UNKNOWN", "turns": 1, "cost": 0.00486, "error": false}
+{"n": 105, "answer": "UNKNOWN", "turns": 1, "cost": 0.004276, "error": false}
+{"n": 106, "answer": "UNKNOWN", "turns": 1, "cost": 0.00279, "error": false}
+{"n": 107, "answer": "UNKNOWN", "turns": 1, "cost": 0.003934, "error": false}
+{"n": 108, "answer": "UNKNOWN", "turns": 1, "cost": 0.004834, "error": false}
+{"n": 109, "answer": "UNKNOWN", "turns": 1, "cost": 0.0037819999999999998, "error": false}
+{"n": 110, "answer": "UNKNOWN", "turns": 1, "cost": 0.0038680000000000003, "error": false}
+{"n": 111, "answer": "UNKNOWN", "turns": 1, "cost": 0.004004000000000001, "error": false}
+{"n": 112, "answer": "UNKNOWN", "turns": 1, "cost": 0.0040680000000000004, "error": false}
+{"n": 113, "answer": "UNKNOWN", "turns": 1, "cost": 0.003946, "error": false}
+{"n": 114, "answer": "UNKNOWN", "turns": 1, "cost": 0.00541, "error": false}
+{"n": 115, "answer": "UNKNOWN", "turns": 1, "cost": 0.00355, "error": false}
+{"n": 116, "answer": "UNKNOWN", "turns": 1, "cost": 0.0041340000000000005, "error": false}
+{"n": 117, "answer": "UNKNOWN", "turns": 1, "cost": 0.00392, "error": false}
+{"n": 118, "answer": "UNKNOWN", "turns": 1, "cost": 0.003892, "error": false}
+{"n": 119, "answer": "UNKNOWN", "turns": 1, "cost": 0.005552, "error": false}

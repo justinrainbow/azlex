@@ -1,0 +1,16 @@
+# Reviewed corrections to member_changes, applied after the sources are combined (member_changes.apply_reviewed): each
+# row finds one combined change (legislature and chamber of session_slug; the one who left or the successor as named
+# by match_left / match_successor, by surname) and sets one field. From the State Library's pages against the period
+# sources (data/review/azlibrary_member_changes_2026-11-26.md), applied only where a period source agrees or the fix is
+# mechanical (an automated review, not a person, 2026-11-28); the rest of that list stays for a human reviewer. Facts only.
+# Columns: session_slug, chamber, match_left, match_successor (either may be blank), field, value, basis.
+session_slug	chamber	match_left	match_successor	field	value	basis
+37th-legislature-2nd-regular-session	house	McElhaney	Seidel	left	Sam McConnell	one journal row joined two changes: Seidel was appointed 1986-08-01 to replace Sam McConnell, who died 1986-07-21 (State Library Person/929, Person/1256, citing the House Journal, 1986, pp. iii, 830)
+37th-legislature-2nd-regular-session	house	McConnell	Seidel	left_date	1986-07-21	McConnell's death (State Library Person/929, Person/1256)
+37th-legislature-2nd-regular-session	house		Guenther	left	Frank McElhaney	the journal's other 1985-86 change: Guenther was appointed 1985-12-10 to replace Frank McElhaney, who died 1985-12-07 (State Library Person/566, Person/940; the journal row 37th-1986 p. 5 dates the death)
+37th-legislature-2nd-regular-session	house	McElhaney	Guenther	how	died	McElhaney died (State Library Person/940)
+37th-legislature-2nd-regular-session	house	McElhaney	Guenther	left_date	1985-12-07	the journal's own date of McElhaney's death (38733 p. 5)
+10th-legislature-1st-regular-session	house	Francis	Francis	left	M. J. Francis	the widow mix-up: Richards' History names M. J. Francis as the one who died, and Mary Francis as his successor; the State Library: Maurice "Maury" Francis, Jr. died 1931-02-15 (Person/470, Person/471)
+19th-legislature-1st-regular-session	house	Rosenbaum	Rosenbaum	left	W. G. Rosenbaum	the widow mix-up: Richards' History names W. G. Rosenbaum as the one who died 1949-01-12, his widow Edwynne C. (Polly) Rosenbaum his successor (State Library Person/1213, Person/1214)
+13th-legislature-4th-special-session	senate	Poms	Minotto	left	Frank T. Pomeroy	the journal's OCR read "Poms"; Richards' History prints Frank T. Pomeroy (State Library Person/1135: Franklin Thomas Pomeroy)
+49th-legislature-2nd-regular-session	house	Quelland	Yee	how	other	removed from office, not a resignation: the State Library says Doug Quelland "was removed from office on May 27, 2010 for a Clean Elections violation" (Person/1155, Person/1534); the 2010 Senate journal (p. 6) says he "vacated seat effective May 27, 2010" (an automated review, not a person, 2026-12-07)

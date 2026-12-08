@@ -1,0 +1,93 @@
+name: publish
+
+# Publishes azlex-mcp to PyPI by trusted publishing (docs.pypi.org/trusted-publishers): PyPI trusts this file in
+# justinrainbow/azlex, in the GitHub environment `pypi`; no token or secret is stored anywhere. It runs only when a
+# GitHub release of this repository is published, and only for a code tag: `v` and the package's version
+# (v0.1.0). Data releases are tagged by build date (v2026.12.08) in azlex-data; a date tag here, or a tag that is not
+# the version in pyproject.toml, is refused before anything is built.
+#
+# No workflow_dispatch: a manual run would publish whatever branch or tag was picked, outside a release, and a failed
+# release run can be re-run from its page. Building and publishing are separate jobs, as PyPI's and uv's guides
+# advise: only the publish job can ask for the OIDC token, and it runs no project code.
+#
+# Actions are pinned by commit (the tag is in the comment); refresh them together.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Refuse a data tag or a tag that is not the package's version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys, tomllib
+          tag = os.environ["TAG"]
+          version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)((?:a|b|rc)\d+)?", tag)
+          if not m:
+              sys.exit(f"tag {tag!r} is not a code release tag (v<major>.<minor>.<patch>): nothing published")
+          if int(m[1]) >= 2000:
+              sys.exit(f"tag {tag!r} is a data release's date, not a package version: nothing published")
+          if tag != f"v{version}":
+              sys.exit(f"tag {tag!r} is not pyproject.toml's version {version!r}: nothing published")
+          print("publishing azlex-mcp", version)
+          PY
+      - run: uv build
+      - name: Check the built files carry the tag's version and the registry's mcp-name
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python3 - <<'PY'
+          import glob, os, sys, zipfile
+          version = os.environ["TAG"][1:]
+          wheels, sdists = glob.glob("dist/*.whl"), glob.glob("dist/*.tar.gz")
+          want_wheel, want_sdist = f"dist/azlex_mcp-{version}-py3-none-any.whl", f"dist/azlex_mcp-{version}.tar.gz"
+          if wheels != [want_wheel] or sdists != [want_sdist]:
+              sys.exit(f"built {wheels + sdists}, expected {want_wheel} and {want_sdist}")
+          with zipfile.ZipFile(wheels[0]) as z:
+              meta = z.read(f"azlex_mcp-{version}.dist-info/METADATA").decode()
+          # the MCP Registry checks the PyPI description (the README) for this marker
+          if "<!-- mcp-name: ai.azlex/azlex -->" not in meta:
+              sys.exit("the wheel's description lacks the README's mcp-name marker for ai.azlex/azlex")
+          print("built", wheels[0], sdists[0])
+          PY
+      - name: Run the server entry point from the wheel
+        run: |
+          uvx --from dist/*.whl azlex-mcp --help
+          uvx --from dist/*.whl azlex-mcp fetch-data --help
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/azlex-mcp
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv publish --trusted-publishing always

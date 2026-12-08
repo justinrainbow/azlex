@@ -1,0 +1,132 @@
+{
+"source": "21033:1132 (Arizona Session Laws, azmemory volume 21033, page 1132), best model",
+"page_width": 1650,
+"page_height": 2550,
+"crop_top": 205,
+"lines": [
+{
+"bbox": [
+264,
+216,
+1150,
+251
+],
+"baseline": [
+0.0,
+-8.0
+],
+"xheight": 18.0,
+"words": [
+[
+264,
+216,
+886,
+35,
+"tby-A-business-entity-organized-under-the-laws-of",
+0
+],
+[
+1012,
+212,
+141,
+43,
+"thissiate",
+1
+]
+]
+},
+{
+"bbox": [
+262,
+259,
+896,
+292
+],
+"baseline": [
+0.0,
+-6.0
+],
+"xheight": 18.499999600000002,
+"words": [
+[
+262,
+259,
+634,
+33,
+"{e-Autherized-to-do-businessin-this-state:",
+28
+]
+]
+},
+{
+"bbox": [
+263,
+302,
+1418,
+337
+],
+"baseline": [
+0.0,
+-8.0
+],
+"xheight": 18.0,
+"words": [
+[
+263,
+302,
+1155,
+35,
+"{-Doing-business-in-this-state-pursuantto-the-securities-act-0£1933;-17",
+0
+],
+[
+1340,
+298,
+82,
+44,
+"Code",
+14
+]
+]
+},
+{
+"bbox": [
+152,
+340,
+939,
+380
+],
+"baseline": [
+0.0,
+-8.0
+],
+"xheight": 18.0,
+"words": [
+[
+152,
+345,
+32,
+27,
+"of",
+63
+],
+[
+188,
+340,
+751,
+40,
+"Federal-Regulations-seetion-230:147-6r-230:-",
+0
+],
+[
+852,
+336,
+88,
+48,
+"147A:",
+0
+]
+]
+}
+]
+}

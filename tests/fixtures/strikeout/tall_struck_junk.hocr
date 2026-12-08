@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+ <head>
+  <title></title>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+  <meta name='ocr-system' content='tesseract 5.3.4' />
+  <meta name='ocr-capabilities' content='ocr_page ocr_carea ocr_par ocr_line ocrx_word ocrp_wconf'/>
+ </head>
+ <body>
+  <div class='ocr_page' id='page_1' title='image "page.png"; bbox 0 0 1408 187; ppageno 0; scan_res 96 96'>
+   <div class='ocr_carea' id='block_1_1' title="bbox 55 39 1353 73">
+    <p class='ocr_par' id='par_1_1' lang='eng' title="bbox 55 39 1353 73">
+     <span class='ocr_line' id='line_1_1' title="bbox 55 39 1353 73; baseline -0.001 -6; x_size 33; x_descenders 6; x_ascenders 9">
+      <span class='ocrx_word' id='word_1_1' title='bbox 55 40 235 67; x_wconf 94'>transferable</span>
+      <span class='ocrx_word' id='word_1_2' title='bbox 252 40 355 67; x_wconf 92'>license</span>
+      <span class='ocrx_word' id='word_1_3' title='bbox 372 49 401 67; x_wconf 96'>as</span>
+      <span class='ocrx_word' id='word_1_4' title='bbox 417 40 559 67; x_wconf 96'>described</span>
+      <span class='ocrx_word' id='word_1_5' title='bbox 575 40 604 67; x_wconf 96'>in</span>
+      <span class='ocrx_word' id='word_1_6' title='bbox 619 40 724 68; x_wconf 96'>section</span>
+      <span class='ocrx_word' id='word_1_7' title='bbox 741 41 754 67; x_wconf 67'>1</span>
+      <span class='ocrx_word' id='word_1_8' title='bbox 772 41 838 73; x_wconf 94'>203,</span>
+      <span class='ocrx_word' id='word_1_9' title='bbox 855 40 1012 67; x_wconf 93'>subsection</span>
+      <span class='ocrx_word' id='word_1_10' title='bbox 1027 40 1048 67; x_wconf 93'>C</span>
+      <span class='ocrx_word' id='word_1_11' title='bbox 1064 40 1115 67; x_wconf 95'>and</span>
+      <span class='ocrx_word' id='word_1_12' title='bbox 1134 39 1241 67; x_wconf 95'>section</span>
+      <span class='ocrx_word' id='word_1_13' title='bbox 1259 40 1271 66; x_wconf 72'>1</span>
+      <span class='ocrx_word' id='word_1_14' title='bbox 1289 39 1353 71; x_wconf 95'>209,</span>
+     </span>
+    </p>
+   </div>
+   <div class='ocr_carea' id='block_1_2' title="bbox 56 115 1353 151">
+    <p class='ocr_par' id='par_1_2' lang='eng' title="bbox 56 115 1353 151">
+     <span class='ocr_line' id='line_1_2' title="bbox 56 115 1353 151; baseline -0.001 -8; x_size 35; x_descenders 8; x_ascenders 9">
+      <span class='ocrx_word' id='word_1_15' title='bbox 56 115 217 143; x_wconf 93'>subsection</span>
+      <span class='ocrx_word' id='word_1_16' title='bbox 231 116 264 148; x_wconf 92'>B,</span>
+      <span class='ocrx_word' id='word_1_17' title='bbox 278 116 441 151; x_wconf 96'>paragraphs</span>
+      <span class='ocrx_word' id='word_1_18' title='bbox 457 116 482 148; x_wconf 96'>6,</span>
+      <span class='ocrx_word' id='word_1_19' title='bbox 497 117 514 143; x_wconf 96'>7</span>
+      <span class='ocrx_word' id='word_1_20' title='bbox 529 116 582 143; x_wconf 95'>and</span>
+      <span class='ocrx_word' id='word_1_21' title='bbox 596 117 612 143; x_wconf 95'>9</span>
+      <span class='ocrx_word' id='word_1_22' title='bbox 628 125 658 144; x_wconf 96'>or</span>
+      <span class='ocrx_word' id='word_1_23' title='bbox 670 125 705 143; x_wconf 96'>an</span>
+      <span class='ocrx_word' id='word_1_24' title='bbox 717 116 859 151; x_wconf 96'>applicant</span>
+      <span class='ocrx_word' id='word_1_25' title='bbox 873 116 915 143; x_wconf 96'>for</span>
+      <span class='ocrx_word' id='word_1_26' title='bbox 928 124 945 143; x_wconf 93'>a</span>
+      <span class='ocrx_word' id='word_1_27' title='bbox 957 115 1189 143; x_wconf 32'>nontransferable</span>
+      <span class='ocrx_word' id='word_1_28' title='bbox 1204 115 1353 150; x_wconf 96'>spirituous</span>
+     </span>
+    </p>
+   </div>
+  </div>
+ </body>
+</html>

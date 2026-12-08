@@ -1,0 +1,8 @@
+# Bill-file pages for a human reviewer to check (data/review/bill_files_o76_2026-11-29.md; B3-B5, acts' headings:
+# data/review/act_bill_pairs_2026-11-30.md), one line a page: the node (a file in the downloads folder,
+# AZLEX_DOWNLOADS files/<node>.pdf, or a Session Laws volume), the page to start at, the index's reading, and
+# the question. Answered in the review server; the other pages of the file can be turned to there.
+item	year	bill	session	node	page	file	index_reading	question
+B1	1980	HB2343	34th-legislature-2nd-regular-session	282719	1	house file (48 pages; the senate file is 283418)	outcome signed (cover memo: SIGNED BY GOVERNOR); the index has no act for the bill	The cover memo says SIGNED BY GOVERNOR, but the index has no 1980 act from HB2343. Does the file print a chapter number (Laws 1980, ch. N)? Give the chapter, or what the file shows instead.
+B2	1988	HB2511	38th-legislature-2nd-regular-session	270553	1	Senate file (485 pages)	outcome signed (Senate history report: [05/21/86] ACTION [SIGNED]; chapter 392)	The history report prints a 05/21/86 action and chapter 392: probably a 1986 report filed under the wrong bill. Which bill number and year does the report print? Is it Laws 1986, ch. 392?
+B6	1980	SB1012	34th-legislature-2nd-regular-session	283498	1	senate file (the house file is 282888)	outcome vetoed (both vision readers); the index has Laws 1980 ch. 38 as SB1012	The file says SB1012 was vetoed, but the index has Laws 1980, chapter 38 as SB1012. Was the veto overridden (look for an override vote or "veto overridden"), or does chapter 38 belong to another bill? Give what the file prints about the Governor's action and any chapter.

@@ -1,0 +1,6 @@
+# Member changes a human reviewer read from a journal page where the journals' reading (journals.tsv) has none. The
+# index reads them as the journal's (member_changes.load), each basis a "reviewed" ref beside the journal's page. Facts
+# only. Columns as journals.tsv, but how may also be "declined to take the oath" (a member-elect who never sat); plus
+# note = words on the leaver's row after the change, and basis = the evidence and the decision, citing the page.
+session_slug	chamber	county	where	left	how	left_date	successor	appointed_date	seated_date	node_id	pages	certainty	note	basis
+32nd-legislature-1st-regular-session	senate	Pima	District 10	Sam Lena	declined to take the oath	1975-01-20	Thomas Moore			38701	13	journal	left to become a member of the Pima County Board of Supervisors	the Senate journal, 1975 (38701 p. 13), footnotes Sam Lena "*Resigned January 20, 1975" and Thomas Moore "**Appointed to replace Sam Lena"; the State Library says Lena declined to take the oath; a human reviewer, 2026-11-30: he declined the oath and left to become a member of the Pima County Board of Supervisors

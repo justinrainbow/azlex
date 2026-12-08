@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+ <head>
+  <title></title>
+  <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+  <meta name='ocr-system' content='tesseract 5.3.4' />
+  <meta name='ocr-capabilities' content='ocr_page ocr_carea ocr_par ocr_line ocrx_word ocrp_wconf'/>
+ </head>
+ <body>
+  <div class='ocr_page' id='page_1' title='image "page.png"; bbox 0 0 746 249; ppageno 0; scan_res 96 96'>
+   <div class='ocr_carea' id='block_1_1' title="bbox 51 36 495 135">
+    <p class='ocr_par' id='par_1_1' lang='eng' title="bbox 51 36 495 135">
+     <span class='ocr_line' id='line_1_1' title="bbox 54 36 495 70; baseline 0.007 -9; x_size 33; x_descenders 7; x_ascenders 9">
+      <span class='ocrx_word' id='word_1_1' title='bbox 54 36 74 61; x_wconf 92'>4.</span>
+      <span class='ocrx_word' id='word_1_2' title='bbox 110 36 165 62; x_wconf 92'>The</span>
+      <span class='ocrx_word' id='word_1_3' title='bbox 180 36 232 62; x_wconf 48'>fire</span>
+      <span class='ocrx_word' id='word_1_4' title='bbox 247 36 371 70; x_wconf 56'>advisory</span>
+      <span class='ocrx_word' id='word_1_5' title='bbox 387 38 495 64; x_wconf 87'>council.</span>
+     </span>
+     <span class='ocr_line' id='line_1_2' title="bbox 51 107 469 135; baseline 0.007 -3; x_size 32.938774; x_descenders 6.9387751; x_ascenders 9">
+      <span class='ocrx_word' id='word_1_6' title='bbox 51 107 74 132; x_wconf 87'>5.</span>
+      <span class='ocrx_word' id='word_1_7' title='bbox 109 107 165 133; x_wconf 87'>The</span>
+      <span class='ocrx_word' id='word_1_8' title='bbox 180 110 251 133; x_wconf 49'>stato</span>
+      <span class='ocrx_word' id='word_1_9' title='bbox 266 108 318 134; x_wconf 95'>fire</span>
+      <span class='ocrx_word' id='word_1_10' title='bbox 334 109 469 135; x_wconf 93'>marshall.</span>
+     </span>
+    </p>
+   </div>
+   <div class='ocr_carea' id='block_1_2' title="bbox 52 178 693 214">
+    <p class='ocr_par' id='par_1_2' lang='eng' title="bbox 52 178 693 214">
+     <span class='ocr_line' id='line_1_3' title="bbox 52 178 693 214; baseline 0.005 -10; x_size 33; x_descenders 7; x_ascenders 9">
+      <span class='ocrx_word' id='word_1_11' title='bbox 52 179 75 204; x_wconf 87'>7.</span>
+      <span class='ocrx_word' id='word_1_12' title='bbox 110 178 165 204; x_wconf 87'>The</span>
+      <span class='ocrx_word' id='word_1_13' title='bbox 180 179 313 205; x_wconf 94'>veterans’</span>
+      <span class='ocrx_word' id='word_1_14' title='bbox 329 180 430 206; x_wconf 52'>service</span>
+      <span class='ocrx_word' id='word_1_15' title='bbox 446 181 570 214; x_wconf 91'>advicory</span>
+      <span class='ocrx_word' id='word_1_16' title='bbox 585 182 693 207; x_wconf 96'>council.</span>
+     </span>
+    </p>
+   </div>
+  </div>
+ </body>
+</html>

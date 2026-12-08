@@ -1,0 +1,14 @@
+{
+  "name": "azlex",
+  "owner": {
+    "name": "Justin Rainbow"
+  },
+  "description": "Arizona statutes and the session laws that changed them.",
+  "plugins": [
+    {
+      "name": "azlex",
+      "source": "./",
+      "description": "Arizona statutes and the session laws that changed them: MCP server and agent skill."
+    }
+  ]
+}

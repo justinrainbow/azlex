@@ -1,0 +1,68 @@
+# Mid-term member changes, 2007 on, from the footnotes under the rosters at the front of the House's and Senate's
+# journals (azleg.gov's journal PDFs, held in data/research/journals) by azlex_tools.journals.journal_footnotes: facts
+# and pages only. Columns as journals.tsv; node_id = the journal ("house-2022": the House's of 2022), pages = its page.
+session_slug	chamber	county	where	left	how	left_date	successor	appointed_date	seated_date	node_id	pages	certainty
+51st-legislature-2nd-regular-session	house		District 27	Ruben Gallego	resigned	2014-03-13	Norma A. Munoz	2014-03-24		house-2014	8	journal
+51st-legislature-2nd-regular-session	senate		District 2	Linda Lopez	resigned	2014-01-13	Andrea Dalessandro	2014-01-21		house-2014	10	journal
+52nd-legislature-2nd-regular-session	house		District 6	Victoria Steele	resigned	2016-01-11	Matthew A. Kopec	2016-01-19	2016-01-20	house-2016	10	journal
+52nd-legislature-2nd-regular-session	senate		District 5	Kelli Ward	resigned	2015-12-15	Susan Donahue	2016-01-07		house-2016	12	journal
+52nd-legislature-2nd-regular-session	senate		District 26	Ed Ableser	resigned	2015-09-30	Andrew C. Sherwood	2015-11-05		house-2016	12	journal
+53rd-legislature-1st-regular-session	house		District 22	Phil Lovas	resigned	2017-04-17	Ben Toma	2017-04-26	2017-04-26	house-2017	10	journal
+53rd-legislature-1st-regular-session	house		District 4	Jesus Rubalcava	resigned	2017-07-28	Gerae Peten	2017-08-16	2017-08-25	house-2017	10	journal
+53rd-legislature-1st-regular-session	senate		District 13	Steve Montenegro	resigned	2017-12-15	Sine Kerr	2018-01-08	2018-01-08	house-2017	12	journal
+53rd-legislature-2nd-regular-session	house			Don Shooter	expelled	2018-02-01	Timothy M. Dunn	2018-02-12	2018-02-13	house-2018	10	journal
+53rd-legislature-2nd-regular-session	senate		District 21	Debbie Lesko	resigned	2018-01-08	Rick Gray	2018-01-18	2018-01-19	house-2018	12	journal
+54th-legislature-1st-regular-session	house			David Stringer	resigned	2019-03-27	Steve Pierce	2019-04-03	2019-04-03	house-2019	10	journal
+55th-legislature-2nd-regular-session	house		District 4	Charlene Fernandez	resigned	2021-11-15	Brian Fernandez	2021-11-22	2021-11-23	house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 8	Frank Pratt	died	2021-09-21	Neal Carter	2021-10-27	2021-11-05	house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 9	Randall Friese	resigned	2021-11-15	Christopher Mathis	2021-12-07	2021-12-09	house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 10	Stephanie Stahl-Hamilton	resigned	2021-10-28	Morgan Abraham	2021-12-07	2021-12-09	house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 11	Bret Roberts	resigned	2021-09-30	Teresa Martinez	2021-10-27	2021-11-01	house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 14	Becky Nutt	resigned	2021-11-01	Lupe Diaz	2021-11-09		house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 19	Diego Espinoza	resigned	2022-09-05	Devin Del Palacio	2022-09-28	2022-10-05	house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 27	Diego Rodriguez	resigned	2021-11-11	Marcelino Quiñonez	2021-12-15	2021-12-16	house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 28	Aaron Liberman	resigned	2021-09-20	Sarah Liguori	2021-10-18	2021-10-26	house-2022	10	journal
+55th-legislature-2nd-regular-session	house		District 30	Raquel Teran	resigned	2021-09-28	Christian Solorio	2021-10-27	2021-11-04	house-2022	11	journal
+55th-legislature-2nd-regular-session	senate			Jamacita Peshlaki	resigned		Theresa Hatathlie		2022-01-10	house-2022	13	journal
+55th-legislature-2nd-regular-session	senate			Kristen Engel	resigned	2021-09-08	Stephanie Stahl-Hamilton	2021-10-19	2021-10-20	house-2022	13	journal
+55th-legislature-2nd-regular-session	senate			Tony Navarrete	resigned	2021-08-10	Raquel Teran	2021-09-15	2021-09-19	house-2022	13	journal
+56th-legislature-1st-regular-session	house		District 13	Liz Harris	expelled	2023-04-12	Julie Willoughby	2023-05-05		house-2023	8	journal
+56th-legislature-1st-regular-session	house		District 20	Andrés Cano	resigned	2023-07-04	Betty J. Villegas	2023-07-25		house-2023	8	journal
+56th-legislature-1st-regular-session	house		District 26	Flavio Bravo	resigned	2023-05-08	Quantá Crews	2023-06-05		house-2023	8	journal
+56th-legislature-1st-regular-session	senate		District 2	Steve Kaiser	resigned	2023-06-22	Shawnna Bolick	2023-07-19		house-2023	10	journal
+56th-legislature-1st-regular-session	senate		District 26	Raquel Terán	resigned	2023-04-13	Flavio Bravo	2023-05-08		house-2023	10	journal
+56th-legislature-2nd-regular-session	house		District 4	Laura Terech	resigned	2024-06-30	Eric Meyer	2024-08-12		house-2024	8	journal
+56th-legislature-2nd-regular-session	house		District 5	Jennifer Longdon	resigned	2024-01-26	Sarah Liguori	2024-02-07		house-2024	8	journal
+56th-legislature-2nd-regular-session	house		District 5	Amish Shah	resigned	2024-02-01	Charles Lucking	2024-02-14		house-2024	8	journal
+56th-legislature-2nd-regular-session	house		District 11	Marcelino Quiñonez	resigned	2024-04-04	Junelle Cavero	2024-04-16		house-2024	8	journal
+56th-legislature-2nd-regular-session	house		District 22	Leezah Sun	resigned	2024-01-31	Elda Luna-Nájera	2024-02-26		house-2024	8	journal
+48th-legislature-2nd-regular-session	house			Lena S. Saradnik	resigned	2008-01-07	Young Wright		2008-01-22	senate-2008	8	journal
+49th-legislature-2nd-regular-session	senate			Pamela Gorman	resigned	2010-01-25	David Braswell		2010-02-08	senate-2010	5	journal
+49th-legislature-2nd-regular-session	senate			Jim Waring	resigned	2010-01-28	Ed Bunch		2010-02-10	senate-2010	5	journal
+49th-legislature-2nd-regular-session	senate			Jorge Luis Garcia	died	2010-10-15	Maria Garcia		2010-11-10	senate-2010	5	journal
+49th-legislature-2nd-regular-session	senate			Jonathan Paton	resigned	2010-02-22	Frank R. Antenori		2010-03-04	senate-2010	5	journal
+49th-legislature-2nd-regular-session	house			Sam Crump	resigned	2010-02-01	Amanda Reeve		2010-02-17	senate-2010	6	journal
+49th-legislature-2nd-regular-session	house			Doug Quelland	resigned	2010-05-27	Kimberly Yee		2010-08-04	senate-2010	6	journal
+49th-legislature-2nd-regular-session	house			Frank Antenori	resigned	2010-03-04	Ted Vogt		2010-03-16	senate-2010	7	journal
+50th-legislature-2nd-regular-session	senate			Scott Bundgaard	resigned	2012-01-06	Judy Burges		2012-01-23	senate-2012	5	journal
+50th-legislature-2nd-regular-session	senate			Kyrsten Sinema	resigned	2012-01-03	David Lujan		2012-01-12	senate-2012	5	journal
+50th-legislature-2nd-regular-session	house			Judy Burges	resigned	2012-01-23	Phil Lovas		2012-02-21	senate-2012	6	journal
+50th-legislature-2nd-regular-session	house			Richard Miranda	resigned	2012-02-20	Martin J. Quezada		2012-03-02	senate-2012	7	journal
+50th-legislature-2nd-regular-session	house			Daniel Patterson	resigned	2012-04-11	Nicholas Fontana		2012-04-30	senate-2012	7	journal
+51st-legislature-1st-regular-session	senate			Jack Jackson Jr.	resigned	2013-07-12	Carlyle Begay		2013-08-06	senate-2013	5	journal
+51st-legislature-1st-regular-session	senate			Rich Crandall	resigned	2013-08-31	David Farnsworth		2013-09-12	senate-2013	5	journal
+51st-legislature-2nd-regular-session	senate			Chester Crandell	died	2014-08-04	Alice Crandell		2014-09-24	senate-2014	5	journal
+51st-legislature-2nd-regular-session	house			Andrea Dalessandro	resigned	2014-01-22	Demion Clinco		2014-02-06	senate-2014	6	journal
+51st-legislature-2nd-regular-session	house			Ruben Gallego	resigned	2014-03-14	Norma A. Muñoz		2014-03-24	senate-2014	7	journal
+52nd-legislature-1st-regular-session	senate			Ableser	resigned	2015-09-30	Andrew Sherwood		2015-11-05	senate-2015	4	journal
+52nd-legislature-1st-regular-session	house			Andrew Sherwood	resigned	2015-11-05	Celeste Plumlee		2015-12-15	senate-2015	6	journal
+52nd-legislature-2nd-regular-session	house			Victoria Steele	resigned	2016-01-11	Matthew Kopec		2016-01-20	senate-2016	5	journal
+53rd-legislature-1st-regular-session	house			Jesus Rubalcava	resigned	2017-07-28	Geraldine Peten		2017-08-25	senate-2017	5	journal
+53rd-legislature-2nd-regular-session	house			Don Shooter	expelled		Tim Dunn		2018-02-13	senate-2018	6	journal
+55th-legislature-1st-regular-session	house			Arlando Teller	resigned	2021-01-31	Jasmine Blackwater-Nygren		2021-02-11	senate-2021	5	journal
+55th-legislature-1st-regular-session	house			Becky A. Nutt	resigned	2021-11-01	Lupe Diaz		2021-11-23	senate-2021	6	journal
+55th-legislature-1st-regular-session	house			Diego Rodriguez	resigned	2021-11-12	Marcelino Quinonez		2021-12-16	senate-2021	6	journal
+55th-legislature-1st-regular-session	house			Aaron Lieberman	resigned	2021-09-20	Sarah Liguori		2021-10-26	senate-2021	6	journal
+56th-legislature-1st-regular-session	house			Andrés Cano	resigned	2023-07-04	Betty Villegas		2023-07-31	senate-2023	6	journal
+56th-legislature-2nd-regular-session	house			Leezah Elsa Sun	resigned	2024-01-31	Elda Luna-Nájera		2024-03-01	senate-2024	7	journal
+57th-legislature-1st-regular-session	senate			Eva Burch	resigned	2025-03-14	Kiana Sears		2025-03-31	senate-2025	5	journal

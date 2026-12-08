@@ -1,0 +1,39 @@
+{
+"source": "20912:80 (Arizona Session Laws, azmemory volume 20912, page 80), fast model",
+"page_width": 1680,
+"page_height": 2730,
+"crop_top": 419,
+"lines": [
+{
+"bbox": [
+722,
+444,
+983,
+473
+],
+"baseline": [
+0.0,
+-1.0
+],
+"xheight": 18.333334,
+"words": [
+[
+722,
+444,
+190,
+28,
+"CHAPTER",
+96
+],
+[
+929,
+446,
+54,
+27,
+"327",
+96
+]
+]
+}
+]
+}

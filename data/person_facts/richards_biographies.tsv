@@ -1,0 +1,1023 @@
+# Source: J. Morris Richards, History of the Arizona State Legislature, vols. 19-20 (Biographies I-II), Arizona Legislative Council, 1982; Arizona Memory Project nodes 40792, 40686, 40797, 40819, 40676, 40773, 40749, 40843, 40796, 40826, 40809.
+# Facts and page numbers only: no sentences or prose from the biographies are kept here (the volumes are in copyright).
+# One row per biography, in the order of the volumes. Read by scripts/people/richards_biographies.py from the PDF text layers and a 300 dpi Tesseract reading (the text layer's field kept where both parse).
+# Columns (a blank means the entry does not state it, or the text layer was too garbled to read it):
+#   name        the name as headed, whitespace tidied
+#   born        YYYY-MM-DD, or YYYY-MM or YYYY when only that is printed
+#   birthplace  place name as printed (town, state or country)
+#   died        same formats as born
+#   death_place place name as printed
+#   party       Democratic, Republican, Populist, Progressive or Socialist, as the entry's opening states it
+#   counties    Arizona counties represented, ';'-separated
+#   service     chamber and legislature numbers as printed, e.g. 'House 1-2; Senate 5-7'; 'Leg' when the chamber is not given
+#   occupation  a short label from a fixed vocabulary, taken from the entry's opening
+#   node_id     Arizona Memory node of the volume
+#   page        page of the PDF file (1 = its cover), where the entry begins
+# Both readings have OCR errors (a digit read as another); values are as read and are not corrected.
+name	born	birthplace	died	death_place	party	counties	service	occupation	node_id	page
+NORMAN ABELL					Democratic	Cochise	House 7-8		40792	5
+CHARLES H. ABELS	1899-03-09	Ravenswood, West Virginia	1986-08-07	Phoenix		Maricopa	House 16-17,19,22	merchant	40792	5
+HARRY ACKERMAN	1924-09-17	Tucson					House 22; Senate 23		40792	6
+LEE ACKERMAN	1921-10-29	Clayton, Missouri	1933-08-09		Democratic			real estate	40792	8
+GUY D. ACUFF			1933-08-09			Maricopa	House 2	farmer	40792	9
+DAVID ANDERSON ADAMS	1859-09-19	Mobile, Alabama	1943-05-30			Cochise	House 10	rancher	40792	10
+LYTLE S. "DICK" ADAMS, JR.	1918-08-13	Los Angeles, California	1985-06-11	Phoenix		Maricopa	House 20-21,23		40792	11
+RUTH ZIMMERMAN ADAMS	1915-10-21	Milwaukee, Wisconsin				Maricopa	House 21-23,27		40792	12
+HAROLD D. ADAMSON	1894-01-31	Ohio	1974-11-18	Tucson		Pima	House 13		40792	13
+SOL AHEE	1927-10-01	Tucson, Arizona	1981-09-18			Pima	Senate 26-27	insurance	40792	14
+HARLOW AKERS	1898-10-28	Phoenix					Senate 8	attorney	40792	15
+SCOTT ALEXANDER	1936-09-24	Tulsa, Oklahoma			Republican	Pima	House 27		40792	16
+VICENTE ALFARO	1895-04-27	Guaymas, Sonora, Mexico					House 22	railroad man	40792	17
+ELIJAH ALLEN	1878-01-22	Richmond, Utah	1953-07-01			Maricopa	House 8,21	attorney	40792	18
+JESSE W. ALLEN	1917-02-17	Hamilton, Texas			Republican	Santa Cruz	Leg 27		40792	19
+JOSEPH L. ALLEN	1908-04-23	Mesa, Arizona				Yavapai	House 24	businessman	40792	20
+WESLEY T. ALLEN	1903-02-03	Lafayette, Alabama				Cochise	House 19-20		40792	21
+CARL C. ANDERSEN	1909-02-04	McNabb, Illinois	1972-10-22		Republican	Maricopa	House 21-22	businessman	40792	22
+ALBERT F. ANDERSON	1889-10-27	St. Johns			Republican	Apache	Senate 24-25	merchant	40792	23
+CLINTON S. (CLINT) ANDERSON	1895-07-12	Colorado Springs, Colorado	1963-05-15			Maricopa	House 20-21	farmer	40792	24
+EVELYN ANDERSON (MUHEIM)	1907-11-29					Cochise	House 21-22		40792	25
+DAN ANGIUS	1886	Tombstone, Arizona					Senate 11-18		40792	26
+BERT C. ARMSTRONG	1890		1977-10-28			Maricopa	House 11-12		40792	27
+H. C. (CLIFF) ARMSTRONG	1881-06-05	Havana, Ohio	1958-04-07						40792	27
+MARTIN L. ARMSTRONG	1881	Scotland County, Missouri	1959-12-16	Bisbee		Cochise	House 11		40792	28
+BENJAMIN L. ARNOLD	1897-03-15	Wartrace, Tennessee					Senate 22-27		40792	29
+PARIS IRA ASHCROFT	1891-06-01	Ramah, New Mexico			Republican	Apache	House 10		40792	31
+WILLIAM C. ATTAWAY, JR.	1932-10-12	Louisville, Kentucky			Republican	Maricopa	House 26		40792	32
+A. G. AUSTIN	1859		1944-06-11	Chandler		Maricopa	House 2,6		40792	33
+CARL AUSTIN	1912-02-27	Altus, Oklahoma	1964	Tucson		Maricopa	House 22		40792	34
+HENRY D. AUSTIN	1906	Tucson	1966-08-12	Phoenix		Maricopa			40792	35
+JOHN H. AYRAUD	1898-08-28	Donaldsonville, Louisiana	1981-01-26	Tucson		Pima	House 16-18	laborer	40792	35
+DAVID B. BABBITT	1927-12-23			Phoenix		Yuma	House 22		40792	37
+DON C. BABBITT	1876-11-30	Spring Lake, Utah	1947-03-06	Phoenix	Democratic	Maricopa	House 1		40792	37
+JAMES E. BABBITT	1902-09-28	Santa Monica, California							40792	38
+JOHN G. BABBITT	1908-05-10	Flagstaff							40792	39
+DR. JOHN E. BACON	1869-03-01	Wellsboro, Pennsylvania	1964-06-22			Gila	Senate 2		40792	41
+HENRY W. (HARRY) BAGNALL	1921-09-22					Pinal	House 22-23		40792	42
+MRS. JOSEPHINE BAILEY		Indianapolis				Santa Cruz	House 22	rancher	40792	43
+M. R. (BILL) BAILEY						Maricopa	House 15	dealer	40792	44
+B. F. BAKER	1872-03-19	Bateyville, Lee County, Kentucky				Gila	House 2		40792	45
+GEORGE N. BAKER			1958-09-16	Phoenix		Maricopa	House 16-19		40792	46
+H. H. BAKER	1879-06-14	Allen Springs, Illinois	1963-12-08			Yuma	Senate 13-16		40792	46
+JAMES W. BAKER			1935-12-01			Cochise	House 10		40792	47
+JAMES M. BALL	1869	Jeddo, Missouri	1950-11-29			Cochise	House 1		40792	48
+HARRY BANDOUVERIS	1932-05-22	Racine, Wisconsin	1978-08-30	Tucson		Maricopa	House 27		40792	49
+ROBERT O. (BOB) BARBER	1903	Abilene, Texas	1978-08-30	Tucson		Pima	House 17	rancher	40792	50
+HOWARD BARKELL						Cochise	House 5-7		40792	51
+ALEXANDER BARKER	1849-11-25	Lakeport, Louisiana	1916-01-13	Florence		Pinal	House 1		40792	51
+WILBUR B. (BILL) BARKLEY	1907-09-19	Livermore, Pennsylvania	1984-10-12	Glendale	Democratic		House 20,23-26		40792	52
+ARTHUR J. BARNES	1890-02-05		1944-02-23			Maricopa	House 16		40792	53
+J. R. BARNETTE	1873	Arkansas	1957-09-09	Wickenburg			House 9-10		40792	54
+JAMES H. BARRETT	1876		1935-03-26			Cochise	House 9		40792	55
+GEORGE W. BARROWS	1849-01-28	New York City	1935-03-26		Republican	Maricopa	House 4	businessman	40792	56
+W. J. BARRY					Democratic	Gila	House 5		40792	57
+ARCHIE L. BARTLETT	1887-08-15	Newburyport, Massachusetts	1962-08-29			Pinal	House 19-21		40792	57
+GEORGE A. BATCHELDER	1907-07-24	Framingham, Massachusetts	1975-02-21	Phoenix		Maricopa	House 12-14		40792	59
+HAROLD BAXTER	1880	Denver			Republican	Maricopa	House 3		40792	60
+W. D.BAXTER					Republican	Maricopa	House 5		40792	61
+THOMAS G. BEAHAM	1907-09-25	Kansas City, Missouri	1967-05-02	Phoenix		Pima	House 27; Senate 28		40792	61
+FRANK W. BEER	1902-12-22	Budapest, Hungary	1987-07-28			Maricopa	House 11	attorney	40792	62
+CECIL A. BELL	1905	Bryans Hill, Texas	1970-04-05	Phoenix		Maricopa	House 14-17		40792	63
+FROST L. BENHAM	1892-04-01	Valparaiso, Indiana	1931-06-19			Yavapai	House 9-10		40792	64
+FRANK A. BENNETT	1919-03-18	Nogales, Arizona				Santa Cruz	Senate 25		40792	65
+RAY C. BENNETT	1896	Erick, Oklahoma				Yuma	House 11		40792	66
+"DOC" FITZGERALD BENSON	1892-09-04		1960-10-22			Maricopa	House 21		40792	67
+Adolph Berky	1897					Pima	House 15-17	real estate	40792	68
+ALLAN C. BERNARD	1859-02-11	Westport, Missouri	1930-07-04	Phoenix		Pima	House 6,19,21		40792	68
+RACHEL E. BERRY	1859-03-11	Ogden, Utah	1948-11-25			Apache	House 2		40792	70
+TOM W. BERRY	1911-04-01	Deming, New Mexico	1963-04-19	Clifton		Greenlee	House 22-25		40792	71
+O. D. BETTS	1869	Armstrong, Missouri	1950-08-26	Crescent City, California		Maricopa	House 5		40792	72
+ANDREW J. BETTWY	1894-09-24	Altoona, Pennsylvania	1950-10-29			Santa Cruz	Senate 8-9		40792	72
+JESSIE GRAYBEVAN	1872-01-03	Salt Lake City, Utah				Cochise	House 10-11		40792	73
+G. O. (SONNY) BILES	1907-03-18	Nolanville, Texas				Greenlee	House 22-30		40792	74
+A. H. BISJAK	1917-01-24	Chino Valley, Yavapai County, Arizona				Yavapai	House 18-21		40792	75
+STEVE L. BIXBY	1907-07-15	Los Angeles	1953-11-09			Gila	Senate 15	rancher	40792	76
+BENJAMIN BLAKE	1890-06-24	Center Creek, Utah	1953-11-09			Graham	Senate 14-15		40792	78
+GLENN BLANSETT	1910-02-20	Imboden, Arkansas				Navajo	Senate 24-28	merchant	40792	79
+CHARLES O. BLOOMQUIST	1913-03-29	Bisbee	1979-11-17			Cochise	House 20-24		40792	80
+W. G.BODELL	1910-06-13	Monroe, Michigan	1961-06-17			Pima	House 23-24		40792	81
+ANTHONY L. BOEHMER	1856		1930-11-07			Maricopa	House 7		40792	81
+C. LOUISE BOEHRINGER		Missouri	1956-09-11			Yuma	House 5		40792	82
+ROBERT C. BOHANNAN, JR.	1919-01-21	Columbus, Ohio				Maricopa	House 19		40792	83
+E. F. BOHLINGER	1875-07-24	St. Louis, Missouri				Santa Cruz;Pima	House 10-12; Senate 14		40792	84
+C. CLYDE BOLLINGER	1896-05-27	Los Animas, Colorado	1959-06-03	Kingman	Democratic	Mohave	Senate 19-20,24	attorney	40792	85
+THELMA L. BOLLINGER		Thrall, Texas				Mohave	Senate 24-25		40792	87
+J. T. BONE	1858					Maricopa	House 10		40792	87
+CLARA O. BOTZUM	1894-04-11	Indianapolis, Indiana	1986-01-22	Parker		Yuma	House 24-25		40792	88
+T. J. BOULDIN	1878-08-12	Paint Rock Valley, Alabama				Apache	Senate 10		40792	89
+WILLIAM R. BOURDON	1895-11-14	Red Lake Falls, Minnesota	1962-12-27		Republican		House 13-14; Senate 22-23	rancher	40792	90
+FRANK W. BOVILLE	1889-08-31	Blind River, Ontario, Canada	1962-12-27			Yavapai	House 7-8	dentist	40792	91
+FRANK BOWLING						Cochise	House 12		40792	92
+SANDY P. BOWLING	1932-04-05	Portsmouth, Ohio				Pima	House 26-27		40792	93
+FRANK BOWMAN	1924-04-14	Elk City, Oklahoma				Maricopa	Leg 24		40792	94
+WIRT G. BOWMAN	1874-03-28	West Point, Mississippi				Santa Cruz	House 4	businessman	40792	95
+JESSE L. BOYCE	1881	Las Vegas, New Mexico	1961-11-08	Williams		Coconino	House 18-19		40686	2
+SAM B. BRADNER	1869-06-28	Warwick, New York	1937-01-02			Cochise	House 1	railroad man	40686	2
+JOHN R. BRADSHAW	1869-07-12	Rogerville, Tennessee				Maricopa	House 6-7	farmer	40686	3
+LEWIS B. BRANKAMP					Democratic	Maricopa	House 23-24	accountant	40686	4
+DR. NELSON D. BRAYTON	1877-12-27	Chicago	1967-12-16	Miami		Gila	House 13-14,22-26	physician	40686	5
+Fred S. Breen	1869-03-20	Manteno, Illinois	1932-02-24	Loma Linda, California	Republican		Senate 1,6		40686	7
+JASPER N. BREWER	1890-01-09	Vance, Edwards County, Texas	1952-11-08	Phoenix		Mohave	House 3		40686	8
+ROBERT (BOB) BREWER	1913-05-09	Sidney, Ohio	1974-11-10	Phoenix		Maricopa			40686	8
+IONE L. BREINHOLT	1895-09-30	Mesa, Arizona			Republican	Maricopa	House 9		40686	9
+CASSIUS M. BRIMHALL	1870	Oxford, Idaho	1944-04-20	Mesa		Maricopa	House 9		40686	10
+BENJAMIN E. BRISCOE	1877-06-12	Indian Ridge, Tennessee	1955-07-29	Phoenix		Cochise	House 6-7	physician	40686	10
+SAMUEL P. BRISCOE			1918			Cochise	House 2		40686	11
+HILLIARD T. BROOKE	1898-10-01	Meridian, Mississippi	1970-10-15	Phoenix		Yavapai;Maricopa	House 7-8,24,26		40686	12
+WILLIAM E. BROOKS	1874-08-04	Lee County, Alabama				Gila	House 1-2		40686	13
+GEORGE P. BROWN	1877-05-30	Los Angeles, California	1949-02-18		Republican		House 7	rancher	40686	14
+JACK A. BROWN	1929-05-02	St. Johns, Arizona				Apache	House 26-31,38		40686	15
+J. FRED BROWN	1876-06-08	Hartland, New York	1950-12-19	Tucson	Republican	Pinal	Senate 1		40686	16
+KEITH S. BROWN	1913-06-15	Hinsdale, Illinois				Pima	House 22-23		40686	17
+M. J. (BUCK) BROWN	1931-08-05	Peoria, Arizona					House 26-27	contractor	40686	18
+NEILSON BROWN	1912-05-12	Bryn Mawr, Pennsylvania			Democratic	Santa Cruz	Senate 19	rancher	40686	19
+MAXINE PROVOST BRUBAKER	1908-12-23					Maricopa	House 15-16		40686	20
+JOHN W. BUCHANAN		Brandon, Rankin County, Mississippi	1941-07-13			Pima	House 2; Senate 1,3	railroad man	40686	21
+WILLIAM A. (TONY) BUEHL	1934-12-20	Brooklyn, New York			Republican		House 27-32	insurance	40686	22
+ALBERT R. BUEHMAN	1886-03-28	Tucson	1967-12-23			Pima	House 3; Senate 4		40686	23
+LEWIS R. BURCH	1921-10-10	Phoenix				Maricopa	House 19-20	teacher	40686	24
+ISABEL BURGESS							Senate 29		40686	25
+H. PARLEY BURK	1882-10-10	Sunset			Republican	Apache	House 4		40686	26
+J. IRVIN BURK	1888-10-09	Ripley, Iowa	1960-12-10			Maricopa	House 5,13		40686	27
+FRED BURKE	1917-06-23	Bakersfield, California			Democratic	Cochise	House 26		40686	27
+R. E. (ARKY) BURNHAM	1900-08-23	New Weston, Ohio	1987-09-28		Democratic	Gila	House 24	dealer	40686	28
+WILLIAM J. BURNS	1877	Lawler, Iowa	1954-11-25			Maricopa	House 6		40686	29
+ELMER T. BURSON	1915-08-12					Maricopa	House 24		40686	30
+CHARLES E. BURTON	1883-01-22	Texas				Yavapai	Senate 5		40686	31
+M. HAROLD BURTON	1904-04-15	Sheridan, Indiana	1972-04-13	Tucson	Republican	Pima	House 22		40686	31
+MARVIN L. BURTON	1896-02-09	Benton, Scott County, Missouri	1974-03-02	Tucson		Pima	House 19-20,23		40686	32
+NELLIE T. BUSH	1888-11-29	Arnica, Cedar County, Missouri	1963-10-27			Yuma			40686	33
+E. R. BYERS	1888-09-13	Leavenworth, Kansas	1939-05-11	Williams		Coconino	Senate 8		40686	34
+FRANCIS J. BYRNES	1910-10-25	Boston, Massachusetts					House 20	merchant	40686	36
+BERNARD T. CAINE							House 12		40686	36
+LEONARD M. CALDERON, JR.	1937-04-10	Phoenix				Maricopa	House 27		40686	37
+WILLIAM K. CALEY						Cochise	House 15-16		40686	38
+HUGH CALLAHAN	1877-01-29	Chicago					House 10-11		40686	38
+JAMES H. CALLAN	1909-12-23	Washington, D	1978-07-16			Maricopa	House 19		40686	39
+CLOVES C. CAMPBELL	1931-04-12	Elizabeth, Louisiana				Maricopa	House 26-27	teacher	40686	40
+DAVID H. CAMPBELL	1913-02-25	Tazewell, Virginia			Republican		House 22-24		40686	41
+HUGH E. CAMPBELL	1862-06-10	Nova Scotia, Canada	1923-07-13	Flagstaff		Coconino	Senate 2-4,6	rancher	40686	42
+LLOYD E. CANFIL	1914	Richmond, Missouri				Pinal	Senate 16,18	attorney	40686	43
+CLARENCE L. CARPENTER	1906-10-08	Kansas City, Kansas					Senate 19,28	laborer	40686	44
+ALFRED B. CARR	1896-05-09	Blue Mound, Macon County, Illinois			Democratic	Yavapai	House 9		40686	45
+WILLIAM B. CARR, JR.	1924-10-11	Kingman, Arizona				Yuma	House 22		40686	46
+WILLIAM B. CARR, SR.	1900-04-26	Los Angeles				Mohave	House 8		40686	47
+CONRAD JAMES CARREON	1909-06-19	Tucson				Maricopa	House 14-15,22,25		40686	48
+EMILIO CARRILLO	1908-03-11	Tucson				Pima	House 24,31-33		40686	50
+TONY S. CARRILLO						Pima	House 26-28		40686	51
+JAMES W.CARROLL		Youngstown, Ohio					House 22	railroad man	40686	51
+F. K. (KIT) CARSON	1902-03-26	Curtis, Oklahoma	1987-11-17	Tucson	Democratic	Pima	House 13-14		40686	52
+WILLIAM M. CARSON	1894-07-19	Brownstown, Illinois	1966-04-11		Democratic		House 23,25		40686	53
+HAMILTON R. CATLIN	1918-05-16					Pima	House 18		40686	54
+BLANCHE E. CAVNESS	1885		1960	Phoenix		Maricopa	House 10	rancher	40686	55
+EDWARD M. CHAMBERS	1917-10-21	Dublin, Texas	1972-02-10	Mesa	Republican	Pima	House 26		40686	56
+ROBERT G. CHAMBERS	1895	Pagosa Springs, Colorado	1972-02-10	Mesa	Democratic	Yavapai	House 15		40686	57
+J. N. CHAPMAN	1887-03-24	Syracuse, New York	1953-05-15	Ajo	Democratic	Pima	House 15		40686	58
+GEORGE H. CHASE	1843-05-28	Glenn Falls, Washington County, New York	1918-07-30	Clifton		Greenlee	Senate 1-2		40686	58
+JUSTO A. CHAVEZ					Democratic	Pima	House 12		40686	60
+WILLIAM H. CHESTER	1905	Victor, Colorado			Democratic	Maricopa	House 16	attorney	40686	60
+R. A. CHESTNUTT	1886-02-23	Tennessee	1933-09-30	Scottsdale	Democratic	Maricopa	House 7		40686	61
+GUY C. CHISUM	1884					Maricopa	House 12		40686	61
+FRANK L. CHRISTENSEN	1898-04-17	St. Johns, Arizona	1962-06-30		Democratic	Coconino	House 19; Senate 15	businessman	40686	62
+G. L. CHRISTIAN						Maricopa	House 11		40686	64
+JOHN CHRISTY		Canada				Greenlee	House 2	miner	40686	64
+WILLIAM G. CHRISTY	1905-11-02	Phoenix			Republican	Maricopa	House 9		40686	65
+DAVID H. CLARIDGE	1873-06-30	Mt. Carmel, Utah	1945-06-14			Graham	Senate 2-4		40686	66
+W. D. CLAYPOOL	1873	Bowling Green, Kentucky	1955-05-27			Gila	House 2-6	businessman	40686	67
+GEORGE H. COBBE					Democratic	Cochise	House 5		40686	68
+GEORGE F. COCKE	1876	San Luis Obispo County, California				Maricopa	House 1	farmer	40686	68
+GLENN L. COFFEE	1879	Texas			Democratic	Greenlee	House 3-4		40686	69
+OSCAR CAMPBELL COLE	1886-10-29	San Saba, Texas	1953-12-20		Democratic	Pima	House 18-21		40686	70
+J. I. COLEMAN			1925-10-04		Democratic	Pinal	House 4,24		40686	71
+JOHN R. COLEMAN	1879		1960-05-12			Apache	House 9; Senate 14		40686	71
+THOMAS COLLINS	1882-04-20	County Cork, Ireland	1966-02-25			Pima	Senate 10-12,20,22	railroad man	40686	72
+BERT J. COLTER	1887-01-25	Newton, Kansas	1980-03-01	Springerville		Apache			40686	73
+Fred T. Colter	1879-02-02	Nutrioso, Apache County, Arizona	1944-01-08	Phoenix	Democratic	Apache			40686	74
+JAMES M. COMBS	1889	Hope, Texas	1961-10-11	Glendale	Democratic		House 9,11,13,18-19		40686	76
+JOHN CONLAN	1930-09-17	Oak Park, Illinois			Republican	Maricopa	Senate 27		40686	77
+L. MAX CONNOLLY	1908-04-21	Mesa	1980-05-26	Tempe		Maricopa	House 18-21	newspaperman	40686	78
+JOHN FRANCIS CONNOR		Jerome	1961-08-23	Phoenix		Yavapai	Senate 10-11		40686	79
+EARLE W. COOK	1902-03-21	Enid, Oklahoma	1966-07			Mohave	Senate 18,21-23,26-27		40686	80
+HAROLD L. COOK	1925-12-13	Pittsburg, Kansas			Democratic		House 23-24,26-27		40686	81
+W. L. (TAY) COOK		Willcox					House 19,23-24,27,29		40686	83
+WILLIAM L. COOK	1846					Cochise	House 2-3		40686	84
+GEORGE W. COPELAND						Coconino	House 6		40686	85
+HAROLD COPP	1890	Latchley, Cornwall County, England	1950-10-12	Loma Linda, California		Gila	House 14-19	druggist	40686	85
+HIRAM S. (HI) CORBETT	1886-09-13	Tucson	1967-07-05		Republican	Pima	Senate 21-26	businessman	40686	86
+JAMES N. CORBETT, JR.	1924-09-26	Los Angeles			Democratic	Pima	House 23		40686	88
+HOWARD R. CORNICK	1874-06-10	Knoxville, Tennessee	1945-09-02		Democratic		Senate 6	attorney	40686	89
+RALPH COWAN	1899-04-03	Tombstone	1977-12-29			Cochise	House 14; Senate 15-20	rancher	40686	90
+THOMAS COWPERTHWAITE	1877	Northumberland, England			Democratic	Cochise	House 8-10		40686	91
+JAMES J. COX	1878	Middleton, Tennessee	1947-05-17		Democratic		Senate 7	attorney	40686	92
+WILLIAM COXON	1895-12-25	Concord, New Hampshire	1963-08-06			Cochise	House 8-10; Senate 14-15		40686	92
+DEL D. CRABB	1876-12-30	Iola, Woodson County, Kansas	1947-05-17		Republican	Navajo	Senate 2	rancher	40686	93
+ROBERT CRABLE	1912-05-23	Phoenix					House 15; Senate 14		40686	94
+DR. GEORGE DELOS CRAIG	1880	California					House 1	dentist	40686	95
+WILLIAM E. CRAIG	1900-04-28	St. Johns, Arizona			Democratic		House 17		40686	96
+F. A. "ROCKY" CRANE	1933-07-07	Sulphur, Oklahoma			Democratic	Maricopa	House 25		40686	97
+ALBERT M. CRAWFORD	1894-12-16	Riverside, California	1961-03-17		Democratic	Yavapai	House 6-8		40686	98
+Dr. C. C. Creighton	1902-09-19	Phoenix				Yavapai	House 26	physician	40686	99
+C. C. Crenshaw	1882-01-13		1940-02-24		Democratic		House 7; Senate 10		40797	2
+FRANK L. CROFOOT	1882-05-03	Fond du Lac, Wisconsin			Republican	Pima	House 1		40797	2
+FRANK L. CROSBY	1917-10-03	Ramah, New Mexico				Navajo	House 26-28	businessman	40797	3
+GEORGE ELLIS CROSBY	1900-06-14				Democratic	Apache	House 19		40797	5
+JOHN P. CULL	1873-03-26	Hayward, California	1955-01-26		Democratic	Cochise	House 4-5; Senate 10		40797	6
+JOHN (JACK) CUMMARD, JR.	1906-01-14	Liverpool, England				Maricopa	House 13-21		40797	7
+MICHAEL G. CUNNIFF	1875-02-07	Boston, Massachusetts	1914-12-23		Democratic	Yavapai	Senate 1	miner	40797	8
+T. H. CURETON	1875-04-02	Red Point, Missouri					House 3,10	teacher	40797	10
+ARTHUR CURLEE	1894	Denver	1973-01-28			Cochise	House 5-6		40797	11
+AVERY G. CURRY	1854	Visalia, California	1932-11-05	Tempe	Democratic	Cochise	Leg 1	merchant	40797	12
+M. E. CURRY	1906-01-29		1989-09-07	Tempe	Democratic		House 12-15	merchant	40797	12
+JAMES CURTIN		Sheboygan, Michigan			Democratic	Mohave	Senate 5		40797	13
+JOSEPH N. CURTIS, JR.	1881-08-05	St. David, Arizona			Democratic	Cochise	House 11-12		40797	14
+CLYDE M. DALTON	1910-06-18	Corinth, Mississippi			Democratic	Cochise	House 22		40797	15
+HENRY A. DALTON	1888-10-07	Tucson	1975-07-12		Democratic		Senate 13-14		40797	16
+MATT DANENHAUER	1909-04-24	Clifton	1978-11-22		Democratic	Greenlee	House 12		40797	17
+H. B. (DANNY) DANIELS	1907-12-07	Ft. Clark, Texas				Maricopa	House 20		40797	17
+HUBERT H. D'AUTREMONT	1889-02-19	Duluth, Minnesota				Pima	Senate 15,18	attorney	40797	18
+DR. C. HOWARD DAVIS	1921-02-19	Hamilton County, Indiana	1921-02-15		Democratic	Pinal	House 3		40797	19
+HARRY A. DAVIS	1879-11-25	Franklin, Nebraska	1974-02-09	Phoenix		Maricopa	Senate 1,7		40797	20
+VERNON G. DAVIS	1898	Newton, Kansas	1974-02-09	Phoenix	Democratic	Cochise	House 11-13		40797	21
+EVA OWENS DECKER	1900-09-17	Woodruff, Arizona				Navajo	Leg 18-19		40797	22
+M. V. (DECK) DECKER	1866-06-05	Beallsville, Ohio				Maricopa			40797	23
+EVO J. DECONCINI	1931-12-10	Fasez, Tyral			Democratic	Pima	House 26		40797	24
+WILLIAM N. R. (BILLY) DELB RIDGE	1867		1935-08-05		Democratic	Graham	House 4		40797	25
+SHERMAN R. DENT	1907-08-09	Pottersville	1962-05-03	Phoenix	Democratic	Maricopa	House 23-24		40797	26
+JAMES E. DESOUZA	1883	Boston				Maricopa	House 11-12		40797	27
+JOHN C. DEVINE	1876-02-29	Florence, Arizona	1940-03-21	Tucson		Pinal	Senate 3-4	miner	40797	28
+L. WALDO DEWITT	1916-03-28	Woodruff, Arizona			Republican	Maricopa	House 23-26		40797	29
+HARRY A. DIEHL			1951-06-09	Phoenix	Republican	Maricopa	House 9		40797	30
+JOHN DOAN	1875-03-16	Bowling Green, Pike County, Missouri	1935-12-01	Yuma	Republican	Yuma	House 10,20		40797	31
+WILSON W. DOBSON			1940-05-18		Republican		House 4		40797	32
+V. CLARE DODD			1945-01-02				Senate 13-14		40797	33
+THOMAS W. DONNELLY	1874	Dells, Wisconsin			Democratic	Pima	Senate 7-10		40797	33
+JOHN P. DOUGHERTY	1878	Wilkes-Barre, Pennsylvania	1946-10-09	Tucson	Democratic	Gila	Senate 11		40797	34
+LEWIS W. DOUGLAS	1894-07-02	Bisbee, Arizona	1974-03-07			Yavapai	House 6		40797	35
+FRED DOVE	1917	Cincinnati, Ohio				Cochise	Leg 21-22		40797	36
+LEE F. DOVER	1910-10-10	Clarksville, Georgia			Democratic	Navajo	House 21,25	railroad man	40797	37
+OSCAR DOYLE		Grand View, Indiana			Democratic	Cochise	House 2	druggist	40797	38
+HARRY A. DRACHMAN	1869-02-03	Tucson				Pima	Senate 6		40797	39
+MOSE DRACHMAN	1870-11-16	San Francisco			Democratic	Pima	Senate 2		40797	40
+THOMAS M. DRENNAN	1870-09-22	Christian County, Illinois	1936				House 1	businessman	40797	41
+CHARLES W. DRYDEN	1909-10-19	Kingman, Arizona	1984-08-17		Democratic	Coconino	House 19; Senate 20	engineer	40797	42
+EDGAR G. DUBOIS		New York	1935-10-29		Republican	Mohave	House 7		40797	43
+ALBERT W. DUDLEY					Democratic		House 15-16	teacher	40797	44
+JAMES F. DUNCAN	1839-06-15	Philadelphia, Pennsylvania			Democratic	Cochise	House 1,12		40797	45
+L. O. DUROSS	1880	Ohio	1937-12-15	Phoenix	Democratic	Maricopa	House 10		40797	46
+MARY DWYER	1907-10-13	Batesville, Arkansas			Democratic	Maricopa	House 20-21		40797	47
+NAT M. DYSART	1890	Lancaster, Missouri	1957-05-10		Democratic	Maricopa	House 11		40797	48
+RAYMOND R. EARHART	1879	Ohio	1967-05-08		Democratic	Santa Cruz	House 18		40797	49
+MARIE EARL						Maricopa	House 23-24		40797	50
+A. J. EDDY	1879					Yuma	House 3-4; Senate 5	attorney	40797	50
+AARON R. EDWARDS		Colusa, California	1952-08-06		Democratic	Gila	Senate 14-15	attorney	40797	51
+Fred E. Edwards	1880	Oakland, California	1959-03-02		Republican	Yuma	House 7		40797	52
+JAMES L. EDWARDS	1886-06-26	Hamilton County, Texas	1940-06-20	Yuma			House 2-3	farmer	40797	53
+WALTER V. EDWARDS	1916-10-03	Cincinnati, Ohio				Yavapai	House 21	physician	40797	54
+ARNOLD ELIAS	1933-07-07	Tucson				Pima	House 24-25	teacher	40797	55
+GERALDINE "GERRY" ELIOT	1900-07-17	Greenville, Tennessee				Maricopa	House 23-26	real estate	40797	56
+HAROLD A. ELLIOTT	1890-02-22	Santa Monica, California			Democratic	Greenlee	Senate 4-7	attorney	40797	57
+JAMES A. ELLIOTT	1904-09-30	Blandville, Kentucky			Democratic	Cochise	House 17,19,26-33	teacher	40797	58
+THOMAS J. ELLIOTT	1891	Brookline, Massachusetts	1956-07-24	New York City			House 7	attorney	40797	59
+JOHN ELLIS	1849-10-04	Knox County, Missouri				Mohave	House 1	miner	40797	60
+MABEL ELLIS	1895-04-29	Camp Verde, Arizona	1978-06-09	Prescott	Democratic	Yavapai	House 21		40797	61
+D. DELOS ELLSWORTH	1931-02-23	Mesa, Arizona	1968-01-28	Chandler	Republican	Maricopa	Senate 27; Leg 27		40797	62
+EDMUND W. (ED) ELLSWORTH	1904-04-04	Show Low, Arizona	1968-01-28	Chandler	Democratic	Maricopa	House 19-23		40797	63
+FRANK ELLSWORTH	1863-02-26	Salt Lake City, Utah	1934-09-30		Democratic	Navajo	House 5		40797	63
+LOUIS B. ELLSWORTH, JR.	1919-11-17	Mesa				Gila	House 21-23		40797	64
+CHARLES P. ELMER	1895-11-02	Toledo, Ohio	1963-04-19	Kingman	Democratic	Mohave	Senate 17		40797	65
+JAMES W. EL WIN					Democratic	Gila	House 7		40797	66
+HARRY B. EMBACH		Indian Territory	1984-02-02	Phoenix		Coconino	House 7	rancher	40797	67
+GEORGE A. ERNST			1949-10-26			Pinal	House 14		40797	68
+J. W. ESTES	1912-07-20	Bradenton, Florida			Democratic	Maricopa	House 17,19		40797	69
+W.C. ESTES	1919-11-19	Bradenton, Florida				Maricopa	House 20		40797	69
+PETER H. ETHINGTON	1891-03-24	Shelbyville, Shelby County, Kentucky	1953-05-12	California	Democratic	Pinal	Senate 12		40797	70
+WALTER I. ETTLEMAN					Democratic	Maricopa	House 11		40797	71
+GEORGE W. EUBANK	1895-12-20	Neshoba County, Mississippi			Republican	Maricopa	House 26		40797	72
+GORDON EVANS, SR.	1903-08-24	Birmingham, Alabama					House 20		40797	73
+JAMES W. EWING	1891-06-12	Philadelphia	1953-06-25	Tucson	Republican				40797	74
+NORMAN W. FAIN	1907-02-09	Camp Verde, Arizona			Democratic	Yavapai	Senate 15-17		40797	75
+JOHN H. FAIRBANKS	1876		1957-01-14	Phoenix	Democratic	Maricopa	House 16-17		40797	76
+CLIFFORD C. FAIRES	1877	Booneville, Missouri				Gila	House 3		40797	77
+GORDON FARLEY	1908	Michigan			Democratic	Santa Cruz	Leg 13		40797	78
+HUGO B. FARMER	1878-10-10	Webster City, Iowa			Democratic			farmer	40797	79
+LORIN M. FARR	1889-04-03	Snowflake, Arizona			Republican	Apache	House 21-22		40797	80
+J. A. FARRELL					Republican	Graham	House 5		40797	81
+RICHARD J. FARRELL	1847	Ireland	1931-01-19	Harshaw	Democratic	Santa Cruz	House 2		40797	81
+Alpheus H. Favour	1880-10-08	Natick, Massachusetts	1939-12-30	Rochester, Minnesota		Yavapai	Senate 7-10	attorney	40797	82
+A. L. FAVOUR	1914-11-06	Kenton, Ohio			Democratic	Yavapai	House 16-17; Senate 18	attorney	40797	83
+JOHN C. FELIX	1929-06-20	Florence, Arizona			Democratic	Pinal	House 27		40797	84
+RAY FERGUSON					Republican	Santa Cruz	Senate 3		40797	85
+ROBERT L. FINCH	1898		1941-05-07		Republican	Maricopa	House 6-9		40797	86
+JOHN W. FINN	1877	Illinois	1933-06-26		Democratic	Pima	House 7		40797	87
+EDWARD J. FIOCK	1877	Illinois	1933-06-26		Democratic	Maricopa	House 6-7		40797	87
+ROBERT E. FITZGERALD	1906-02-19	Bradford, Pennsylvania			Democratic	Gila	House 16-17		40797	88
+MARSHALL H. FLAKE	1891-11-21	Snowflake	1966-10-24		Republican		House 10,14		40797	89
+OSMER D. FLAKE	1868-03-06	Beaver, Utah	1958-01-29	Mesa, Arizona	Democratic	Navajo	House 3		40797	90
+SAM FLAKE	1911-01-08	Snowflake, Arizona			Republican	Maricopa	House 27		40797	91
+J. B. FLANAGAN					Democratic	Yuma	House 2	newspaperman	40797	92
+ELLIOTT J. FLOOD	1919	Butte, Montana	1963-08-28	Phoenix	Democratic		House 14-15		40797	93
+WINFIELD J. FLOOD	1875		1942-01-23		Democratic	Yavapai	House 4		40797	94
+LOREN L. FOLLETT	1880-12-24	Safford			Democratic	Graham	House 17		40797	94
+WALTER R. FOOTE, SR.	1900	Safford	1987-03-30		Republican	Graham	House 15-16		40797	95
+ROBERT H. FORBES	1867-05-15	Coblen, Illinois	1968-04-26	Tucson	Democratic	Pima	House 14	teacher	40797	96
+ROBERT C. FORQUER	1924-04-30	Williams, Arizona			Republican	Maricopa	House 23	attorney	40797	98
+LEO F. FOSTER	1896	Albany, Texas			Democratic	Cochise	House 18	businessman	40797	99
+TOM C. FOSTER	1868				Democratic	Cochise	House 3		40819	2
+KEL M. FOX	1912-08-17	Stamford, Connecticut			Democratic	Yavapai	House 18-20; Senate 21		40819	2
+I. P. FRAIZER	1874-12-02	Marshall, Illinois	1964-11-21			Santa Cruz	House 5		40819	4
+CHARLES T. FRANCIS		Jackson, Madison County, Tennessee	1964-11-21			Cochise	House 2-4,14		40819	4
+MRS. MARY FRANCIS			1931-02-15			Maricopa	House 10-11		40819	6
+M. J. FRANCIS	1886	New York City				Maricopa	House 8-10	laborer	40819	6
+BENJAMIN H. FRANKLIN	1884-01-30	Wisconsin	1953-02-01			Gila	House 12		40819	7
+W. W. FRANKLIN	1886-02-08	Mingo, Iowa					House 18-22	insurance	40819	7
+J O HN R. FRANKS	1910-11-12	Goldendale, Washington					Senate 19-20	attorney	40819	8
+ALBERT E. FRANTZ, JR.	1923-12-04	Dallas, Texas				Maricopa	House 26-27		40819	9
+JOHN A. FREEMAN	1860-04-23	Washington, Utah	1952-09-29	Snowflake	Democratic	Navajo	House 7		40819	10
+J. BLAINE FREESTONE	1908-08-24	Safford, Arizona	1986-02-27	Gilbert, Arizona	Democratic		House 20	farmer	40819	11
+O. S. FRENCH	1873		1959-01-07	Phoenix		Cochise			40819	13
+ROBERT H. FRICK	1909	Cincinnati, Ohio				Pima	House 20		40819	14
+DR. THOMAS D. FRIDENA	1893-05-21				Democratic		House 22-25,27		40819	14
+FRED J. FRITZ		Oroville, Greenlee County, Arizona					House 17; Senate 18-19		40819	15
+W. J. GALBRAITH						Maricopa	House 4		40819	16
+ALFRED H. GALE	1889-07-27	Albion, Michigan	1928-03-03		Republican	Yavapai	House 5		40819	17
+WILLIAM CARL GALE	1907-10-06	Franklin, Arizona	1985-05-09		Democratic	Greenlee	Senate 23-26		40819	18
+A. H. GARDNER	1867				Democratic	Cochise	House 6		40819	19
+CHESTER W. (JACK) GARDNER	1896-11-25	Bloomington, Illinois	1950-03-28	Tucson		Pima	House 12		40819	20
+GLADYS GARDNER	1916-08-31	Cooke County, Texas			Republican	Yavapai	House 27		40819	21
+JOHN E. (JACK) GARDNER						Maricopa	House 23-24		40819	22
+JAMES S. GARVIN	1873-05-03	Brown County, Kansas	1945-02-09			Yuma			40819	23
+N. H. GETCHELL							Senate 3	miner	40819	23
+POLLY GETZWILLER		Upper Blue			Democratic		House 26-27; Senate 26-27		40819	25
+BENJAMIN H. GIBBS	1883-06-12	Starkville, Mississippi	1952-03-29	Phoenix	Democratic	Maricopa	House 8		40819	25
+M. E. GIBSON	1866	Michigan	1919-11-03	Ajo		Pima	House 4		40819	26
+ANDREW J. (JACK) GILBERT						Cochise	House 24-27		40819	27
+HUGH C. GILBERT	1863	McDonough County, Illinois			Democratic	Maricopa	Senate 6		40819	28
+PARKE T. GILBERT	1912-11-14	Phoenix				Pinal	House 18	farmer	40819	29
+WILLIAM F. GILLETT	1892-06-04	Moab, Missouri	1970-12-30	San Jose, California	Democratic	Maricopa	House 12-13	farmer	40819	30
+SAMUEL B. GILLILAND					Democratic	Coconino	House 5		40819	31
+LOUIS A. GIRAGI	1914-06-04	Tombstone, Arizona			Democratic	Navajo	House 15		40819	31
+HAROLD C. GISS	1906-02-06	Minneapolis, Minnesota	1977-04-15		Democratic		House 19	merchant	40819	32
+J. J. (JIM) GLANCY	1910-12-26	St. Patrick's	1972-05	Kingman		Mohave	House 23-26		40819	34
+ROBERT I. GLEASON	1876-05-19	Eureka, Kansas			Democratic	Cochise	House 16		40819	35
+WILLIAM GLEASON	1880-12-23	Liberty, Indiana	1966-07-13			Maricopa	House 6-7		40819	35
+ROSE F. GODFREY	1875-04-23	Marshalltown, Iowa	1936-07-29			Maricopa	House 10		40819	36
+RAY A. GOETZE	1897-07-02	Minneapolis, Minnesota	1979-09-27		Republican		House 26		40819	37
+CHARLES S. GOFF	1894-06-05	Madison, South Dakota	1972-12-27	Casa Grande		Pinal	House 14; Senate 17,26	dealer	40819	38
+CHESTER (CHET) GOLDBERG, JR.	1924-02-18	Phoenix		Prescott			House 24,27; Senate 24,27-28		40819	39
+MORRIS GOLDWATER	1852-01-16	London, England	1939-04-11	Prescott		Yavapai	Senate 2,12,20		40819	40
+NASIANCENO GONZALES	1867	Socorro County, New Mexico				Apache	House 1,20-21	merchant	40819	42
+ARLO O. GOOCH	1916-10-01	Chester, Idaho	1981-10-13			Maricopa	House 23		40819	43
+FRED O. GOODELL	1877	Salem, Oregon	1961-09-06	Tucson	Republican	Pima	Senate 3-5	railroad man	40819	44
+J. MELVIN GOODSON	1904-09-13	Graham, Missouri			Democratic	Maricopa	House 11-14		40819	45
+EDWARD B. GOODWIN	1872	Ralls County	1945-12-26	Mesa			House 6-7	attorney	40819	46
+JAMES C. GOODWIN	1864		1922-10-25			Pinal	House 2-3		40819	47
+WILLIAM J. GRAHAM	1871-08-01	St. Louis, Missouri					House 2; Senate 1-2		40819	48
+GILBERT GRAY, SR.	1892-09-09	Clarksville, Texas	1966-08-24	Phoenix		Maricopa	House 25		40819	49
+M. A. GRAY	1889-10-09	Union County				Cochise	House 12-14		40819	50
+CHARLES C. GREEN		St. Charles, Missouri	1944-12-01			Maricopa	House 3; Senate 4	rancher	40819	51
+JOSEPH W. GREENHALGH	1875-09-23	Santaquin, Utah	1941-08-20		Democratic	Graham	House 14-15		40819	52
+DODD L. GREER	1892-08-04	Concho, Arizona	1947-10-19	Holbrook		Apache	Senate 11	attorney	40819	53
+MELVIN C. GREER	1905-11-17	Eagar, Arizona	1987-12-27		Democratic		Senate 22-24		40819	54
+FRED A. GRIFFIN	1890-05-17	Bangor, South Dakota	1945-03-11		Democratic	Pinal	House 8		40819	55
+HOWARD GRIFFIN	1875-07-19	Dover, Delaware			Democratic	Pima	House 6		40819	56
+DR. JOHN O. GRIMES	1884-01-23	Ohio	1973-09-08			Maricopa	House 22-24	teacher	40819	57
+RALPH GUNST	1861-01-29	Atlanta, Georgia	1937-02-08	Tucson		Pima	House 6	insurance	40819	58
+C. LEO GUYNN	1895-08-06	Muncie, Indiana	1958-06-02	Phoenix		Yavapai	House 11	miner	40819	59
+MRS. CLARA S. HABERL	1897-07-19	Council Bluffs, Iowa			Republican	Maricopa	House 21	housewife	40819	59
+JOE C. HAL DIMAN, SR.	1894-07-02	California, Missouri					Senate 10,12,15	insurance	40819	60
+JOE HALDIMAN, JR.	1922-08-08	Phoenix	1960-08-05	Cottonwood			Senate 22-23,25	insurance	40819	61
+ERNEST R. HALL	1880-02-10	Creston, Iowa	1959-03-29		Republican	Maricopa	Senate 3		40819	62
+GEORGE N. HALL	1889	Goodland, Kansas	1960-08-05	Cottonwood		Pinal	House 5	engineer	40819	63
+MILFORD A. HALL	1912-12-01	Eagar, Arizona			Democratic	Apache	Senate 27		40819	64
+S. PERRY HALL		Ralls County, Missouri	1946-09-01	Mesa		Yavapai	House 1,25		40819	65
+G. OSCAR HAMBLIN	1873-03-25	Kanab, Utah				Apache	House 13-14	farmer	40819	66
+JACOB HAMBLIN	1865-03-21	Santa Clara, Utah	1939-04-01	Clifton	Democratic	Apache	House 7-8		40819	66
+MICHAEL J. (MIKE) HANNON	1868	Limerick County, Ireland	1936-03-14	Clifton	Democratic	Greenlee	House 6-10		40819	67
+JOHN S. HARDWICKE	1883-04-10	Clarksville, Arkansas	1970-02-22		Democratic	Pima	House 10,17-20	railroad man	40819	68
+LESLIE C. HARDY	1886-03-06	Kiddville	1968-10-18			Santa Cruz	Senate 7		40819	70
+WILLIAM J. HARKNESS	1904-02-19	Chicago	1965-09-22	Phoenix		Maricopa	House 22-23		40819	71
+NEIL H. HARRING					Republican	Pima	House 9		40819	71
+VIRGINIA J. HARRIS	1879-03-22	De Kalb County, Georgia	1964-01-23	Phoenix		Yuma	House 9		40819	71
+JAMES A. HARRISON	1870-02-12	Cloverdale, California				Santa Cruz	Senate 1,11-13,15		40819	72
+ROBERT S. (BOB) HART	1917-03-23	Phoenix	1955-11-26			Maricopa	House 18-19; Senate 18-19,22	teacher	40819	73
+ROBERT R. HATHAWAY	1930-07-31	Nogales, Arizona				Santa Cruz	House 22,25		40819	74
+WILLIAM H. HATHAWAY	1890-10-20	Lochiel, Arizona	1958-08-25	Nogales	Democratic	Santa Cruz	House 14-15		40819	76
+VERNON HATHCOCK	1915-08-06	Ririe, Idaho				Maricopa	House 23		40819	77
+JOHN H. HAUGH	1910-11-01	Clinton, Iowa			Republican	Pima	House 21-27		40819	78
+DAVID G. HAWKINS	1930-03-27	Waterman, Illinois			Republican		House 24-26		40819	79
+HAL LEMAR (PAT) HAYHURST		Colorado	1946-10-20			Pima	Senate 6		40819	80
+J. C. HAYNES	1895	San Diego	1985-05-20	Tucson		Pima	House 5	attorney	40819	81
+JACK D. H. HAYS	1917-02-02	Lund, Nevada				Maricopa	House 21		40819	81
+LYMAN H. HAYS	1868-05-06	Lawrence County, Missouri			Republican	Cochise	Leg 5	attorney	40819	82
+MERLE E. HAYS	1930-12-01	Towanda, Illinois				Maricopa	House 24-25		40819	84
+PRISCILLA H. HAYS	1923-01-22	Boulder, Colorado			Republican		House 24,26-27	housewife	40819	84
+NELLIE A. HAYWARD	1873-12-02	Elgin, Illinois	1964-10-21	Phoenix	Democratic	Cochise	House 4		40819	85
+SAM J. HEAD	1907-03-14	Clebourn County, Alabama	1968-10-22		Democratic	Yavapai	Senate 18-20	attorney	40819	86
+JOHN F. HECHTMAN	1854-08-05	Erie, Pennsylvania	1933-02-26			Gila	Senate 1	attorney	40819	87
+ELIAS HEDRICK					Democratic	Pima	House 3; Senate 4		40819	88
+OLIVER M. HEFLIN	1898-08-18	Springfield, Missouri	1963-10-16	Temple, Texas	Democratic	Pima	House 19		40819	89
+W. C. HENDERSON	1882		1938-01-22			Maricopa	House 9		40819	90
+LLOYD C. HENNING	1885-11-15	Plano, Illinois	1968-04-15			Navajo	Senate 15-18	insurance	40819	90
+OSCAR L. HENRY	1910-10-10	Dustin, Oklahoma	1986-07-04	Phoenix	Democratic	Maricopa	House 26		40819	92
+RICHARD J. HERBERT	1937	Chicago				Pima	House 26		40819	92
+C. W. HERNDON	1877	Missouri			Democratic	Mohave	Senate 4	attorney	40819	93
+PHIL HEROLD	1895	Seneca, Kansas			Democratic	Santa Cruz	House 6		40819	94
+JAMES R. HERON	1899-09-22	Globe				Gila	House 11-15; Senate 16-18		40819	95
+LEWIS HERRELL	1900-02-05	Greencastle, Indiana			Democratic	Maricopa	House 16	laborer	40819	96
+JAMES HERRON, JR.	1899-08-07	Naco, Arizona	1957-07-27		Democratic	Pinal	Senate 18-21		40819	97
+C. P. HICKS		Fayette, Howard County, Missouri	1929-12-24	Prescott		Yavapai	Senate 4	attorney	40819	98
+FRANCIS A. (JAKE) HIGGINS						Maricopa	House 24-26		40819	99
+HARRY W. HILL	1886-09-19	Clinton, Missouri	1954-09-14			Greenlee	Senate 8-11	accountant	40676	3
+RAYMOND S. HILL	1898-12-23	Clifton, Arizona	1965-12-20		Democratic	Maricopa	House 12,14		40676	4
+A. E. HINTON	1866-01-09	Linn County, Kansas	1937-12-01		Democratic	Cochise	House 9-10		40676	5
+WALTER C. HIRSCH	1904-09-10	Neche, North Dakota	1975-02-07		Republican		House 21		40676	6
+GEORGE HOCHDERFFER	1863-12-22	Bethlehem, Illinois				Coconino	Senate 11		40676	6
+ROBERT HODGE	1916-08-05	Toronto, Canada				Yuma	House 20-21		40676	7
+JAMES F.HOLLEY	1914-11-18	Abilene, Texas				Maricopa	House 26,28; Senate 26-27,29		40676	8
+J. D. HOLMES	1919-01-14	Brooklyn, New York				Maricopa	House 25-26		40676	9
+DOUGLAS S. HOLSCLAW	1898-07-31	Grangeville, Idaho			Republican	Pima	House 21,27		40676	10
+JOSEPH W. HOLUB	1882	Taylor, Williamson County, Texas	1941-06-18			Maricopa	House 8		40676	12
+RALPH C. HOOKER	1904-01-28	Cleburne, Texas			Democratic	Yavapai	House 16-17		40676	12
+GORDON L. HOOPES	1919-05-05	Miami, Arizona			Democratic	Graham	House 25-27		40676	13
+CHARLES A. (BERT) HORNE	1913-12-13	Beach, Georgia				Gila	House 20-21,27	businessman	40676	14
+V. S. (JOHN) HOSTETTER	1885-07-16	Mansfield, Ohio	1974-03-07		Republican	Yuma	House 18-19		40676	15
+H. C. HOUSER					Democratic	Gila	House 3		40676	16
+E. ROSS HOUSHOLDER	1893-12-09	Bowling Green, Ohio	1965-07-07		Democratic	Mohave	House 6	miner	40676	17
+E. T. (HAPPY) HOUSTON	1892	Raton, New Mexico	1950-06-13			Pima	Senate 11-12	railroad man	40676	17
+T. P. HOWARD	1869-12-31	Carthage, Missouri	1938-10-22		Democratic	Gila	House 4		40676	19
+TIMOTHY C. HOYT	1874-08-01	Mt. Carmel, Kane County, Utah	1938-10-22			Navajo	House 11	attorney	40676	19
+J. LORENZO HUBBELL	1853-11-27	Pajarito, New Mexico Territory				Apache	Senate 1,17		40676	20
+CARROLL HUDSON	1884-04-11	Marble, Arkansas	1957-03-21	Phoenix		Maricopa	House 16-17		40676	21
+HAROLD L. HUFFER	1901-09-23	Sharon, Kansas					House 27		40676	22
+JOHN C. HUGHES	1928-02-18	Phoenix			Democratic	Maricopa	House 23		40676	23
+JOHN T. HUGHES	1874	Tucson	1921-11-14			Pima	Senate 1		40676	24
+T. A. HUGHES					Democratic	Cochise	House 3; Senate 3-4		40676	25
+MARSHALL HUMPHREY II	1929-07-10	Phoenix	1976-06-30	Phoenix	Republican	Maricopa		farmer	40676	26
+GORDON HUNT					Republican	Maricopa	House 20		40676	27
+JOE S. HUNT	1895-08-27	San Antonio, Texas				Cochise	Senate 12-13	rancher	40676	28
+JOHN E. HUNT	1905-07-19	Eden, Arizona	1982-08-14			Maricopa	House 18; Senate 19-20		40676	29
+RUTH I. HUNT	1908-09-09	Carlinville, Illinois				Maricopa	House 22	housewife	40676	30
+WILLIAM (BILL) HUSO	1909-10-15	Joice, Iowa	1973-02-17				Senate 26-27		40676	31
+ETTA MAE HUTCHESON	1892-08-06	Weed, New Mexico				Pima	House 21,27-28,30		40676	32
+ROBERT HUTTO	1914-10-31	Alexandria, Louisiana				Maricopa	House 25-27		40676	33
+THOMAS J. IMLER	1889-03-11	Little Rock, Arkansas	1953-10-06	Phoenix	Democratic		House 12	manufacturer	40676	34
+J. A. R. IRVINE	1859-11-02		1927-09-24			Maricopa	House 1		40676	35
+LEWIS IRVINE	1898-12-20	Phoenix			Democratic	Maricopa	House 11		40676	36
+PHILLIP A.ISLEY	1886-03-30	Wheeler, Illinois	1962-08-31	Mesa	Democratic	Maricopa	House 12-13		40676	37
+VERNETTIE O. IVEY	1876-01-01	Blackburn, Missouri	1967-07-15	Tempe	Democratic	Maricopa	House 6,8-9		40676	38
+M.E. JACKS	1883	Helena, Arkansas	1961-10-19	Douglas, Arizona	Democratic	Cochise	House 3		40676	39
+LEON S. JACOBS	1886-06-27	Phoenix	1982-02-27	Phoenix			House 1		40676	39
+ANTHON E. JACOBSON	1874-04-12	Paris, Idaho	1942-11-09	Phoenix	Democratic	Graham	House 1		40676	40
+William C. Jacquin	1935-09-01	Peoria, Illinois			Republican	Pima	House 27; Senate 28-31		40676	41
+W.C. JACQUIN	1935-09-01	Peoria, Illinois			Republican	Pima	House 27; Senate 28-31		40676	41
+FRED M. JAHN	1904-01-02	Tombstone, Arizona	1976-09-14	Sun City, Arizona	Democratic	Maricopa	House 16	newspaperman	40676	42
+Edward Lester Jameson	1884-10-28	Knox County, Nebraska	1960			Mohave	House 18	rancher	40676	43
+NORVAL W. JASPER	1918-07-10	Indianapolis, Indiana			Republican	Pima	House 21	attorney	40676	44
+DAVIDSON (DAVE) JENKS	1909-05-07	Cleveland, Ohio			Republican	Maricopa	House 26-28		40676	45
+CHARLES E. JENNINGS	1894-11-18	Kalamazoo, Michigan	1978-02-26		Democratic	Maricopa	House 10-11		40676	46
+EMOGENE MERCER JENNINGS	1903-11-10	Dallas, Texas	1961-06-20			Maricopa	House 23-24		40676	47
+HARRY JENNINGS	1870-06-12	Westport, County Mayo	1954-01-19		Democratic	Cochise	House 4	miner	40676	48
+J. F. JENNINGS			1931-05-17		Democratic	Maricopa	House 9-10		40676	49
+RENZ L. JENNINGS	1899-08-05	Taylor, Arizona	1983-02-11		Democratic	Maricopa	House 10		40676	50
+A. A. (TONY) JOHNS	1864-06-10	Cornwall, England	1944-05-24			Yavapai	House 2-3,13; Senate 2-4		40676	51
+A. W. JOHNSON	1890-01-11	California					House 10	farmer	40676	52
+CHARLES A.JOHNSON	1889-06-25	Paris, Arkansas				Yuma	House 26-29	farmer	40676	53
+CHRISTOPHER T. JOHNSON	1938-06-11	Bartlett Dam, Arizona			Republican		House 27-29	attorney	40676	54
+CONNER JOHNSON	1902-06-23	Hereford, Texas	1967-10-22	Phoenix	Democratic		House 10-11,15	insurance	40676	55
+E. C. (JONNIE) JOHNSON	1912-01-19	Alma, Arkansas				Yuma	House 20-21	dealer	40676	56
+GEORGE A. JOHNSON	1880-06-18	Spring Lake, Utah	1951-03-23			Maricopa	House 11; Senate 12		40676	57
+HARRY JOHNSON	1882-10-03	Atlanta, Georgia	1965-11-09	Yuma		Maricopa	House 1	attorney	40676	58
+J. R. (DICK) JOHNSON	1921-06-30	Fort Wayne, Indiana				Maricopa	House 23		40676	59
+LINDSAY JOHNSON	1895-04-25	Graceland, Missouri				Maricopa	House 13	teacher	40676	59
+ALBERT M. JONES	1869-12-26	Llewellyn Farm, Fauquier County, Virginia	1925-09-20	Prescott	Democratic	Yavapai	House 6	rancher	40676	60
+ANNIE CAMPBELL JONES		Llewellyn Farm, Fauquier County, Virginia	1964-11-14	Phoenix	Democratic	Yavapai	House 9-11		40676	61
+DAN P. J ONES	1856-04-01	Fairview, Utah	1935-07-06	Mesa		Maricopa	House 1,5-6,8; Senate 8	farmer	40676	62
+GUY L. JONES	1880-04-15	St. Louis, Missouri	1929-02-02			Maricopa	House 8	rancher	40676	63
+Robert Taylor Jones	1880-02-08	Rutledge, Tennessee				Pinal;Maricopa	Senate 10-11,13		40676	64
+R. T. (BOB) JONES	1880-02-08	Rutledge, Tennessee				Pinal;Maricopa	Senate 10-11,13		40676	64
+THORNTON JONES	1883-02-09	Kentucky				Maricopa	House 18	accountant	40676	65
+Walter Emmett Jones		San Angelo, Tom Green County, Texas				Cochise	House 7-8	railroad man	40676	66
+FRANK E. JORDAN	1883-07-03	New York City				Maricopa	House 16	businessman	40676	67
+J. C. JORDAN	1900-11-14	Streator, Illinois			Democratic	Pima	House 25	real estate	40676	68
+SA M JOY	1900-11-15	Allicince, Nebraska	1972-03-09			Maricopa	House 21		40676	68
+WILLIAM C. JOYNER	1880	Newburg, Missouri			Democratic		Senate 8	railroad man	40676	69
+NEAL E. JUSTIN	1936-05-09	Argyle, New York				Pima	House 27	teacher	40676	70
+WILLIAM J. KAMP	1923-09-25	Uion, New York				Maricopa	House 23		40676	71
+MATTHEW H. KANE	1869-03-04	Wisconsin	1974-10-15	Phoenix		Greenlee	House 1		40676	71
+OWEN A. KANE	1881-05-23		1974-10-15	Phoenix		Maricopa	House 16-17,20-21		40676	72
+HARRY J. KARNS	1880-05-17	Jamestown, New York	1956-04-29	Phoenix			Senate 2	contractor	40676	73
+SIDNEY KART US	1903-09-08	Bessemer, Alabama	1970-04-20	Phoenix		Maricopa	House 17-19,22		40676	74
+PAUL C. KEEFE	1887-08-26	Derby, Connecticut	1951-01-25	Clarkdale			House 5; Senate 11-12	engineer	40676	76
+FRANK J. KELLEY	1923-09-17	Mercer, Missouri				Maricopa	House 27		40676	77
+MARY ELIZABETH KELLEY	1880					Gila	Leg 11		40676	78
+Roy F. Kelley			1933-03-30			Gila	House 9-11		40676	78
+W. B. KELLY	1875-12-07	Poplar Bluff, Missouri	1948-02-14	Tucson		Graham	Senate 10-11,13	newspaperman	40676	79
+C. B. KELTON	1839-07-08	Baltimore, Maryland				Cochise			40676	81
+EDWARD I. KENNEDY	1923-07-31	Jersey City, New Jersey			Democratic	Pima	Senate 27	attorney	40676	82
+JAMES L. (JIMMY) KENNEDY	1925-07-10	Tucson				Pima	House 22,24		40676	83
+NEALES (NICK) KENNEDY	1927-06-11	Dyer, Tennessee			Democratic		House 22		40676	84
+R. R. KENNEDY	1894-12-05		1946-06-25	Tucson		Pima	House 8		40676	85
+J. KNOX KENT	1876	Nova Scotia	1932-09-19		Democratic	Gila	House 7-8		40676	85
+R. W. KENWORTHY	1891-02-12	Frankfort, Kansas	1957-12-18			Pinal	House 11-13		40676	86
+JAMES R. KERR	1850-06-09	Ashville, North Carolina	1921-03-03	Yuma		Yuma	House 1		40676	87
+EDWARD P. KIERNAN	1914-09-30	Winslow	1950-08-05			Navajo	House 15	accountant	40676	88
+A. T. KIL CREASE	1879-08-21	Bulloch, Crenshaw County, Alabama	1946-05-02	Casa Grande	Democratic	Pinal	House 6; Senate 7	teacher	40676	89
+R. F. KILPATRICK	1906-05-26	Kelso, Washington	1978-01-03			Maricopa	House 15-17		40676	90
+DAVID P. KIMBALL	1889-08-31	Safford	1978-11-20				Senate 17	druggist	40773	2
+F. E. A. KIMBALL	1863-10-22	Coonstock, Merrimack County, New Hampshire	1930-02-25	Tucson		Pima	House 4-5,8-9		40773	3
+THOMAS S. KIMBALL	1862-08-10	Salt Lake City	1939-10-30	Thatcher		Graham	Senate 6,8-9	rancher	40773	4
+WILLIAM F. KIMBALL	1908-09-25	Springfield, Massachusetts	1962-05-04					attorney	40773	5
+ELMER G. KING	1915-01-16	Yuma, Carroll County, Tennessee					House 24-26	contractor	40773	6
+ALFRED KINNEY	1855-01-02	Yellow Springs, Ohio	1934-01-23			Gila	Senate 4-5		40773	7
+JAMES H. KINNEY	1862-02-22	Brookline (Boston), Massachusetts	1984-07-12		Republican	Maricopa	House 5,7	insurance	40773	8
+DAN S. KITCHEL		Montevideo, Minnesota	1984-07-12			Cochise			40773	9
+ROBERT L. KLAUER	1893-08-10	Davenport, Iowa	1971-05-05				House 22-24		40773	10
+LEONARD KLEIN	1892-12-27	Pueblo, Colorado	1978-03-05		Democratic	Yavapai	House 13-17		40773	11
+RICHARD G. KLEINDIENST	1923-08-05	Winslow					House 21	attorney	40773	12
+A. E. (AL) KLUENDER	1925-01-10	O'Brien County, Iowa	1984-11-02		Republican	Maricopa	House 27-28		40773	13
+CURTIS L. KNIGHT	1867-08-31	Illinois				Gila	House 5	businessman	40773	14
+THOMAS M.KNOLES, JR.	1906-12-15	Los Angeles	1984-11-02			Coconino	Senate 26-27	businessman	40773	15
+RALPH W. KOCH	1906-03-24	Philadelphia, Pennsylvania			Republican	Maricopa	House 25		40773	17
+RAY B. KREBS	1881	Penfield, Ohio	1955-01-04			Cochise	House 5		40773	17
+STUART F. KRENTZ	1908-11-24	Douglas, Arizona			Republican	Cochise	House 18	rancher	40773	18
+DAVID B. KRET	1927-06-08	Philadephia, Pennsylvania	1979-05-10				House 26-27	engineer	40773	19
+RUTH C. KUNTZ	1907-11-13	Pittstown, Pennsylvania	1985-06-01		Republican	Maricopa	House 21		40773	20
+LEE KUTCH	1924-07-24	Lakeside, Arizona			Democratic	Navajo	House 20	lumberman	40773	21
+DR. JOHN H. LACY			1940-04-03	Miami	Democratic	Gila	House 4	physician	40773	22
+HUGH E. LAIRD	1882-09-21	Waller, Texas	1970-04-16	Prescott			House 4	druggist	40773	23
+SAMUEL F. LANFORD		Lanford Station, Lauren County, South Carolina	1935-03-29	Prescott			House 2		40773	24
+RAYMOND G. LANGHAM	1918-06-02	Las Cruces (Mesilla Park), New Mexico	1986-03-22				House 18-20		40773	25
+E. P. A. LARRIEU	1875-08-19	San Jose, California				Cochise	Leg 11	miner	40773	26
+AUGUSTA TREAT LARSON	1893-02-06	Flagstaff, Arizona	1988-12-29			Navajo	Leg 22-25		40773	27
+Charles E. Larson	1881	Sweden			Republican	Coconino	Senate 5	rancher	40749	5
+W ALLACE HUNT LARSON	1887-05-22	Snowflake, Arizona	1954-06-20	Lakeside		Navajo	House 21	businessman	40749	5
+J. D. LEE		Parowan, Utah	1922-05-22	Thatcher		Graham	House 2	farmer	40749	6
+NORMAN S. (SHORTY) LEE	1897-11-23	Whippany, New Jersey	1968-10-23			Maricopa	House 22		40749	7
+Gertrude Bryan Leeper		Gainesville, Texas				Maricopa	House 10		40749	8
+J. E. LEEPER	1872-03-19	Sevier County, Arkansas				Yavapai	House 2	miner	40749	9
+SAM L. LENA	1921-01-23	Evergreen, Louisiana				Pima	House 27-28; Senate 30,32		40749	10
+Malcolm L. Lentz	1921-05-13	Phoenix					House 22-23		40749	11
+H. J. (DUFFY) LEWIS	1901-04-27	Bisbee, Arizona	1982-05-05	Douglas		Cochise	House 14-17,23		40749	12
+J. TOM LEWIS	1871		1934-05-23	Phoenix			House 1,6		40749	13
+J. T. LEWIS		Raleigh, North Carolina	1949-10-09	Globe		Gila	House 9-10	contractor	40749	14
+ORMELEWIS, SR.	1903-01-07	Phoenix				Maricopa	House 9		40749	15
+C. W. LILLYWHITE	1874-12-26	Beaver City, Beaver County, Utah	1947-06-16	Mesa		Maricopa	House 4		40749	16
+MILTON O. (MO) LINDNER	1898-01-08	Detroit, Michigan	1964-12-21	Douglas		Yavapai	House 24	dealer	40749	17
+David F. Lindsay	1910-12-01	Hartford, Connecticut				Pima			40749	18
+A LVIN (AL) LIND SEY	1901-05-02	Vicksburg, Mississippi				Maricopa	House 16-18,20,23	insurance	40749	19
+Joseph H. Lines	1870-10-24	Goshen, Utah				Graham	House 5,7; Senate 2-4,7; Leg 2-4,10		40749	20
+Kal W. Lines	1916-12-16	Pima, Arizona				Graham	House 17		40749	21
+MILTON LINES	1883-07-26	Pima, Arizona	1969-08-06			Graham	House 17		40749	22
+H. H. Linney	1878	Danville, Kentucky				Yavapai	House 1-2	attorney	40749	23
+M. M. LITTLE					Democratic	Greenlee	House 4		40749	24
+Lynn Lockhart	1894-10-22	Dardanelle, Arkansas	1968-07-29	Phoenix		Apache	Senate 23-24	rancher	40749	25
+Lorna Elizabeth Lockwood	1903-03-24	Douglas, Arizona	1977-09-23	Phoenix		Maricopa	House 14-15,18	attorney	40749	26
+LORNA LOCKWOOD	1903-03-24	Douglas, Arizona	1977-09-23	Phoenix		Maricopa	House 14-15,18	attorney	40749	26
+J. EDWIN LOVE	1897-01-14	January Ik				Maricopa	House 12		40749	27
+J. LEE LOVELESS	1886-02-01	Beardstown, Tennessee	1974-06-08			Maricopa	House 9-11	real estate	40749	28
+Henry A. Lovin	1865-06-27	Richmond County, North Carolina	1931-12-30	Kingman		Mohave	Senate 2	official	40749	28
+W. I. Lowry	1917-03-26	Gulfport, Mississippi				Maricopa	House 22-23	insurance	40749	29
+Homer C. Ludden	1880-11-27	Surprise, Nebraska	1958-03-24			Maricopa	House 6-8		40749	31
+O. C. Ludwig						Maricopa	House 6		40749	31
+R A LPH A. L Y K E	1891-01-22	Michigan	1956-04-20			Yavapai	House 11	newspaperman	40749	32
+WILLIAM D. LYMAN	1914-06-11	Muskegon, Michigan	1987-04-27			Yavapai	House 27-28		40749	33
+Andrew Richmond Lynch	1870	Covington, Kentucky	1922			Greenlee	Leg 1	attorney	40749	34
+A. R. LYNCH	1870	Covington, Kentucky	1922			Greenlee	Leg 1	attorney	40749	34
+CLARENCE R. LYNCH	1900-11-02	Rico, Dolores Comty, Colorado			Democratic	Greenlee	House 8	attorney	40749	36
+John R. Lyons	1860-10-01	Runge, Texas	1929-09-27				Senate 7-9	miner	40749	36
+William D. MacBrayer			1933-06-01		Democratic		House 7-8		40749	37
+George F. Macdonald	1896-06-22	Washington, D	1965-07-08	Tucson	Democratic	Santa Cruz	House 14		40749	38
+Charles E. M acM illin	1888-01-21	Morengo, Iowa	1941-03-02			Pinal	House 2	druggist	40749	39
+Thomas Maddock	1882-10-17	Roanoke, Virginia			Republican		House 1		40749	40
+H A R R Y J. MADER	1883-09-10	Audenried, Carbon County, Pennsylvania	1965-07-28	Phoenix	Democratic	Yavapai	House 13-14		40749	41
+Richard T. Mahon	1881	Lancaster County, England	1964-06-07		Democratic	Maricopa	House 8	insurance	40749	42
+J. M. MAHONEY					Republican	Yavapai	House 3		40749	43
+W. P. Mahoney	1882	Newport, County Mayo, Ireland	1967	Phoenix		Mohave	House 2; Senate 3	miner	40749	44
+WILLIAM P. MAHONEY	1882	Newport, County Mayo, Ireland	1967	Phoenix		Mohave	House 2; Senate 3	miner	40749	44
+J. P. M A LLO R Y							House 3		40749	45
+Thomas Maloney	1850-12-01				Democratic	Pima	House 9-10		40749	45
+Joseph D. Mansfield	1919-12-27	Uvalde, Texas	1962-12-18		Democratic	Yuma	Senate 19	attorney	40749	46
+R. HOW ARD MARINE	1873-10-05	Green Castle, Missouri	1954-06-14	Prescott, Arizona	Republican	Coconino	House 9-10		40749	47
+C. H. (HANK) MARION	1906-10-20	Charleston, West Virginia	1975-12-22	Phoenix	Republican	Maricopa	House 22		40749	48
+DAVID J. MARKS	1906-01-22	Bisbee			Democratic	Cochise	House 13		40749	49
+Mrs. Freeda H. Marks	1885-07-04	Russia	1976-04-25			Maricopa	House 6	attorney	40749	50
+William E. Marlar	1881-04-10	Mulberry, Arkansas	1952-09-08			Coconino	House 2	druggist	40749	51
+Mrs. Theodora Marsh	1894-05-10	Pennsylvania					House 3		40749	52
+MERTON MARTENSON	1892-03-20	Hayward, Wisconsin	1948-12-05	San Bernardino, California	Republican	Pima	Senate 9		40749	52
+Andrew P. Martin	1886-09-13	Tucson	1969-01-27	Tucson			House 2		40749	53
+DICK W. MARTIN	1892-12-25	Eureka, Kansas	1962-06-04	Prescott		Yavapai	House 18,23	attorney	40749	54
+JE R O M E P. MARTIN		San Antonio, Texas	1956-06-21	Tucson		Pima	House 16	railroad man	40749	55
+Ray Martin	1909-05-26	DeKalb, Missouri	1983-12-15			Pima	House 16,22-23,26-27	dealer	40749	56
+Roy Martin	1909-05-26	DeKalb, Missouri				Pima	House 15		40749	57
+ANDREW (ANDY) MATSON	1888-03-01	Wamhus, Sweden	1975-10-05	Phoenix		Coconino	House 22	farmer	40749	58
+D. A. Matthews			1943			Graham	House 5		40749	59
+WARNER B. MATTICE	1900-07-03	Bryce, Graham County, Arizona			Democratic	Graham	Senate 14,16,19-20,23	rancher	40749	59
+Frank O. M attox	1874-09-18	Cable, Ohio				Navajo	House 1; Senate 1,3	railroad man	40749	60
+JOHN W. MAYES			1928-03-03			Pima	House 6	attorney	40749	61
+EDW ARD B. MCALEB	1891	Waldron, Arkansas	1975-05-06	Willcox		Cochise	House 14-15	banker	40749	62
+Perry McArthur	1903-05-05	Ardmore, Oklahoma			Democratic	Yavapai	House 11	clergyman	40749	63
+DARVIL B. MCBRIDE	1909-12-28	Pima, Graham County, Arizona	1966-02-06			Graham	Senate 27	teacher	40749	64
+W. A. MCBRIDE	1909-05-09	Don Luis near Bisbee, Arizona	1966-02-06			Graham	House 18-19		40749	65
+J. E. M cClain	1873-10-10	Marion, Grant County, Indiana	1943-05-22				House 2	rancher	40749	66
+Gene B. M cClelland	1924-02-11	Tucson			Republican		House 24	laborer	40749	67
+John M cCormick	1857-06-02	Chicago, Illinois	1933-05-07			Gila	House 3,6-7,9-10,24	rancher	40749	68
+ARNOLD C. MCCOY	1894-10-16	Missouri					Leg 22		40749	69
+John J. M cCullough					Democratic	Cochise	House 5		40749	70
+O. L. MCDANIEL	1902-08-03	San Saba, Texas	1977-05-07			Maricopa	House 14,16; Senate 18	farmer	40749	71
+L. Douglas McDonald	1903-05-25	Philadelphia, Neshoba County, Mississippi	1980-10-27		Democratic	Maricopa	House 16-17		40749	72
+Luther R. McDonald	1874-10-31	Laurelhill, Neshoba County, Mississippi				Maricopa	House 13	teacher	40749	73
+E. H. McEachren	1879-06-10	Antigonish	1945-03-03	Miami		Gila	Senate 10,13	real estate	40749	73
+YALE M CFATE	1909-05-10	Arizona			Democratic	Yavapai	House 16	attorney	40749	75
+J. R. MCFARLAND					Democratic	Yavapai	Senate 9		40749	75
+Edward T. M cGonigle	1862	Leavenworth, Kansas	1931-03-22	Flagstaff		Coconino	House 9	businessman	40749	76
+Talmage M. M cGowan	1890-03-23	Quitman, Mississippi	1946-07-26	Phoenix		Maricopa	House 14,17	druggist	40749	77
+J. F. M cGrath	1881	Shumway, Arizona	1961-06-10			Greenlee	House 3,5-7	farmer	40749	78
+D R. JOHN W. MCINNES		Urbana, Illinois			Republican	Pima	House 21	dentist	40749	79
+ROSA L. MCKAY	1380-11-18	Denver, Colorado				Cochise	House 3-4,6		40749	80
+Clarence A. M cKee	1888-10-15	Punxsutawney, Jefferson County, Pennsylvania	1963-04-06	Glendale	Democratic	Maricopa	House 8,10	attorney	40749	81
+Howard McKinney	1907-03-16	Greede, Colorado			Democratic	Cochise	House 13-16	engineer	40749	82
+John William McLaughlin	1929-04-18	Janesville, Wisconsin					House 27,30; Senate 27	laborer	40749	82
+Charles J. M cQuillan	1885-12-07	Philadelphia, Pennsylvania	1959-10-24	Santa Monica, California	Republican	Navajo	House 8-11	railroad man	40749	83
+LAURA M. MCRAE	1898-06-12	Safford, Arizona	1982-12-18	Tempe	Democratic		House 14-22	housewife	40749	84
+J. B. MEAD	1898-01-29	Star City, Arkansas	1960-09-02		Democratic	Pima	Senate 18-19	insurance	40749	85
+EVAN ME CHAM	1924-05-24	Duchesne, Utah			Republican	Maricopa	Leg 25	dealer	40749	86
+Charles M. Menderson	1897-03-17	Frostberg, Maryland	1952-05-21	Santa Monica, California			House 13	druggist	40749	87
+Grant H. M errill	1885-05-21	St. David	1968-10-02	Phoenix		Yavapai	House 10	rancher	40749	88
+John S. Merrill	1853-03-05	Salt Lake City	1937-01-01	St. David		Cochise	House 2	farmer	40749	89
+Hubert O. Merryweather	1918-01-20	Cleveland, Ohio	1976-10-30			Santa Cruz	Senate 19	rancher	40749	90
+Harry E. Metz	1913-11-20	Lewistown, Montana			Democratic	Yavapai	House 16-18	miner	40749	91
+Jonathan L. M ichael	1903-08-30	Fairmont, West Virginia	1977-05-06	Phoenix		Pima	House 15	teacher	40749	92
+R. G. MICHELENA	1896-02-10	Solomon, Arizona	1978-09-24	Phoenix		Santa Cruz		rancher	40749	93
+John Mickelson	1907-12-29	Dublan, Chihuahua, Mexico	1982-05-28	Safford		Graham		businessman	40749	93
+Wilmot Whitworth Midgley	1872-03-17	Excelsior, Minnesota				Coconino	Senate 10	merchant	40749	95
+J. NEYMILES	1894-07-28	San Angelo, Texas	1957-03-25	Phoenix	Democratic	Pinal	House 19-20	merchant	40749	95
+Cecil D. M iller	1906-04-30	Dry Creek, Louisiana					House 24	insurance	40749	97
+Charles L. Miller		Wilton Junction	1923-06-19	Scottsdale		Maricopa	House 6		40749	98
+HARRIS R. MILLER	1905-04-04	Springerville, Arizona	1969-12-13			Apache	Senate 20	businessman	40843	2
+O. D. MILLER	1896-02-07	North Harvey, Illinois	1981-12-12			Maricopa	Senate 21	farmer	40843	2
+W. CURTIS MILLER					Democratic	Yavapai	House 5		40843	4
+DANA F. MILNER	1882	Wilson, Kansas	1954-02-24	Phoenix			House 5	banker	40843	4
+CHARLES E. MINCKS	1880-11-26	Cabrey, Illinois	1964-04-14	Phoenix	Democratic	Maricopa	House 11	teacher	40843	6
+M. G. (Pop) Miniken	1898-08-19	Batesville, Arkansas	1981-03-01			Yuma	House 26-29	contractor	40843	6
+WILLIAM I. MINOR	1899-09-07	Chicago	1961-05-04	Tucson		Pima	House 22,24		40843	7
+JAMES MINOTTO	1891-02-17	Berlin, Germany	1980-08-15			Yavapai	Senate 11,14,16	rancher	40843	8
+W. W. MITCHELL, SR.	1880-10-10	Vienna, Johnson County, Illinois	1969-05-30			Maricopa	House 13,15-16,22	real estate	40843	10
+SIDNEY B. MOEUR	1893-04-10	Del Rio, Texas				Maricopa	House 9	attorney	40843	11
+CHARLES MOODY	1918-07-28	Kalispel, Montana				Pinal	House 24,26	farmer	40843	12
+CLINTON W. MOON	1834-09-15	Ohio	1934-12-22		Democratic	Cochise	House 7		40843	13
+A. A. MOORE	1834-09-15	Ohio	1934-12-22			Yavapai	House 1	rancher	40843	13
+KIRKE T. MOORE	1882-10-04	Topeka, Kansas	1938-03-15	Los Angeles		Pima	Leg 1		40843	14
+LOUISE A. MOORE	1883-07-23	Rockland, Texas	1954-09-28	Los Angeles, California		Maricopa	House 15	housewife	40843	15
+ROBERT L. MOORE	1874-01-07	Central City, Kentucky	1942-06-22	Winslow	Democratic	Navajo	Senate 6-7,13-14	railroad man	40843	16
+AL J. MORGAN						Cochise	House 7-9		40843	17
+DAVID MORGAN	1866		1930-01-11	Los Angeles	Republican	Yavapai	Senate 5,24	miner	40843	18
+J. M. MORGAN	1901-12-26		1967-04-09	Tucson	Democratic	Pima	House 7-8		40843	18
+S. P. MORGAN	1874-10-25	Saltillo, Mississippi	1953-03-21			Pinal	House 9	banker	40843	19
+CARLETON W. MORRIS	1902-07-03		1962-12-03			Cochise	House 18-20		40843	20
+JOHN R. MORRISON	1898-10-23	Moberly, Missouri			Democratic	Pima	House 17-18	merchant	40843	22
+ROBERT E. MORROW	1894-09-29	San Luis Obispo, California	1976-12-20	Kingman			House 13,20; Senate 14,22-27	rancher	40843	23
+FRANK MOSSHAMMER	1883-03-03		1964-12-28	Phoenix		Maricopa	House 15-16	real estate	40843	24
+W. E. MULLEN	1869-11-17	Santa Clara, California	1940-06-20			Maricopa	House 13-14		40843	25
+FRANCES W. MUNDS	1866-06-10	Franklin	1948-12-16	Prescott		Yavapai	Senate 2		40843	26
+FRANK G. MURPHY	1895-01-23	Prescott, Arizona	1981-01-12	Phoenix		Maricopa	Senate 23-24	insurance	40843	27
+JOHN W. MURPHY	1874	Paris, Illinois				Gila	House 1	attorney	40843	28
+M. JOE MURPHY	1883-12-25	Ft. Wayne, Allen County, Indiana	1955-01-18	Phoenix		Maricopa	House 17-18		40843	29
+MICHAEL F. MURPHY	1888-01-25	Butte, Montana			Democratic	Gila	House 6-8	engineer	40843	29
+O. L. MURRAY	1897-01-30	Springerville, Arizona	1968-06-21	Winslow		Navajo	House 12-14	railroad man	40843	30
+ROBERT L. MYERS	1917-09-02	New Brighton, Pennsylvania				Maricopa	House 20-22,24	attorney	40843	31
+WALLACE A. (JAKE) NEAL, JR.	1894-05-01	Kingman				Mohave	House 5		40843	33
+AARON W. NELSON	1898-11-19	Garcia				Graham	Senate 12		40843	33
+GUS W. NELSON	1887-11-14	Chicago	1960				Senate 8-10	railroad man	40843	35
+WILLIAM L. NELSON	1860-02-10	Ogden, Utah	1943-08-19			Graham	House 8-9		40843	35
+JOHN E. NEWBERRY	1878-03-16	Texas				Cochise	House 2	miner	40843	36
+C. EMMETT NEWTON					Democratic	Maricopa	House 8		40843	37
+FRED W. NORTON	1891-09-15	Phoenix	1967-03-26	Phoenix			House 8		40843	37
+L. S. NORTON	1895-07-07		1967-03-26	Phoenix			House 16-17	farmer	40843	38
+W. S. NORVIEL	1861-09-02		1935-11-05	Phoenix			House 8	attorney	40843	39
+JOHN M. NUGENT	1876		1958-11-14	Tucson			House 11	railroad man	40843	41
+CHARLES H. OAT MAN	1926-10-15	Paducah, Texas				Maricopa	House 24	attorney	40843	41
+FRANK B. OGDEN	1920-04-11	Clinton, Iowa				Yavapai	House 26	rancher	40843	42
+A. W. OLCOTT							House 7		40843	43
+G. T. OLD	1873-10-11	Des Arc, Prairie County, Arkansas				Pima	House 8	farmer	40843	43
+R. LARRY OLDHAM	1930-03-30	East Prairie, Missouri			Republican		House 26-27	druggist	40843	44
+C. C. Olney	1895-10-30	Pittsburgh				Greenlee;Pinal	Senate 11		40843	45
+WILLIAM B. O'MALLEY	1895-10-30	Pittsburgh				Maricopa	House 19		40843	46
+David C. O'Neil	1881-12-29	Clifton, Illinois				Cochise	House 3; Senate 4		40843	47
+D.C. ONELL	1881-12-29	Clifton, Illinois	1963-07-12	Tucson		Cochise	House 3; Senate 4		40843	47
+B. J. O'NEILL	1890-04-17	Paterson, New Jersey	1963-07-12			Pima		merchant	40843	48
+JOSEPH J. O'NEILL	1888-01-23	Paterson, New Jersey					House 16-17	laborer	40843	48
+MRS. PAULINE MARY O'NEILL			1961-01-15			Maricopa	House 3-4		40843	49
+WING FOON ONG	1907-02-04	February #4	1977-12-19				House 18-19; Senate 28	attorney	40843	50
+PATRICK W. O'REILLY	1925-05-01	Hugo, Oklahoma				Maricopa	House 22	attorney	40843	51
+CHARLES H. (CHICK) ORME	1893-01-11		1968-02-10			Yavapai	Senate 21-24		40843	52
+JOHN P. ORME	1852-11-28	Poolesville, Montgomery County, Maryland	1936-11-12	Phoenix		Maricopa	House 6-8		40843	54
+JOHN H. ORTHEL	1881-03-26	Depue, Bureau County, Illinois	1963-01-28	Prescott	Democratic		House 12	lumberman	40843	55
+O. F. ORTHEL	1878-04-11	Depue, Bureau County, Illinois			Democratic	Yavapai	House 2		40843	56
+NERI OSBORN, JR.	1892-12-10	Phoenix				Maricopa	House 11		40843	57
+WILLIAM E. OXSHEER		Garrison, Texas					House 11	railroad man	40843	57
+W. W. PACE	1857-06-08	Spanish Fork, Utah	1931-09-08			Graham	Senate 1		40843	58
+DAVID H. PALMER	1920-07-15	Chicago, Illinois					Senate 23-27	attorney	40843	60
+WILLIAM R. PALMER	1881-12-31	Elco, Illinois	1969-01-09			Maricopa	House 11-12,14,18	contractor	40843	61
+GUY B. PANNELL	1882-12-30	Ellistown, Mississippi				Cochise	House 10	banker	40843	62
+W. A. PARR	1855-04-08	Ontario	1922-05-26				House 4; Senate 4; Leg 20,22		40843	62
+BYRON PARTRIDGE						Yavapai;Pima	House 9		40843	63
+DON R. PATTERSON	1898-11-27	St. Johns	1985-04-12			Apache	House 12	accountant	40843	64
+M. ALICE PATTERSON	1881-08-25	Red Creek, Utah	1968-02-29			Maricopa	House 9		40843	65
+W. E. PATTERSON	1895-03-20	Hondo, Texas	1987-03-28	Phoenix			Senate 12-14	attorney	40843	66
+OLIVER B. PATTON		Huntsville, Alabama				Pima	House 7-10		40843	67
+ALFRED PAUL, JR.	1908-10-12	Douglas, Arizona			Democratic	Cochise	House 21; Leg 19-20	manufacturer	40843	68
+R. E. PAYTON						Maricopa	House 6	rancher	40843	69
+FORREST B. PEARCE	1921-06-21	Bonne Terre				Pima	House 26-27		40843	70
+ALBERT L. PECK	1893-05-14	White Bluff, Tennessee	1958-05-25			Maricopa	House 10	druggist	40843	71
+GEORGE W. PECK	1926-02-13	Phoenix				Maricopa	House 25,27; Senate 25		40843	71
+MRS. RUTH PECK	1901-12-11	Denton, Texas					House 24,27,32		40843	72
+JOSEPH M. PEGGS	1892-12-16	Groesbeck, Texas	1959-11-05		Democratic	Mohave	House 11		40843	74
+D. M. PENNY	1881-08-22	Baton Rouge, Louisiana	1967-05-25	Tucson		Pima	House 10,12,14,16-17	attorney	40843	74
+FRED W. PERKINS	1850-04-15	Milford, New Hampshire				Coconino	House 5,8-9	attorney	40843	75
+M. A. PERKINS			1927-06-30			Yavapai	House 3-4		40843	77
+ROBERT E. PERKINS	1888-05-28	Mitchell County, Texas	1964-12-31	Phoenix		Yavapai	House 14-18	rancher	40843	78
+ALLAN K. PERRY	1898-11-11	Milwaukee, Wisconsin	1976-11-13		Democratic	Maricopa	Senate 9	attorney	40843	79
+FRANK L. PERRY	1887-10-17	Newton County, Missouri	1951-06-11			Gila	House 5	contractor	40843	79
+THOMAS M. PETERS	1888-06-28	New York City			Republican	Pima	House 8		40843	80
+JAMES E. PETERSEN	1875	Leavington, Utah	1958-12-17			Navajo	House 12	farmer	40843	81
+WILLIAM (BILL) PETERSEN	1896-09-29	Council Bluffs, Iowa	1968-11-22	Tempe		Maricopa	House 12-13		40843	82
+ANDREW C. PETERSON	1870-09-24	Gunnison, Utah	1955-07-25	Phoenix		Graham	House 3-4	teacher	40843	83
+J. G. (JED) PETERSON	1868-09-06	Peterson, Morgan County, Utah	1955-02-05			Maricopa	Senate 9		40843	84
+ROBERT A. PETRIE	1917-06-18	Mesa, Arizona					House 22	accountant	40843	85
+CLAIRE W. PHELPS	1905-09-22	Gulfport, Mississippi	1979		Democratic		House 15-18		40843	86
+JAMES B. PHILLIPS	1917-03-08	Washington, D				Maricopa	House 21	contractor	40843	87
+JOHN C. PHILLIPS	1870-11-13	Vermont, Fulton County, Illinois				Maricopa	House 5; Senate 4	attorney	40843	88
+JOHN J. PHILLIPS	1876-09-23	Carthage, Missouri	1959-07-28			Maricopa	House 10-11	real estate	40843	90
+HARRY E. PICKETT	1885-10-27	Lebanon, Tennessee	1930-08-17	Douglas		Cochise	House 7-8	attorney	40843	91
+C. A. PIERCE	1886	Pawtucket, Rhode Island	1954-10-05	El Paso, Texas		Santa Cruz	Senate 6		40843	92
+FRANK PINKLEY	1881-05-27	Chillicothe, Livingston County, Missouri				Pinal	House 2		40843	93
+JOHN PINTEK	1914-12-04	Bisbee, Arizona				Cochise	Senate 19-20	attorney	40843	94
+CHARLES K. PISHON	1886-02-19	St. Louis, Missouri					House 5		40843	95
+EARL PLATT	1908-12-14	St. Johns, Apache County, Arizona				Apache;Maricopa	Senate 18-19		40843	96
+Mack C. Plummer	1931-01-31	Amarillo, Texas			Democratic	Maricopa	House 27	dealer	40796	2
+Frank T. Pomeroy	1870-09-15	Paris, Bear Lake County, Idaho	1954-11-04	Mesa		Maricopa	House 7; Senate 10-11,13	clerk	40796	2
+Joseph F. Pomeroy	1898-06-05	Mesa, Arizona	1973-04-10				House 9		40796	3
+BRIDGET M. PORTER	1897	Springfield, Illinois	1960-02-10	Phoenix		Maricopa	House 10-13		40796	4
+William S. Porter	1903-07-17	Heber, Arizona	1980-11-29	Mesa		Maricopa	House 21-22,26-27		40796	5
+KENNETH K. POUND	1895-03-13	Newman, Illinois	1960-07-20			Maricopa	Leg 16-17		40796	6
+T. T. Powers	1867-01-21	Centerville, Iowa	1938-09-25	Phoenix		Maricopa	House 2,22	attorney	40796	7
+THEODORE TAYLOR POWERS	1867-01-21	Centerville, Iowa	1938-09-25	Phoenix		Maricopa	House 2,22	attorney	40796	7
+M. G. PRATT	1885-12-12	Ruble, Missouri				Maricopa	House 11	rancher	40796	8
+Vern Everton Priser	1892-01-31	Pyrmont, Ohio					House 11,13	merchant	40796	9
+VERN E. PRISER	1892-01-31	Pyrmont, Ohio					House 11,13	merchant	40796	9
+JO H N C. P R IT Z L A F F, J R.	1925-05-10	Milwaukee, Wisconsin					House 26-27		40796	10
+ROBERT W. PROCHNOW	1909-11-16	Flagstagff	1985-05-15				Senate 21,25	insurance	40796	11
+Sam W. Proctor	1879	Gallatin County, Illinois				Navajo	House 2		40796	12
+JOHN C. PROVOST		Madison, Wisconsin			Democratic	Maricopa	House 7		40796	14
+EDWIN R. P R Y O R	1888-12-19	Little Rock, Arkansas	1973-03-15	Colorado Springs	Democratic	Maricopa	House 11		40796	15
+Sanford Earl Pugh		Boone County, Missouri	1975-10-09			Maricopa	House 22-26	real estate	40796	16
+S. EARL PUGH	1899-06-24	Boone County, Missouri	1975-10-09			Maricopa	House 22-26	real estate	40796	16
+Walter Pulsipher	1912-01-05	St. Johns, Arizona				Apache	House 16,18,20; Senate 27	businessman	40796	17
+William Rawleigh Pyper	1909-09-05	Heber City, Wasatch County, Utah	1981-12-03	Phoenix				insurance	40796	18
+WILLIAM R. PYPER	1909-09-05	Heber City, Wasatch County, Utah	1981-12-03	Phoenix			Senate 21	insurance	40796	18
+JO H N A. Q U IG LE Y	1891-09-24	Sierraville, California	1948-02-09	Whipple, Arizona	Republican	Yavapai	House 10	dealer	40796	19
+John Champe R aftery	1924-02-05	Lexington, Virginia				Maricopa	House 22	attorney	40796	20
+W ALTER J. R A N D A L L	1875-10-08	Harrisburg, Washington	1967-03-10	St. George, Utah	Democratic	Gila	House 11	rancher	40796	21
+John H. Rapp	1892-07-13	Fairfield, Wayne County, Illinois	1982-12-05			Pima	House 10-11,15	attorney	40796	21
+Cornelius T. Reddington		Ottawa, Kansas				Pima	House 9-10	attorney	40796	23
+C. T. REDDINGTON	1883	Ottawa, Kansas				Pima	House 9-10	attorney	40796	23
+SHELDON A. REED	1886-12-11	Zanesville, Ohio				Pima	House 2		40796	24
+DON REESE	1922-08-09	Los Angeles				Maricopa	House 26	insurance	40796	25
+Vance Arthur Reichard	1872-05-25	Mercer County, Pennsylvania					House 11,13-14		40796	26
+W. E. REM INGTON	1887	Rochester, New York			Republican	Maricopa	House 5		40796	27
+Lillian Retzloff	1909-09-24	Hammond, Illinois			Democratic	Maricopa	House 22-23		40796	28
+B. C. (BELL) RHODES	1921-01-01	Memphis, Texas					Senate 27		40796	29
+T. C. (DOC) RHODES	1899-10-13	Pilot Point, North Carolina	1979-06-11			Maricopa	House 20-27	farmer	40796	30
+W. WELSH RHODES	1887-11-12	Baltimore, Maryland				Yavapai	House 7-8		40796	31
+J. M ORRIS R ICH A R D S	1906-10-18	Joseph City, Arizona				Navajo	Senate 24		40796	32
+J. W. R IC H A R D S	1871-04-13	Mendon, Cache County, Utah				Navajo	House 4	rancher	40796	33
+Thomas S. Richards	1870-12-23					Pinal	House 9-11	laborer	40796	34
+Victor Paul Richards	1901-10-01		1965-10-07	Holbrook, Arizona		Graham	Senate 16	newspaperman	40796	36
+V.P. RICHARDS	1901-10-01		1965-10-07	Holbrook, Arizona		Graham	Senate 16	newspaperman	40796	36
+J. B R E C K R ICH A R D SO N	1881		1938-12-07	Tucson			House 2		40796	37
+Wilford R. Richardson	1917-11-19	Safford				Graham	Senate 22-23	attorney	40796	38
+William K. Richey	1922-08-05	Tucson				Pima	House 21	attorney	40796	39
+Ira D. Rickerson		Wales	1983-01-19			Pinal	House 5-6		40796	40
+W. H. R ID GEW A Y	1924-02-01	Phoenix	1983-01-19			Maricopa		teacher	40796	41
+DANIEL E. RIENHARDT	1885-08-12	Alleytown, Colorado County, Texas	1962-04-15	Globe		Gila	Senate 11,13-14	attorney	40796	42
+Don F. R iggs	1883-06-10		1965-11-25	Phoenix		Apache	House 17	rancher	40796	44
+John C. R iggs	1874-09-21	Texas	1943-01-04			Cochise	Senate 11	rancher	40796	45
+L. Alton (Pat) Riggs	1903-01-14	St. David, Arizona	1976-08-12			Maricopa			40796	46
+William M. Riggs	1861-12-27	Milan County, Texas	1949-02-13	Willcox		Cochise	Senate 2	rancher	40796	47
+Walter J. Righ etti	1894-01-11	Phoenix	1953-11-20			Maricopa	House 14		40796	48
+William L. Rigney		Louisburg, Miami County, Kansas	1950-07-16	Phoenix		Maricopa	House 10	real estate	40796	49
+Paul J. R iley	1915-12-27	Geneva, New York	1952-03-19	Phoenix			House 20	lumberman	40796	50
+PETER J. R IL E Y	1882-07-22	LaCrosse, Wisconsin	1971-06-17			Greenlee	Senate 11		40796	51
+ANTONIO R IO S, J R.					Democratic	Pima	House 18		40796	52
+W. C. RITTENHOUSE	1878-12-21	Bolivar, Polk County, Missouri	1959-03-08		Democratic		House 16-17	merchant	40796	53
+C. M. ROBERTS		Earth, Texas	1932-10-12			Cochise	Senate 3,6	banker	40796	54
+Frank G. Robles	1911-12-24	Tucson	1973-02-19	Los Angeles		Pima	House 14-16,18-19		40796	55
+ELIZABETH ADAM S ROCKW ELL	1922-09-04					Maricopa	House 27,38		40796	56
+H. C. R O ESN ER	1911-04-29	Aroya, Cheyenne County, Colorado				Santa Cruz	Senate 14		40796	57
+C. EARL ROGERS		Erie, Pennsylvania				Yavapai	Leg 6		40796	58
+D el J. Rogers	1913-11-03	Erie, Pennsylvania					House 22-23		40796	59
+S. C. ROGERS	1883-05-20	Farmington, Utah				Navajo	House 8		40796	60
+Rosalio Ronquillo	1910					Pima	Leg 20	hotelman	40796	61
+EDWYNNE C. (POLLY) ROSENBAUM	1899-09-04	Ollie, Iowa				Gila	House 27,38		40796	62
+W. G. (ROSY) ROSENBAUM	1889-12-17	Owensboro, Kentucky				Gila	Leg 8		40796	63
+Ingwald Andreas Rosok	1875-06-09	Norway	1967-03-08			Cochise	House 17-18		40796	65
+I. A.ROSOK	1875-06-09	Norway	1967-03-08			Cochise	House 17-18		40796	65
+JOHN WILSON ROSS	1863	Berryville, Arkansas	1945-06-30			Cochise	Senate 9	teacher	40796	66
+Raymond Rowland	1905-06-04	Caldwell, Kentucky	1970-09-13	Prescott		Yavapai	House 25	engineer	40796	67
+O. W. Rugg	1903-10-28	Worcester, Massachusetts	1969-10-20		Democratic		House 17	farmer	40796	67
+Joe M. Rumsey	1878-11-03	Eddyville, Illinois				Maricopa	House 16-17		40796	68
+WALTER RUNKE	1879-10-06	Algoma, Kewaunee County, Wisconsin	1964-11-10			Coconino	Senate 7-8	accountant	40796	69
+H A R R Y S.R U P P E L IU S	1912-11-09	Mammoth, Arizona				Pinal	House 20,22		40796	70
+Henry Rush	1898-06-17	Prescott	1960-06-07		Democratic	Yavapai			40796	71
+CHARLES H. RUTHERFORD	1874-12-01	Nelson, New Hampshire	1950-11-27				Senate 3,6	attorney	40796	72
+Guy Rutherford	1901-12-18	St. Joseph, Missouri	1969-02-11		Democratic	Mohave	House 22		40796	73
+A R C H E C. R YA N, JR.	1913-04-11	Casa Grande				Pinal	House 27		40796	74
+M ichael F. Ryan	1877	Mankato, Minnesota	1948-02-23	Bisbee		Cochise	House 17	miner	40796	75
+FRITZ I ST R U C K M E Y E R R Y L E Y	1910-10-13	Phoenix	1985-09-01			Maricopa	House 13		40796	76
+Kean St. Charles	1855-08-13	Fairmont, Marion County, Virginia				Mohave	Senate 6-7,9,11	miner	40796	77
+W. A. Saunders	1881-12-14	Meriden, Jefferson County, Kansas				Apache	Senate 5	rancher	40796	78
+H A R R Y J. SA XO N	1882-07-24	San Gabriel, California	1964-08-11			Santa Cruz	House 1	rancher	40796	79
+James B. Sayers	1868-10-07	Crittenden, Kenton County, Kentucky				Maricopa	House 10-11	merchant	40796	81
+Enos P. Sch affer	1912-11-08	Jersey City, New Jersey			Democratic	Pima	House 20,22	attorney	40796	81
+Arthur B. Schellenberg	1908-05-10	St. Louis, Missouri	1984-12-02	Phoenix		Maricopa	House 22	businessman	40796	83
+J A C K L. SCH LEIM ER			1953-12-05	Glendale, California		Santa Cruz	Senate 5		40796	84
+O. E. Schupp	1870-01-11	Amsden, Ohio				Maricopa	House 5		40796	85
+James Scott	1857-12-23	Eugene, Oregon	1927-02-04			Apache;Navajo	Senate 5	rancher	40796	85
+James Boyce Scott	1916-07-02	Morenci, Arizona				Greenlee	House 18	attorney	40796	86
+HAROLD J. SCUDDER	1914-09-02	Brodrick, California				Coconino		businessman	40796	87
+Eaner T. Seaberg	1915-06-17	Iron Mountain, Michigan	1982-02-11	Ajo		Pima	House 23		40796	88
+Harry T. Sealy						Cochise	House 4,20		40796	89
+Richard D. Searles	1908-01-06	Cedar Rapids, Iowa					House 18	insurance	40796	89
+Dr. Charles W. Secrist	1896-02-02	Meriden, Kansas	1965			Coconino	House 26-27	physician	40796	91
+GEO R GE P. SE L L E R S, S R.	1889-09-15	Marysville, Ohio	1951-06-24	Phoenix	Democratic	Pinal	House 11	businessman	40796	92
+Frank W. Sharpe, Jr	1897-08-16	Lincoln, Nebraska	1979-07-27	Douglas			House 13,17	banker	40796	93
+EDW ARD V. SHAW	1882-04-09					Yuma	House 14	railroad man	40796	94
+James E. Shelley	1923-03-18	Rensselaer, Jasper County, Indiana				Maricopa	House 26-29	merchant	40796	95
+ELI C. SHELTON	1898-07-20	Kansas City, Missouri				Yuma	House 13	merchant	40796	96
+D R. WALTER P. SHERRILL	1892-07-02	Temple, Texas	1976-07-03	Phoenix		Maricopa	Leg 27	physician	40796	97
+JAMES S. SHREEVE	1891-06-04	St. Johns, Arizona	1962-03-19	Phoenix		Apache	House 24		40796	98
+JAMES J. SHUMWAY	1866	Mendon, Cache County, Utah	1958-02-03			Navajo	House 9		40826	2
+FRANK M.SIEGMUND	1902-08-05	Argentine, Kansas				Navajo	Senate 11	businessman	40826	3
+CLAY B. SIMER	1896-10-18	Kinmundy, Marion County, Illinois					House 17-18,26-28; Senate 19-22	railroad man	40826	4
+MARSHALL L. SIMMS	1908-04-21	Clifton, Arizona			Democratic	Greenlee	House 19-21; Senate 22-27		40826	5
+CARL SIMS, SR.	1911-09-20	Bremond, Texas	1968-05-28	Fresno, California		Maricopa			40826	6
+DR. W. P. SIMS	1874-06-22	Nashville, Tennessee	1951-04-17	Safford		Cochise	Senate 1-2,5-7		40826	7
+DR. PAUL L. SINGER	1910-04-26		1987-03-23			Maricopa	Senate 26	physician	40826	8
+FRANK SKINNER	1886-02-16		1965	Safford		Graham	House 7,12-13	farmer	40826	9
+GEORGE L. SLANE	1906-12-14	Brewster, Colorado	1968-05-04	Los Angeles	Democratic	Yuma	House 26-27		40826	11
+DR. EARL C. SLIP HER	1883-03-25	Mulberry, Indiana	1964-08-07	Flagstaff			House 8; Senate 9,11		40826	11
+ANSON H. SMITH	1860-03-28	Hornellsville, New York				Mohave	House 9-10	newspaperman	40826	12
+C. B. (BERT) SMITH	1890-11-24	Brownwood, Texas					Senate 22-24,26-27		40826	14
+CLAUDE SMITH	1891-03-26	Oklahoma				Pima	Senate 7	attorney	40826	15
+Frederick S. Smith	1918-12-18	Superior				Pinal	House 22-27	attorney	40826	16
+HAROLD W. SMITH	1893-11-29	Tulip, Fannin County, Texas				Maricopa	House 27	teacher	40826	18
+J. HUBERT SMITH	1887-07-21	Kingman, Arizona			Democratic		Senate 10,12-13,15-16	attorney	40826	19
+JAMES M. DIM) SMITH	1892-12-12	Tuba City, Coconino County, Arizona	1970-05-24			Graham	House 6-7; Senate 22,24	rancher	40826	21
+JOHN C. SMITH	1918-02-07		1986-12-09		Democratic	Yuma	House 20-21,23	farmer	40826	22
+KENT N.SMITH	1921-08-26	Central, Graham County, Arizona	1973-03-15			Mohave	House 27	rancher	40826	23
+MARVIN E. SMITH	1896-12-28	Louisville, Kentucky	1973-03-15		Democratic		House 14; Senate 14-15,18		40826	25
+HERMAN L. SNYDER	1876-08-29	Silverton, Colorado	1932-01-05	Ajo		Pima	House 5		40826	26
+DWIGHT L. SOLOMON	1903-06-17	Beaver Dam	1968-12-20		Democratic	Maricopa	House 18	attorney	40826	26
+WILLIAM SPAID	1904-11-08	Washington, D	1972-04-20	Tucson		Pima	House 11-14	attorney	40826	27
+STEVE A. SPEAR	1897-09-07	Loveland, Colorado				Yavapai	House 10-11	businessman	40826	28
+ALFRED R. SPIKES	1892-09-07	Coyle, Logan County, Oklahoma	1968-12-25				Senate 21-27		40826	30
+MRS. HARRIETT SPRAGUE	1871-08-18	Stewartsville, DeKalb County, Missouri	1952-02-29	Phoenix	Democratic		House 10		40826	32
+HOWARD SPROUSE	1900-08-01	Dripping Springs, Texas			Democratic	Gila	House 11	businessman	40826	32
+WILLIAM E. STANFORD	1912-07-12	San Diego			Democratic		House 14		40826	33
+A. C. (IKE) STANTON	1885-03-31	Cisco, Texas	1956-05-21	Clifton			Senate 13	businessman	40826	35
+O. S. STAPLEY	1872-04-28	Toquerville, Washington County, Utah	1942-04-15	Mesa		Maricopa	Senate 2	merchant	40826	36
+H. M. STARK	1858		1943-06-07				House 4	lumberman	40826	37
+CLYDE M. STAUFFER	1891-04-24	Hagerstown, Washington Coixity, Maryland	1942-11-14	Phoenix			House 13-14; Senate 12	businessman	40826	38
+RICHARD SPRAGUE STEARNS, JR.	1899-01-17	Boston, Massachusetts	1952-10-12	Douglas, Arizona			House 16-17	rancher	40826	39
+SAM STEIGER	1929-03-10	New York City			Republican	Yavapai	Leg 26		40826	40
+PHILEMON C. STEINEL	1888-06-12	St. Joseph, Missouri	1961-04-02			Yavapai	House 12		40826	41
+BILL STEPHENS	1931-08-01	Ashland, Kentucky			Democratic		House 23-25		40826	42
+GEORGE R. (RUSTY) STEWARD	1929-09-10	Phoenix	1986-01-12	Phoenix	Democratic	Maricopa	House 22		40826	43
+ELBERT A. STEWART					Republican		House 5		40826	44
+Howard R. Stewart	1879-02-06	Monmouth, Illinois	1949-04-09				House 9		40826	45
+Thomas B. Stewart	1866-09-25	Boone County, Missouri	1936		Democratic		House 10	contractor	40826	45
+T.B. STEWART	1866-09-25	Boone County, Missouri	1936		Democratic		House 10	contractor	40826	45
+DR. J. W. STILLEY	1913-09-11	Knoxville, Arkansas					House 21	dentist	40826	46
+CELORA M. STODDARD	1886-08-13	Bingjiamton, New York	1943-01-04		Republican		Senate 5	insurance	40826	46
+L. E. STONE	1911-09-15		1958-08-24			Navajo	House 19-20	railroad man	40826	48
+ROY D. STONE	1895	Nashville, Tennessee	1978-02-28			Maricopa	Senate 19-20	railroad man	40826	49
+WARREN B. STONE	1904-12-12		1976-02-02	Phoenix	Democratic	Coconino	House 14		40826	50
+GAYNOR K. STOVER	1913-09-15	Clearfield County, Pennsylvania				Pima	House 15-16	attorney	40826	50
+CHARLES H. STUDLEY, JR.	1880	Somerville, Masschusetts	1927-06-14	Ray		Pinal	House 8	miner	40826	52
+JESSP.STUMP	1900-08-02	Fall City, Nebraska				Maricopa	House 21-22	rancher	40826	52
+ROBERT LEE (BOB) STUMP	1927-04-04	Phoenix				Maricopa	House 24-27; Senate 28		40826	53
+HARRY J. SULLIVAN	1901-03-08	Chicago, Cook Cointy, Illinois	1941-02-07	Phoenix		Maricopa	House 12-13		40826	54
+Jerry W. Sullivan	1843		1979-11-14			Yavapai	House 3	rancher	40826	55
+LEO SULLIVAN	1922-10-09	Jerome					House 27	businessman	40826	56
+WILLIAM A. SULLIVAN	1890-08-27	Calumet, Michigan	1979-11-14			Gila	Senate 19,27	merchant	40826	56
+KENNETH K. SURBER	1890-06-08	McKenzie, Carroll County, Tennessee	1960-11-22	Phoenix		Pima	House 10-11	contractor	40826	58
+HARRY F. SUTHERLAND	1884-09-16	Lancaster, New York	1973-01-14	Prescott		Coconino	House 20-21	engineer	40826	59
+FRED A. SUTTER	1874-03-10	Marshall, Michigan					Senate 3,8-10	attorney	40826	60
+JOHN J. SWEENEY	1887	Cointy Kildare	1929-10-04	Precott		Yavapai	House 2	miner	40826	62
+F. Heber Taylor	1879	Cleveland, Ohio	1943-12-10	Phoenix		Maricopa	House 9	banker	40826	62
+ROY A. TAYLOR	1902-06-07	Corydon, Harrison County, Indiana				Maricopa	House 17	real estate	40826	63
+N. BOYD TENNEY	1915-06-22	Stanley				Yavapai	House 26; Senate 27-35		40826	64
+WALTER J. THALHEIMER	1893-09-16	Phoenix	1982-02-08			Maricopa	Senate 16-17,22	attorney	40826	65
+E. BLODWEN THODE	1909-07-05	Bankhead, Alberta, Canada					House 23-24; Senate 27	housewife	40826	66
+CHARLES T. THOMPSON	1873-08-19	Knoxville, Alabama	1952-11-25	Phoenix		Maricopa	House 12-15	farmer	40826	67
+E. LEON THOMPSON	1917-10-26	Albuquerque, New Mexico					House 26-27		40826	68
+RAY H. THOMPSON	1894-05-27	Conconally, Okanogan County, Washington				Yuma		businessman	40826	69
+T. P. THOMPSON	1889-06-26	Burleson County, Texas				Santa Cruz	Senate 4	rancher	40826	70
+WAYNE W. THORNBURG	1891-06-16	Long Beach, California	1980-08-08			Yavapai	Senate 7-8	rancher	40826	71
+Elias L. Tidwell	1909-02-25	Solomonville, Graham County, Arizona				Graham	House 21-24		40826	72
+FLETCHER W. TIMMERMAN	1894-07-12	Bowerston, Ohio	1959-07-06	Phoenix		Maricopa	House 17-19	railroad man	40826	73
+MARTIN P. TOSCANO	1898-03-14	Springfield, Illinois	1966-04-30			Maricopa	House 24,26		40826	74
+WESLEY A. TOWNSEND	1904-08-23	Rochelle, Texas	1977-09-27	Phoenix		Graham	Senate 17-18		40826	75
+NICHOLAS TRAFICANTI	1898-05-21	Italy	1972-06-10	San Diego, California	Republican	Pima	House 25		40826	76
+GEORGE E. TRUMAN	1865	Sauquoit, Oneida County, New York					Senate 9		40826	77
+WILLIAM C. TRUMAN	1905-06-20	Florence				Pinal	Senate 13	attorney	40826	78
+HAROLD W. TSHUDY	1917-09-15	Mareville, Pennsylvania			Republican	Maricopa	House 21	insurance	40826	79
+STANLEY F. (STAN) TURLEY	1921-02-27	Snowflake, Arizona				Maricopa	House 27-28; Senate 36-37	banker	40826	79
+THOMAS D.TWAY	1894-04-20		1968-07-08			Pima	House 10-12		40826	80
+DON T. UDALL	1897-07-20	Eagar, Apache Cointy, Arizona	1976-03-14	Mesa, Arizona		Navajo	Leg 15	attorney	40826	81
+JESSE A. UDALL	1893-06-24	Eagar, Arizona	1980-05-11		Republican	Graham	House 10-11		40826	82
+JOHN H. UDALL	1889-08-23	Snowflake, Arizona	1959-03-03	Mesa		Apache	House 5-6		40826	84
+FRED F. UDINE	1905-12-15	Redlands, California	1969-10-30	Flagstaff		Coconino	Senate 22,25,27		40826	85
+HARRY J. VALENTINE	1888-03-20	Rosedale, Indiana	1971-08-11			Pinal	House 7,10	attorney	40826	87
+DAVID M. VALENZUELA	1932-12-19	Phoenix				Maricopa	House 27		40826	88
+R. B. Vallance					Republican	Cochise	House 9		40826	88
+DEREK VAN DYKE	1919-11-16	Bromley, England	1987-06-10	Carefree, Arizona	Republican	Maricopa	House 20-21,25-26	insurance	40826	89
+JOHN E. VANLANDINGHAM	1921-11-20	Kingman	1985-02-04				House 26	attorney	40826	90
+DONALD R. VAN PETTEN	1890-08-07	Joliet, Will County, Illinois					House 9-10	teacher	40826	92
+MRS. DORIS VARN	1910-04-13	East Smithfield, Louisiana	1974-04-17			Pima	House 25-27	attorney	40826	93
+LOREN F. VAUGHN	1874-09-17	Pope County, Illinois	1959-12-10	Phoenix	Democratic	Maricopa	House 2-3	teacher	40826	94
+ELMER F. VICKERS	1887-10-19		1967-09-11	Phoenix			House 11		40826	95
+KIRBY L.VIDRINE	1893-07-02	Viele (Ville) Platte, Louisiana	1973	Phoenix		Maricopa	House 14-15	attorney	40826	96
+NEAL L. VINSON		Los Angeles				Cochise	House 15	contractor	40826	97
+WILLIAM F. (PAT) VIPPERMAN	1926-09-10	Sophia, Raleigh County, West Virginia	1988-04-10	Phoenix		Maricopa	House 24,27-28		40809	2
+NICHOLAS A. VYNE	1863	Holland, Michigan	1951	Prescott		Yavapai	House 4	attorney	40809	3
+RAY N. VYNE	1889-02-03	Morley, Michigan	1965-04-01	Prescott		Yavapai	Senate 22	businessman	40809	4
+CHARLES F. WADE	1879-11-16	Alleyn County, Michigan	1944-02-04	Williams		Coconino	House 14-15	businessman	40809	5
+EMMETT S. (BUD) WALKER	1926-02-27	West Palm Beach, Florida				Pima	House 24-27		40809	6
+GLADYS WALKER (CAMERON)	1898-12-20	Nogales				Santa Cruz	House 8		40809	7
+ROBERT H. WALLACE	1915-05-18	Butte, Montana	1989-05-16	Phoenix		Maricopa	House 19-21,23	insurance	40809	8
+LON WALTERS	1881-02-02	Coryell County, Texas	1951-05-20	Globe	Democratic	Gila	House 10		40809	9
+THOMAS P. WALTON	1881-12-18	Guntown, Lee County, Mississippi			Democratic	Maricopa	House 3		40809	9
+WILLIAM WALTON	1872-12-09	St. Mary's, Ontario, Canada	1940-06-16			Maricopa	House 10	farmer	40809	10
+I.B. WARD	1883-06-03		1961-01-17	Douglas		Cochise	House 11	accountant	40809	11
+HAL F. WARNER	1904-01-22	Colton, California	1984-08-19	Sun City		Maricopa	House 21-22		40809	12
+CHARLES R. WATERS	1883-05-07	Animas City, Colorado	1933-10-25	Los Angeles			House 4; Senate 8	miner	40809	13
+DAVID G. WATKINS	1906-01-08	Overbrook, Pennsylvania	1963-12-16	Tucson		Pima	House 20-21	attorney	40809	14
+E. A. WATKINS					Democratic	Cochise	House 6		40809	15
+CHARLES WAUGHTAL	1903-03-06	Dos Cabezas, Cochise County, Arizona			Democratic	Graham	House 17	hotelman	40809	15
+FRED WEBB	1869-10-20	Salt Lake City	1954-04-17	Pima, Arizona		Graham	House 11-12	teacher	40809	16
+SAM F. WEBB	1853-10-13	Grass Valley, California	1920-11-07			Maricopa	Senate 2		40809	17
+JOHN F. WEBER						Graham	House 6		40809	18
+RONALD WEBSTER, JR.	1919-06-25	Evanston, Illinois	1958-09-01			Maricopa	House 19-20	attorney	40809	19
+THOMAS C. WEBSTER	1928-11-14	Aurora, Nebraska					House 24-26	real estate	40809	20
+HOWARD WEDEL						Maricopa	House 16		40809	21
+LAVERNE E. WELKER	1925-08-22	Safford, Arizona				Maricopa	House 27	businessman	40809	21
+FRED W. WESSEL		Mississippi	1914-04-27	Colton		Yuma	Senate 1		40809	23
+ALVIN H. WESSLER	1903-05-10	Arenzville, Illinois			Republican		House 20-21,26	real estate	40809	24
+PAUL J. WEST	1918-02-05	Birmingham, Alabama				Maricopa	Leg 20	merchant	40809	25
+MRS. ANNA R. (JOHN H.) WESTOVER	1869-09-26	Williamstown, Kentucky					House 4	newspaperman	40809	25
+JOHN L. WESTOVER	1880-10-04	St. Joseph (Joseph City), Arizona					House 16-17	farmer	40809	26
+WILLIAM D. WHIPPLE	1877-04-25	Allen's Camp (Joseph City)	1927-11-20	Clifton		Navajo	Senate 3		40809	27
+WILLIAM M. WHIPPLE	1854-03-12	Provo, Utah	1918-08-31	Phoenix	Democratic	Greenlee	House 1	teacher	40809	28
+RUTH Z. ADAMS WHITE	1915-10-21	Milwaukee, Wisconsin							40809	29
+BRYANT WHITING	1904-12-11	Colonia Diaz					Senate 12,21	contractor	40809	30
+EDWIN ISAACSON WHITING	1882-09-03	The Meadows	1963-01-04	St. Johns		Apache	Senate 4,9		40809	32
+AUGUST (GUS) WIEDEN	1894-01-06	St. Louis, Missouri	1962-08-24			Pima	House 10-11; Senate 13		40809	33
+RAYMOND C. WIGGINS	1909-08-31		1949		Democratic		House 13-14	farmer	40809	34
+V. C. WIGGINS	1903-07-04	Davis County, Kentucky				Yavapai	House 10-11		40809	35
+ROBERT C. (BOB) WILCOX	1921-07-31	Burlington, Vermont				Maricopa	House 25-27; Senate 29		40809	36
+B.T. WILKINSON	1870-07-31	Brookville, Indiana					House 20	contractor	40809	37
+HENRY B. WILKINSON	1870-07-31	Brookville, Indiana	1954-08-22	Phoenix			Senate 3-5	attorney	40809	37
+WILLIAM T. WILLEY	1892-09-23	Salt Lake City, Utah	1954-12-01	Winslow	Democratic	Navajo	House 16	railroad man	40809	38
+LAWRENCE S. WILLIAMS		Cynthiana, Kentucky	1946-11-13				House 11-13	official	40809	39
+ROY A. WILLIAMS	1907-07-30	Safford, Arizona				Maricopa	House 15	contractor	40809	40
+S.O. WILLIAMS	1874-03-14	Eden City	1952-10-16			Graham	House 9,13	rancher	40809	42
+WILLIAM J. WILLIAMS	1883-01-06	Cumberland, England	1948-02-06			Greenlee	House 11	engineer	40809	43
+JOHN H. WILLIS	1858-05-15	Toquerville, Utah			Republican		Senate 1		40809	44
+JULLIETTE C. WILLIS	1904-05-04	Osage, Iowa	1981-03-27				House 20-23	housewife	40809	45
+THOMAS N. WILLS	1866	California				Pinal	Senate 8	rancher	40809	46
+J. C. WILSON	1903-02-04	Moravia, Iowa				Maricopa	House 11-12	attorney	40809	47
+JOHN H. WILSON	1907-03-31	Ripley, Tennessee	1975-03-09	Phoenix	Democratic	Maricopa	House 19		40809	48
+LAWRENCE B. WILSON	1887-01-09	Greeley, Kansas	1948-04-22	Tucson	Democratic	Pima	House 13-14	dealer	40809	49
+ROBERT E. (BOB) WILSON	1923-06-22	Milwaukee, Wisconsin	1978-07-24	Phoenix	Democratic	Maricopa	House 20-23	railroad man	40809	50
+T. P. WILSON					Democratic		House 5		40809	51
+W. E. (PACER) WILTBANK	1875-12-30	St. George, Utah	1966-03-27			Apache	House 3; Senate 13	rancher	40809	51
+HARRY WIMBERLY	1914-07-05	Cuoshatta, Red River County, Louisiana				Maricopa	House 18-19	dealer	40809	52
+HENRY A. (PETE) WIMBERLEY	1877-09-04	Carmichael, Clarke County, Mississippi				Cochise	Senate 14	merchant	40809	53
+DAVID S. WINE	1926-08-10	Brockton, Massachusetts	1973-01-19	Tucson		Pima	House 22; Senate 24-25	attorney	40809	54
+MULFORD WINSOR	1874-05-31	Jewel City, Kansas				Yuma	Senate 3-8	farmer	40809	55
+WILLIAM WISDOM	1905-08-12	Hope, Arkansas	1969-08-10			Pima	House 11-13	real estate	40809	56
+WILLIAM WISENER	1868-12-12	Tipton, Iowa	1951-02-26	Yuma		Yuma	House 6,10,14	farmer	40809	57
+W. T. WITT	1869	Center Pant, Texas	1945-10-04			Greenlee	House 9-11	rancher	40809	58
+C. B. WOOD		Callaway County, Missouri				Maricopa			40809	59
+HOMER R. WOOD	1869-06-02		1952-06-17	Prescott		Yavapai	Senate 1		40809	60
+JOHN T. WOOD	1917-04-13	Springfield, Illinois				Maricopa	House 25		40809	61
+R. K. WOOD	1886-12-09	Clearwater, California	1972-01-17		Democratic	Maricopa	House 13-14	farmer	40809	62
+WILLIAM YOUNGER WOOD	1923-01-15	Phoenix, Arizona				Maricopa	House 21-22	attorney	40809	63
+LAWRENCE A. (LARRY) WOODS	1884-01-31	Birmingham, Alabama	1979-08-20	Tucson		Pima	House 21	railroad man	40809	64
+F. A. WOODWARD	1852-01-05	Worchester, Massachusetts	1934-06-15	Globe	Republican	Gila	Senate 5		40809	65
+A. A. WORSLEY	1869-06-24	Racine, Wisconsin	1927-01-05		Socialist		Senate 1		40809	66
+P.S. WREN		Powhatan County, Virginia	1917-07-18			Yavapai	House 1	businessman	40809	67
+JOHN B. WYLIE	1856-08-06	Fayetteville, Indiana	1932-02-01	Douglas					40809	68
+JOE D. YBARRA	1929-12-07	Jerome, Arizona				Pima	House 25-27	real estate	40809	69
+JAMES F. E. (JIM) YOUNG	1928-09-13	Cameron, Missouri				Maricopa	House 26-27	real estate	40809	70
+J. WARREN YOUNG			1933-01-01	Globe	Democratic	Gila	Senate 4	insurance	40809	71

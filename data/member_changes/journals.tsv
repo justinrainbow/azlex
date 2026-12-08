@@ -1,0 +1,114 @@
+# Mid-session member changes, 1912-1996, read from the House and Senate journals (Arizona Memory Project items, their
+# Tesseract OCR) by azlex_tools.journals.member_changes: facts and pages only.
+# Rebuild: uv run python -m azlex_tools.journals.member_changes data/research/azmemory_manifest/manifest_2026-11-19.tsv \
+#   --db dist/azlex.sqlite --tracked data/member_changes/journals.tsv
+# Columns: session_slug = the session the change is recorded in (the successor's seating, else the leave). chamber.
+# county = the seat's county where the journal names one; where = the county or "District N" as named. left = the
+# member who left (the index's members' name where one matches), how = resigned, died or expelled (blank: not read),
+# left_date. successor, appointed_date (as the journal prints it, made a date), seated_date (the day page's date the
+# change stands on). node_id, pages = the journal and its scan pages. certainty = "journal", or "uncertain: " and why.
+session_slug	chamber	county	where	left	how	left_date	successor	appointed_date	seated_date	node_id	pages	certainty
+10th-legislature-1st-regular-session	house	Maricopa	Maricopa	M. J. Francis	died					38723	444	uncertain: no successor read
+11th-legislature-1st-special-session	house	Yavapai	Yavapai	C. Leo Guynn	resigned					38714	11	uncertain: no successor read
+11th-legislature-1st-special-session	house	Gila	Gila	Roy F. Kelley	died					38714	10	uncertain: no successor read
+11th-legislature-1st-special-session	house	Cochise	Cochise	E. P. A. Larrieu	died		Joseph M. Curtis, Jr.		1933-06-12	38714	52; 56	uncertain: the successor not matched to the roster
+11th-legislature-2nd-special-session	senate	Coconino	Coconino	Earl C. Slipher	resigned		George Hochderffer			45392	364	uncertain: the successor not matched to the roster; seating day not read
+11th-legislature-2nd-special-session	senate	Greenlee	Greenlee				C. C. Olney		1933-07-18	45392	297	uncertain: the successor not matched to the roster; who left not read
+11th-legislature-3rd-special-session	house	Maricopa	Maricopa	Frank W. Beer	resigned		James E. DeSouza		1934-11-26	38778	9	uncertain: the successor not matched to the roster
+11th-legislature-3rd-special-session	house	Pinal	Pinal	George P. Sellers	resigned		Ray Kenworthy		1934-11-26	38778	9	uncertain: the successor not matched to the roster
+11th-legislature-3rd-special-session	house	Pima	Pima	Kenneth K. Surber	resigned		Wm. Spaid		1934-11-26	38778	9	uncertain: the successor not matched to the roster
+11th-legislature-3rd-special-session	house	Maricopa	Maricopa	Lewis Irvine	resigned		Neri Osborn, Jr.		1934-11-26	38778	9	uncertain: the successor not matched to the roster
+11th-legislature-3rd-special-session	house	Yavapai	Yavapai	S. A. Spear	resigned		V. A. Reichard		1934-11-26	38778	9	uncertain: the successor not matched to the roster
+11th-legislature-3rd-special-session	senate	Greenlee	Greenlee	C. C. Olney	resigned		Riley		1934-11-26	45301	7; 6	uncertain: the one who left not matched to the roster; the successor not matched to the roster
+11th-legislature-3rd-special-session	senate	Yavapai	Yavapai	John Francis Connor	resigned		Paul C. Keefe		1934-11-26	45301	7	uncertain: the successor not matched to the roster
+11th-legislature-3rd-special-session	senate	Gila	Gila	John P. Dougherty	resigned		Daniel E. Rienhardt		1934-11-26	45301	7	uncertain: the successor not matched to the roster
+12th-legislature-1st-special-session	house	Pima	Pima	Bernard T. Cain	resigned		Eli Shelton		1936-11-05	38783	11	uncertain: the one who left not matched to the roster; the successor not matched to the roster
+12th-legislature-1st-special-session	house	Yuma	Yuma	Thomas D. Tway	resigned		Wm. Spaid		1936-11-05	38783	11	journal
+12th-legislature-1st-special-session	senate	Greenlee	Greenlee	Peter Riley	resigned		A. C. Stanton		1936-11-05	45419	8; 7	journal
+13th-legislature-4th-special-session	house	Cochise	Cochise				Chas. F. Wade		1938-09-15	38780	13	uncertain: the successor not matched to the roster; who left not read
+13th-legislature-4th-special-session	house	Coconino	Coconino	Vernon G. Davis	resigned		E. B. McAleb		1938-09-15	38780	13	uncertain: the successor not matched to the roster
+13th-legislature-4th-special-session	senate	Maricopa	Maricopa	Frank T. Poms	resigned		James Minotto		1938-09-15	45424	8	uncertain: the one who left not matched to the roster; the successor not matched to the roster
+13th-legislature-4th-special-session	senate	Pima	Pima	Gus Wieden	resigned		V. Clare Dodd		1938-09-15	45424	8; 7	uncertain: the one who left not matched to the roster; the successor not matched to the roster
+14th-legislature-1st-special-session	house	Pima	Pima	C. J. (Jimmy) Carreon			Frank G. Robles		1940-09-23	38736	9	uncertain: the successor not matched to the roster
+14th-legislature-1st-special-session	house	Santa Cruz	Santa Cruz	George F. MacDonald	resigned		W. H. Hathaway		1940-09-23	38736	10	uncertain: the successor not matched to the roster
+14th-legislature-1st-special-session	house	Yavapai	Yavapai	Harry J. Mader	resigned		Elliott Flood		1940-09-23	38736	10	uncertain: the successor not matched to the roster
+14th-legislature-1st-special-session	house	Maricopa	Maricopa	J. Melvin Goodson	resigned		Warren B. Stone		1940-09-23	38736	18	uncertain: the successor not matched to the roster
+14th-legislature-1st-special-session	house	Cochise	Cochise	M. A. Gray	resigned		H. J. Lewis		1940-09-23	38736	9	uncertain: the successor not matched to the roster
+14th-legislature-1st-special-session	house	Pinal	Pinal	W. E. Mullen	died		Geo. Ernst		1940-09-23	38736	10	uncertain: the successor not matched to the roster
+14th-legislature-1st-special-session	house	Navajo	Navajo	William R. Bourdon	resigned		Marshall Flake		1940-09-23	38736	9	uncertain: the successor not matched to the roster
+14th-legislature-1st-special-session	senate	Yavapai	Yavapai	W. E. Patterson	resigned		Robert Crable		1940-09-23	45180	7	uncertain: the successor not matched to the roster
+15th-legislature-1st-special-session	house	Pima	Pima	Jonathan H. Michael	resigned					38763	37	uncertain: no successor read
+15th-legislature-1st-special-session	house	Navajo	Navajo	E. P. Kiernan	resigned		Louis J. Giragi		1942-04-06	38763	24	uncertain: the one who left not matched to the roster; the successor not matched to the roster
+15th-legislature-1st-special-session	house	Graham	Graham	J. W.	died		Walter Foote		1942-04-06	38763	10	uncertain: the one who left not matched to the roster; the successor not matched to the roster
+15th-legislature-1st-special-session	house	Maricopa	Maricopa	Lorna Lockwood	resigned		Conner Johnson		1942-04-06	38763	24	uncertain: the successor not matched to the roster
+15th-legislature-1st-special-session	house	Cochise	Cochise	Neal L. Vinson	resigned		Wm. K. Caley		1942-04-06	38763	10	uncertain: the successor not matched to the roster
+16th-legislature-1st-special-session	house	Yavapai	Yavapai	A. L. Favour	resigned		Ralph C. Hooker		1944-02-16	251851	17	uncertain: the successor not matched to the roster
+16th-legislature-1st-special-session	house	Maricopa	Maricopa	Arthur J. Barnes	resigned		Lewis Herrell		1944-02-16	251851	17	uncertain: the successor not matched to the roster
+16th-legislature-1st-special-session	house	Cochise	Cochise	William K. Caley	resigned		Robert I. Gleason		1944-02-18	251851	24	uncertain: the successor not matched to the roster
+16th-legislature-1st-special-session	house	Maricopa	Maricopa	Frank E. Jordan	resigned		Owen A. Kane		1944-02-19	251851	39	uncertain: the successor not matched to the roster
+17th-legislature-1st-special-session	house	Cochise	Cochise	Frank W. Sharpe, Jr	resigned		James A. Elliott			251854	32; 33	uncertain: the successor not matched to the roster; seating day not read
+17th-legislature-1st-special-session	house	Pima	Pima	Adolph Berky	died		John R. Morrison		1945-09-10	251854	8; 9	uncertain: the successor not matched to the roster
+17th-legislature-1st-special-session	house	Graham	Graham	K.W. Lines	resigned		Milton Lines		1945-09-10	251854	21	uncertain: the successor not matched to the roster
+17th-legislature-2nd-special-session	house	Yavapai	Yavapai	Ralph C. Hooker	resigned		A. L. Favour		1946-04-25	251853	24	uncertain: the successor not matched to the roster
+17th-legislature-3rd-special-session	house	Maricopa	Maricopa	T. McGowan	died		W. E. Craig		1946-09-09	38747	9	uncertain: the successor not matched to the roster
+18th-legislature-1st-special-session	senate	Pima	Pima	Hubert H.	died		J. B. Mead		1947-06-09	45402	7; 57	uncertain: the one who left not matched to the roster
+18th-legislature-3rd-special-session	senate	Pinal	Pinal	Lloyd E. Canfil	died		James Herron, Jr		1948-01-05	251864	7	journal
+18th-legislature-7th-special-session	house	Yavapai	Yavapai	Harry E. Metz	resigned		A. H. Bisjak		1948-09-13	251862	25	journal
+18th-legislature-7th-special-session	house		District 2	Frank G. Robles	expelled		Antonio Rios Jr.		1948-10-04	251862	113	uncertain: the successor not matched to the roster
+18th-legislature-7th-special-session	house		District 6	Sidney Kartus	expelled		Henry A. Austin		1948-10-07	251862	136; 185	uncertain: the successor not matched to the roster
+18th-legislature-7th-special-session	senate	Graham	Graham	Wesley A. Townsend	resigned		Warner B. Mattice		1948-09-13	251868	7; 171	journal
+19th-legislature-1st-special-session	house	Pinal	Pinal	George Ernst	died		J. Ney Miles		1950-02-20	38742	7	journal
+20th-legislature-2nd-regular-session	house	Pima	Pima	Paul J. Riley	died	1952-03-19				38718	814; 7; 8	uncertain: no successor read
+21st-legislature-1st-special-session	house	Maricopa	Maricopa	Elijah Allen	died		William S. Porter		1953-10-13	251884	14	journal
+21st-legislature-1st-special-session	house	Yavapai	Yavapai	Henry Rush	resigned		Mrs. Mabel S. Ellis		1953-10-13	251884	24; 23	journal
+21st-legislature-1st-special-session	house	Maricopa	Maricopa	Jack Hays	resigned		James B. Phillips		1953-10-13	251884	14	journal
+21st-legislature-1st-special-session	house	Pima	Pima	Larry Woods	resigned		Mrs. Etta Mae Hutcheson		1953-10-13	251884	26; 25	journal
+21st-legislature-1st-special-session	senate	Pima	Pima	James W. Ewing	died		H. S. Corbett		1953-10-13	251885	5	journal
+21st-legislature-2nd-regular-session	house	Pima	Pima	Oscar C. Cole	died		David S. Wine		1954-01-11	38766	8; 7	journal
+22nd-legislature-1st-regular-session	house	Santa Cruz	Santa Cruz	Neilson Brown	resigned					38727	10	uncertain: the one who left not matched to the roster; no successor read
+22nd-legislature-1st-regular-session	house	Yavapai	Yavapai	A. C. McCoy	died		M. O. (Moe) Lindner		1955-03-03	38727	365; 364	journal
+22nd-legislature-1st-special-session	house	Santa Cruz	Santa Cruz	Mrs. Weldon Bailey						251887	1	uncertain: no successor read
+22nd-legislature-1st-special-session	house	Cochise	Cochise	Evelyn Anderson Muheim	resigned		H. J. (Duffy) Lewis		1955-10-24	251887	2	uncertain: the one who left not matched to the roster
+22nd-legislature-1st-special-session	senate	Maricopa	Maricopa	R. S. (Bob) Hart	died		Walter J. Thalheimer		1955-11-28	251889	57; 6; 24; 129	journal
+24th-legislature-2nd-regular-session	senate	Mohave	Mohave	C. Clyde Bollinger	died	1959-06-03				45489	7; 8	uncertain: no successor read
+25th-legislature-1st-regular-session	house		District 18	Robert L. Myers			Derek Van Dyke		1961-01-24	38717	111	uncertain: the one who left not matched to the roster
+27th-legislature-1st-regular-session	house		District 16	Harold L. Cook			Sam Lena		1965-01-14	38720	51	uncertain: the one who left not matched to the roster
+27th-legislature-3rd-special-session	senate	Maricopa	Maricopa	B. C. Rhodes	died	1965-06-21	George Peck			251902	4; 39; 65; 136	uncertain: seating day not read
+27th-legislature-4th-special-session	house		District 1				Harold L. Huffer		1965-09-13	251900	4; 5	uncertain: who left not read
+28th-legislature-1st-regular-session	house		District 3	Clay B. Simer	resigned		G. O. (Sonny) Biles		1967-05-31	251904	4	journal
+28th-legislature-1st-regular-session	senate		District 5	Carpenter	died	1967-02-07	Johnny Gregovich			45640	4; 210; 234	uncertain: the one who left not matched to the roster; seating day not read
+28th-legislature-1st-special-session	senate		District 7	Beaham	died	1967-05-02	Kenneth C. Cardella			251905	4; 7; 24	uncertain: the one who left not matched to the roster; seating day not read
+29th-legislature-1st-special-session	house		District 8				Peter Kay		1970-01-05	251908	5; 6	uncertain: who left not read
+29th-legislature-1st-special-session	senate		District 8	Isabel Burgess	resigned		Sandra O'Connor			251909	4; 10	uncertain: seating day not read
+29th-legislature-1st-special-session	senate		District 8	Orme Lewis, Jr	resigned		Howard S. Baldwin			251909	4; 10	uncertain: seating day not read
+30th-legislature-1st-regular-session	house		District 17	Stuart Schoenburg	resigned		W. Vincent Thelander		1971-01-18	38768	60	uncertain: the one who left not matched to the roster
+31st-legislature-1st-regular-session	house		District 22				Art Hamilton		1973-01-19	38694	101; 102	uncertain: who left not read
+31st-legislature-1st-regular-session	house		District 10				Mrs. Carmen Cajero		1973-01-29	38694	136	uncertain: who left not read
+31st-legislature-1st-regular-session	senate		District 5	Harold C. Giss	died	1973-04-15	Jones Osborn	1973-04-26		45442	5; 447; 456; 503; 388; 1275; 1320	uncertain: seating day not read
+31st-legislature-1st-special-session	senate		District 8	Charles A. Awalt	died		James F. McNulty, Jr		1973-10-22	45465	7; 20; 30	journal
+31st-legislature-3rd-special-session	house		District 5				Frank C. McElhaney		1973-05-04	38694	1534; 1535	uncertain: who left not read
+32nd-legislature-2nd-regular-session	house	Maricopa	Maricopa	Skelly, Jim			Jacque Steiner	1976-07-06		251765	973	uncertain: the successor not matched to the roster; seating day not read
+32nd-legislature-2nd-regular-session	house	Santa Cruz	Santa Cruz	Thomas B. Richey			Thomas Morgan, Jr.	1976-09-08		251765	973	uncertain: the successor not matched to the roster; seating day not read
+33rd-legislature-1st-regular-session	house		District 21	Hubbard			Kenney, Donald J	1977-04-25	1977-04-25	38698	544; 545; 1121	uncertain: the one who left not matched to the roster
+34th-legislature-2nd-regular-session	house			Kret, David B	died					38693	10	uncertain: no successor read
+34th-legislature-2nd-special-session	house		District 28				Messinger, Paul R			251923	3	uncertain: who left not read; seating day not read
+35th-legislature-1st-regular-session	house			Dunn, Clare	died					38692	1092	uncertain: no successor read
+35th-legislature-1st-regular-session	house		District 13				Rodriguez, David M	1981-08-07	1981-09-01	38692	8; 744; 3	uncertain: who left not read
+35th-legislature-2nd-regular-session	house	Maricopa	Maricopa	Davis, Glenn			Joe Fuchs	1982-10-13		38764	7; 676	uncertain: the successor not matched to the roster; seating day not read
+37th-legislature-2nd-regular-session	house		District 2	McElhaney, Frank	died	1985-12-07	Verne D. Seidel, Jr.	1986-08-01		38733	5	uncertain: the successor not matched to the roster; seating day not read
+37th-legislature-2nd-regular-session	house		District 5				Guenther, Herb	1985-12-20	1986-01-13	38733	13; 828	uncertain: who left not read
+40th-legislature-1st-regular-session	house		District 25	Laybe, Sue	resigned					38707	605	uncertain: no successor read
+40th-legislature-1st-regular-session	house		District 22				Lopez, Joe Eddie	1991-01-22	1991-01-24	38707	39; 657	uncertain: who left not read
+40th-legislature-1st-regular-session	house		District 20	Raymond, Bobby	resigned		Beezley, Linda D	1991-02-28	1991-03-04	38707	132; 596; 646	journal
+40th-legislature-1st-regular-session	house		District 19				Keegan, John C	1991-03-11	1991-03-12	38707	162; 627	uncertain: who left not read
+40th-legislature-1st-regular-session	house		District 24				Baird, J. Ernest	1991-03-14	1991-03-14	38707	175; 639	uncertain: who left not read
+40th-legislature-1st-regular-session	house		District 6				Hooper, Roger	1991-03-18	1991-03-19	38707	203; 617	uncertain: who left not read
+40th-legislature-1st-regular-session	house		District 26				Smith, Tom	1991-03-22	1991-03-25	38707	228; 635	uncertain: who left not read
+40th-legislature-1st-regular-session	house		District 26				Eden, Catherine R	1991-03-25	1991-03-26	38707	240; 631	uncertain: who left not read
+40th-legislature-1st-regular-session	house		District 23	Ruiz, Armando			Brooks, George B	1991-04-01	1991-04-02	38707	261; 649	journal
+40th-legislature-1st-regular-session	senate		District 10				Soltero, Victor E	1991-04-01		45323	3	uncertain: who left not read; seating day not read
+40th-legislature-1st-regular-session	senate		District 23	Walker, Carolyn	expelled		Ruiz, Armando	1991-04-01		45323	3; 649	uncertain: seating day not read
+41st-legislature-1st-regular-session	house		District 18	Hull, Jane Dee	resigned		Wong, Barry	1993-10-08		38700	463; 493	uncertain: seating day not read
+41st-legislature-1st-regular-session	house		District 19	Wessel, Nancy	resigned		Eberhart, David	1993-04-19		38700	449; 492	uncertain: seating day not read
+6th-legislature-1st-regular-session	house	Maricopa	Maricopa	R. E. Payton	resigned		John R. Bradshaw			38755	6	uncertain: seating day not read
+8th-legislature-5th-special-session	senate	Coconino	Coconino	Walter Runke	resigned					45228	9	uncertain: no successor read

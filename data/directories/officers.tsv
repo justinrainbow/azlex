@@ -1,0 +1,95 @@
+# Source: Directory of the Nth Arizona Legislature, 17 volumes 1915-2002 (Arizona Legislative Council; Arizona Memory Project node 335342, files 102984-103000).
+# Facts and page numbers only; no addresses or telephone numbers (the volumes are in copyright; no prose is kept).
+# The chamber's elected officers and chief staff officers only (President, Speaker, Pro Tem, leaders and whips, Secretary of the Senate, Chief Clerk); other staff are left out.
+# page = 1-based page of the PDF file (1 = its cover); printed page numbers are missing or doubled in these scans.
+# Read by scripts/people/legislature_directories.py from the PDF text layers (OCR); names are as printed with obvious OCR repairs, so some noise remains.
+# Columns: legislature, chamber, office (as printed, normalised), name (Surname, Given), node_id, page
+legislature	chamber	office	name	node_id	page
+2	senate	Secretary	Cole, Oscar	102985	1
+3	senate	President	Claridge, D. H.	102986	13
+3	senate	Secretary	Hicks, C. P.	102986	20
+3	house	Speaker	Johns, A. A.	102986	19
+9	senate	President	Hill, Harry W.	102987	5
+9	senate	Secretary	Graham, Wm.	102987	5
+9	house	Speaker	Hannon, M. J.	102987	12
+9	house	Chief Clerk	Ruth, Lallah	102987	12
+15	senate	President	Keefe, Paul C.	102988	3
+15	senate	Secretary	Graham, Wm. J.	102988	3
+15	house	Speaker	Heron, James R.	102988	17
+15	house	Chief Clerk	Ruth, Lallah	102988	17
+22	senate	President	Carpenter, Clarence L.	102990	6
+22	senate	Secretary	Brimhal, Louise C.	102990	6
+22	house	Speaker	Ruppelius, Harry S.	102990	17
+22	house	Chief Clerk	Ruth, Lalla	102990	17
+33	senate	President	Sawyer, Ed	102995	11
+33	senate	Majority Floor Leader	Gutierrez, Alfredo	102995	11
+33	senate	Majority Whip	Dye, Sue	102995	11
+33	senate	Minority Leader	Corbet, Leo	102995	11
+33	senate	Assistant Minority Leader	Runyan, Hal	102995	11
+33	senate	Minority Whip	Pritzlaff, John	102995	11
+33	senate	Secretary of the Senate	Byrd, Marcy	102995	11
+33	house	Speaker	KelleY, Frank	102995	22
+33	house	Majority Floor Leader	Barr, Burton	102995	22
+33	house	Majority Whip	Sossaman, James	102995	22
+33	house	Minority Leader	Bahil, Larry	102995	22
+33	house	Minority Floor Leader	Guerrero, Edward	102995	22
+33	house	Minority Whip	Hanley, Benjamin	102995	22
+33	house	Chief Clerk	Young, Leona	102995	22
+42	senate	President	Greene, John	102997	7
+42	senate	Majority Leader	Patterson, Tom	102997	7
+42	senate	Majority Whip	Brewer, Jan	102997	7
+42	senate	Minority Leader	Goudinoff, Peter	102997	7
+42	senate	Assistant Minority Leader	Kennedy, Sandra	102997	7
+42	senate	Minority Whip	Henderson, James	102997	7
+42	senate	Secretary of the Senate	Wheaton, Shirley	102997	7
+42	house	Speaker	Killian, Mark	102997	16
+42	house	Majority Leader	Baird, Ernest	102997	16
+42	house	Majority Whip	Eberhan, Daid	102997	16
+42	house	Minority Leader	Hamilton, Art	102997	16
+42	house	Assistant Minority Leader	McLedon, Bob	102997	16
+42	house	Minority Whip	Cunningham, George	102997	16
+42	house	Speaker Pro Tempore	Aldridge, Don	102997	16
+42	house	Chief Clerk	Moore, Norm	102997	16
+43	senate	President	Burns, Brenda	102998	10
+43	senate	Majority Leader	Spitzer, Marc	102998	10
+43	senate	Majority Whip	Richardson, Gary	102998	10
+43	senate	Minority Leader	Brown, Jack A	102998	10
+43	senate	Assistant Minority Leader	Solomon, Ruth	102998	10
+43	senate	Minority Whip	Rios, Pete	102998	10
+43	senate	Secretary of the Senate	Wheaton, Shirley	102998	10
+43	house	Speaker	Aldridge, Don	102998	20
+43	house	Majority Leader	Daniels, Lori	102998	20
+43	house	Majority Whip	Eberhart, David	102998	20
+43	house	Minority Leader	Hamilton, Art	102998	20
+43	house	Assistant Minority Leader	Mclendon, Bob	102998	20
+43	house	Minority Whip	Horton, Herschella	102998	20
+43	house	Speaker Pro Tempore	McGibbon, Bill	102998	20
+43	house	Chief Clerk	Moore, Norm	102998	20
+44	senate	President	Burns, Brenda	102999	10
+44	senate	Majority Leader	Bowers, Russell	102999	10
+44	senate	Majority Whip	Day, Ann	102999	10
+44	senate	Minority Leader	Brown, Jack A	102999	10
+44	senate	Assistant Minority Leader	Cummiskey, Chris	102999	10
+44	senate	Minority Whip	Rios, Pete	102999	10
+44	senate	Secretary of the Senate	Billington, Charmion	102999	10
+44	house	Speaker	Groscost, Jeff	102999	20
+44	house	Majority Leader	Daniels, Lori	102999	20
+44	house	Majority Whip	Weiers, Jim	102999	20
+44	house	Minority Leader	Mclendon, Bob	102999	20
+44	house	Minority Whip	Loredo, John	102999	20
+44	house	Speaker Pro Tempore	Hart, Joe	102999	20
+45	senate	President	Gnant, Randall	103000	10
+45	senate	Republican Leader	Bowers, Russell	103000	10
+45	senate	Republican Whip	Petersen, David	103000	10
+45	senate	Democratic Whip	Rios, Peter	103000	10
+45	senate	Floor Leader	Brown, Jack A	103000	10
+45	senate	Assistant Floor Leader	Cummiskey, Chris	103000	10
+45	senate	Minority Whip	Rios, Pete	103000	10
+45	senate	Secretary of the Senate	Billington, Charmion	103000	10
+45	house	Majority Leader	Allen, Carolyn	103000	18
+45	house	Majority Whip	.Jarrett, Marilyn	103000	18
+45	house	Minority Leader	Cheuvront, Ken	103000	18
+45	house	Assistant Minority Leader	Pickens, Marion Lee	103000	18
+45	house	Minority Whip	Landrum, Leah	103000	18
+45	house	Chief Clerk	Moore, Norm	103000	18
+45	house	Speaker	Weiers, Jim	103000	18
