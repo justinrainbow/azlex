@@ -620,20 +620,9 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   PERSONAL FINANCIAL INTEREST N:" from the first excused name (1985 House HB 2350, both passages). The coverage note
   of `get_floor_votes` (`FLOOR_VOTE_GAPS` in the server) says a name can be unlinked for 2007's OCR only: say any
   journal read from a scan.
-- Duplicate pages, the seven still dropped (release notes): a rule that keeps a page whose printed page number
-  differs from the page before it and whose lines match it below about 0.7, to be measured over every volume. 1925
-  p. 600 is the case a page-number test alone would get wrong: a rescan whose OCR misreads its page number. Then
-  re-split 1996 7th special, 2003 vol. 1, 2007 vol. 2, 2008 vol. 1, 2010 8th special vol. 2, 2011 vol. 1 and 2016
-  vol. 2.
-  With it:
-  - read the printed page number from the last four or five lines as well as the first two and last two (the text
-    layer shows that line order is not stable), and from the "Additions are indicated ..." footer, which `_FOLIO`
-    does not read;
-  - tighten `_FOLIO`, which also takes bare years and list numbers ("1952.", "19.") on a first or last line (harmless
-    while it needs a bill misread beside it);
-  - correct `duplicate_page`'s docstring and the 2017 test: pp. 804 and 805 print 2032 inside the footer, not as a
-    page number `_FOLIO` reads, so p. 805 stays dropped by the fallback for pages with no number read, not by a
-    matching number. The test should use the page's real last line.
+- Conditional clauses naming a version (release notes): a clause making a section "as amended by Laws 2007, chapter
+  292, section 13 and this act" conditional holds only the act section that amends that version (2008 ch. 77 sec. 2),
+  not every change the act makes to the section number (sec. 1, which amends sec. 12's version).
 - Section histories: order a section's repeal before its enactment when one act does both on the same date
   (release notes: 161 sections in 31 acts), and give the nine whose history ends in a repeal their enactment (15-751
   to 15-754 of 2000 Proposition 203's article 3.1, 13-3307, 41-1491.02, 47-10101, 10-11806, 36-681). Re-measure by
@@ -691,17 +680,11 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   `get_act` route: the measure lists its changes to 16-971 and 16-973 to 16-979 and says
   nothing of 16-972, which it added (the release notes' Proposition 211 entry); `get_act` should say that a section
   the measure's span implies is not held, or the add should be found.
-- 2026 chaptered acts (release notes): `legtext` splits the section quoted after "is amended to read:" into the act's
-  own section of that number when the quoted number is not the next one (15 of 25 session-law amendments of 2026;
-  Laws 2026 ch. 134 sec. 9 into sec. 6); keep it in the amending section, then rebuild the 2026 tree.
-- Scheduled repeals (release notes): take a later act's new date for a delayed repeal into `date` (with the act), as
-  for the 2025 moves, and leave out, or mark in the list itself, a repeal a later act cancelled (9 of the 101 dated
-  rows on v2026.12.08: 5 moved by 2026 acts, 4 cancelled; the caveat now gives the list's date as the list's and
-  quotes the compilation's heading note). 42-1009's move is in its act's text (2026 ch. 137 sec. 3), but the
-  `act_sections` row amending Laws 2022 ch. 321 sec. 3 has no act section number, so the date is not taken from it;
-  the other four moved are the 2026 split's "is amended to read:" sections. Give the `scheduled_repeal` entry and
-  caveat on `get_section` to every section of a chapter or article Council's list names, not only the one it numbers
-  (23 dated sections, 36-1802 to 36-1807 among them), and to sections dated only by their own heading.
+- Scheduled repeals (release notes): leave out, or mark in the list itself, a repeal a later act cancelled (4 of the
+  101 dated rows: 38-672, 38-673, 26-107 and 38-961's article), which `undone_by` names but `date` still gives. Give
+  the `scheduled_repeal` entry and caveat on `get_section` to every section of a chapter or article Council's list
+  names, not only the one it numbers (23 dated sections, 36-1802 to 36-1807 among them), and to sections dated only by
+  their own heading.
 - Amendments: drop a cite read from "Phone Number 6-NNNN" (107 rows); record a committee amendment's author and the
   date, and "failed" where the minutes or journal say so; the bill-versions caveat to say a version can come from
   azleg.gov directly.

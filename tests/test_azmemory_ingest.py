@@ -2636,11 +2636,63 @@ def test_a_rescan_whose_ocr_misreads_the_bill_number_is_still_a_rescan():
         "The department shall separately account for monies paid under this article and\n"
         "shall deposit, pursuant to sections 35-146 and 35-147, the FIRST $1,800,000 OF net\n"
         "revenues collected under this article IN THE SAFE DRINKING WATER PROGRAM\n"
-        "2032\n"
+        "2032 Additions are indicated by UPPER CASE{} deletions by strikeout\n"
     )
-    a, b = page.format("308", "1526"), page.format("208", "1520")
+    # the page number is printed at the start of the footer; the second scan's OCR reads its ";" as ":"
+    a, b = page.format("308", "1526", ";"), page.format("208", "1520", ":")
     assert ing.page_measures(a) == {"SB1526"} and ing.page_measures(b) == {"SB1520"}
     assert ing.page_folios(a) == ing.page_folios(b) == {2032}
     assert ing.duplicate_page(ing._page_key(a), ing._page_key(b), _marks(a), _marks(b))
     # and with no page number read on one of them, the keys decide as before
     assert ing.duplicate_page(ing._page_key(a), ing._page_key(b), _marks(a), _marks(b.replace("2032", "")))
+
+
+def test_page_folios_reads_the_footer_and_the_running_head_but_not_list_numbers():
+    # 2003 vol. 1 pp. 542-543 (printed 506 and 507): the number at either end of the footer
+    assert ing.page_folios("x\ny\n506 Additions are indicated by UPPER CASE; deletions by strikeout") == {506}
+    assert ing.page_folios("x\ny\nAdditions are indicated by UPPER CASE; deletions by strikeout 507") == {507}
+    # the footer can sit above a few lines of a scan's edge
+    assert ing.page_folios("x\n2969 Additions are indicated by UPPER CASE; deletions by strikeout\na\nb\nc") == {2969}
+    assert ing.page_folios("556 LAWS OF ARIZONA\nshortest feasible route") == {556}
+    assert ing.page_folios("LAWS OF ARIZONA 439\ntext") == {439}
+    # a number alone counts on the first or last line only, and not as a list number or a date's year
+    assert ing.page_folios("1795\ntext\nmore") == {1795}
+    assert ing.page_folios("text\n3.\nmore\n1919,") == frozenset()
+    assert ing.page_folios("text\nmore\n148\nthe end") == frozenset()  # an index page's entry
+
+
+def _distinct_next_page(folio: int, rest: str) -> str:
+    """A page that opens as the page before it does (the section amended a second time, quoted again), then goes on."""
+    words = "A. THE SAME AMENDED WORDS OF SECTION 38-738, LINE {}, AS SECTION 1 PRINTS THEM.\n"
+    opening = "".join(words.format(i) for i in range(24))
+    tail = "".join(f"{rest} line {i} of what follows on this printed page alone.\n" for i in range(50))
+    return f"{opening}{tail}{folio} Additions are indicated by UPPER CASE; deletions by strikeout\n"
+
+
+def test_the_next_printed_page_that_opens_like_the_one_before_is_kept():
+    """2003 vol. 1 p. 507 (ch. 132 sec. 2 amends 38-738 a second time): its first 1,500 characters match p. 506's, so
+    the key took it for a rescan; it prints the next page number and matches p. 506 line by line at 0.36."""
+    a, b = _distinct_next_page(506, "Before"), _distinct_next_page(507, "After")
+    ka, kb = ing._page_key(a), ing._page_key(b)
+    assert ing.duplicate_page(ka, kb, _marks(a), _marks(b))  # the key and the page numbers alone: a rescan
+    assert not ing.duplicate_page(ka, kb, _marks(a), _marks(b), a, b)
+
+
+def test_a_rescan_whose_ocr_misreads_its_page_number_is_still_a_rescan():
+    """1925 pp. 599-600: one printed page (556) scanned twice; the second scan's OCR reads "552 LAWS OF ARIZONA", but
+    the two match line by line at 0.84."""
+    body = "".join(f"shortest feasible route to a point on the Colorado River, line {i}\n" for i in range(40))
+    a, b = f"556 LAWS OF ARIZONA\n{body}102-YES=13656\n", f"552 LAWS OF ARIZONA\n{body}102--YES=13656\n"
+    assert ing.page_folios(a) == {556} and ing.page_folios(b) == {552}
+    assert ing.duplicate_page(ing._page_key(a), ing._page_key(b), _marks(a), _marks(b), a, b)
+
+
+def test_a_page_that_prints_another_number_but_not_the_next_is_still_a_rescan():
+    """A rescan whose OCR is degraded (2017 vol. 2 p. 805 matches p. 804 line by line at only 0.30) and misreads its page
+    number: the numbers are disjoint but not consecutive, so it stays a rescan however little the lines match."""
+    a, b = _distinct_next_page(506, "Before"), _distinct_next_page(509, "After")
+    assert ing.page_folios(b) == {509}
+    assert ing.duplicate_page(ing._page_key(a), ing._page_key(b), _marks(a), _marks(b), a, b)
+    # and one a page number back is no next page either
+    c = _distinct_next_page(505, "After")
+    assert ing.duplicate_page(ing._page_key(a), ing._page_key(c), _marks(a), _marks(c), a, c)
