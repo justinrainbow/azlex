@@ -56,10 +56,16 @@ _ROLL = re.compile(
     r"(?:\s*-\s*(\d+))?",
     re.I,
 )
-_MOTION = re.compile(r"\bmoved\b|\bmotion that\b|\bQuestion was called\b", re.I)
+# "Senator Livingston recommended that the Senate Finance Committee return SB 1213 AS AMENDED, with a DO PASS
+# recommendation", "recommended the Committee on Finance return SB 1485", "recommended SB 1109 receive", "recommended
+# that the Senate Committee of Commerce recommends HB 2181 receive a DO PASS recommendation", "recommended the 3-page
+# Livingston amendment ... be ADOPTED" (2019 Senate Finance and Commerce) move a bill or an amendment as "moved" does;
+# in lower case only (a heading's "CONFIRMATION RECOMMENDED" is not a motion)
+_RECOMMENDS = r"(?=[^.]{0,160}?\b(?:return|receive|recommends|be\s+ADOPTED)\b)"
+_MOTION = re.compile(rf"\bmoved\b|\bmotion that\b|\bQuestion was called\b|(?-i:\brecommended\b){_RECOMMENDS}", re.I)
 _MOVER = re.compile(
     r"\b(?:Senator|Representative|Mr\.|Mrs\.|Ms\.|Chairman|Chairwoman|Vice[- ]Chairman)\s+"
-    r"((?:[A-Z]\.\s)?[A-Z][\w'’-]+(?:\s[A-Z][\w'’-]+)?)\s+moved",
+    rf"((?:[A-Z]\.\s)?[A-Z][\w'’-]+(?:\s[A-Z][\w'’-]+)?)\s+(?:moved|recommended{_RECOMMENDS})",
 )
 _OUTCOME = re.compile(r"\bmotion\s+(carried|failed|passed|prevailed)\b", re.I)
 
@@ -168,6 +174,43 @@ _DISPOSED = re.compile(
     r"\b[Tt]he\s+(?:substitute\s+)?motion\b[^.]{0,300}?\b(?:CARRIED|FAILED|carried|failed|passed|prevailed|"
     r"WITHDRAWN|withdrawn)\b[^.]{0,60}?(?:voice\s+vote|division|show\s+of\s+hands|consent|withdrawn|\.)"
 )
+# an amendment withdrawn: "Without objection, Senator Martin withdrew his proposed 4-page strike-everything amendment"
+# (2005 Senate Appropriations), "The amendment was WITHDRAWN." (2001 Senate Health), "Senator Martin stated that
+# without objection the Garcia amendment is withdrawn." (2003 Senate Finance); and a motion named by its mover:
+# "Senator Aboud's motion FAILED by voice vote." (2006 Senate Appropriations)
+_WITHDRAWN = re.compile(
+    r"\bwithdrew\s+(?:his|her|the|their)\b[^.]{0,200}?\bamendment\b"
+    r"|\bamendment\s+(?:was|is)\s+(?:WITHDRAWN|withdrawn)\b"
+    r"|\b[A-Z][\w'’-]+['’]s\s+motion\s+(?:CARRIED|FAILED|carried|failed)\s+by\s+(?:a\s+)?voice\s+vote\b"
+)
+# a roll call asked for: "Senator Mendez requested a roll call vote on the Mendez amendment" (2019 Senate Water and
+# Agriculture), "A roll call vote was requested", "DIVISION was called"
+_ROLL_ASKED = re.compile(
+    r"\b(?:requested|asked\s+for|called\s+for)\s+(?:a\s+)?roll\s+call\b|\broll\s+call\s+(?:vote\s+)?was\s+(?:requested|called)\b"
+    r"|\bdivision\s+was\s+called\b",
+    re.I,
+)
+# a second vote on the motion just disposed of, with no motion moved between: "The motion FAILED by a voice vote.
+# DIVISION was called. The motion FAILED by a division of 4-4." (2005 Senate Judiciary), "... by a hand vote of 2-4",
+# "... by a count of hands 3-4-0", or its roll call: one motion, closed once
+_REVOTE = re.compile(r"\bdivision\b|\bhands?\b|\bin\s+doubt\b|\broll\s+call\b", re.I)
+# the roll call's own sentence naming the motion it decides by its mover, or as the original one: "Senator Huppenthal's
+# motion CARRIED with a roll call vote of 6-4-1" (2006 Senate Appropriations), "Senator Leach's original motion",
+# "The original Gould motion CARRIED" (2006 Senate Judiciary), "The original motion CARRIED" (2008 Senate Education)
+_NAMED_MOTION = re.compile(
+    r"\b([A-Z][\w'’-]+)['’]s\s+(?:original\s+)?motion\b|\b[Tt]he\s+original\s+(?:([A-Z][\w'’-]+)\s+)?motion\b"
+)
+# "Senator Shooter called for a roll call vote on the motion to return HB 2250 with a DO PASS recommendation." (2016
+# Senate Appropriations): the motion the roll call decides, as the call words it
+_CALLED_MOTION = re.compile(
+    r"\bcalled\s+for\s+(?:a|the)\s+(?:roll\s+call\s+)?vote\s+on\s+the\s+motion\s+to\s+(?:return|recommend)\b[^.]*\.\s*$"
+)
+# a motion to adopt an amendment, from its verb to its sentence's end ("moved his 15-line amendment dated ... be
+# ADOPTED", "moved the Burns amendment"), not a bill's motion that mentions one ("moved SB 1308 be returned with an AS
+# AMENDED, DO PASS recommendation")
+_AMENDING = re.compile(r"(?:(?!recommendation)[^.])*?\bamendment\b(?:(?!recommendation)[^.])*(?:\.|$)", re.I)
+# a sentence's end, not the "p.m." of an amendment's date
+_SENTENCE_END = re.compile(r"(?<![ap]\.m)(?<!\b[ap])\.(?=\s)")
 _RESTATED = re.compile(r"^[Tt]he\s+(?:substitute\s+)?motion\s+(?:to|that)\s")
 # a roll call on a request, not a motion ("The request for unanimous consent FAILED by a roll call vote of 4-2-0",
 # 2012 Senate Natural Resources and Transportation): no recommendation
@@ -314,29 +357,86 @@ def votes(text: str) -> list[dict]:
         before = text[base : r.start()]
         roll_at = _sentence_start(before, len(before))
         roll = before[roll_at:]
-        disposed = [(d.start(), d.end()) for d in _DISPOSED.finditer(before, 0, roll_at)]
+        # a withdrawal from its sentence's start ("Without objection, Senator Martin withdrew ..."), so that the motion
+        # before it ends there (never before a motion moved in the same unpunctuated run)
+        moved_at = [m.start() for m in _MOTION.finditer(before, 0, roll_at)]
+        withdrawals = [
+            (max([_sentence_start(before, d.start()), d.start() - 200] + [x + 1 for x in moved_at if x < d.start()]), d.end())
+            for d in _WITHDRAWN.finditer(before, 0, roll_at)
+        ]
+        withdrawn = {a for a, _ in withdrawals}
+        disposed = sorted([(d.start(), d.end()) for d in _DISPOSED.finditer(before, 0, roll_at)] + withdrawals)
         starts = [m.start() for m in _MOTION.finditer(before, 0, roll_at) if not any(a <= m.start() < b for a, b in disposed)]
         request = bool(_REQUEST.search(roll))
         if _RESTATED.match(roll) or request:
             motion = roll
         else:
             open_: list[int] = []
+            closed: list[int] = []
+            last = ""
             for at, kind in sorted([(x, "m") for x in starts] + [(a, "d") for a, _ in disposed]):
                 if kind == "m":
                     open_.append(at)
-                elif open_:
-                    open_.pop()
+                elif last == "d" and _REVOTE.search(before[at : next(b for a, b in disposed if a == at)]):
+                    pass  # the same motion voted again (a division, a count of hands, its roll call)
+                elif open_ and (at not in withdrawn or _AMENDING.match(before, open_[-1])):
+                    # an amendment withdrawn closes only an amendment's motion: "Senator Jarrett moved SB 1049 be
+                    # returned with a DO PASS recommendation. Senator Jarrett withdrew her amendment." (2004 Senate
+                    # Judiciary), the amendment never moved, leaves the bill's open
+                    closed.append(open_.pop())
+                last = kind
+            # the roll call asked for on the motion just disposed of, with no motion moved since: "The motion FAILED by
+            # voice vote. Senator Mendez requested a roll call vote on the Mendez amendment. ... The motion FAILED with a
+            # roll call vote of 3-4-0" (2019 Senate Water and Agriculture, HB 2013): that motion's own roll call
+            # (not after a roll call: "The substitute motion FAILED with a roll call vote of 3-5-0. Chairman Hoffman called
+            # for a roll call vote on the motion made by Senator Rogers", 2023 Senate Government, HB 2456)
+            end = max(b for _, b in disposed) if disposed else 0
+            final = next((before[a:b] for a, b in disposed if b == end), "")
+            if (
+                last == "d"
+                and closed
+                and not re.search(r"(?i)roll\s+call", final)
+                and _ROLL_ASKED.search(before, end, roll_at)
+                and not _CALLED_MOTION.search(before, end, roll_at)  # asked for on "the motion to return" the bill
+            ):
+                open_.append(closed[-1])
             start = open_[-1] if open_ else (starts[-1] if starts else None)
             if start is None:
                 motion = before[-300:]
             else:
                 # the motion's own words, up to the next motion or disposal moved after it, then the roll call's sentence
                 nxt = min([x for x in starts if x > start] + [a for a, _ in disposed if a > start] + [roll_at])
+                # the next motion's words begin with its mover ("Senator Garcia moved ..."), not its verb
+                if nxt in starts and re.match(r"moved|recommended", before[nxt:]):
+                    if (cut := _motion_start(before, _sentence_start(before, nxt), nxt)) > start:
+                        nxt = cut
                 whole = _sentence_start(before, start)
                 lead = _motion_start(before, whole, start)
                 context = before[whole:lead]  # what the motion's start leaves out (who signed up, a running head)
                 motion = before[lead:nxt].rstrip() + " " + roll
         motion = motion.strip()
+        # the roll call's own sentence naming the motion by its mover or as the original one ("Senator Huppenthal's
+        # motion CARRIED with a roll call vote of 6-4-1", 2006 Senate Appropriations, SB 1572, after an amendment
+        # debated past the window read above; "The original Gould motion CARRIED", 2006 Senate Judiciary, HB 2376,
+        # after the amendment's own roll call), where the motion read above recommends nothing: that mover's first
+        # motion under the bill's heading (else the first motion there)
+        head_at = next((h[0] for h in reversed(heads) if h[0] < r.start()), None)
+        if not request and recommendation(motion) is None and (nm := _NAMED_MOTION.search(roll)):
+            lo = head_at if head_at is not None and r.start() - head_at < 20000 else max(0, r.start() - 6000)
+            span = text[lo : r.start()]
+            name = nm[1] or nm[2]
+            pat = rf"\b{re.escape(name)}\s+moved\b" if name else _MOTION.pattern
+            if first := re.search(pat, span, 0 if name else re.I):
+                at = _sentence_start(span, first.start())
+                end = _SENTENCE_END.search(span, first.end())
+                said = (span[at : end.end() if end else len(span)].strip() + " " + roll).strip()
+                if recommendation(said) is not None:  # the bill's motion, not the mover's own amendment
+                    motion = said
+        # the chairman's call for the roll call on the motion to return the bill, after an amendment's votes ("Senator
+        # Shooter called for a roll call vote on the motion to return HB 2250 with a DO PASS recommendation. The motion
+        # CARRIED with a roll call vote of 8-0-0", 2016 Senate Appropriations)
+        if not request and recommendation(motion) is None and (cm_ := _CALLED_MOTION.search(before, 0, roll_at)):
+            motion = (before[_sentence_start(before, cm_.start()) : roll_at].rstrip() + " " + roll).strip()
         # the chairman's call for the vote, just before the roll call, naming another bill than the open motion's
         # ("Senator Shope moved the Committee RECONSIDER the action whereby it failed to pass HB 2055. The motion
         # CARRIED by voice vote. Senator Shope called for the vote on HB 2055 with a DO PASS reccomendation.", 2026
@@ -634,6 +734,18 @@ def from_text(text: str, ocr: bool = False) -> dict:
         # read as amended the table prints DP): on the carried vote its counts match, or the bill's one carried
         # do-pass vote where it prints none. The House's 2009 "DPA" for a strike-everything stays DPA/SE.
         act = re.match(r"(DPA/SE|DPA S/E|DPA|DP)\b(?!\s*S/E)", printed or "")  # not "DP S/E" (2012 TI)
+        # one roll call on a list of bills whose motion prints no recommendation ("Without objection, the Chair
+        # stated Senator Lopez has moved all the bills indicated: HB 2050, HB 2068, ... and HB 2703. The motion CARRIED
+        # by a roll call vote of 12-0-2", 2000 Senate Appropriations, each bill headed "DO PASS"): each bill's
+        # recommendation is the do pass the table records for it
+        if (
+            act
+            and v["recommendation"] is None
+            and v["outcome"] == "carried"
+            and any(n.startswith("one roll call on") for n in v["notes"])
+        ):
+            v["recommendation"] = act[1].replace(" S/E", "/SE")
+            v["notes"].append(f"the motion prints no recommendation; the disposition table prints {printed}")
         rec = v["recommendation"]
         if act and v["outcome"] == "carried" and rec in ("DP", "DPA", "DPA/SE"):
             want = act[1].replace(" S/E", "/SE")

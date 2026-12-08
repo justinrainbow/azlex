@@ -654,14 +654,15 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   at least 30 files of 1993); drop a sponsor that is words of the bill's title (about 460 rows of 1969-1996).
 - Sponsors: a member's House term before an appointment to the Senate early in a session (Robert Cannell, 2003,
   28 rows); the prime sponsors the Senate journal's list of House bills not received names (2007-2014).
-- Committee votes, the motion (release notes): `committee_minutes` takes a vote's motion from the last "moved" before
-  the roll call and skips one disposed of first only where the minutes say "The motion FAILED by voice vote", not an
-  amendment withdrawn, failed on a division, or "Senator X's motion FAILED", so the bill's roll call is filed under
-  the amendment's motion with no recommendation (17 of the 60 such rows on v2026.12.08, as 2016 HB 2250, Senate
-  Appropriations, March 1; the other 43 are the amendment's own roll call). Take the motion the roll call was on ("the motion to return ... DO PASS", "the original motion", "Senator X's
-  motion"), and the recommendation with it. Also fill the recommendation of a batch vote (2000 HB 2050, Senate
-  Appropriations, March 10, "DP"), read the House Rules batch lists (2016-02-08, 2024-01-22, 2024-02-05 missed), and
-  give the names of 2000's printed codes (RNAA, FIR, GES).
+- Committee votes, regeneration (0.1.0 corrections): `scripts/build_dist.sh` reads each session's
+  `committee-votes.md` as it is and does not regenerate it, so the committee-motions correction reaches a build only
+  after `python -m azlex_tools.journals.committee_minutes data/research/committee_minutes` and the same with
+  `--write ars` are run on the build machine (the resplit skill's table). Run them before the next data release.
+- Committee votes, House Rules batch lists (release notes): the scanned Rules reports print a batch vote's bills over
+  several lines of the Committee Action table ("HB2002, HB2008, ... HCR2036 - C&P 7-0-0-2"), and `table_votes` in
+  `committee_minutes` reads one line at a time, so 2016-02-08's and 2024-01-22's batch votes are missing; 2024-02-05's
+  table is on a page past the first two the OCR cache holds. Also give the names of 2000's printed codes (RNAA, FIR,
+  GES).
 - Committee seats, stand-ins (release notes): drop a member page's "( until MM-DD-YYYY )" seat that the journal
   announces as a temporary appointment for that day or the day before, as the journal parsers drop "temporarily
   appointed" seats (`from_member_pages` in `azlex_tools/people/committees.py`). On v2026.12.08 this removes at least

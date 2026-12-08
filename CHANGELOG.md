@@ -6,6 +6,34 @@ All notable changes to this project are recorded here. The format follows
 [azlex-data](https://github.com/justinrainbow/azlex-data) are tagged by
 build date and listed there.
 
+## [Unreleased]
+
+### Corrections since 0.1.0
+
+- `get_committee_votes`: a Senate committee's roll call on a bill is given the motion it decided and that motion's
+  recommendation where the minutes move an amendment after the bill's do-pass motion. The reader took the last motion
+  moved before the roll call, so where the amendment was withdrawn ("Without objection, Senator Martin withdrew his
+  proposed 4-page strike-everything amendment"), failed on a division or a count of hands, failed by its mover's name
+  ("Senator Aboud's motion FAILED by voice vote"), or had its own roll call first, the bill's vote was filed under the
+  amendment's motion with no recommendation. It now also reads the roll call's own words ("Senator Huppenthal's motion
+  CARRIED", "The original Gould motion CARRIED", "called for a roll call vote on the motion to return HB 2250"), an
+  amendment's own roll call asked for after its voice vote, and 2019's "Senator Livingston recommended that the
+  Committee return ..." as a motion. Of the 28,736 roll calls read from minutes, 177 change and none is added or lost;
+  no outcome, count, date or committee changes:
+  - 32 gain a recommendation: 17 of the 60 votes v2026.12.08 filed under an amendment's motion without one (2016 HB
+    2250, Senate Appropriations, March 1, now DP 8-0-0; the other 43 are the amendment's own roll call and keep it), 13
+    of the 2000 Senate Appropriations roll call of March 10 on 13 bills, whose motion prints none, from the DP the
+    minutes' table records for each, 2006 HB 2873 and 2019 SB 1469;
+  - 2 amendments' own roll calls lose the bill's recommendation they had been given: 2019 HB 2013 (Water and
+    Agriculture, March 7, the Mendez amendment, 3-4-0, which had DP and the bill's 7-0-0 the amendment's motion) and
+    2021 HB 2035 (Health and Human Services, May 13, the Barto strike-everything amendment, 5-3-0);
+  - 2 change bill: 2004 Senate Commerce's 5-4-0 of March 3 is SB 1226's, upon reconsideration, not SB 1370's, and the
+    2011 House Appropriations roll call of March 31 on the Tovar amendment, 3-9-0-1, is SB 1616's (it had none);
+  - 33 more take their own bill's motion and mover in place of another bill's or an amendment's, 29 of them 2019 Senate
+    Finance, Commerce and Appropriations votes moved by "recommended" (12 lose the note "the motion names ..."); the
+    other 108 lose words from the motion's text that belonged to the next motion ("Senator Harper" before "The motion
+    CARRIED") or to a withdrawal.
+
 ## [0.1.0] - 2026-12-08
 
 The first public release: the `azlex-mcp` package on PyPI and the data release v2026.12.08 in

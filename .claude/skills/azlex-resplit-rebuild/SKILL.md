@@ -38,6 +38,7 @@ scratchpad) and diff after, as these steps rewrite rather than append:
 | `sections-affected.md` | `python -m azlex_tools.session_laws.tosa data/research/council/memos.wayback.jsonl --root ars` |
 | `ars/voter-protected.md` | `python -m azlex_tools.session_laws.prop105 <book pdf> --root ars --url ...` |
 | `committees.md` (2005-2026) | `python -m azlex_tools.people.committees --member-pages data/research/wayback/member_committees.jsonl data/research/commoncrawl/member_committees.jsonl --journals data/research/journals --joint data/research/joint_committees` (the JLBC's and JCCR's members; leave `--joint` out and their seats are dropped) |
+| `committee-votes.md` | `python -m azlex_tools.journals.committee_minutes data/research/committee_minutes` (reads the minutes into `committee_votes.jsonl`), then the same with `--write ars`; needs the minutes PDFs under `data/research/committee_minutes/pdf` and each session's `committees.md` for committee names. `scripts/build_dist.sh` does not regenerate it: a reader change is lost at the next build unless this is run first |
 
 The committees command reads a session's existing `committees.md` as its starting point where member
 pages do not reach (2007-2016), so a second run on its own output compounds a mistake: run it from
