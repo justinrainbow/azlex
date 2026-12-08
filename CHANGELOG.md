@@ -49,6 +49,20 @@ build date and listed there.
   - the act sections of 2003 ch. 132, 2007 ch. 219, 2008 chs. 77 and 78, 2011 ch. 83, 2016 ch. 372 and 1996 7th
     special ch. 6 hold 7 more units; four changes Council's table lists are read from the page rather than taken from
     the table.
+- The 2026 chaptered acts that amend an earlier session law now hold the amended section's text in the amending
+  section ("Sec. 9. Laws 2008, chapter 243, section 6 ... is amended to read:" and the section it quotes); the quoted
+  section's own heading ("Sec. 6.") had opened a unit of that number, which replaced the act's own section 6 or added
+  one it does not have. 25 sections of eight acts change (2025 ch. 244; 2026 chs. 126, 128, 130, 131, 134, 137, 209);
+  2026 ch. 128 loses three sections it never had (22, 29, 33). With the amending sections read:
+  - the five delayed repeals a 2026 act moved are superseded in `get_scheduled_repeals`, `get_section` and
+    `get_section_history`, with the act's new date and the act in `date_source`: 41-608.04 and 43-1086 (January 1,
+    2032), 45-118 (April 1, 2031), 45-615.01 (April 1, 2033), 42-1009 (January 1, 2032);
+  - 2026 ch. 209 is a general act effective September 12, 2026, not a conditional one: the conditional enactment its
+    sections showed is Laws 2021 ch. 27 sec. 9's, which the act amends;
+  - the low-confidence mentions the misplaced text gave (41-608.04, 43-1086, 45-118 and 42-1009) are gone; eight
+    changes that had no act section number have one (2025 ch. 244 sec. 1; 2026 ch. 128 secs. 8 and 9, ch. 131 sec. 2,
+    ch. 134 sec. 6, ch. 137 sec. 3, ch. 209 secs. 3 and 9), among them ch. 137's amendment of Laws 2022 ch. 321 sec. 3
+    that moves 42-1009's repeal.
 
 ## [0.1.0] - 2026-12-08
 
