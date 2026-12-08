@@ -1859,6 +1859,15 @@ _BARE_SECTION_LIST = re.compile(
 )
 
 
+_VERSION_CITED = re.compile(r"\bLaws\s+(\d{4}),\s*chapter\s+(\d+),\s*section\s+(\d+)\b", re.I)
+
+
+def _versions_cited(text: str) -> set[tuple[str, str, str]]:
+    """The session-law sections a text cites as amending a statute: {("2007", "292", "13")} for "Section 41-2124.01,
+    Arizona Revised Statutes, as amended by Laws 2007, chapter 292, section 13 and this act"."""
+    return {(m[1], m[2], m[3]) for m in _VERSION_CITED.finditer(repair_citation(text))}
+
+
 def _conditional_sections(text: str) -> list[str]:
     """The A.R.S. sections a conditional enactment names as its subject ("Section 15-711.01, Arizona Revised Statutes, as
     added by this act, does not become effective unless ...", 2021 ch. 404), one lettered part at a time. Empty when any
@@ -2469,7 +2478,28 @@ def parse_effective(
                     ]
                     override_sections(beside, eff_kind="conditional", eff_date=None, eff_clause=text[:300], eff_uncertain=True)
             elif named and any(c.section in named for c in changes):
-                override_sections(named, eff_kind="conditional", eff_date=None, eff_clause=text[:300], eff_uncertain=True)
+                # "Section 41-2124.01, ..., as amended by Laws 2007, chapter 292, section 13 and this act, does not become
+                # effective unless ..." (2008 ch. 77 sec. 3): one version of a section the act amends twice, each act
+                # section amending another version (sec. 1 the one sec. 12 made, sec. 2 the one sec. 13 made). Only the
+                # act sections whose amending sentence cites that version wait; with none found, every change does
+                # each statute named with its own version, in its own lettered part or before its own "and this act"
+                # ("Section 42-5061, ..., as amended by Laws 2019, chapter 273, section 8 ... and this act, and section
+                # 42-6004, ..., as amended by Laws 2019, chapter 163, section 24 ... and this act", 2021 ch. 417 sec. 14)
+                cited: dict[str, list[set]] = {}
+                for part in re.split(r"(?:^|\s)[A-Z]\.\s+(?=[A-Z])", text):
+                    for chunk in re.split(r"\bthis\s+act\b", _NOT_EFFECTIVE.split(part, maxsplit=1)[0]):
+                        if v := _versions_cited(chunk):
+                            for s in sections_in(_CITED_LAW.sub("", repair_citation(chunk))):
+                                cited.setdefault(s, []).append(v)
+
+                def names_version(c: Change) -> bool:
+                    return any(v <= _versions_cited(head_of.get(c.act_section, "")) for v in cited.get(c.section or "", []))
+
+                found = {c.section for c in changes if c.section in named and names_version(c)}
+                for c in changes:
+                    # a statute none of whose rows cites the version named keeps today's reading: every row waits
+                    if c.section in named and (c.section not in found or names_version(c)):
+                        c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = "conditional", None, text[:300], True
             else:
                 kind, date, clause, uncertain = "conditional", None, text[:300], True
         elif kind == "general" and (im := _ON_SIGNATURE.search(text)):

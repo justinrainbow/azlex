@@ -81,6 +81,25 @@ build date and listed there.
     changes that had no act section number have one (2025 ch. 244 sec. 1; 2026 ch. 128 secs. 8 and 9, ch. 131 sec. 2,
     ch. 134 sec. 6, ch. 137 sec. 3, ch. 209 secs. 3 and 9), among them ch. 137's amendment of Laws 2022 ch. 321 sec. 3
     that moves 42-1009's repeal.
+- Where an act amends two or more versions of a statute (the one in force and one a delayed or conditional date holds
+  back) and a conditional clause names one of them ("Section 41-2124.01, ..., as amended by Laws 2007, chapter 292,
+  section 13 and this act, does not become effective unless ..."), only the act section amending that version waits on
+  the condition; the act's other changes to the statute take their own date. Where Legislative Council's table gives a
+  value for a version without naming the act section, the value goes on the row that amends that version, not on the
+  first row of the statute. 38 rows of 34 acts (2005-2025) change, each read against the act and Council's table:
+  - conditional to the act's own date, on the version the clause does not name: 2005 chs. 104 (41-2124) and 325
+    (13-703.01); 2006 chs. 56 (45-596), 264 and 308 (38-881), 299 (sec. 19's repeal of 41-2123); 2007 chs. 87 (38-881)
+    and 209 (45-596); 2008 chs. 38 (42-3202.03), 77 (41-2124.01), 144 and 185 (38-881); 2009 chs. 35 and 83 (38-881);
+    2010 ch. 200 sec. 53 (38-881, emergency); 2011 ch. 163 sec. 1, 2019 ch. 141 sec. 1 and 2025 ch. 122 sec. 1
+    (49-542); 2012 ch. 207 sec. 3 (13-752); 2018 chs. 42 (38-885.01) and 260 (28-2294); 2021 chs. 417 (42-5061,
+    42-6004) and 443, 2022 chs. 43 and 321 (42-5061), 2022 ch. 43 sec. 4 (42-6004);
+  - conditional to a date from the act's own section: 2019 chs. 89 and 120 sec. 2 (28-101), effective September 1,
+    2020; 2021 ch. 266 sec. 3 and ch. 412 sec. 7 (42-5061) and 2022 ch. 321 sec. 12 (42-6004), retroactive;
+  - a Council date moved off the wrong row, which takes its act's date: 2007 ch. 253 sec. 3 (38-857, emergency, not
+    July 1, 2008), 2010 ch. 142 sec. 1 (the repeal of the old 15-248.01; sec. 3's repeal of the new one keeps July 1,
+    2016), 2010 ch. 332 sec. 9 (15-342; sec. 10 keeps July 1, 2013), 2012 ch. 156 sec. 1 (23-1026; sec. 2 keeps
+    January 1, 2013);
+  - newly conditional, the version Council marks C: 2008 ch. 301 sec. 40 (13-752) and 2010 ch. 200 sec. 54 (38-881).
 
 ## [0.1.0] - 2026-12-08
 

@@ -620,9 +620,6 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   PERSONAL FINANCIAL INTEREST N:" from the first excused name (1985 House HB 2350, both passages). The coverage note
   of `get_floor_votes` (`FLOOR_VOTE_GAPS` in the server) says a name can be unlinked for 2007's OCR only: say any
   journal read from a scan.
-- Conditional clauses naming a version (release notes): a clause making a section "as amended by Laws 2007, chapter
-  292, section 13 and this act" conditional holds only the act section that amends that version (2008 ch. 77 sec. 2),
-  not every change the act makes to the section number (sec. 1, which amends sec. 12's version).
 - Section histories: order a section's repeal before its enactment when one act does both on the same date
   (release notes: 161 sections in 31 acts), and give the nine whose history ends in a repeal their enactment (15-751
   to 15-754 of 2000 Proposition 203's article 3.1, 13-3307, 41-1491.02, 47-10101, 10-11806, 36-681). Re-measure by

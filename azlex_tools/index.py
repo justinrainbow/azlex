@@ -2924,6 +2924,13 @@ def _council_version_key(note: str, year: int, chapter: str) -> tuple[str, re.Pa
     return ("law", re.compile(rf"\bLaws\s+{y},\s*{special}chapter\s+{ch},\s*section\s+{sec}\b", re.I))
 
 
+def _amending_words(con: sqlite3.Connection, act_id: int, act_section: str | None, basis: str | None) -> str:
+    """A row's basis and its unit's opening words: what it amends ("as amended by Laws 2007, chapter 292, section 13")."""
+    body = con.execute("SELECT body_z FROM act_units WHERE act_id = ? AND number = ?", (act_id, act_section)).fetchone()
+    head = re.sub(r"\s+", " ", unz(body[0]))[:400] if body and body[0] else ""
+    return f"{basis or ''} {head}"
+
+
 def council_version_dates(con: sqlite3.Connection, log) -> dict:
     """A statute an act amends in more than one version (the current one, and one with a delayed date), each listed by
     Legislative Council with its own effective value: each of the index's rows takes Council's value for its version,
@@ -3124,6 +3131,20 @@ def reconcile_with_council(con: sqlite3.Connection, root: Path, log) -> dict:
             ).fetchall()
             if h[1] == "mention" or (h[1] == kind if kind in ("repeal", "renumber") else h[1] != "repeal")
         ]
+        if (
+            act_section is None
+            and len(have) > 1
+            and (
+                key := _council_version_key(
+                    note, *con.execute("SELECT year, chapter FROM acts WHERE id = ?", (act_id,)).fetchone()
+                )
+            )
+        ):
+            # Council names no act section but the version ("(L07, ch 292, sec 13)"): the row amending that version, not
+            # the first (2008 ch. 77: sec. 1 amends sec. 12's version, general; sec. 2 sec. 13's, conditional)
+            by_version = [h for h in have if key[1].search(_amending_words(con, act_id, h[4], h[3]))]
+            if len(by_version) == 1:
+                have = by_version + [h for h in have if h is not by_version[0]]
         same_unit = have and (act_section is None or have[0][4] == str(act_section) or len(have) == 1)
         if have and eff_kind and same_unit:  # a date the act's own reading lacks, on the row Council's date is for
             n = con.execute(
