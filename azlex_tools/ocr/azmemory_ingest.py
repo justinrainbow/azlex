@@ -626,16 +626,34 @@ def page_measures(text: str) -> frozenset[str]:
     return frozenset(out)
 
 
-# a printed page number: a line of its own, or beside the running head ("552 LAWS OF ARIZONA", "LAWS OF ARIZONA 439")
+# a printed page number beside the running head ("552 LAWS OF ARIZONA", "LAWS OF ARIZONA 439") or at either end of
+# the footer ("572 Additions are indicated by UPPER CASE; deletions by strikeout", "... by strikeout 793"), on a
+# page's first two or last five lines
 _FOLIO = re.compile(
-    r"^\W{0,3}(\d{1,4})\W{0,3}$|^\W{0,3}(\d{1,4})\s+LAWS\s+OF\s+ARIZONA\b|\bLAWS\s+OF\s+ARIZONA\s+(\d{1,4})\W{0,3}$", re.I
+    r"^\W{0,3}(\d{1,4})\s+LAWS\s+OF\s+ARIZONA\b|\bLAWS\s+OF\s+ARIZONA\s+(\d{1,4})\W{0,3}$"
+    r"|^\W{0,3}(\d{1,4})\s+Additions\s+are\s+indicated\b|\bdeletions\s+by\s+\S+(?:\s+\S+)?\W{0,3}\s+(\d{1,4})\W{0,3}$",
+    re.I,
 )
+# or a number alone on the page's first or last line: not a list number ("3.", "(3)") or a date's year ("1919,").
+# Further in, a line of its own is a table's figure or an index entry's page. A year printed alone (a title page's
+# "1912") is still read: refusing four-digit numbers loses as many real page numbers (2032, 2969) as wrong ones
+_FOLIO_ALONE = re.compile(r"^[^\w.,]{0,3}(\d{1,4})[^\w.,)]{0,3}$")
+_DUPLICATE_PAGE_LINES = 0.7  # two scans of one page match line by line at 0.74 or more; distinct pages at 0.62 or less
 
 
 def page_folios(text: str) -> frozenset[int]:
-    """The printed page numbers read on a page's first two and last two lines."""
+    """The printed page numbers read on a page: beside the running head or in the footer on its first two or last five
+    lines, or alone on its first or last line."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    return frozenset(int(next(g for g in m.groups() if g)) for line in lines[:2] + lines[-2:] if (m := _FOLIO.search(line)))
+    out = {int(next(g for g in m.groups() if g)) for line in lines[:2] + lines[-5:] if (m := _FOLIO.search(line))}
+    out |= {int(m.group(1)) for line in lines[:1] + lines[-1:] if (m := _FOLIO_ALONE.match(line))}
+    return frozenset(out)
+
+
+def _line_match(text: str, prev_text: str) -> float:
+    """How far two pages agree line by line (difflib over their non-blank lines)."""
+    a, b = ([line.strip() for line in t.splitlines() if line.strip()] for t in (text, prev_text))
+    return difflib.SequenceMatcher(None, b, a, autojunk=False).ratio()
 
 
 def duplicate_page(
@@ -643,6 +661,8 @@ def duplicate_page(
     key: str,
     prev_marks: tuple[frozenset[str], frozenset[int]] | None = None,
     marks: tuple[frozenset[str], frozenset[int]] | None = None,
+    prev_text: str | None = None,
+    text: str | None = None,
 ) -> bool:
     """True when ``key`` is a rescan of the page ``prev_key`` was made from. Printed
     volumes were sometimes scanned twice in a row (1997 vol. 2 pp. 331-332, 2016
@@ -656,7 +676,16 @@ def duplicate_page(
     (House Resolution 3 after Senate Resolution 3), 1981 p. 1289 (HJR 2001 after SJR 1001), 2018 vol. 2
     pp. 1274-1275 (the teacher-pay veto letters). Both tests, because the OCR of a rescan can misread a bill
     number but not its page number too: 2017 vol. 2 p. 805 reads "S. B. 1520" for p. 804's "S. B. 1526", and both
-    print 2032. A page with no name or no page number read is compared by its key as before."""
+    print 2032. A page with no name or no page number read is compared by its key as before.
+
+    ``prev_text`` and ``text``, the pages' whole text: a page whose key matches but that prints the next page number
+    (the one before's plus one) and matches the page before line by line below 0.7 is the next printed page, not a
+    rescan. An act amending a section a
+    second time, or a proclamation repeating the one before, opens like the page before it (2003 vol. 1 p. 507, ch. 132
+    sec. 2 on 38-738; 2016 vol. 2 p. 2969; 2010 8th special p. 2821). Both tests again: a rescan's OCR can misread its
+    page number (1925 p. 600 reads "552" for p. 599's "556", and matches line by line at 0.84), and a rescan's degraded
+    OCR can match the page before at as little as 0.30 (2017 vol. 2 p. 805): the number must be the next one, not just
+    another."""
     if prev_key is None or len(key) < _DUPLICATE_PAGE_MIN or len(prev_key) < _DUPLICATE_PAGE_MIN:
         return False
     if prev_marks and marks:
@@ -667,11 +696,21 @@ def duplicate_page(
     if heads and prev_heads and heads != prev_heads:
         return False  # sibling acts of near-identical text, each with its own heading (1959 chs 71 and 72)
     sm = difflib.SequenceMatcher(None, key, prev_key, autojunk=False)
-    return (
+    if not (
         sm.real_quick_ratio() >= _DUPLICATE_PAGE_RATIO
         and sm.quick_ratio() >= _DUPLICATE_PAGE_RATIO
         and sm.ratio() >= _DUPLICATE_PAGE_RATIO
-    )
+    ):
+        return False
+    if prev_marks and marks and prev_text is not None and text is not None:
+        (_, prev_folios), (_, folios) = prev_marks, marks
+        if (
+            not prev_folios & folios
+            and any(f - 1 in prev_folios for f in folios)
+            and _line_match(text, prev_text) < _DUPLICATE_PAGE_LINES
+        ):
+            return False  # the next printed page, opening like the one before
+    return True
 
 
 # "Be it enacted by the Legislature of the State of Arizona: 4 Section 1. Section 39-103, ..." (one OCR line)
@@ -1287,6 +1326,7 @@ def split_sections(
 
     prev_key: str | None = None
     prev_marks: tuple[frozenset[str], frozenset[int]] | None = None
+    prev_page: str | None = None
     for page_no, text in enumerate(pages, start=1):
         if sequenced and (
             _INDEX_PAGE.search("\n".join(text.split("\n")[:8]))
@@ -1295,11 +1335,11 @@ def split_sections(
             continue  # index pages list "Sec. 1. Short title ... 42" entries that are not headings
         if sequenced:
             key, marks = _page_key(text), (page_measures(text), page_folios(text))
-            if duplicate_page(prev_key, key, prev_marks, marks):
+            if duplicate_page(prev_key, key, prev_marks, marks, prev_page, text):
                 if dropped is not None:
                     dropped.append(page_no)
                 continue  # the same printed page scanned twice
-            prev_key, prev_marks = key, marks
+            prev_key, prev_marks, prev_page = key, marks, text
         bk = back_matter_kind(text) if sequenced and out else None
         if bk == "election_results" and measures_in_results:
             bk = None  # "2016 GENERAL ELECTION RESULTS" heads every page, the measures' own text included

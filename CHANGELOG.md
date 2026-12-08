@@ -33,6 +33,22 @@ build date and listed there.
     Finance, Commerce and Appropriations votes moved by "recommended" (12 lose the note "the motion names ..."); the
     other 108 lose words from the motion's text that belonged to the next motion ("Senator Harper" before "The motion
     CARRIED") or to a withdrawal.
+- Seven printed pages the split took for second scans of the page before them are read: each opens like the page
+  before it (an act amending a section a second time, a proclamation repeating one), but prints the next page number
+  and matches it line by line at 0.62 or less. A page's printed number is now read at either end of the footer ("572
+  Additions are indicated by UPPER CASE; deletions by strikeout") on its last five lines, and a number alone only on
+  its first or last line, not as a list number or a date's year. Over all 267 volumes only these seven pages change;
+  the 17 other pages left out are rescans and stay out. What returns:
+  - 2003 ch. 132 sec. 2, the second amendment of 38-738, effective from and after June 30, 2004: `get_section_history`
+    for 38-738 gains that change, and sec. 1's takes the act's general date;
+  - the section numbers of changes held without one: 2007 ch. 219 sec. 3 (28-3319), 2016 ch. 372 sec. 21 (35-903),
+    2011 ch. 83 secs. 4 and 5 (5-559, 12-284.03), 1996 7th special ch. 6 sec. 6 (9-500.04), and their sections' text,
+    which had run on into the section before;
+  - 2008 ch. 77 sec. 3, which makes sec. 2's change to 41-2124.01 conditional, and ch. 77's approval date read from
+    its page; ch. 78's title, and its chapter and bill read from its heading;
+  - the act sections of 2003 ch. 132, 2007 ch. 219, 2008 chs. 77 and 78, 2011 ch. 83, 2016 ch. 372 and 1996 7th
+    special ch. 6 hold 7 more units; four changes Council's table lists are read from the page rather than taken from
+    the table.
 
 ## [0.1.0] - 2026-12-08
 
