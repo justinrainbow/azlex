@@ -69,6 +69,98 @@ def test_a_section_quoted_from_a_session_law_does_not_open_a_unit():
     assert "Sec. 5. Appropriation" in units[1][1]
 
 
+def _amending(sections: str) -> str:
+    """PAGE with its quoted statute closed (END_STATUTE, as the real pages close it) and ``sections`` after it."""
+    end = "<span style='display:none'>END_STATUTE</span>"
+    page = PAGE.replace("agency</span> license.</p>", f"agency</span> license.{end}</p>")
+    return page.replace("<p class=MsoNormal>APPROVED BY", sections + "<p class=MsoNormal>APPROVED BY")
+
+
+def test_a_session_law_quoted_without_markers_stays_in_the_amending_section():
+    # Laws 2026, ch. 134: sec. 9 quotes Laws 2008, ch. 243, sec. 6 with no START_STATUTE marker; the quoted "Sec. 6."
+    # once opened a second unit 6, which overwrote the act's own section 6 and left sec. 9 the bare first line
+    page = _amending(
+        "<p class=P06-00>Sec.&nbsp;2. Title 41, chapter 14, article 5 is amended by adding section 41-2023:</p>"
+        "<p class=P06-00>Sec.&nbsp;3. Laws 2008, chapter 243, section 2, as amended by Laws 2012, chapter 281,"
+        " section 6, is amended to read:</p>"
+        "<p class=p06-000><b>Sec.&nbsp;2. </b><span class=SECHEAD><b>Delayed repeal</b></span></p>"
+        "<p class=MsoNormal>Section 41-608.04 is repealed from and after December 31, <span class=O>2026</span>"
+        " <span class=UP>2031</span>.</p>"
+        "<p class=P06-00>Sec.&nbsp;4. <span class=SECHEAD>Effective date</span></p>"
+        "<p class=P06-00>This act is effective from and after December 31, 2026.</p>"
+    )
+    _, units = _convert(page)
+    assert [n for n, _ in units] == ["1", "2", "3", "4"]
+    assert units[1][1].startswith("Sec. 2. Title 41") and "Delayed repeal" not in units[1][1]
+    assert units[2][1].split("\n\n")[1:3] == [
+        "Sec. 2. Delayed repeal",
+        "Section 41-608.04 is repealed from and after December 31, ~~2026~~ 2031.",
+    ]
+    assert units[3][1].startswith("Sec. 4. Effective date")
+
+
+def test_a_quoted_heading_with_the_acts_next_number_is_still_quoted():
+    # the quoted section's number can be the act's next: right after "is amended to read:" it is the quoted law's
+    page = _amending(
+        "<p class=P06-00>Sec.&nbsp;2. Laws 2024, chapter 211, section 3 is amended to read:</p>"
+        "<p class=P06-00>Sec.&nbsp;3. Appropriation</p>"
+        "<p class=P06-00>The sum of $1 is appropriated.</p>"
+        "<p class=P06-00>Sec.&nbsp;3. Laws 2025, chapter 235, section 8 is amended to read:</p>"
+        "<p class=P06-00>Sec.&nbsp;8. Capital projects</p>"
+        "<p class=P06-00>The sum of $2 is appropriated.</p>"
+    )
+    _, units = _convert(page)
+    assert [n for n, _ in units] == ["1", "2", "3"]  # two amending sections in a row (2026 ch. 128 secs. 8 and 9)
+    assert "Sec. 3. Appropriation" in units[1][1] and "Sec. 8. Capital projects" in units[2][1]
+
+
+def test_an_act_whose_quoted_text_is_missing_keeps_its_later_sections():
+    # the page lacks the quoted section: the act's next "Sec. 3." is its own, not the quoted law's (Laws 2024 ch. 211
+    # sec. 9 is cited), and the sections after it are units
+    page = _amending(
+        "<p class=P06-00>Sec.&nbsp;2. Laws 2024, chapter 211, section 9 is amended to read:</p>"
+        "<p class=P06-00>Sec.&nbsp;3. <span class=SECHEAD>Appropriation</span></p>"
+        "<p class=P06-00>Sec.&nbsp;4. <span class=SECHEAD>Effective date</span></p>"
+    )
+    _, units = _convert(page)
+    assert [n for n, _ in units] == ["1", "2", "3", "4"]
+
+
+def test_a_misprinted_section_number_after_an_amending_section_still_opens_a_unit():
+    # the act's own sec. 3 printed "Sec. 4.": it opens a unit as before, and so do the sections after it
+    page = _amending(
+        "<p class=P06-00>Sec.&nbsp;2. Laws 2024, chapter 211, section 9 is amended to read:</p>"
+        "<p class=P06-00>Sec.&nbsp;9. Appropriation</p>"
+        "<p class=P06-00>The sum of $1 is appropriated.</p>"
+        "<p class=P06-00>Sec.&nbsp;2. <span class=SECHEAD>Report</span></p>"
+        "<p class=P06-00>Sec.&nbsp;4. <span class=SECHEAD>Transfer</span></p>"
+        "<p class=P06-00>Sec.&nbsp;5. <span class=SECHEAD>Effective date</span></p>"
+    )
+    _, units = _convert(page)
+    assert [n for n, _ in units] == ["1", "2", "2", "4", "5"]  # as the page prints them; the quoted "Sec. 9." stays
+    assert "Sec. 9. Appropriation" in units[1][1]
+
+
+def test_the_cited_sections_are_the_first_citations():
+    amended = "Laws 2008, chapter 243, section 6, as amended by Laws 2012, chapter 281, section 2, "
+    assert legtext._cited_sections(amended) == {6}
+    assert legtext._cited_sections("Laws 2019, chapter 1, sections 3 and 4 are amended to read:") == {3, 4}
+    assert legtext._cited_sections("Laws 2010, seventh special session, chapter 1, section 128 is amended to ") == {128}
+    several = "Laws 2021, chapter 27, sections 9, 10 and 11, as amended by Laws 2023"
+    assert legtext._cited_sections(several) == {9, 10, 11}
+
+
+def test_an_amended_statute_does_not_make_the_next_section_quoted():
+    # only a session law's section is quoted unmarked: after an A.R.S. section's "is amended to read:" (marked), an
+    # act section whose number is not the next one still opens a unit (an unread "Section 1." before it: 2021 ch. 119)
+    page = PAGE.replace("Section&nbsp;1. Section 32-2407", "Sec. 2. Section 32-2407").replace(
+        "<p class=MsoNormal>APPROVED BY",
+        "<p class=P06-00>Sec.&nbsp;3. <span class=SECHEAD>Effective date</span></p><p class=MsoNormal>APPROVED BY",
+    )
+    _, units = _convert(page)
+    assert [n for n, _ in units] == ["2", "3"]
+
+
 def _pdf(pages: list[list[tuple[float, str, list[str]]]]) -> bytes:
     """A chaptered-law PDF as azleg.gov sets one: numbered lines, a first-line indent, struck words ruled through."""
     import pymupdf
