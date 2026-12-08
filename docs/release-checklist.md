@@ -620,20 +620,9 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   PERSONAL FINANCIAL INTEREST N:" from the first excused name (1985 House HB 2350, both passages). The coverage note
   of `get_floor_votes` (`FLOOR_VOTE_GAPS` in the server) says a name can be unlinked for 2007's OCR only: say any
   journal read from a scan.
-- Duplicate pages, the seven still dropped (release notes): a rule that keeps a page whose printed page number
-  differs from the page before it and whose lines match it below about 0.7, to be measured over every volume. 1925
-  p. 600 is the case a page-number test alone would get wrong: a rescan whose OCR misreads its page number. Then
-  re-split 1996 7th special, 2003 vol. 1, 2007 vol. 2, 2008 vol. 1, 2010 8th special vol. 2, 2011 vol. 1 and 2016
-  vol. 2.
-  With it:
-  - read the printed page number from the last four or five lines as well as the first two and last two (the text
-    layer shows that line order is not stable), and from the "Additions are indicated ..." footer, which `_FOLIO`
-    does not read;
-  - tighten `_FOLIO`, which also takes bare years and list numbers ("1952.", "19.") on a first or last line (harmless
-    while it needs a bill misread beside it);
-  - correct `duplicate_page`'s docstring and the 2017 test: pp. 804 and 805 print 2032 inside the footer, not as a
-    page number `_FOLIO` reads, so p. 805 stays dropped by the fallback for pages with no number read, not by a
-    matching number. The test should use the page's real last line.
+- Conditional clauses naming a version (release notes): a clause making a section "as amended by Laws 2007, chapter
+  292, section 13 and this act" conditional holds only the act section that amends that version (2008 ch. 77 sec. 2),
+  not every change the act makes to the section number (sec. 1, which amends sec. 12's version).
 - Section histories: order a section's repeal before its enactment when one act does both on the same date
   (release notes: 161 sections in 31 acts), and give the nine whose history ends in a repeal their enactment (15-751
   to 15-754 of 2000 Proposition 203's article 3.1, 13-3307, 41-1491.02, 47-10101, 10-11806, 36-681). Re-measure by
