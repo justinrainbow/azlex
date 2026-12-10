@@ -263,7 +263,9 @@ def test_a_change_whose_act_section_was_repealed_before_it_took_effect_never_too
     (e,) = out["result"]["events"]
     assert e["never_took_effect"] == {"by": "Laws 2012, ch. 248", "effective": "2012-08-02"}
     text = next(c["text"] for c in out["caveats"] if c["code"] == "never_took_effect")
-    assert text.startswith("Laws 2011, ch. 281, sec. 64 (amend, to take effect 2012-12-31) was repealed by Laws 2012, ch. 248")
+    assert text.startswith(
+        "Laws 2011, ch. 281, sec. 64 (amend, to take effect December 31, 2012) was repealed by Laws 2012, ch. 248"
+    )
     # sec. 12 is outside the repealed sections 50 through 99
     out = store.get_section_history(con, "3-449")
     assert "never_took_effect" not in out["result"]["events"][0]
@@ -965,3 +967,515 @@ def test_an_older_code_section_marks_the_change_the_voters_rejected():
     text = next(c["text"] for c in out["caveats"] if c["code"] == "referendum_rejected")
     assert "rejected in 1944 (Proposition 300)" in text  # the table gives the year alone, not which election
     assert store._at_election("2010 General") == "at the 2010 General election"
+
+
+def _delayed_repeal_db(later: list[tuple]) -> sqlite3.Connection:
+    """Laws 2012, ch. 287 adds 38-961 (sec. 1) and repeals it from and after September 30, 2014 (sec. 2); ``later``:
+    (act id, year, chapter, effective date, action, act section, the act section's text)."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date)"
+        " VALUES (1, '50th-legislature-2nd-regular-session', 2012, 'act', '287', 'p1', 'general', '2012-08-02')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, eff_kind, eff_date)"
+        " VALUES (1, '1', 'add', '38-961', 'ars', 'high', NULL, NULL),"
+        " (1, '2', 'repeal', '38-961', 'ars', 'high', 'stated', '2014-10-01')"
+    )
+    for aid, year, chapter, eff, action, sec, text in later:
+        con.execute(
+            "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date)"
+            " VALUES (?, 's', ?, 'act', ?, ?, 'general', ?)",
+            (aid, year, chapter, f"p{aid}", eff),
+        )
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, target_kind, confidence, target_year, target_session,"
+            " target_chapter, target_section, target_act_id) VALUES (?, ?, ?, 'session_law', 'high', 2012, 'regular',"
+            " '287', '2', 1)",
+            (aid, sec, action),
+        )
+        con.execute(
+            "INSERT INTO act_units (act_id, number, kind, body_z) VALUES (?, ?, 'amendment', ?)",
+            (aid, sec, zlib.compress(text.encode())),
+        )
+    return con
+
+
+def _repeal(con: sqlite3.Connection) -> tuple[dict, list[dict]]:
+    out = store.get_section_history(con, "38-961")
+    return next(e for e in out["result"]["events"] if e["action"] == "repeal"), out["caveats"]
+
+
+def test_a_delayed_repeal_a_later_act_moved_takes_the_new_date_even_over_an_ocr_struck_year():
+    """Laws 2014, ch. 190, sec. 12 amended Laws 2012, ch. 287, sec. 2 to read "from and after September 30, 2017": the
+    print strikes 2014 and the OCR keeps it beside the new year ("September 30, 2044 2017"). The history gave
+    2014-10-01, and 38-961 still in the compilations read as repealed."""
+    con = _delayed_repeal_db([(2, 2014, "190", "2014-07-24", "amend", "12", "Sec. 12. Laws 2012, chapter 287, section 2"
+                               " is amended to read:\n\nSec. 2. Delayed repeal\n\nTitle 38, chapter 6, Arizona Revised"
+                               " Statutes, as added by this act, is repealed from and after September 30, 2044 2017.")])  # fmt: skip
+    con.execute("INSERT INTO section_versions (section, compilation_year, version, title, chapter, article, path)"
+                " VALUES ('38-961', 2016, 1, 38, 6, 1, 'x')")  # fmt: skip
+    e, caveats = _repeal(con)
+    assert (e["effective"], e["effective_as_enacted"]) == ("2017-10-01", "2014-10-01")
+    assert e["amended_by"]["chapter"] == "190" and e["effective_as_amended"] == {"date": "2017-10-01", "kind": "stated"}
+    assert any(c["code"] == "scheduled_repeal" and "set it for 2017-10-01" in c["text"] for c in caveats)
+
+
+def test_a_delayed_repeal_moved_then_repealed_before_its_new_date_never_took_effect():
+    """38-961: moved to October 1, 2017 by Laws 2014, ch. 190, then repealed by Laws 2017, ch. 113 (in effect August 9,
+    2017), before the new date though years after the one first enacted."""
+    con = _delayed_repeal_db([
+        (2, 2014, "190", "2014-07-24", "amend", "12", "Section 38-961, Arizona Revised Statutes, is repealed from and"
+         " after September 30, 2017."),
+        (3, 2017, "113", "2017-08-09", "repeal", "1", "Laws 2012, chapter 287, section 2 is repealed."),
+    ])  # fmt: skip
+    e, caveats = _repeal(con)
+    assert e["effective"] == "2017-10-01"
+    assert e["never_took_effect"] == {"by": "Laws 2017, ch. 113", "effective": "2017-08-09", "struck": False}
+    assert any(c["code"] == "never_took_effect" for c in caveats)
+
+
+def test_a_delayed_repeal_struck_by_a_later_amendment_never_took_effect_and_a_late_one_moves_nothing():
+    """Laws 2003, ch. 55, sec. 2 struck subsection A of Laws 1997, ch. 251, sec. 36 ("~~A. Sections 20 1381 and 20 1382
+    ... are repealed from and after December 31, 2003.~~"), as the OCR reads it. An amendment in effect after the date
+    had passed did not move it."""
+    con = _delayed_repeal_db([(2, 2013, "1", "2013-09-13", "amend", "4", "Sec. 2. Delayed repeal ~~A. Sections 38 961"
+                               " and 38 962, Arizona Revised Statutes, are repealed from and after September 30, 2014.~~"
+                               "\n\nB. Section 3 of this act is repealed from and after September 30, 2014.")])  # fmt: skip
+    e, _ = _repeal(con)
+    assert e["never_took_effect"]["struck"] is True and e["effective"] == "2014-10-01"
+    # 2000 ch. 280 sec. 13 struck A (38 651) and left "B. The following are repealed ...:" over session-law sections
+    listed = _delayed_repeal_db([(2, 2013, "1", "2013-09-13", "amend", "4", "Sec. 2. Delayed repeal ~~A. Section 38 961,"
+                                  " Arizona Revised Statutes, is repealed from and after September 30, 2014.~~\n\nB. The"
+                                  " following are repealed from and after June 30, 2014:\n\n1. Laws 2010, chapter 1,"
+                                  " section 2.")])  # fmt: skip
+    e, _ = _repeal(listed)
+    assert e["never_took_effect"]["struck"] is True and "amended_by" not in e
+    late = _delayed_repeal_db([(2, 2015, "1", "2015-08-06", "amend", "4", "Section 38-961, Arizona Revised Statutes, is"
+                                " repealed from and after September 30, 2020.")])  # fmt: skip
+    e, _ = _repeal(late)
+    assert e["effective"] == "2014-10-01" and "amended_by" not in e and "never_took_effect" not in e
+
+
+def test_a_delayed_repeal_whose_amendment_is_not_read_has_no_date_and_a_version_repeal_cancels_nothing():
+    """Laws 2008, ch. 243, sec. 6 (41-608.04): Laws 2013, ch. 168 repealed sec. 6 as amended by one 2012 act, and Laws
+    2018, ch. 199 amended it again (another version went on); Laws 2026, ch. 134, sec. 9's text is held without the
+    section as amended."""
+    con = _delayed_repeal_db([
+        (2, 2012, "281", "2012-08-02", "amend", "2", "Section 38-961, Arizona Revised Statutes, is repealed from and"
+         " after December 31, 2043 2018."),
+        (3, 2013, "168", "2013-09-13", "repeal", "6", "Laws 2012, chapter 287, section 2, as amended by Laws 2012,"
+         " chapter 241, section 8, is repealed."),
+        (4, 2018, "199", "2018-08-03", "amend", "3", "Section 38-961, Arizona Revised Statutes, is repealed from and"
+         " after December 31, 2648 2026."),
+        (5, 2026, "134", "2026-09-12", "amend", "9", "Sec. 9. Laws 2012, chapter 287, section 2 is amended to read:"),
+    ])  # fmt: skip
+    e, caveats = _repeal(con)
+    assert "never_took_effect" not in e
+    assert e["effective"] is None and e["uncertain"] and e["effective_as_amended"]["date"] is None
+    assert e["effective_last_read"] == "2027-01-01"  # 2018 ch. 199's, not shown as the date in force
+    text = next(c["text"] for c in caveats if c["code"] == "effective_uncertain" and "not read" in c["text"])
+    assert "(moved by a later act to 2027-01-01); Laws 2026, ch. 134, sec. 9 amended that section" in text
+    assert "gives this repeal no date" in text
+
+
+def test_councils_unit_citation_is_spelled_out_in_a_caveat():
+    assert store._spelled_unit("Title 38, Ch. 6, Art. 1") == "title 38, chapter 6, article 1"
+    assert store._spelled_unit("26-107") == "26-107"
+
+
+def test_a_repeal_date_comes_from_the_sentence_naming_the_section_and_a_garbled_struck_number_is_struck():
+    """Laws 2001, ch. 114, sec. 6 struck "~~A. Section 28 $528 ... is repealed from and after December 31, 2005.~~" and
+    kept B, 30-723's repeal from and after December 31, 2003: 28-8528's repeal was struck, not moved to 30-723's date."""
+    con = _delayed_repeal_db([(2, 2013, "1", "2013-09-13", "amend", "4", "Sec. 2. _Delayed repeal ~~AA. Section 38 $961,"
+                               " Arizona Revised Statutes, is repealed from and after December 31, 2015.~~\n\nB. Section"
+                               " 30- 723, Arizona Revised Statutes, is repealed from and after December 31, 2013.")])  # fmt: skip
+    e, _ = _repeal(con)
+    assert e["never_took_effect"]["struck"] is True and "amended_by" not in e and e["effective"] == "2014-10-01"
+
+
+def test_the_repeal_reader_takes_the_forms_the_print_uses():
+    con = _delayed_repeal_db([])
+
+    def dates(text: str, sec: str = "38-961") -> list[str]:
+        con.execute("DELETE FROM act_units WHERE act_id = 9")
+        con.execute(
+            "INSERT INTO act_units (act_id, number, kind, body_z) VALUES (9, '1', 'x', ?)", (zlib.compress(text.encode()),)
+        )
+        return store._repeal_dates(con, {"act_id": 9, "act_section": "1", "year": 2009}, sec, "")
+
+    # 2009 ch. 33 sec. 26: a taxable-year repeal, and a period inside the sentence
+    assert dates(
+        "Section 38-961, Arizona Revised Statutes, as amended by ~~this act~~ LAWS 2008. CHAPTER 290, SECTION 2,"
+        " is repealed FOR TAXABLE YEARS BEGINNING from and after December 31, 2017."
+    ) == ["2018-01-01"]
+    # 1990 ch. 379: the struck date unmarked, the new one marked as added
+    assert dates(
+        "Sections 38-961 and 3-910, Arizona Revised Statutes, are repealed from and after June30 ++December 31,++ 2012."
+    ) == ["2013-01-01"]
+    # 2022 ch. 314 sec. 8: a struck month standing alone, its day and year left
+    assert dates("Section 38-961. Arizona Revised Statutes, is repealed from and after ~~June~~ 30-2023 DECEMBER 31, 2022.") == [
+        "2023-01-01"
+    ]
+    # 2003 ch. 223 sec. 9: the struck year printed before the new month
+    assert dates("Section 38-961, Arizona Revised Statutes, is repealed from and after ~~December34,~~ 2063 JULY 1, 2010.") == [
+        "2010-07-02"
+    ]
+    # 2012 ch. 343 sec. 18: a number's title marked struck with the word before it
+    assert dates(
+        "Sections 41-1511, ~~and 38-~~ 1083.03, ~~38-~~ 961 AND 43-1164.04, Arizona Revised Statutes, are"
+        " repealed from and after December 31, 2045 2020."
+    ) == ["2021-01-01"]
+    # 2004 ch. 185 sec. 5: a date on each of two conditions
+    assert dates("1. IF X, section 38-961, Arizona Revised Statutes, is repealed from and after June 30, 2015.\n\n2. IF"
+                 " NOT, SECTION 38-961, ARIZONA REVISED STATUTES, IS REPEALED FROM AND AFTER JUNE 30, 2016.") == [
+        "2015-07-01", "2016-07-01"]  # fmt: skip
+    assert store._moved_repeal_date(con, [{"act_id": 9, "act_section": "1", "year": 2009, "label": "x"}], "38-961", "") is None
+
+
+def test_an_amendment_after_the_date_setting_dates_on_conditions_leaves_the_repeal_unsettled():
+    """46-341's article: Laws 2003, ch. 223 moved the repeal to July 1, 2004; Laws 2004, ch. 185, in force August 25,
+    2004, set June 30, 2005 or 2006 on whether Congress reauthorized welfare reform by July 1, 2004."""
+    con = _delayed_repeal_db([
+        (2, 2014, "1", "2014-03-01", "amend", "3", "Section 38-961, Arizona Revised Statutes, is repealed from and"
+         " after September 30, 2015."),
+        (3, 2015, "2", "2015-11-01", "amend", "4", "1. IF X, section 38-961, Arizona Revised Statutes, is repealed from"
+         " and after June 30, 2016.\n\n2. IF NOT, SECTION 38-961, ARIZONA REVISED STATUTES, IS REPEALED FROM AND AFTER"
+         " JUNE 30, 2017."),
+    ])  # fmt: skip
+    e, caveats = _repeal(con)
+    assert e["effective"] is None and e["effective_last_read"] == "2015-10-01"
+    assert e["amended_after_date"]["effective"] == "2015-11-01"
+    assert any("set later dates on a condition: whether the repeal took effect is not settled" in c["text"] for c in caveats)
+    # one later date set after the date passed changed nothing (15-2021: 2005 ch. 287 after July 1, 2005)
+    one = _delayed_repeal_db([(3, 2015, "2", "2015-08-01", "amend", "4", "Section 38-961, Arizona Revised Statutes, is"
+                               " repealed from and after June 30, 2016.")])  # fmt: skip
+    e, _ = _repeal(one)
+    assert e["effective"] == "2014-10-01" and "amended_after_date" not in e
+
+
+def test_a_repeal_that_followed_a_renumbered_section_leaves_the_old_numbers_history():
+    """38-962: Laws 2017, ch. 76 renumbered it 38-672; Laws 2022, ch. 377, sec. 2 amended its delayed repeal to read
+    "Section ~~38-962~~ 38-672": the repeal went with the section."""
+    con = _delayed_repeal_db([(3, 2013, "377", "2013-09-13", "amend", "2", "Section ~~38-961~~ 38-672, Arizona Revised"
+                               " Statutes, is repealed from and after December 31, 2026.")])  # fmt: skip
+    con.execute("INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date)"
+                " VALUES (2, 's', 2013, 'act', '76', 'p2', 'general', '2013-08-01')")  # fmt: skip
+    con.execute("INSERT INTO act_sections (act_id, act_section, action, section, new_number, target_kind, confidence)"
+                " VALUES (2, '5', 'renumber', '38-961', '38-672', 'ars', 'high')")  # fmt: skip
+    out = store.get_section_history(con, "38-961")
+    assert [e["action"] for e in out["result"]["events"] if e["action"] != "mention"] == ["add", "renumber"]
+    text = next(c["text"] for c in out["caveats"] if c.get("renumbered_to") == "38-672" and c["code"] == "scheduled_repeal")
+    assert "names 38-672 in that repeal: it went with the section" in text and "Ask for 38-672." in text
+
+
+def test_a_cancellation_repeated_after_the_date_is_not_settled():
+    """36-448.07: Laws 1993, ch. 208, sec. 3 repealed Laws 1990, ch. 292, sec. 16 before its July 1, 1993 date, and Laws
+    1994, ch. 189, sec. 23 repealed it again after: neither "never took effect" nor a plain repeal."""
+    con = _delayed_repeal_db([
+        (2, 2014, "1", "2014-04-01", "repeal", "3", "Laws 2012, chapter 287, section 2 is repealed."),
+        (3, 2015, "2", "2015-07-01", "repeal", "23", "Laws 2012, chapter 287, section 2 is repealed."),
+    ])  # fmt: skip
+    e, caveats = _repeal(con)
+    assert "never_took_effect" not in e and e["uncertain"] == 1 and e["effective"] == "2014-10-01"
+    text = next(c["text"] for c in caveats if "repealed it again after the date" in c["text"])
+    assert "Laws 2014, ch. 1, sec. 3" in text and "Laws 2015, ch. 2, sec. 23" in text and "not settled" in text
+
+
+def test_a_repeal_as_added_by_this_act_attaches_only_to_a_section_the_act_adds():
+    """Laws 2011, ch. 285, sec. 3 repeals "Section 14-1101 ... as added by this act"; the act adds 14-1104."""
+    con = _db()
+    con.execute("INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date)"
+                " VALUES (1, 's', 2011, 'act', '285', 'p1', 'general', '2011-07-20')")  # fmt: skip
+    con.execute("INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, basis, eff_kind,"
+                " eff_date) VALUES (1, '1', 'add', '14-1104', 'ars', 'high', NULL, NULL, NULL), (1, '3', 'repeal',"
+                " '14-1101', 'ars', 'high', 'as added by this act', 'stated', '2016-07-01')")  # fmt: skip
+    out = store.get_section_history(con, "14-1101")
+    assert not [e for e in out["result"]["events"] if e["action"] == "repeal"]
+    assert any("the act adds 14-1104, not 14-1101" in c["text"] for c in out["caveats"] if c["code"] == "ambiguous")
+
+
+def test_get_section_gives_a_moved_repeal_the_date_the_history_gives():
+    """15-2021: Laws 2002, ch. 330, sec. 43's July 1, 2004, moved to July 1, 2005 by Laws 2003, 1st S.S., ch. 2."""
+    con = _delayed_repeal_db([(2, 2014, "190", "2014-07-24", "amend", "12", "Section 38-961, Arizona Revised Statutes,"
+                               " is repealed from and after September 30, 2017.")])  # fmt: skip
+    con.executemany("INSERT INTO compilations (year) VALUES (?)", [(2012,), (2020,)])
+    con.executemany("INSERT INTO coverage VALUES (?, 38, 'x', 100, 100)", [(2012,), (2020,)])
+    con.execute("INSERT INTO sections VALUES ('38-961', 38, '[2012]', NULL, NULL)")
+    con.execute("INSERT INTO section_versions (section, title, chapter, article, compilation_year, path, source, body_z)"
+                " VALUES ('38-961', 38, 6, 1, 2012, 'x', 'wayback', ?)", (index.z("# 38-961"),))  # fmt: skip
+    rep = next(c for c in store.get_section(con, "38-961")["caveats"] if c["code"] == "repealed")
+    assert "repealed 38-961 effective 2017-10-01" in rep["text"]
+
+
+def test_an_amendment_whose_restated_section_is_a_unit_of_its_own_is_read_from_it():
+    """Laws 2026, ch. 134, sec. 9 ("Laws 2008, chapter 243, section 6 ... is amended to read:") holds the lead-in only;
+    the splitter filed the restated "Sec. 6. Delayed repeal ... December 31, ~~2026~~ 2031" as unit 6. Laws 2026, ch.
+    137's amending section number was not read at all (Council lists the amendment)."""
+    con = _delayed_repeal_db([(2, 2013, "134", "2013-09-13", "amend", "9", "Sec. 9. Laws 2012, chapter 287, section 2,"
+                               " as amended by Laws 2012, chapter 1, section 2, is amended to read:")])  # fmt: skip
+    con.execute("INSERT INTO act_units (act_id, number, kind, body_z) VALUES (2, '2', 'x', ?)", (zlib.compress(
+        b"Sec. 2. Delayed repeal\n\nSection 38-961, Arizona Revised Statutes, is repealed from and after September 30,"
+        b" ~~2014~~ 2031."),))  # fmt: skip
+    e, _ = _repeal(con)
+    assert e["effective"] == "2031-10-01" and e["effective_as_enacted"] == "2014-10-01"
+    # the act's own unit of that number, not headed as a repeal or without struck words, is not taken
+    con.execute("UPDATE act_units SET body_z = ? WHERE act_id = 2 AND number = '2'", (zlib.compress(
+        b"Sec. 2. Appropriation; Section 38-961, Arizona Revised Statutes, is repealed from and after June 30, 2031."),))  # fmt: skip
+    e, _ = _repeal(con)
+    assert e["effective"] is None and e["effective_last_read"] == "2014-10-01"
+
+
+def test_a_repeal_moved_to_a_sessions_sine_die_adjournment_takes_the_day_after_it():
+    """Laws 2007, ch. 234, sec. 2 moved 15-103's repeal to "THE DATE OF THE SINE DIE ADJOURNMENT OF THE FORTY-EIGHTH
+    LEGISLATURE, SECOND REGULAR SESSION": June 27, 2008 in the sessions table, so from and after it is 2008-06-28."""
+    import sqlite3
+
+    from azlex_mcp import store
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE sessions (legislature, session, sine_die)")
+    con.execute("INSERT INTO sessions VALUES (48, '2nd Regular Session', '2008-06-27')")
+    text = (
+        "A. Section 15-103, Arizona Revised Statutes, is repealed from and after THE DATE OF THE SINE DIE ADJOURNMENT OF "
+        "THE FORTY-EIGHTH LEGISLATURE, SECOND REGULAR SESSION."
+    )
+    assert "June 27, 2008." in store._sine_die_dated(con, text)
+    assert store._sine_die_dated(con, text.replace("FORTY-EIGHTH", "FORTY-NINTH")) == text.replace("FORTY-EIGHTH", "FORTY-NINTH")
+    assert [store._ordinal_number(w) for w in ("forty-eighth", "fiftieth", "nineteenth", "fifty-seventh", "forty")] == [
+        48,
+        50,
+        19,
+        57,
+        None,
+    ]
+
+
+def test_a_repeal_of_a_section_the_sentence_names_as_amended_by_this_act_is_no_misread_own_repeal():
+    import zlib
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE act_units (act_id, number, body_z)")
+    body = (
+        "Sec. 8. Conditional repeal If voluntary contributions are not paid ..., sections 42-14151 and 42-14153, Arizona"
+        " Revised Statutes, as amended by this act and section 42-14155, Arizona Revised Statutes, as added by this act"
+        " are repealed."
+    )  # Laws 2000, ch. 384, sec. 8
+    con.execute("INSERT INTO act_units VALUES (1, '8', ?)", (zlib.compress(body.encode()),))
+    e = {"act_id": 1, "act_section": "8"}
+    assert [store._named_as(con, e, s) for s in ("42-14151", "42-14153", "42-14155", "42-14156")] == [
+        "amended by this act",
+        "amended by this act",
+        "added by this act",
+        None,
+    ]
+
+
+def test_two_vision_readers_words_for_a_restated_section_the_ocr_misread_are_read_first(tmp_path):
+    """Laws 2023, ch. 26 restates Laws 2018, 1st S.S., ch. 1, sec. 7 as "Section | 3-3423 ... is repealed from and after
+    ~~done 342433~~ JUNE 30, 2028": the OCR's number names no section. The readers' words (restated_readings) are read
+    in place of the OCR; the index loads them from the TSV under the act that restates the section."""
+    con = _delayed_repeal_db([(2, 2013, "26", "2013-09-13", "amend", "1", "Sec. 1. Laws 2012, chapter 287, section 2"
+                               " is amended to read:\n\nSec. 2. Repeal\n\nSection | 8-961, Arizona Revised Statutes, is"
+                               " repealed from and after ~~done 342433~~ JUNE 30, 2028.")])  # fmt: skip
+    e, _ = _repeal(con)
+    assert e["effective"] is None and e["effective_last_read"] == "2014-10-01"  # the OCR's number names no section
+    tsv = tmp_path / "restated_readings.tsv"
+    tsv.write_text(
+        "# a comment\nyear\tsession_slug\tchapter\ttarget_year\ttarget_chapter\ttarget_section\ttext\tpages\n"
+        "2013\ts\t26\t2012\t287\t2\tSection 38-961, Arizona Revised Statutes, is repealed from and after ~~September"
+        " 30, 2014~~ JUNE 30, 2028.\t1:2\n"
+        "2013\ts\t99\t2012\t287\t2\tnot an act the index holds\t1:3\n",
+        encoding="utf-8",
+    )
+    assert index.load_restated_readings(con, tsv, log=lambda *_: None) == {"rows": 2, "loaded": 1, "no_act": 1}
+    e, _ = _repeal(con)
+    assert e["effective"] == "2028-07-01" and e["effective_as_enacted"] == "2014-10-01"
+    # the restated section striking its repeal of the chapter whole: the repeal of the chapter never took effect
+    con.execute(
+        "UPDATE restated_readings SET text = '~~A. Title 38, chapter 6, Arizona Revised Statutes, as added by this act,"
+        " is repealed from and after July 1, 2028.~~ ~~B.~~ Section 2 of this act is repealed on December 31, 2013.'"
+    )
+    a = {"act_id": 2, "act_section": "1", "target": (2012, "287", "2")}
+    assert store._repeal_struck(con, a, "38-961", "Title 38, chapter 6")
+    assert not store._repeal_struck(con, a, "38-961")  # not a repeal of its chapter
+    assert not store._repeal_struck(con, a, "38-961", "Title 39, chapter 6")
+
+
+def test_a_repeal_whose_act_adds_the_sections_anew_keeps_its_date_as_enacted():
+    # 1989 ch. 294 sec. 4 repeals 3-901 to 3-910 and sec. 6 adds them anew; 1990 ch. 379 postponed both, but only the
+    # repeal's postponement is read, so its date stays as enacted and the repeal goes before the add
+    assert (1989, "39th-legislature-1st-regular-session", "294", "4") in store._REPEAL_DATE_KEPT
+
+
+def test_a_cancelled_scheduled_repeal_did_not_take_effect_under_its_own_provision_only():
+    # 37-101: Laws 1988, ch. 239, sec. 4 repealed Title 37 chapters 1 and 2 from 1999; Laws 1991, ch. 8 repealed that
+    # section and restated the repeal in a termination section (41-2998.14): the caveat must not say there was no repeal
+    repeal = {"action": "repeal"}
+    one = store._unmade_tail([repeal])
+    assert one.startswith(": that change did not take effect under that provision.")
+    assert "enacted again elsewhere" in one
+    assert store._unmade_tail([repeal, {"action": "expire"}]).startswith(": those changes did not take effect under those")
+    assert store._unmade_tail([{"action": "amend"}]) == ": that change never took effect."
+    mixed = store._unmade_tail([repeal, {"action": "amend"}])
+    assert "never took effect" in mixed and "enacted again elsewhere" in mixed
+
+
+def _sorted_history(events: list[dict]) -> list[dict]:
+    """Sort as the section history does: the full history sort where the store has one, else the order key."""
+    store._cancelled_at(events)
+    full = getattr(store, "_history_sort", None)
+    if full:
+        full(events)
+    else:
+        events.sort(key=store._history_order)
+    return events
+
+
+def _ev(year, chapter, act_id, action, effective, sec="1", **kw):
+    slug = f"{year}-regular"
+    return {"year": year, "session_slug": slug, "chapter": chapter, "act_id": act_id, "action": action,
+            "effective": effective, "act_section": sec, "act_kind": "act", "basis": None, **kw}  # fmt: skip
+
+
+def test_a_cancelled_repeal_sorts_at_its_cancellation_not_after_the_real_repeal():
+    # 49-373: 1989 ch. 280 sec. 6's repeal from 2000 was cancelled by 1991 ch. 8 (1991-09-21); 1998 ch. 72 sec. 13
+    # repealed the section on 1998-08-21. The cancelled repeal must not end the history
+    add = _ev(1989, "280", 1, "add", "1989-09-15", "5")
+    nte = _ev(
+        1989, "280", 1, "repeal", "2000-01-01", "6", never_took_effect={"by": "Laws 1991, ch. 8", "effective": "1991-09-21"}
+    )
+    real = _ev(1998, "72", 2, "repeal", "1998-08-21", "13")
+    assert [e["action"] for e in _sorted_history([add, real, nte])] == ["add", "repeal", "repeal"]
+    assert _sorted_history([add, real, nte])[-1] is real
+    # never before its own act's other events: an act whose add is later than the cancellation keeps the add's place
+    late_add = {**add, "effective": "1992-01-01"}
+    nte2 = {**nte, "never_took_effect": {"by": "x", "effective": "1990-01-01"}}
+    assert [e is nte2 for e in _sorted_history([nte2, late_add])] == [False, True]
+    # no cancellation date (a failed condition, a struck text with no day): stays where it is
+    still = {**nte, "never_took_effect": {"by": "x", "effective": None}}
+    assert not store._cancelled_at([still])
+    # a cancellation before the act's own year moves nothing
+    early = {**nte, "never_took_effect": {"by": "x", "effective": "1988-12-31"}}
+    assert not store._cancelled_at([add, early])
+
+
+def test_a_cancelled_change_never_sorts_before_the_add_that_made_the_section():
+    # 42-5029: 1997 ch. 150 renumbers the section in from January 1, 1999; 1998 3rd S.S. ch. 1 sec. 52 amends it from
+    # that day and was cancelled on July 9, 1998: it may not open the history before the renumbering in
+    renumber_in = _ev(1997, "150", 1, "renumber_in", "1999-01-01", "3")
+    nte = _ev(
+        1998,
+        "1",
+        2,
+        "amend",
+        "1999-01-01",
+        "52",
+        never_took_effect={"by": "Laws 1998, 5th S.S., ch. 1", "effective": "1998-07-09"},
+    )
+    assert _sorted_history([nte, renumber_in]) == [renumber_in, nte]
+    # an add dated after the cancelled change's own date is no floor: the change goes to its cancellation
+    later_add = _ev(2001, "9", 3, "add", "2001-07-01")
+    nte3 = _ev(1998, "1", 2, "repeal", "2000-01-01", "52", never_took_effect={"by": "x", "effective": "1998-07-09"})
+    out = _sorted_history([renumber_in, later_add, nte3])
+    assert out.index(nte3) < out.index(later_add)
+
+
+def test_a_change_cancelled_after_the_section_began_stays_at_its_cancellation_whatever_is_added_later():
+    # 49-442: renumbered in 1987; 1990 ch. 42 sec. 14 repeals it from 2001, cancelled on 1991-09-21; 1992 ch. 299
+    # amends it; 2000 ch. 353 repeals it and adds it anew. The section stood at the cancellation, so the later add is no
+    # floor: the cancelled repeal stays in 1991, and the history does not end on it
+    renumber_in = _ev(1986, "368", 1, "renumber_in", "1987-07-01", "37")
+    nte = _ev(
+        1990, "42", 2, "repeal", "2001-01-01", "14", never_took_effect={"by": "Laws 1991, ch. 298", "effective": "1991-09-21"}
+    )
+    amend = _ev(1992, "299", 3, "amend", "1993-09-01", "29")
+    repeal = _ev(2000, "353", 4, "repeal", "2000-07-18", "9")
+    add = _ev(2000, "353", 4, "add", "2000-07-18", "10")
+    out = _sorted_history([add, repeal, amend, nte, renumber_in])
+    assert out.index(renumber_in) < out.index(nte) < out.index(amend)
+    assert out[-1] is not nte
+
+
+def test_an_add_on_the_cancellation_day_still_begins_the_section():
+    # 4-203.03: 1988 ch. 130 adds it and repeals it later, both cancelled on July 8, 1988, the day 1988 ch. 294's add
+    # takes effect: that add begins the section, and the cancelled changes follow it (in their act's own order)
+    add = _ev(1988, "294", 2, "add", "1988-07-08", "3")
+    nte_add = _ev(
+        1988, "130", 1, "add", "1988-09-15", "2", never_took_effect={"by": "Laws 1988, ch. 294", "effective": "1988-07-08"}
+    )
+    nte_rep = _ev(
+        1988, "130", 1, "repeal", "1992-07-01", "5", never_took_effect={"by": "Laws 1988, ch. 294", "effective": "1988-07-08"}
+    )
+    out = _sorted_history([nte_rep, nte_add, add])
+    assert out[0] is add
+
+
+def test_a_version_repeals_continuation_passes_over_a_cancelled_change_and_no_working_key_is_shown():
+    """2000 ch. 1 repeals 3-448 "as amended by Laws 1999, chapter 5, section 1"; 2001 ch. 2 amends it from 2003, but
+    2002 ch. 3 repeals that session-law section first; 2004 ch. 4 amends it. The section continued by 2004 ch. 4's
+    amendment, not by the cancelled one, which sorts at its cancellation in 2002."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, '44th-legislature-2nd-regular-session', 2000, 'act', '1', 'a', 'general', '2000-07-18'),"
+        " (2, '45th-legislature-1st-regular-session', 2001, 'act', '2', 'b', 'general', '2001-08-09'),"
+        " (3, '45th-legislature-2nd-regular-session', 2002, 'act', '3', 'c', 'general', '2002-08-22'),"
+        " (4, '46th-legislature-2nd-regular-session', 2004, 'act', '4', 'd', 'general', '2004-08-25')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, basis, target_kind, confidence, eff_kind, eff_date)"
+        " VALUES (1, '1', 'repeal', '3-448', 'as amended by Laws 1999, chapter 5, section 1', 'ars', 'high', NULL, NULL),"
+        " (2, '1', 'amend', '3-448', NULL, 'ars', 'high', 'stated', '2003-01-01'),"
+        " (4, '1', 'amend', '3-448', NULL, 'ars', 'high', NULL, NULL)"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, target_kind, confidence, target_year, target_session,"
+        " target_chapter, target_section, target_act_id) VALUES (3, '1', 'repeal', 'session_law', 'high', 2001, 'regular',"
+        " '2', '1', 2)"
+    )
+    out = store.get_section_history(con, "3-448")
+    events = [e for e in out["result"]["events"] if e["action"] != "mention"]
+    assert [(e["year"], e["action"]) for e in events] == [(2000, "repeal"), (2001, "amend"), (2004, "amend")]
+    assert events[1]["never_took_effect"]["effective"] == "2002-08-22"
+    assert events[0]["version_only"]["section_continued"]["act"].startswith("Laws 2004, ch. 4")
+    assert not [k for e in out["result"]["events"] for k in e if k.startswith("_")]
+
+
+def test_a_change_cancelled_before_the_number_was_added_again_is_of_the_earlier_section():
+    """3-108: 1989 ch. 162 adds it from 1991; 1990 ch. 374 sec. 448 repeals it from 2002, but 1991 ch. 298 repeals that
+    session-law section first; 1997 ch. 221 repeals it and 1998 ch. 241 adds the number again. The cancelled repeal,
+    dated after the re-add, is of the section that held the number in 1991, not of the one added in 1998; a change of
+    an act after the add (1999 ch. 6, cancelled by 1999 ch. 7) stays with the section it was made to."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, '39th-legislature-1st-regular-session', 1989, 'act', '162', 'a', 'general', '1991-01-01'),"
+        " (2, '39th-legislature-2nd-regular-session', 1990, 'act', '374', 'b', 'general', '1990-09-27'),"
+        " (3, '40th-legislature-1st-regular-session', 1991, 'act', '298', 'c', 'general', '1991-09-21'),"
+        " (4, '43rd-legislature-1st-regular-session', 1997, 'act', '221', 'd', 'general', '1997-07-21'),"
+        " (5, '43rd-legislature-2nd-regular-session', 1998, 'act', '241', 'e', 'general', '1998-08-21'),"
+        " (6, '44th-legislature-1st-regular-session', 1999, 'act', '6', 'f', 'general', '1999-08-06'),"
+        " (7, '44th-legislature-1st-regular-session', 1999, 'act', '7', 'g', 'general', '1999-08-06')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, eff_kind, eff_date)"
+        " VALUES (1, '3', 'add', '3-108', 'ars', 'high', NULL, NULL),"
+        " (2, '448', 'repeal', '3-108', 'ars', 'high', 'stated', '2002-01-01'),"
+        " (4, '3', 'repeal', '3-108', 'ars', 'high', NULL, NULL),"
+        " (5, '1', 'add', '3-108', 'ars', 'high', NULL, NULL),"
+        " (6, '1', 'amend', '3-108', 'ars', 'high', 'stated', '2001-01-01')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, target_kind, confidence, target_year, target_session,"
+        " target_chapter, target_section, target_act_id) VALUES (3, '46', 'repeal', 'session_law', 'high', 1990,"
+        " 'regular', '374', '448', 2), (7, '1', 'repeal', 'session_law', 'high', 1999, 'regular', '6', '1', 6)"
+    )
+    res = store.get_section_history(con, "3-108")["result"]
+    [era] = res["reused_number_eras"]
+    # which section each belongs to; where in the earlier one it goes is the history order's (at its cancellation)
+    assert sorted((e["year"], e["action"]) for e in era["events"] if e["action"] != "mention") == [
+        (1989, "add"), (1990, "repeal"), (1997, "repeal")
+    ]  # fmt: skip
+    assert next(e for e in era["events"] if e["year"] == 1990)["never_took_effect"]["effective"] == "1991-09-21"
+    assert [(e["year"], e["action"]) for e in res["events"] if e["action"] != "mention"] == [(1998, "add"), (1999, "amend")]

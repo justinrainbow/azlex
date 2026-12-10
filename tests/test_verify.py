@@ -70,6 +70,34 @@ def test_a_fact_passes_fails_or_is_unresolved(con):
     assert next(f for f in r["failures"] if f["id"] == "fail")["got"] == "SB59"
 
 
+def test_a_ballot_measure_reprint_does_not_double_the_contest_s_key():
+    # 1980 Special Prop 105: Council's memo row (281, the 1981 volume) and the 1980 5th special session volume's printing
+    # of the same result (265, same_as 281), which the index gives the contest's election and number
+    c = sqlite3.connect(":memory:")
+    c.executescript(
+        """CREATE TABLE ballot_measures (id INTEGER PRIMARY KEY, session_slug TEXT, election TEXT, number INTEGER,
+                                         yes INTEGER, same_as INTEGER);
+           INSERT INTO ballot_measures VALUES (265, 'v1980', '1980 Special', 105, 173822, 281);
+           INSERT INTO ballot_measures VALUES (281, 'v1981', '1980 Special', 105, 173822, NULL);
+           INSERT INTO ballot_measures VALUES (300, 'v1983', '1982 General', 106, 10, NULL);
+           INSERT INTO ballot_measures VALUES (301, 'v1983', '1982 General', 106, 11, NULL);"""
+    )
+    key = {"election": "1980 Special", "number": 105}
+    rows = [
+        _fact(id="pair", table="ballot_measures", key=json.dumps(key), field="yes", expected="173822"),
+        _fact(id="reprint", table="ballot_measures", key=json.dumps({**key, "session_slug": "v1980"}), field="same_as",
+              expected="281"),
+        _fact(id="named", table="ballot_measures", key=json.dumps({**key, "same_as": None}), field="session_slug",
+              expected="v1981"),
+        # two rows neither a reprint: still unresolved
+        _fact(id="two", table="ballot_measures", key=json.dumps({"election": "1982 General", "number": 106}),
+              field="yes", expected="10"),
+    ]  # fmt: skip
+    r = check_facts.check(c, rows)
+    assert {f["id"]: f["kind"] for f in r["failures"]} == {"two": "unresolved"}
+    assert register.resolve(c, "ballot_measures", key, "session_slug") == [("v1981",)]
+
+
 def test_a_row_of_the_wrong_shape_is_invalid(con):
     rows = [
         _fact(id="a", source_url=""),

@@ -2807,10 +2807,14 @@ def test_a_namesake_one_letter_off_is_listed_apart_when_the_name_matches():
 def test_a_title_mention_between_a_removal_and_an_add_hides_neither():
     # 42-1491: repealed with its article by 1990 ch. 408, cited in 1991 Proposition 303's title only, added again for
     # jail facilities by 1998 ch. 225
-    events = [_ev(1985, "308", "add"), _ev(1990, "408", "repeal"), _ev(1991, "PROP-303", "mention"), _ev(1998, "225", "add")]
+    title = {**_ev(1991, "PROP-303", "mention"), "basis": "cited in the act's title only"}
+    events = [_ev(1985, "308", "add"), _ev(1990, "408", "repeal"), title, _ev(1998, "225", "add")]
     eras, cur = store._reuse_eras(events)
     assert [(e[1]["year"], e[2], len(e[0])) for e in eras] == [(1998, "repeal", 3)]
     assert cur == events[-1:]
+    # a mention in an act's body may be a change the parser could not read ("read as repeal"): it stays in the way
+    body = {**title, "basis": "as added by this act; read as repeal"}
+    assert store._reuse_eras([*events[:2], body, events[3]])[0] == []
 
 
 def test_what_did_not_happen_is_not_the_last_thing_done_to_a_number():

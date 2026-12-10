@@ -653,19 +653,52 @@ def test_a_histories_working_marks_are_removed_wherever_its_events_went():
 
 
 def test_events_of_one_date_from_two_sessions_go_by_the_sessions_approval():
-    # 42-1491: 1990 3rd S.S. ch. 3 sec. 14 amends it (approved July 2); 1990 ch. 408 sec. 9 repeals its article
-    # (approved July 10); both in force September 27, 1990. The slug alone put the regular session first
-    amend = {**_ev(3, 14, "amend", "", "1990-09-27", 1990), "act_id": 1, "session_slug": "39th-legislature-3rd-special-session"}
-    repeal = {
-        **_ev(408, 9, "repeal", "repealed with Title 42, chapter 8.3, article 2", "1990-09-27", 1990),
-        "act_id": 2,
-        "session_slug": "39th-legislature-2nd-regular-session",
-    }
-    assert _sorted({**amend, "_approved": "1990-07-02"}, {**repeal, "_approved": "1990-07-10"})[-1] == ("408", 9, "repeal")
-    assert _sorted({**amend, "_approved": "1990-07-12"}, {**repeal, "_approved": "1990-07-10"})[-1] == ("3", 14, "amend")
-    # within one session nothing changes: a scoped repeal by an act doing nothing else to the section goes first
-    same = {**amend, "session_slug": repeal["session_slug"]}
-    assert _sorted({**same, "_approved": "1990-07-02"}, {**repeal, "_approved": "1990-07-10"})[0] == ("408", 9, "repeal")
+    # 42-1482: 1990 3rd S.S. ch. 3 amends it (approved July 2); 1990 ch. 408 amends it (approved July 10); both in force
+    # September 27, 1990. The slug alone put the regular session first
+    ss = {**_ev(3, 14, "amend", "", "1990-09-27", 1990), "act_id": 1, "session_slug": "39th-legislature-3rd-special-session"}
+    reg = {**_ev(408, 9, "amend", "", "1990-09-27", 1990), "act_id": 2, "session_slug": "39th-legislature-2nd-regular-session"}
+    assert _sorted({**ss, "_approved": "1990-07-02"}, {**reg, "_approved": "1990-07-10"})[-1] == ("408", 9, "amend")
+    assert _sorted({**ss, "_approved": "1990-07-12"}, {**reg, "_approved": "1990-07-10"})[-1] == ("3", 14, "amend")
+    # within one session nothing changes: the chapters' order
+    same = {**ss, "session_slug": reg["session_slug"]}
+    assert _sorted({**reg, "_approved": "1990-07-10"}, {**same, "_approved": "1990-07-12"})[0] == ("3", 14, "amend")
+
+
+def test_three_sessions_of_one_date_go_by_approval_and_a_tie_by_the_sessions_order():
+    def ev(ch, slug, approved):
+        e = {**_ev(ch, 1, "amend", "", "1980-07-01", 1980), "act_id": ch, "session_slug": slug, "_approved": approved}
+        return e
+
+    reg, s3, s4 = (
+        "34th-legislature-2nd-regular-session",
+        "34th-legislature-3rd-special-session",
+        "34th-legislature-4th-special-session",
+    )
+    got = _sorted(ev(9, reg, "1980-06-20"), ev(1, s3, "1980-05-01"), ev(2, s4, "1980-06-01"))
+    assert [c for c, _, _ in got] == ["1", "2", "9"]
+    # 32-1121: 1980 3rd and 4th special sessions' acts both approved June 12: the sessions' own order
+    got = _sorted(ev(2, s4, "1980-06-12"), ev(1, s3, "1980-06-12"))
+    assert [c for c, _, _ in got] == ["1", "2"]
+
+
+def test_an_act_with_no_approval_date_takes_its_sessions_last_day():
+    import sqlite3
+
+    from azlex_tools import index
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.execute("INSERT INTO sessions (slug, year, sine_die) VALUES ('s3', 1990, '1990-07-15')")
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, signed_date) VALUES (1, 's3', 1990, 'act', '3', 'a', NULL)"
+    )
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, signed_date) VALUES (2, 's3', 1990, 'act', '4', 'b', '1990-07-02')"
+    )
+    events = [{"act_id": 1}, {"act_id": 2}, {"act_id": None}]
+    store._approval_days(con, events)
+    assert [e["_approved"] for e in events] == ["1990-07-15", "1990-07-02", None]
 
 
 def test_a_rewrite_repeals_a_standing_section_before_adding_it_and_not_by_the_acts_own_later_repeal():

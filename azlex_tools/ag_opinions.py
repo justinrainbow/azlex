@@ -312,8 +312,6 @@ def _marked(t: str, m: re.Match, prev: tuple[int, str] | None) -> str:
 
 
 # "Section 30-505 A.R.S.", "Sections 42-1309 and 42-1310, Arizona Revised Statutes", "A,R.S. Section 15-442", "Sec.
-# 15-1471": a section cited by the word, with no "§" and no "A.R.S." before it (``ARS`` reads those)
-# "Section 30-505 A.R.S.", "Sections 42-1309 and 42-1310, Arizona Revised Statutes", "A,R.S. Section 15-442", "Sec.
 # 15-1471", "Sec- tion 9-103" (split at a line's end): a section cited by the word, with no "§" and no "A.R.S." before it
 # (``ARS`` reads those)
 WORD = re.compile(
@@ -328,6 +326,7 @@ _WORD_GAP = r"^(?:[a-z]|\.[A-Z](?![a-z]))?(?:[\s,)]|\(\s*[A-Za-z0-9]{1,4}\s*\)|s
 _ACA_NAMED = (
     r"A\s?[.,]{1,2}\s?C\s?[.,]{1,2}\s?A\b|ACA\b|Ariz(?:ona|\.)?\s+Code\s+Ann(?:otated|\.)?|Ariz(?:ona|\.)?\s+(?:Penal\s+)?Code,?\s+(?:of\s+)?1939"
     r"|Code,?\s+(?:of\s+)?1939|1939\s+(?:Ariz(?:ona|\.)?\s+)?Code|\(?1939\)?\s*,?\s*Supp"
+    r"|(?:1952|1954)\s+(?:Code\s+)?Supp(?:lement)?\b"  # "former Section 12-711, 1952 Code Supplement" (56-92)
 )
 _WORD_1939_AFTER = re.compile(rf"{_WORD_GAP}(?:of\s+(?:the\s+)?)?(?:{_ACA_NAMED})", re.I)
 # "Section 10-921, supra, (now A,R,S. § 35-152)", "section 16-801 {now A.R.S. § 9-402)": the earlier code's number, the
@@ -342,7 +341,8 @@ _WORD_FOREIGN_AFTER = re.compile(
 # a section a bill proposes, not one in force: "Section 23-421 of House Bill 2154", "of S.B. 1268", "proposed Section
 # 36-2172.A", "Section 15-1213, as it is proposed"
 _WORD_BILL_AFTER = re.compile(
-    rf"(?i){_WORD_GAP}(?:of\s+(?:the\s+)?(?:(?:House|Senate)\s+Bill|[HS]\.\s?B\.|[HS]B\s?\d)|as\s+(?:it\s+[il1]s\s+)?proposed)"
+    rf"(?i){_WORD_GAP}(?:of\s+(?:the\s+)?(?:(?:House|Senate)\s+Bill|[HS]\.\s?B\.|[HS]B\s?\d|proposed\s+act)"
+    r"|as\s+(?:it\s+[il1]s\s+)?proposed)"
 )
 _WORD_BILL_BEFORE = re.compile(
     r"(?i)\bproposed\s+(?:new\s+)?(?:amendments?\s+to\s+)?$|\b(?:Bill|[HS]\.\s?B\.)\s*(?:No\.\s*)?\d+\s*,?\s*by\s+adding\s+$"
@@ -369,8 +369,8 @@ def _word_marked(t: str, m: re.Match, prev: tuple[int, str] | None, ucc: bool = 
     if prev and prev[0] > m.start() - 60 and _JOIN.match(before) and prev[1].endswith(("code1939", "foreign")):
         # "Section 11-601, A.C.A. 1939 and Section 11-602": the citation before goes on
         return "word:" + prev[1].removeprefix("word:")
-    if _CODE1939_BEFORE.search(before):
-        return "word:code1939"
+    if _CODE1939_BEFORE.search(before) or re.search(r"(?i)\bthe\s+former\s+$", before):
+        return "word:code1939"  # "the former Section 12-711" (56-92); not "(formerly Section 11-251 (4))" (61-59)
     title = int(m[1].split("-")[0])
     if ((f := _FOREIGN.search(before)) and not _ARIZ.search(f[0])) or (_UNIFORM.search(before) and title < 12):
         return "word:foreign"
@@ -1134,11 +1134,27 @@ def cites(o: dict, known: set[str] | frozenset[str] | None = None) -> list[tuple
     for s, kind in read:
         if kind != "word":
             named.setdefault(s, set()).add(kind.removeprefix("word:") or "ars")
+
+    def near(s: str) -> set[str]:
+        """The codes the opinion names for the numbers beside a bare ``s``, of its title and hundred (9-101 and 9-103 for
+        9-102, 56-39; 36-2172 of a bill for 36-2171 and 36-2173, 74-10-L)."""
+        t, _, n = s.partition("-")
+        if not n.isdigit():
+            return set()
+        out = set()
+        for s2, codes in named.items():
+            t2, _, n2 = s2.partition("-")
+            if t2 == t and n2.isdigit() and s2 != s and int(n2) // 100 == int(n) // 100 and abs(int(n2) - int(n)) <= 2:
+                out |= codes - {"glued", "number"}
+        return out
+
     for s, kind in read:
         word = kind.startswith("word")
         if kind == "word" and "bill" in named.get(s, set()):
             kind = "word:bill"  # "The proposed Section 15-1213" and later "Section 15-1213, as it 1s proposed" (58-39)
         elif kind == "word" and len(codes := named.get(s, set()) - {"glued", "number"}) == 1 and "ars" not in codes:
+            kind = "word:" + codes.pop()
+        elif kind == "word" and not named.get(s) and len(codes := near(s)) == 1 and codes <= {"code1939", "bill"}:
             kind = "word:" + codes.pop()
         if word:
             if kind == "word:bill" or default == "code1939" or s in found:

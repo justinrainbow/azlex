@@ -165,3 +165,15 @@ def test_repeals_that_name_no_day_of_their_own_take_none():
         )
         assert (sec, day) == ("12-115", None), words
         assert kind in (None, "conditional"), words
+
+
+def test_the_second_of_two_dated_repeals_keeps_its_day_when_another_section_dates_the_unit():
+    # neo's case: the second section's clause is stored as "repealed from and after ...", with no "is" before it
+    assert _repeals(
+        [
+            "Sec. 4. Delayed repeal\n\nSection 12-115, Arizona Revised Statutes, is repealed effective July 1, 1997, and"
+            " section 12-116, Arizona Revised Statutes, is repealed from and after December 31, 1998.",
+            "Sec. 5. Effective date\n\nSections 1 through 4 of this act are effective from and after June 30, 1996.",
+        ],
+        dt.date(1996, 7, 20),
+    ) == [("12-115", "stated", dt.date(1997, 7, 1)), ("12-116", "stated", dt.date(1999, 1, 1))]

@@ -1,0 +1,10 @@
+# Restated session-law sections whose repeal sentence the held OCR misreads, as two vision readers (glm-ocr and
+# deepseek-ocr-2, data/azmemory/vlm) print the same words for it; struck words in ~~ ~~ as the print shows them (the
+# readers print struck and added words alike). The index loads them into restated_readings; get_section_history
+# reads a row in place of the act's OCR text of that restated section. One TAB-separated row a restated section.
+year	session_slug	chapter	target_year	target_chapter	target_section	text	pages
+2004	46th-legislature-2nd-regular-session	321	2003	211	4	~~A. Title 48, chapter 35, Arizona Revised Statutes, as added by this act, is repealed from and after July 1, 2005.~~ ~~B.~~ Section 2 of this act, relating to the task force on recreational corridor channelization districts, is repealed on December 31, 2003.	20996:557
+2016	52nd-legislature-2nd-regular-session	232	2014	132	11	Section ~~41-2135~~ 3-3515, Arizona Revised Statutes, ~~as added by this act,~~ is repealed from and after September 30, 2018.	21030:258
+2016	52nd-legislature-2nd-regular-session	372	2009	96	17	Sections 41-1511, ~~41-1512,~~ 43-1083.01~~, 43-1083.03,~~ AND 43-1164.01 ~~and 43-1164.04~~, Arizona Revised Statutes, are repealed from and after December 31, 2020.	21030:1466
+2022	55th-legislature-2nd-regular-session	314	2021	390	39	Section 41-3028.11, Arizona Revised Statutes, is repealed from and after ~~June 30, 2023~~ DECEMBER 31, 2022.	277547:658
+2023	56th-legislature-1st-regular-session	26	2018	1	7	Section 13-3423, Arizona Revised Statutes, as added by ~~this act~~ LAWS 2018, FIRST SPECIAL SESSION, CHAPTER 1, SECTION 6, is repealed from and after ~~June 30, 2023~~ JUNE 30, 2028.	293252:177
