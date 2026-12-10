@@ -203,7 +203,67 @@ Still open (the maintainer's, as of 2026-11-18):
   repealed on ...", 1992 ch. 70 sec. 2 D-J) gets no date: the clause reader dates only A.R.S. repeals. Ten rows in 1992
   ch. 70; not counted elsewhere. Likewise 2018 ch. 225 sec. 11 A's eight sections, "as amended by this act, are
   repealed on August 1, 2023 unless ...", hold no rows at all.
+- Section histories, events of one date from two sessions: a session goes by its acts' latest approval, so where
+  approvals interleave (a special session's acts approved July 2 and July 12, the regular session's July 10) every
+  event of the special session goes after the regular session's, the July 2 act's too. 312 acts have no approval date
+  and take their session's last day (sine die), which puts them after every dated act of a session that ended earlier.
+- Section histories: an amendment riding on an add of the same act sorts by chapter number only against other acts'
+  events of its day (5-555).
+- 1990 ch. 166 sec. 2 (restating Laws 1989 ch. 280 sec. 6): the page (20914 p. 581, read by glm-ocr and
+  deepseek-ocr-2 alike) lists 49-371, 49-372, 49-373, 49-375 to 49-379, 49-380 and 49-381 as repealed on January 1,
+  2000, on the section's conditions; our OCR reads 49-373 and 49-378 as "19-" and 49-379 as "49 379", so those three are
+  not read. The list leaves out 49-374 (the revolving fund) on purpose, which 1989 ch. 280's own repeal of the whole
+  article loses once that is read. Needs a conditional form for review rows.
+- Restated session-law repeals held back from this release (`index._RESTATED_CHECKED` reads three acts): the other
+  restating acts' rows, read again before they are let in. A second reading found: 1994 ch. 189 sec. 21's 4-244.04 and
+  1990 ch. 166 sec. 2's seven sections never took effect (1998 ch. 259 sec. 22 and 1991 ch. 8 sec. 1 repealed the
+  restated laws first; the later-repeal check now drops them); 2012 ch. 343 sec. 18's 43-1164.04 is dropped as a
+  misreading of 43-1164.01 though it is a real section (the garbled strike removes "43-"), and 43-1083.03 in that
+  sentence is not read; the drop rules take one character off as a misreading where a restatement swaps one real
+  number for its neighbour, treat a restatement that widens (a section to its chapter, an article to its title) as
+  held, ignore the article in the section-row branch, miss ranges in the cancel check and read only the last later
+  restatement, and replace an earlier restatement without asking whether its repeal had already happened (the group
+  key ignores the cited chapter). Narrow these to exact matches, read the 196 held rows' laws for a later repeal of
+  the restated section (does main mark those never took effect?), and decide whether a law-repealed row is dropped or
+  kept and marked never took effect naming the repealing act. The later-repeal check has edges no current row reaches: an undated row is
+  dropped by any later repeal however late, right for a pending conditional row but not for one that took effect on
+  the act's day (1978 ch. 201's 13-602 and 13-603) or whose event already happened (the 1968 rows), so a non-conditional
+  undated row should be bounded by the act's date; a repeal of a whole law (no section; 65 such rows in the index) never
+  matches; the repealing act's own delayed or conditional date is not read; a repeal the same day as the date is kept.
+  About 25 rows dropped as already held also meet the check (1985 ch. 231 sec. 4 against 1987 ch. 216 sec. 9; 2007 ch. 73
+  sec. 3 against 2014 ch. 229 sec. 47; 2012 chs. 241 and 281 against 2013 ch. 168 sec. 6): the laws' own delayed repeals,
+  which may never have taken effect. Tests to add: the lower bound, the undated branch and the own-section branch. Nits: 1986 ch. 415's date is lost to the OCR's "fron";
+  1990 ch. 61's 3-526 to 3-526.08 take the act's day though still compiled; "This act does not become effective unless
+  section 42-5010 ... is repealed by the voters" would read as a conditional repeal, and "is repealed only as to new
+  applicants" as a plain one.
+- A change that waits on an event and has no date of its own (`eff_kind` conditional, `eff_date` empty) shows its act's
+  general effective date as `effective`, marked `uncertain` (the events view takes the act's date where the change has
+  none). On v2026.12.08 that is 904 rows, among them 1970 ch. 159's adds of 41-1901 to 41-1904 (shown 1970-08-11; the
+  act waits on an amendment of the constitution) and 1978 ch. 212's of 41-561 and 41-562 (shown 1978-09-03). Decide once,
+  with the question of stated against general dates, whether such a change shows no date instead: it touches the web.
+- 1974's S.C.R. 1010 (school district debt limits) is linked to Proposition 105 of the 1974 general, the number the
+  1976 1st special session's reprint read; Council's memo has it as Proposition 103 (256,131 yes, 209,021 no). The
+  reprint row read no votes, so it was linked by number only. Its `referred_as` gives no votes.
+- Reused-number eras: an era note names chapters compared as text, so 1993 ch. 160 can be named while ch. 65 is listed
+  first. An expiry is not taken as a removal by the era rule.
+- Reused-number eras, diagnostic (scripts/diagnostics/two_adds.py): on v2026.12.08, 1,835 pairs of adds of one number by
+  different acts with no counted removal between them, in 1,545 sections: 662 of one year (a session's acts adding the
+  same section), 103 one or two years apart, 1,070 three or more. The long gaps are mostly a removal the index does
+  not hold (41-1625: added 1969, added again 2022; 38-931 to 38-934: 1968 and 2020; 32-2701 to 32-2707: 1976 and
+  2026) or a chapter or article re-enacted whole (2008 ch. 247's title 14 rows, 86; 1993 ch. 108's UCC article 3, 59).
+  36-437: 1994 ch. 115 adds it, 2013 ch. 202 adds it again.
+- 1986 ch. 128 sec. 8 repeals title 28, chapter 7, article 8 (28-1256's article), but the index also gives that
+  repeal to 28-2201 to 28-2204, which were in chapter 17 (1977 ch. 26's transfer). It is marked never took effect, so
+  no history changes; find why the scope lands outside its article.
 
+- Never-took-effect blocks a second reading could not settle (dates or struck text the index does not hold): 1993
+  ch. 135 sec. 8 (Council-only; moved by 1995 ch. 14; 1997 ch. 85); 1989 ch. 121 sec. 4 (46-139; 1992 ch. 155, 1995
+  ch. 193; 1998 ch. 276); 1985 ch. 211 sec. 3 (6-140; 1987 ch. 106; 1989 1st S.S. ch. 1); 1983 ch. 176 sec. 4 (8-533;
+  1984 ch. 185; 1986 ch. 205); 2002 ch. 161 sec. 9 (Council-only; 2006 ch. 159); 1993 6th S.S. ch. 1 sec. 53 (struck
+  by 1996 ch. 152) and 1999 ch. 262 sec. 2 (struck by 2003 ch. 173). Read each moved date, or the struck text, from
+  the page.
+- 3-109 is compiled in title 3, chapter 1, article 1 but the index holds no add of it, so 1990 ch. 374 sec. 448's
+  repeal of the article (review row 1370) does not reach it; find when it was enacted.
 ## Before publishing the package
 
 - [x] **Maintainer's step.** The first release is 0.1.0, already the version everywhere (decided 2026-12-07): no
@@ -601,6 +661,37 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
 
 ## After the release
 
+- Section histories, cancelled changes (from the read of the sort at a cancellation, 2026-12-09): a version
+  repeal's continuation passes over a cancelled change, but not where the next act has both a real version repeal and
+  a cancelled amendment; get_section's origin pointer takes the last add or renumbering in without passing over a
+  cancelled one; a cancelled change of an earlier section under the number is listed in the current era (3-108's 1990
+  ch. 374 sec. 448, cancelled in 1991, beside the section added in 1998).
+- Section histories, filing a cancelled change in the earlier section's era (from the read of the era filing,
+  2026-12-09): an event is removed from its segment by equality, not identity; a cancelled amendment enacted before
+  the add is taken by the older rule for amendments and put at the era's end, not at its place; an event cancelled
+  before two re-adds moves back one era only; an earlier era's removal by another act before the cancellation counts
+  as the section begun; 32-1264, 32-1291, 32-2307 and 11-254.03's earlier eras now end on a cancelled repeal (the
+  number was vacant at the cancellation); 28-1501.01's and 15-781.01's cancelled adds sit in a later segment with no
+  live add. 28-1233 and 28-1234 gain a version note resting on Laws 1981, ch. 207's add, which never took effect (see
+  28-1232 above).
+- 28-1232: Laws 1982, ch. 286, sec. 3 repeals the section "as added by Laws 1981, chapter 207, section 2" before that
+  add took effect (July 1, 1982) and sec. 4 adds it anew (May 1, 1982): the 1981 add never took effect. The history
+  shows the 1981 add after the 1982 act's repeal and add; mark it never took effect.
+- Section histories, a version repeal that never took effect (cancelled before its date): it still carries "the
+  section continued (...)" in the version-only caveat, though it ended nothing (38-651's 1999 ch. 300 sec. 31 and ch.
+  52 sec. 2). Leave the continuation clause off such a repeal.
+- Section histories, cancelled scheduled repeals: Laws 1991, ch. 8 repeals the agencies' delayed repeals and restates
+  each in a termination section of title 41, chapter 27, article 2 ("B. Title 37, chapters 1 and 2 are repealed on
+  January 1, 1999", 41-2998.14). Read those termination sections as scheduled repeals of the units they name, so the
+  never-took-effect caveat can point to the provision that carries the repeal on.
+- Never-took-effect changes whose date or struck text is not read (a second reader could not tell, 2026-12-09): 1993
+  ch. 135 sec. 8; 1989 ch. 121 sec. 4; 1985 ch. 211 sec. 3; 1983 ch. 176 sec. 4; 2002 ch. 161 sec. 9; 1993 6th S.S.
+  ch. 1 sec. 53; 1999 ch. 262 sec. 2. Read their pages.
+- Section histories, a postponed repeal-and-re-add: when a later act postpones an act's effective-date section, the
+  act's adds take the new date too. Today only a delayed repeal's date moves, so an act that repeals sections and adds
+  them anew would show the repeal after the add; 1989 ch. 294 sec. 4 (3-901 to 3-910, postponed by 1990 ch. 379 secs.
+  1-3) keeps its date as enacted (`_REPEAL_DATE_KEPT`). Carrying the add's date lets both go, and the 1990 ch. 379
+  restated reading back in.
 - Acts, 1995 ch. 200 sec. 21 J-L (OCR): the retroactivity parts print "48-10xx" where the act amends 43-10xx, so
   43-1168 and 43-1170 have no retroactive date. Read the number against the act's own amended sections.
 - Acts, a stated date before the act's general effective date: 96 act_sections rows in 15 acts (78 in 2016, as 2016

@@ -51,8 +51,6 @@ export const LABEL: Record<string, string> = {
   live_crawl_in_progress: "Not all collected",
   truncated: "Shortened",
   argument_ignored: "Request detail not used",
-  // the server's code until a later pull request in this series renames it argument_ignored
-  arguments_ignored: "Request detail not used",
   struck_text: "Struck wording shown",
   added_text: "Added wording shown",
   repealed: "Repealed",

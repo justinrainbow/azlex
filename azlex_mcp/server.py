@@ -235,7 +235,11 @@ def get_section_history(
     the section (number, date, title, status, link; any year), as get_opinions(section=...) finds them. An event a
     later act amended and made again with another date keeps its `effective` (the date as enacted) and adds
     `amended_by` (that act section) and `effective_as_amended` ({date, kind}); the later act's event carries
-    `restates` (Laws 1997, ch. 220, sec. 59, made again from July 1, 1998 by 1997 2nd S.S., ch. 4, sec. 44). A number
+    `restates` (Laws 1997, ch. 220, sec. 59, made again from July 1, 1998 by 1997 2nd S.S., ch. 4, sec. 44). A delayed
+    repeal whose session-law section a later act amended before its date gives the date as amended in `effective` and
+    the date first enacted in `effective_as_enacted`, with `amended_by` and `effective_as_amended` as above (where the
+    amendment's text states no date that is read: its date and `effective` null, the event `uncertain`, and
+    `effective_last_read` the date before that amendment); one a later act repealed or struck before its date carries `never_took_effect`. A number
     repealed or renumbered away and later added again: the earlier sections' events and snapshots are under
     `reused_number_eras` (each with `until`, `note` and `reuse_shown_by`, how the split is known; "event order only"
     rests on the order of events alone, no heading to compare, so it may be wrong), and the history's own events and
@@ -268,7 +272,8 @@ def get_act(
     `++added++`. Without chapter or bill, lists the year's acts, 200 at a time from `offset`. lists=False returns
     the act's dates, title and counts without the lists of units, changes, summaries, later amendments and item
     vetoes. `act_id` (the id on other tools' rows: a floor or committee vote's, a bill's, an amendment's) gives that
-    act alone, without year_or_slug. A change's own `eff_kind`, `eff_date`, `eff_clause` and `eff_uncertain` hold where
+    act alone, without year_or_slug; given with a year, chapter or bill that name another act, the act id decides and
+    an argument_ignored caveat names the others. A change's own `eff_kind`, `eff_date`, `eff_clause` and `eff_uncertain` hold where
     it differs from the act's dates (null: the act's apply); `eff_kind` "conditional" with no date waits on the
     clause."""
     return store.get_act(_con(), year_or_slug, chapter, bill, include_text, act_section, max_chars, offset, lists, act_id)

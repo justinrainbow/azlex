@@ -263,3 +263,28 @@ def test_a_misread_date_the_page_gives_dates_the_scope_repeal_for_certain(tmp_pa
     assert con.execute(
         "SELECT scope_chapter, eff_kind, eff_date, eff_uncertain FROM act_sections WHERE act_id = 2 ORDER BY scope_chapter"
     ).fetchall() == [("1", "stated", "1999-01-01", 0), ("2", "stated", "1999-01-01", 0)]
+
+
+def test_a_misread_title_of_a_scope_repeal_is_replaced_on_two_agreeing_machine_readers(tmp_path):
+    # 1990 ch. 374 sec. 448 repeals title 3, chapter 1, article 1 (the department of agriculture) on January 1, 2002;
+    # the text layer reads title 8, putting the repeal on the juvenile code. Both vision readers print title 3
+    con = sqlite3.connect(":memory:")
+    con.executescript(SCHEMA)
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, page_first, page_last)"
+        " VALUES (1, '39th-legislature-2nd-regular-session', 1990, 'act', 374, 'a', 481, 736)"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, scope_title, scope_chapter, scope_article,"
+        " target_kind, confidence) VALUES (1, '448', 'repeal', NULL, '8', '1', '1', 'ars', 'high')"
+    )
+    rows = [r for r in reviewed.load(reviewed.PATH) if r["n"] == 1370]
+    assert len(rows) == 1 and rows[0]["replace_high"]
+    p = tmp_path / "reviewed.md"
+    p.write_text(HEAD + next(line for line in reviewed.PATH.read_text().splitlines() if line.startswith("| 1370 |")) + "\n")
+    stats = reviewed.apply(con, log=lambda *_: None, path=p)
+    assert (stats["deleted"], stats["added"]) == (1, 1)
+    got = con.execute(
+        "SELECT scope_title, scope_chapter, scope_article, eff_kind, eff_date, confidence FROM act_sections"
+    ).fetchall()
+    assert got == [("3", "1", "1", "stated", "2002-01-01", "high")]

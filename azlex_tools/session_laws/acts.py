@@ -1060,6 +1060,111 @@ def parse_unit_changes(unit: Unit) -> list[Change]:
     return [c for i, c in enumerate(new) if c not in new[:i]]
 
 
+# in a restated session-law section, a sentence that repeals ("C. Sections 28-231 to 28-234, inclusive, ... and 41-196,
+# Arizona Revised Statutes, are repealed effective at such time as ...") and where its subject can start
+_REPEALED_VERB = re.compile(r"\b(?:is|are)\s+repealed\b", re.I)
+_SUBJECT_START = re.compile(r"\b(?:Sections?|Title)\s+\d", re.I)
+# words of a condition, not of a subject: "If the wastewater management authority ... has no debts ... incurred under
+# title 49, chapter 2, article 11, ... or if the authority has made other provisions ..., sections 49-371 ... are repealed"
+_CONDITION_WORDS = re.compile(r"\b(?:if|unless|when|incurred|under|pursuant)\b", re.I)
+_LEADING_CONDITION = re.compile(r"^\W*(?:[A-H]\.\s+)?(?:if|unless|when|upon)\b", re.I)
+_TRAILING_CONDITION = re.compile(r"\b(?:unless|if)\b", re.I)
+# what a repeal waits on, after "repealed": "effective at such time as the governor by executive order declares ...",
+# "if a federal reduced cigarette ignition propensity standard is enacted", "one year after the effective date of ..."
+_REPEAL_WAITS = re.compile(
+    r"(?:effective\s+)?(?:at\s+such\s+time\s+as|if\b|when\b|upon\b|on\s+the\s+date\b|as\s+soon\s+as\b"
+    r"|(?:one|two|three|\d+)\s+(?:days?|months?|years?)\s+after\b)",
+    re.I,
+)
+_DECIMAL = "\u2024"  # a section number's point, kept from ending a sentence
+
+
+def _title_misread(sec: str, listed: list[str]) -> bool:
+    """A number whose title is one digit off its neighbours' in the list, and whose number falls between theirs
+    ("19-373" between 49-372 and 49-375): the neighbours' title misread."""
+    if sec not in listed:
+        return False
+    i = listed.index(sec)
+    if i == 0 or i == len(listed) - 1:
+        return False
+    before, after = listed[i - 1].split("-"), listed[i + 1].split("-")
+    title, num = sec.split("-", 1)
+    if before[0] != after[0] or before[0] == title or len(title) != len(before[0]):
+        return False
+    if sum(x != y for x, y in zip(title, before[0])) != 1:
+        return False
+    try:
+        return float(before[1]) < float(num) < float(after[1])
+    except ValueError:
+        return False
+
+
+def _restated_repeals(unit: Unit, have: list[Change]) -> list[Change]:
+    """The repeals of A.R.S. sections that a session-law section, as a unit amends it to read, states. The amended law
+    is not reparsed, so these are the unit's own: 1968 4th S.S. ch. 3 sec. 1 rewrote 1968 ch. 209 sec. 10 with a new
+    subsection C repealing 41-196 and others when the Department of Public Safety became operative. Each carries the
+    law it restates (``target_*``) so the index can drop one the amended section already held (its date moved, not a
+    second repeal)."""
+    amended = [c for c in have if c.target_kind == "session_law" and c.action == "amend" and c.target_section]
+    if len(amended) != 1:
+        return []
+    text = re.sub(r"\s+", " ", unit.text)
+    if not (m := re.search(r"\bamended\s+to\s+read\s*:?", text, re.I)):
+        return []
+    body = re.sub(r"(?<=\d)\.(?=\d)", _DECIMAL, text[m.end() :])
+    body = re.split(r"\bApproved\s+by\s+the\s+Governor\b", body)[0]
+    t = amended[0]
+    out: list[Change] = []
+    heading = body[:120].split(" A. ")[0]  # the restated section's own heading ("Sec. 6. Delayed repeal; conditions")
+    for raw in re.split(r"(?<=[.;])\s+(?=[A-Z(])", body):
+        if not (verb := _REPEALED_VERB.search(raw)):
+            continue
+        starts = [
+            m.start()
+            for m in _SUBJECT_START.finditer(raw, 0, verb.start())
+            if not _CONDITION_WORDS.search(raw[m.start() : verb.start()])
+        ]
+        if not starts:
+            continue
+        lead, subject = raw[: starts[0]], raw[starts[0] :].replace(_DECIMAL, ".").strip()
+        # the year the print struck, kept by the OCR beside the new one: "December 31, 2045 2020" is 2020
+        subject = re.sub(r"(\b[A-Z][a-z]+\.?\s+\d{1,2},?\s*)\d{4}\s+(\d{4})\b", r"\1\2", subject)
+        if re.match(r"Title\s+\d{1,2},\s*(?!\s|Arizona\b|chapter|article)", subject, re.I):
+            continue  # "Title 48, ~~chapter~~ 36": the chapter's word struck, the title is not repealed whole
+        # "as added by this act" is the restated law; "AND sections 2, 4 and 5 of this act" (2000 ch. 32) its own sections
+        subject = re.sub(r",?\s*as\s+added\s+by\s+(?:section\s+\d+\s+of\s+)?this\s+act\s*,?", ",", subject, flags=re.I)
+        subject = re.sub(r",?\s*and\s+sections?\s+\d+(?:[;,]?\s*(?:and\s+)?\d+)*\s+of\s+this\s+act\b", "", subject, flags=re.I)
+        if re.search(
+            r"\bLaws\s+\d{4}\b|\bthis\s+act\b|\bsections?\s+\d+\s+of\b", subject[: subject.lower().find("repealed")], re.I
+        ):
+            continue  # a session law's sections, or the act's own ("as added by this act" names the restated law's)
+        sentence = raw.replace(_DECIMAL, ".").strip()
+        # headed as the unit is, or "Section 41-1292.01" reads as the heading "Section 4"
+        for c in _unit_changes(Unit(number=unit.number, text=f"Sec. {unit.number}. {subject}", kind="amendment")):
+            if c.action != "repeal" or c.target_kind != "ars" or not (c.section or c.scope_title):
+                continue
+            tail = subject[subject.lower().rfind("repealed") + len("repealed") :].strip(" .")
+            waits = (c.eff_date is None and tail and (_REPEAL_WAITS.match(tail) or waits_on_event(tail, None))) or (
+                re.search(r"\b(?:if|unless|when|upon)\b", lead, re.I) or _TRAILING_CONDITION.search(tail)
+            )
+            waits = waits or re.search(r"\bconditional\b", heading, re.I)  # "Sec. 3. Delayed conditional repeal"
+            if waits:  # a date the condition comes with stays: the repeal happens on it only if the condition holds
+                c = replace(c, eff_kind="conditional", eff_clause=sentence[:300], eff_uncertain=c.eff_date is None)
+            if c.section and _title_misread(c.section, sections_in(subject)):
+                continue  # "19-373" between 49-372 and 49-375: a title misread, for a review row, not a number of its own
+            out.append(
+                replace(
+                    c,
+                    basis=f"restated in Laws {t.target_year}, ch. {t.target_chapter}, sec. {t.target_section}: {sentence[:160]}",
+                    target_year=t.target_year,
+                    target_session=t.target_session,
+                    target_chapter=t.target_chapter,
+                    target_section=t.target_section,
+                )
+            )
+    return out
+
+
 def _lettered_session_laws(unit: Unit, have: list[Change]) -> list[Change]:
     """Session laws a unit's lettered subsections change, beside the A.R.S. changes its opening sentence gives: "C. Laws
     1997, chapter 300, section 66, as amended by ..., is repealed from and after December 31, 2008." (delayed repeals)."""
@@ -2143,7 +2248,7 @@ _ON_THIS_ACTS_DATE = re.compile(r"\bon\s+the\s+effective\s+date\s+of\s+this\s+ac
 
 _AS_AMENDED = re.compile(r"\bas\s+(?:amended|added)\s+by\b", re.I)
 # a repeal dated by its own sentence ("are repealed from and after September 30, 2002"), as _unit_changes reads it
-_OWN_REPEAL = re.compile(r"^(?:is|are)\s+repealed\b", re.I)
+_OWN_REPEAL = re.compile(r"^(?:(?:is|are)\s+)?repealed\b", re.I)  # bare: the second of two dated repeals in a sentence
 
 
 def _repeal_on_condition(before: str, after: str) -> bool:
@@ -3205,6 +3310,10 @@ def parse_act(
                         m.group(0),
                         False,
                     )
+    # the repeals a restated session-law section states, read after the act's dates so neither moves the other (2001
+    # ch. 370's retroactivity clause names the sections its restated delayed repeal does)
+    for u in units:
+        changes += _restated_repeals(u, [c for c in changes if c.act_section == u.number])
     unsigned = bool(units and _UNSIGNED.search(units[-1].text[-1500:]))
     return ParsedAct(
         heading=heading,

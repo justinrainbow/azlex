@@ -162,6 +162,14 @@ CREATE TABLE voter_protected_actions (  -- Council's later legislative action on
     special INTEGER, chapter INTEGER, prop INTEGER, act_section TEXT, action TEXT, action_date TEXT, act_id INTEGER,
     as_amended_by TEXT);
 CREATE INDEX ix_voter_protected_actions ON voter_protected_actions(voter_protected_id);
+CREATE TABLE restated_readings (  -- a restated session-law section's repeal sentence as two vision readers print it
+    act_id INTEGER NOT NULL REFERENCES acts(id),  -- the amending act
+    target_year TEXT NOT NULL,  -- the session law restated: year, chapter, section
+    target_chapter TEXT NOT NULL,
+    target_section TEXT NOT NULL,
+    text TEXT NOT NULL,  -- struck words in ~~ ~~
+    pages TEXT  -- node:page of the readings
+);
 CREATE TABLE delayed_repeals (
     id INTEGER PRIMARY KEY, number TEXT, kind TEXT, citation TEXT, et_seq INTEGER, date TEXT, condition TEXT,
     act_citation TEXT, subject TEXT, edition INTEGER, source TEXT, source_url TEXT);
@@ -3487,6 +3495,212 @@ def _session_law_repeal(con: sqlite3.Connection, act_id: int, section: str, note
     )
 
 
+def _one_edit(a: str, b: str) -> bool:
+    """Two section numbers one character apart (a character changed, added or dropped): an OCR misreading."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    short, long_ = sorted((a, b), key=len)
+    return any(long_[:i] + long_[i + 1 :] == short for i in range(len(long_)))
+
+
+# The restating acts whose restated repeals a second reading of every row confirmed: (year, session, chapter) as
+# _acts_by_session_chapter keys them. 1968 4th S.S. ch. 3 (28-231 to 28-256, 41-196), 1978 ch. 201 (13-602, 13-603),
+# 2006 ch. 387 (20-224.03).
+_RESTATED_CHECKED = ((1968, "special-4", "3"), (1978, "regular", "201"), (2006, "regular", "387"))
+
+
+def restated_repeals(con: sqlite3.Connection, log) -> dict:
+    """The repeals of A.R.S. sections an act states by restating an earlier session-law section ("Laws 1968, chapter
+    209, section 10 is amended to read: ... C. Sections 28-231 to 28-234 ... are repealed ..."), as the parser reads
+    them with that law's citation (``target_*``). One the restated section already held, as a repeal of the section or
+    of a chapter or article holding it, is dropped: that repeal is the law's, and the later act moved or kept its date.
+    The rest are the act's own repeals; their citation is cleared, since they change the A.R.S., not the law.
+
+    For now only the acts in ``_RESTATED_CHECKED`` are read, the ones a second reading of every row confirmed; the
+    others' rows are dropped (``held_back``) until the drop rules are narrowed and the rest is read again."""
+    by = _acts_by_session_chapter(con)
+    checked = {by[k] for k in _RESTATED_CHECKED if k in by}
+    key_of = {aid: k for k, aid in by.items()}
+    stats = {
+        "read": 0,
+        "held_back": 0,
+        "already_held": 0,
+        "restated_again": 0,
+        "cancelled": 0,
+        "already_gone": 0,
+        "law_repealed": 0,
+        "kept": 0,
+    }
+    kept: dict[tuple, list[int]] = {}
+    rows = con.execute(
+        "SELECT id, section, scope_title, scope_chapter, scope_article, target_year, target_session, target_chapter,"
+        " target_section FROM act_sections WHERE target_kind = 'ars' AND action = 'repeal' AND target_year IS NOT NULL"
+    ).fetchall()
+    # the numbers each restated section reads, so a near number the law holds is a misreading only when the text does
+    # not name the law's number too (2012 ch. 343 restates 41-1511 and 41-1512 both)
+    read: dict[tuple, set[str]] = {}
+    for rid, sec, st, sc, sa, ty, ts, tc, tsec in rows:
+        if sec:
+            act_id, unit = con.execute("SELECT act_id, act_section FROM act_sections WHERE id = ?", (rid,)).fetchone()
+            read.setdefault((act_id, unit, ty, ts, tc, tsec), set()).add(sec)
+    for rid, sec, st, sc, sa, ty, ts, tc, tsec in rows:
+        stats["read"] += 1
+        if con.execute("SELECT act_id FROM act_sections WHERE id = ?", (rid,)).fetchone()[0] not in checked:
+            con.execute("DELETE FROM act_sections WHERE id = ?", (rid,))
+            stats["held_back"] += 1
+            continue
+        tid = by.get((ty, ts, str(tc).lstrip("0")))
+        held = False
+        if tid:
+            # the law's repeals in the restated section (or in no section, where the index could not place them)
+            scopes = con.execute(
+                "SELECT section, scope_title, scope_chapter, scope_article FROM act_sections WHERE act_id = ?"
+                " AND (act_section = ? OR act_section IS NULL) AND action = 'repeal' AND target_kind = 'ars'",
+                (tid, str(tsec)),
+            ).fetchall()
+            if sec:
+                act_id, unit = con.execute("SELECT act_id, act_section FROM act_sections WHERE id = ?", (rid,)).fetchone()
+                siblings = read.get((act_id, unit, ty, ts, tc, tsec), set())
+                named = {x[0] for x in scopes if x[0]}
+                renumbered = {
+                    n
+                    for (n,) in con.execute(
+                        f"SELECT new_number FROM events WHERE action = 'renumber' AND section IN ({','.join('?' * len(named))})",
+                        sorted(named),
+                    )
+                } if named else set()  # fmt: skip
+                # the law cited with its chapter misread ("Laws 1988, chapter 194, section 8" for 294, 1993 ch. 133):
+                # a law of that year and section, its chapter one digit off, that repeals the section
+                misread_law = any(
+                    _one_edit(str(ch), str(tc))
+                    for (ch,) in con.execute(
+                        "SELECT a.chapter FROM act_sections s JOIN acts a ON a.id = s.act_id WHERE s.section = ?"
+                        " AND s.action = 'repeal' AND a.year = ? AND s.act_section = ? AND a.id <> ?",
+                        (sec, ty, str(tsec), tid),
+                    )
+                )
+                held = (
+                    misread_law
+                    or sec in named
+                    or sec in renumbered  # "Section ~~38-962~~ 38-672": the repeal followed the section's new number
+                    or any(_one_edit(sec, n) and n not in siblings for n in named)  # "48-1026" for the law's 43-1026
+                    or any(x[0] is None and x[1] == sec.split("-")[0] for x in scopes)
+                    and _scope_repeal_reaches(con, tid, sec)
+                )
+            else:
+                # a chapter or article: held where the law repeals it, the chapter or title holding it, or anything in it
+                # (1978 ch. 201 restates 1977 ch. 142's repeal of articles 32 to 36 as "articles 82; 38, 34 ...")
+                from azlex_mcp.store import own_scopes
+
+                held = any(
+                    x[0] is None
+                    and str(x[1]) == str(st)
+                    and (x[2] is None or sc is None or str(x[2]) == str(sc) and (x[3] is None or sa is None or x[3] == sa))
+                    for x in scopes
+                ) or any(
+                    x[0]
+                    and x[0].split("-")[0] == str(st)
+                    and (sc is None or any(o[1] == str(sc) for o in own_scopes(con, tid, x[0])))
+                    for x in scopes
+                )
+        if held:
+            con.execute("DELETE FROM act_sections WHERE id = ?", (rid,))
+            stats["already_held"] += 1
+        else:
+            kept.setdefault((sec, st, sc, sa, ty, ts, tsec), []).append(rid)  # a misread chapter too
+    for key, ids in list(kept.items()):
+        sec, ty, ts, tsec = key[0], key[4], key[5], key[6]
+        for rid in list(ids):
+            # a later act repealed the restated law's section, or the restating act's own, before the date (before
+            # anything, for an undated one): the repeal never took effect (1998 ch. 259 sec. 22 repeals 1988 ch. 294
+            # sec. 8 as 1994 ch. 189 sec. 21 restated it; 1991 ch. 8 repeals 1989 ch. 280 sec. 6 as 1990 ch. 166 had)
+            aid, unit, tc, date, act_eff = con.execute(
+                "SELECT s.act_id, s.act_section, s.target_chapter, s.eff_date,"
+                " COALESCE(a.effective_date, a.year || '-12-31') FROM act_sections s JOIN acts a ON a.id = s.act_id"
+                " WHERE s.id = ?",
+                (rid,),
+            ).fetchone()
+            own = key_of.get(aid)
+            laws = [(ty, ts, tc, tsec)] + ([(own[0], own[1], own[2], unit)] if own and unit else [])
+            if any(
+                con.execute(
+                    "SELECT 1 FROM act_sections s JOIN acts a ON a.id = s.act_id WHERE s.target_kind = 'session_law'"
+                    " AND s.action = 'repeal' AND s.target_year = ? AND s.target_session = ?"
+                    " AND LTRIM(s.target_chapter, '0') = LTRIM(?, '0') AND s.target_section = ? AND a.id <> ?"
+                    " AND COALESCE(a.effective_date, a.year || '-12-31') > ?"
+                    " AND (? IS NULL OR COALESCE(a.effective_date, a.year || '-12-31') < ?)",
+                    (y, s, str(c), str(n), aid, act_eff, date, date),
+                ).fetchone()
+                for y, s, c, n in laws
+            ):
+                con.execute("DELETE FROM act_sections WHERE id = ?", (rid,))
+                stats["law_repealed"] += 1
+                ids.remove(rid)
+        if not sec or not ids:
+            if not ids:
+                del kept[key]
+            continue
+        for rid in list(ids):
+            act_eff, date = con.execute(
+                "SELECT COALESCE(a.effective_date, a.year || '-12-31'), s.eff_date FROM act_sections s JOIN acts a"
+                " ON a.id = s.act_id WHERE s.id = ?",
+                (rid,),
+            ).fetchone()
+            # a later act restating the same law section, in force before the date, that no longer prints the number
+            # cancelled it (2016 ch. 372 restates 2009 ch. 96 sec. 17 without 41-1512, which 2012 ch. 343 had added)
+            tc = con.execute("SELECT target_chapter FROM act_sections WHERE id = ?", (rid,)).fetchone()[0]
+            later = [
+                acts.strip_struck(unz(b))
+                for b, eff in con.execute(
+                    "SELECT u.body_z, COALESCE(a.effective_date, a.year || '-12-31') AS eff FROM act_sections s"
+                    " JOIN acts a ON a.id = s.act_id JOIN act_units u ON u.act_id = a.id AND u.number = s.act_section"
+                    " WHERE s.target_kind = 'session_law' AND s.action = 'amend' AND s.target_year = ?"
+                    " AND s.target_session = ? AND s.target_chapter = ? AND s.target_section = ? AND u.body_z IS NOT NULL"
+                    " ORDER BY eff",
+                    (ty, ts, tc, tsec),
+                )
+                if act_eff < eff and (not date or eff < date)
+            ]
+            printed = re.compile(rf"(?<![\d.-]){re.escape(sec)}(?!\.?\d)")
+            # another act took the number away before the date (15-718: 2000 ch. 32 moved the 1998 section's repeal to
+            # 2006; 2002 ch. 295 repealed that section, and 2005 ch. 202 added a new one): nothing left to repeal
+            gone = (
+                date
+                and con.execute(
+                    # removed, and added again by another act before the date: the number is a new section's by then
+                    "SELECT 1 FROM events r JOIN events n ON n.section = r.section AND n.action = 'add'"
+                    " AND n.effective > r.effective AND n.effective < ? WHERE r.section = ?"
+                    " AND r.action IN ('repeal', 'renumber') AND r.act_id <> ? AND r.effective > ? AND r.effective < ?",
+                    (date, sec, con.execute("SELECT act_id FROM act_sections WHERE id = ?", (rid,)).fetchone()[0], act_eff, date),
+                ).fetchone()
+            )
+            if (later and not printed.search(later[-1])) or gone:
+                con.execute("DELETE FROM act_sections WHERE id = ?", (rid,))
+                stats["cancelled" if not gone else "already_gone"] += 1
+                ids.remove(rid)
+        if not ids:
+            del kept[key]
+    # a later act restating the same law's section again replaced the earlier restatement (20-224.03: 2001 ch. 370 moved
+    # the repeal to June 30, 2006, and 2006 ch. 387, in force before then, to June 30, 2011): the latest act's stands
+    for ids in kept.values():
+        ids.sort(key=lambda i: con.execute(
+            "SELECT a.year, COALESCE(a.effective_date, '') FROM act_sections s JOIN acts a ON a.id = s.act_id WHERE s.id = ?",
+            (i,)).fetchone())  # fmt: skip
+        for rid in ids[:-1]:
+            con.execute("DELETE FROM act_sections WHERE id = ?", (rid,))
+            stats["restated_again"] += 1
+        con.execute(
+            "UPDATE act_sections SET target_year = NULL, target_session = NULL, target_chapter = NULL,"
+            " target_section = NULL WHERE id = ?",
+            (ids[-1],),
+        )
+        stats["kept"] += 1
+    log(f"restated session-law repeals: {stats}")
+    return stats
+
+
 def _scope_repeal_reaches(con: sqlite3.Connection, act_id: int, section: str) -> bool:
     """The act repeals, as a whole, a chapter or article of the A.R.S. that holds ``section``: one the act itself puts it
     in (``store.own_scopes``), or the one the latest compilation before the act places it in."""
@@ -5387,6 +5601,38 @@ _OCR_LETTERS = str.maketrans({"6": "o", "0": "o", "1": "l", "5": "s", "8": "b"})
 
 
 RANGE_BASIS = "inferred from the range the act repeals"
+
+
+RESTATED_READINGS = Path("data/review/restated_readings.tsv")
+
+
+def load_restated_readings(con: sqlite3.Connection, path: Path, log=print) -> dict:
+    """The restated session-law sections of ``data/review/restated_readings.tsv`` (two vision readers' words for a
+    repeal sentence the OCR misreads), each under the act that restates it. A row whose act the index does not hold is
+    counted and skipped."""
+    stats = {"rows": 0, "loaded": 0, "no_act": 0}
+    if not path.exists():
+        return stats
+    lines = [x for x in path.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
+    head = lines[0].split("\t")
+    for line in lines[1:]:
+        r = dict(zip(head, line.split("\t"), strict=True))
+        stats["rows"] += 1
+        act = con.execute(
+            "SELECT id FROM acts WHERE year = ? AND session_slug = ? AND chapter = ? AND kind = 'act'",
+            (int(r["year"]), r["session_slug"], r["chapter"]),
+        ).fetchone()
+        if not act:
+            stats["no_act"] += 1
+            continue
+        con.execute(
+            "INSERT INTO restated_readings (act_id, target_year, target_chapter, target_section, text, pages)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (act[0], r["target_year"], r["target_chapter"], r["target_section"], r["text"], r["pages"]),
+        )
+        stats["loaded"] += 1
+    log(f"restated readings: {stats}")
+    return stats
 
 
 def range_repeals(con: sqlite3.Connection, log=print, reviewed_rows=()) -> dict:
@@ -9218,6 +9464,8 @@ def build(
         con, log, root.parent / reviewed.PATH
     )  # a human reviewer's readings of the page settle the rest
     validation["range_repeals"] = range_repeals(con, log, reviewed.load(root.parent / reviewed.PATH))
+    # after the reviewed readings: a number a review row corrects in the restated law counts as held
+    validation["restated_repeals"] = restated_repeals(con, log)
     # after the reviewed readings, so a row a reviewer settled is not touched (each logged only: the coverage summary
     # stays small)
     repair_impossible_numbers(con, log)
@@ -9227,6 +9475,7 @@ def build(
     validation["council_rechecked"] = recheck_council_matches(con, log)  # after every step that drops a change
     phase("validation")
     validation["voter_protected"] = index_voter_protected(con, root, log)
+    validation["restated_readings"] = load_restated_readings(con, root.parent / RESTATED_READINGS, log)
     dr = root / delayed_repeals.OUT_NAME
     if dr.exists():
         fm = frontmatter.read(dr)[0]

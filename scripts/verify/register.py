@@ -123,7 +123,11 @@ def _ident(name: str) -> str:
 
 def resolve(con: sqlite3.Connection, table: str, key: dict, field: str) -> list[tuple]:
     """The rows of ``table`` the key names, each as (field's value,). Key values compare as text, so a chapter given
-    as 51 or "51" finds the row either way; a key value null finds a NULL or empty column."""
+    as 51 or "51" finds the row either way; a key value null finds a NULL or empty column.
+
+    A key that names several rows of a table with ``same_as`` (a volume's reprint of a ballot-measure result points at
+    Council's row for the contest) and does not name ``same_as`` itself names the one row that is no reprint, where there
+    is exactly one: the reprints carry the contest's election and number too."""
     spec = JOINED.get(table)
     src = spec["from"] if spec else _ident(table)
     main = spec["main"] if spec else None
@@ -141,7 +145,13 @@ def resolve(con: sqlite3.Connection, table: str, key: dict, field: str) -> list[
             where.append(f"CAST({col(k)} AS TEXT) = ?")
             args.append(norm(v))
     pick = "1" if field == ROW else col(field)
-    return con.execute(f"SELECT {pick} FROM {src} WHERE {' AND '.join(where)}", args).fetchall()
+    found = con.execute(f"SELECT {pick} FROM {src} WHERE {' AND '.join(where)}", args).fetchall()
+    if len(found) > 1 and not spec and "same_as" not in key:
+        if "same_as" in {r[1] for r in con.execute(f"PRAGMA table_info({_ident(table)})")}:
+            own = con.execute(f"SELECT {pick} FROM {src} WHERE {' AND '.join(where)} AND same_as IS NULL", args).fetchall()
+            if len(own) == 1:
+                return own
+    return found
 
 
 def wilson(errors: int, n: int, z: float = 1.959964) -> tuple[float, float]:

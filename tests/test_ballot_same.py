@@ -293,3 +293,51 @@ def test_asking_for_a_misread_number_says_whose_contest_answers():
     assert m["also_printed"][0]["number"] == 800 and m["also_printed"][0]["misread"] == ["number"]
     (m,) = store.get_ballot_measures(con, number=300)["result"]["measures"]
     assert "note" not in m
+
+
+def test_a_reprints_election_reaches_the_resolution_it_was_and_the_measures_citation():
+    # 1974's S.C.R. 1012 was put to the 1974 general; the 1976 1st special session's volume printed it again, as Prop 106,
+    # under no election heading: the resolution's referred_as election and the reprint's citation take the memo's
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.executemany(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, votes_source, pages)"
+        " VALUES (?,?,?,?,?,?,?,'[]')",
+        [
+            ("32nd-legislature-1st-regular-session", 1975, 106, "1974", 225488, 237659, MEMO),
+            ("32nd-legislature-1st-special-session", 1976, 106, None, 225488, None, "page OCR"),
+        ],
+    )
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, measure_year, measure_number)"
+        " VALUES (1, '31st-legislature-2nd-regular-session', 1974, 'resolution', 'SCR-1012', 'a', 1976, 106)"
+    )
+    index._same_measures(con)
+    assert (store._referred(con, 1) or {}).get("election") == "1974"
+    label = store._act_label(con, {"chapter": "PROP-106", "year": 1976, "session_slug": "32nd-legislature-1st-special-session"})
+    assert label == "Proposition 106 (1974)"
+
+
+def test_a_measure_asked_for_by_its_election_year_finds_the_reprint_that_now_names_that_election():
+    # 1978's Proposition 100 (H.C.R. 2024, school district debt limits) is printed in the 1979 1st special session's
+    # volume with no election heading; with the memo's election it answers a question about 1978
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    slug = "34th-legislature-1st-special-session"
+    con.executemany(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, votes_source, pages)"
+        " VALUES (?,?,?,?,?,?,?,'[]')",
+        [
+            ("34th-legislature-1st-regular-session", 1979, 100, "1978", 173163, 312919, MEMO),
+            (slug, 1979, 100, None, 173163, 312919, "page OCR"),
+        ],
+    )
+    con.execute(
+        f"INSERT INTO acts (id, session_slug, year, kind, chapter, path) VALUES (1, '{slug}', 1979, 'measure', 'PROP-100', 'a')"
+    )
+    assert store._measure_filed_next_year(con, 1978, "PROP-100", None)[0] == []
+    index._same_measures(con)
+    rows, why = store._measure_filed_next_year(con, 1978, "PROP-100", None)
+    assert [r["session_slug"] for r in rows] == [slug] and why and why["code"] == "redirected"

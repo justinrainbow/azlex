@@ -724,3 +724,26 @@ def test_a_section_a_bill_proposes_is_not_a_cite():
     assert _word_cites("60-1", 1960, "Section 15-442, as amended by House Bill 161, provides", {"15-442"}) == [
         ("15-442", "ars", "text")
     ]
+
+
+def test_a_bare_number_beside_numbers_the_opinion_gives_one_code_takes_it():
+    # 56-39: 9-101 and 9-103 are the 1939 Code's; "Section 9-102" between them is too
+    text = "Section 9-101, ACA, 1939 reads; Section 9-103, ACA, 1939 too; and in Section 9-102 the architect is employed."
+    got = _word_cites("56-39", 1956, text, {"9-101", "9-102", "9-103"})
+    assert ("9-102", "code1939", "text") in got
+    # 74-10-L: 36-2172 is Senate Bill 1268's; 36-2171 and 36-2173 beside it are the bill's too, and "the proposed act"
+    text = (
+        "Section 36-2172.B of Senate Bill 1268 differs. Section 36-2171 refers to the Social Security Act; Section"
+        " 36-2173 directs the department. Section 36-2174 of the proposed act provides."
+    )
+    assert _word_cites("74-10-L", 1974, text, {"36-2171", "36-2172", "36-2173", "36-2174"}) == []
+
+
+def test_the_former_section_and_a_1952_supplement_are_the_1939_codes():
+    text = "A.R.S. §11-424, being the rewritten version of the former Section 12-711, 1952 Code Supplement, provides"
+    assert _word_cites("56-92", 1956, text, {"11-424", "12-711"}) == [("11-424", "ars", "text"), ("12-711", "code1939", "text")]
+    got = _word_cites("56-92", 1956, "under Section 12-711, 1954 Supplement, the salary", {"12-711"})
+    assert got == [("12-711", "code1939", "text")]
+    # 61-59: "(formerly Section 11-251 (4))" is the A.R.S.'s, the 1928 code's section's later number
+    text = "held that Section 774(4) R. C. 1928, (formerly Section 11-251 (4),) giving power"
+    assert _word_cites("61-59", 1961, text, {"11-251"}) == [("11-251", "ars", "text")]

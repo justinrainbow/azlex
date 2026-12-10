@@ -208,7 +208,10 @@ def test_get_act_takes_a_chapter_as_a_number_and_says_when_act_id_overrides_the_
     other = db.execute("SELECT id FROM acts WHERE NOT (year = ? AND chapter = ?) LIMIT 1", (year, chapter)).fetchone()[0]
     out = store.get_act(db, year, chapter, act_id=other)
     assert out["result"]["id"] == other
-    note = next(c["text"] for c in out["caveats"] if c["code"] == "arguments_ignored")
-    assert f"year_or_slug={year}" in note or f"chapter={chapter}" in note
+    note = next(c for c in out["caveats"] if c["code"] == "argument_ignored")
+    assert f"year_or_slug={year}" in note["text"] or f"chapter={chapter}" in note["text"]
+    assert set(note["ignored"]) <= {"year_or_slug", "chapter"} and note["ignored"]
+    # one code for an argument not used, whatever the reason: no near-twin a client could miss
+    assert not [c for c in store.CAVEAT_CODES if c != "argument_ignored" and c.startswith("argument")]
     same = store.get_act(db, str(year), chapter, act_id=by_text["result"]["id"])
-    assert not [c for c in same["caveats"] if c["code"] == "arguments_ignored"]
+    assert not [c for c in same["caveats"] if c["code"] == "argument_ignored"]
