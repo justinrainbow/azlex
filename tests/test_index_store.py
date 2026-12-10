@@ -1076,6 +1076,46 @@ def test_a_transfer_council_lists_under_both_numbers_is_applied_once(tmp_path):
     assert stats["transfer_other_half"] == 1 and stats.get("transfer_unpaired", 0) == 0
 
 
+def test_councils_conditional_row_goes_on_the_act_section_amending_its_version(tmp_path):
+    """Laws 2008, ch. 77 amends 41-2124.01 twice, sec. 1 the version Laws 2007 ch. 292 sec. 12 made and sec. 2 the one
+    sec. 13 made; Council lists them by version, no act section: "G (L07, ch 292, sec 12)", "C (L07, ch 292, sec 13)".
+    The "C" goes on sec. 2, not on the first row without a date."""
+    import sqlite3
+    import zlib
+
+    from azlex_tools import index
+    from azlex_tools.session_laws import tosa
+
+    session = tmp_path / "2008" / "48th-legislature-2nd-regular-session"
+    session.mkdir(parents=True)
+    row = {"section": "41-2124.01", "action": "amend", "chapter": "77", "act_section": None, "page": 1}
+    rows = [
+        {**row, "effective": "G", "note": "(L07, ch 292, sec 12)"},
+        {**row, "effective": "C", "note": "(L07, ch 292, sec 13)"},
+    ]
+    (session / tosa.OUT_NAME).write_text(tosa.render(session.name, 2008, rows, {"name": "t.pdf", "url": "u"}))
+    con = sqlite3.connect(":memory:")
+    con.executescript(index.SCHEMA)
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path) VALUES (1, ?, 2008, 'act', '77', 'p')", (session.name,)
+    )
+    for n in ("12", "13"):
+        sec = str(int(n) - 11)
+        words = f"Sec. {sec}. Section 41-2124.01, Arizona Revised Statutes, as amended by Laws 2007, chapter 292, section {n}"
+        con.execute(
+            "INSERT INTO act_units (act_id, number, kind, body_z) VALUES (1, ?, 'amendment', ?)",
+            (sec, zlib.compress(f"{words}, is amended to read:".encode())),
+        )
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence)"
+            " VALUES (1, ?, 'amend', '41-2124.01', 'ars', 'high')",
+            (sec,),
+        )
+    index.reconcile_with_council(con, tmp_path, lambda _: None)
+    got = dict(con.execute("SELECT act_section, eff_kind FROM act_sections ORDER BY act_section"))
+    assert got == {"1": None, "2": "conditional"}
+
+
 def test_a_repeal_of_the_title_or_chapter_holding_a_section_is_in_its_history():
     con = sqlite3.connect(":memory:")
     con.row_factory = sqlite3.Row

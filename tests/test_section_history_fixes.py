@@ -5,7 +5,7 @@ import zlib
 
 from azlex_mcp import store
 from azlex_tools import index
-from azlex_tools.session_laws import tosa
+from azlex_tools.session_laws import acts, tosa
 
 
 def _council(tmp_path, year: int, slug: str, rows: list[dict]) -> None:
@@ -730,6 +730,29 @@ def test_a_section_number_cut_short_is_not_corrected_by_dropping_a_digit():
         )
     index.validate_against_compilations(con, 0.85, 1997, lambda _: None)
     assert dict(con.execute("SELECT act_id, section FROM act_sections")) == {1: "41-3023", 2: "13-4517"}
+
+
+def test_an_added_heading_read_with_a_comma_confirms_its_number():
+    """Laws 2021, ch. 187, sec. 5 adds 41-151.24 ("41-151.24, Museum gift shop revolving fund", the OCR's comma for the
+    heading's period), a section no compilation holds; 41-151.21, its variant, is one they do. The heading confirms
+    the number. A number a comma follows is no heading where the parser did not read one ("41-151.24, Arizona Revised
+    Statutes" in an amendment)."""
+    con = _db()
+    _act(con, 1, S20, 2021, "187", [("5", "add", "41-151.24", acts.COMMA_HEADING)])
+    _act(con, 2, S20, 2021, "999", [("1", "amend", "41-151.24", None)])
+    con.execute("INSERT INTO coverage (compilation_year, title, listed, archived) VALUES (2024, 41, 10, 10)")
+    con.execute(
+        "INSERT INTO section_versions (section, compilation_year, version, heading, path) VALUES ('41-151.21', 2024, 1, 'h', 'p')"
+    )
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (1, '5', ?), (2, '1', ?)",
+        (
+            zlib.compress(b"Sec. 5. ...\n41-151.24, Museum gift shop revolving fund; exemption\nA. The"),
+            zlib.compress(b"Section 1. Section 41-151.24, Arizona Revised Statutes, is amended to read:"),
+        ),
+    )
+    index.validate_against_compilations(con, 0.85, 1997, lambda _: None)
+    assert dict(con.execute("SELECT act_id, section FROM act_sections")) == {1: "41-151.24", 2: "41-151.21"}
 
 
 def test_a_cited_number_in_added_text_is_no_add(tmp_path):

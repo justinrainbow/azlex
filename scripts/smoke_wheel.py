@@ -2,7 +2,7 @@
 without the ``pipeline`` extra, and call every MCP tool once against a built index, over stdio through the installed
 ``azlex-mcp`` as a client does. Fails if a tool answers with an error, with an argument it does not take or without
 the envelope, if the server imports a pipeline-only package (pymupdf, scrapy), if a tool the server lists has no
-call here, or if the server leaves a warning at exit. Then sends calls to the installed azlex-mcp over stdio all at
+call here, or if the server leaves a warning at exit. Every tool that needs no argument is also called with none. Then sends calls to the installed azlex-mcp over stdio all at
 once, as a client running tools in parallel does, and fails unless each answers as it does alone.
 
     uv run python scripts/smoke_wheel.py [--db dist/azlex.sqlite] [--python 3.11]
@@ -85,7 +85,11 @@ def rpc(method, params, notify=False):
             return r
 init = rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "smoke_wheel", "version": "0"}})
 rpc("notifications/initialized", {}, notify=True)
-tools = {t["name"] for t in rpc("tools/list", {})["result"]["tools"]}
+listed = rpc("tools/list", {})["result"]["tools"]
+tools = {t["name"] for t in listed}
+# a tool that needs no argument is called with none too, as a client first calls it: get_ballot_measures() stopped on
+# an index that holds a page entry as a bare number, where its one call here (year_or_slug=2024) never reached it
+bare = sorted(t["name"] for t in listed if not (t.get("inputSchema") or {}).get("required"))
 bad = 0
 missing = sorted(tools - set(calls))
 if missing:
@@ -113,10 +117,20 @@ for name, kw in calls.items():
     if name == "find_person":
         person = next((q.get("person_id") for q in (env.get("result") or {}).get("members", []) if q.get("person_id")), None)
     print(f"ok   {name:24} {time.time() - t:5.2f}s {len(text):>9} bytes")
+for name in bare:
+    t = time.time()
+    r = rpc("tools/call", {"name": name, "arguments": {}})
+    res = r.get("result") or {}
+    text = "".join(c.get("text", "") for c in res.get("content", []))
+    if "error" in r or res.get("isError"):
+        bad += 1
+        print(f"FAIL {name + '()':24} {(r.get('error') or {}).get('message') or text[:300]}")
+        continue
+    print(f"ok   {name + '()':24} {time.time() - t:5.2f}s {len(text):>9} bytes")
 p.stdin.close()
 err = p.stderr.read()
 p.wait(timeout=60)
-print(f"{len(calls) - bad} of {len(calls)} tools answered")
+print(f"{len(calls) + len(bare) - bad} of {len(calls) + len(bare)} calls answered ({len(bare)} with no arguments)")
 if "Warning" in err or "Traceback" in err:
     bad += 1
     print("FAIL the server's stderr at exit:", err[-600:])

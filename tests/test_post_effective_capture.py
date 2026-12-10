@@ -3,6 +3,7 @@ year's text: 13-3112's 2010 snapshot, captured 2011-07-29, carries Laws 2011 ch.
 
 import json
 import sqlite3
+import zlib
 
 import pytest
 
@@ -179,3 +180,150 @@ def test_a_bill_title_term_matches_at_the_start_of_a_word():
     assert store._word_start("corporate taxation", "tax")
     assert not store._word_start("abortion; parental consent", "rental")
     assert not store._word_start(None, "tax")
+
+
+def test_a_change_on_a_condition_with_no_date_of_its_own_is_shown_with_none_unless_something_dates_it():
+    # 2026 ch. 237 sec. 5 repeals 36-2979 three years after a federal approval: not on the act's general date
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE act_sections (act_id, act_section, action, section, new_number, eff_date, eff_kind)")
+    con.execute("CREATE TABLE council_sections (act_id, section, act_section, effective)")
+    con.execute("CREATE TABLE acts (id, signed_date)")
+    con.execute("CREATE TABLE act_units (act_id, number, kind, body_z)")
+    con.executemany(
+        "INSERT INTO act_sections VALUES (?, ?, 'repeal', ?, NULL, NULL, 'conditional')",
+        [
+            (7, "5", "36-2979"),
+            (8, "1", "36-2979"),
+            (9, "1", "36-2979"),
+            (10, "1", "36-2979"),
+            (11, "1", "36-2979"),
+            (12, "2", "36-2979"),
+        ],
+    )
+    con.executemany(
+        "INSERT INTO council_sections VALUES (?, '36-2979', '1', ?)",
+        [(8, "G"), (9, "E (P108)"), (10, "7/1/20"), (11, "(Condition met)")],
+    )
+    con.execute("INSERT INTO acts VALUES (9, '2008-04-30')")
+
+    def ev(act, sec="1", clause=None):
+        return {
+            "act_id": act,
+            "act_section": sec,
+            "action": "repeal",
+            "effective": "2026-09-12",
+            "effective_kind": "conditional",
+            "clause": clause,
+        }
+
+    own, general, emergency, printed, met = ev(7, "5"), ev(8), ev(9), ev(10), ev(11)
+    dated = ev(12, "2", "Sections 2 and 3 are effective from and after June 30, 1998 only if House Bill 2255 ... becomes law")
+    add = {"act_id": 7, "act_section": "4", "action": "add", "effective": "2026-09-12", "effective_kind": "general"}
+    store._undate_conditional(con, "36-2979", {"events": [add, own, general, emergency, printed, met, dated]})
+    assert own["effective"] is None and add["effective"] == "2026-09-12"
+    assert general["effective"] == "2026-09-12" and general["effective_source"].endswith(": G")
+    assert emergency["effective"] == "2008-04-30" and printed["effective"] == "2020-07-01"
+    assert met["effective"] is None and "condition met" in met["condition_met"]
+    assert dated["effective"] == "1998-07-01" and "condition" in dated["effective_source"]
+
+
+def test_a_condition_that_a_bill_of_the_session_becomes_law_or_does_not_is_read_from_the_index():
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE acts (id, session_slug, year, chapter, bill, kind, effective_date)")
+    slug = "55th-legislature-1st-regular-session"
+    con.executemany(
+        "INSERT INTO acts VALUES (?, ?, 2021, ?, ?, 'act', '2021-09-29')",
+        [(1, slug, "265", "HB2009"), (2, slug, "86", "HB2521"), (3, slug, "404", "HB2002"), (4, slug, "415", "HB2035")],
+    )
+    failed = (
+        "A. Section 36-2939, Arizona Revised Statutes, as amended by section 1 of this act, becomes effective only if "
+        "House Bill 2521, fifty-fifth legislature, first regular session, relating to the Arizona long-term care "
+        "system, does not become law. B. Section 36-2939"
+    )
+    ev = {"act_id": 1, "session_slug": slug, "act_section": "1", "clause": failed}
+    assert store._bill_condition(con, ev) == (False, "House Bill 2521 became law as Laws 2021, ch. 86", None)
+    assert store._bill_condition(con, {**ev, "act_section": "2"}) is None  # subsection A conditions sec. 1 only
+    met = (
+        "Section 15-711.01, Arizona Revised Statutes, as added by this act, does not become effective unless House "
+        "Bill 2035, fifty-fifth legislature, first regular session, relating to parental rights, becomes law."
+    )
+    ev = {"act_id": 3, "session_slug": slug, "act_section": "21", "clause": met}
+    assert store._bill_condition(con, ev) == (True, "House Bill 2035 became law as Laws 2021, ch. 415", "2021-09-29")
+    # a bill of another session is not looked up in this one
+    assert store._bill_condition(con, {**ev, "clause": met.replace("fifty-fifth", "fifty-fourth")}) is None
+    # a bill whose act has no date of its own gives none (1993 ch. 1 on House Bill 2003, ch. 3, itself conditional)
+    con.execute("UPDATE acts SET effective_date = NULL WHERE id = 4")
+    assert store._bill_condition(con, ev) == (True, "House Bill 2035 became law as Laws 2021, ch. 415", None)
+
+
+def test_a_conditional_clauses_date_is_not_given_to_a_section_it_excepts():
+    clause = (
+        "This act is effective from and after June 30, 2020, except section 28-4301, Arizona Revised Statutes, as amended"
+        " by this act, and section 41-3451, Arizona Revised Statutes, as amended by this act, become effective on the date"
+        " the director notifies the director of the Arizona legislative council"
+    )
+    assert store._clause_date({"clause": clause, "act_section": "31"}, "28-4301") is None
+    assert store._clause_date({"clause": clause, "act_section": "57"}, "41-3451") is None
+    assert store._clause_date({"clause": clause, "act_section": "2"}, "28-101") == "2020-07-01"
+    # a negative condition with an alternative is not settled by the bill's chapter alone
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE acts (id, session_slug, year, chapter, bill, kind, effective_date)")
+    slug = "43rd-legislature-1st-regular-session"
+    con.executemany(
+        "INSERT INTO acts VALUES (?, ?, 1997, ?, ?, 'act', '1997-07-21')",
+        [(1, slug, "222", "HB2255"), (2, slug, "220", "SB1446")],
+    )
+    either = (
+        "Sections 5, 7 and 10 of this act are effective from and after June 30, 1998 only if Senate Bill 1446, forty-third"
+        " legislature, first regular session, relating to juvenile justice is not enacted into law or is enacted into law"
+        " but does not amend title 8, chapter 3"
+    )
+    assert store._bill_condition(con, {"act_id": 1, "session_slug": slug, "act_section": "5", "clause": either}) is None
+
+
+def test_a_repeal_on_two_dated_conditions_takes_the_date_the_election_settles():
+    # Laws 2017, ch. 76, sec. 19 of 35-319, on the amendments put to the May 17, 2016 special election
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE act_units (act_id, number, body_z)")
+    con.execute("CREATE TABLE ballot_measures (number, election, passed, kind, same_as, not_on_ballot)")
+    body = (
+        "Sec. 19. Delayed repeal Section 35-319, Arizona Revised Statutes, is repealed: 1. From and after August 6, 2016, "
+        "if the amendments to article X, section 7, Constitution of Arizona, and article XI, Constitution of Arizona, are "
+        "not approved by a vote of the people at the special election conducted on May 17, 2016. 2. From and after June "
+        "30, 2025, if the amendments to article X, section 7, Constitution of Arizona, and article XI, Constitution of "
+        "Arizona, are approved by a vote of the people at the special election conducted on May 17, 2016."
+    )
+    con.execute("INSERT INTO act_units VALUES (1, '19', ?)", (zlib.compress(body.encode()),))
+    amendment = "constitutional amendment, referred by the Legislature"
+    con.executemany(
+        "INSERT INTO ballot_measures VALUES (?, '2016 Special', ?, ?, NULL, NULL)", [(123, 1, amendment), (124, 1, amendment)]
+    )
+    ev = {"act_id": 1, "act_section": "19"}
+    got = store._branch_condition(con, ev)
+    assert got is not None
+    day, why = got
+    assert day == "2025-07-01"
+    assert why.startswith("the voters approved every constitutional amendment of the 2016 Special election (Propositions 123")
+    # one amendment of the election rejected: the index does not say which the act means
+    con.execute("UPDATE ballot_measures SET passed = 0 WHERE number = 124")
+    assert store._branch_condition(con, ev) == (
+        None,
+        "the act's two dated conditions wait on the 2016 Special election's amendments, which the index does not settle",
+    )
+    # every one rejected: the other branch
+    con.execute("UPDATE ballot_measures SET passed = 0")
+    assert (store._branch_condition(con, ev) or ("",))[0] == "2016-08-07"
+    assert store._branch_condition(con, {"act_id": 1, "act_section": "18"}) is None  # no such unit
+    # the pamphlet's titles say which amendments the clause names: article X, section 7 and article XI are Proposition
+    # 123's alone (124 amends article XXIX), so 124's result does not count
+    con.execute("CREATE TABLE pamphlet_measures (number, election, language, official_title)")
+    con.executemany(
+        "INSERT INTO pamphlet_measures VALUES (?, '2016 Special', 'en', ?)",
+        [(123, "... AMENDING ARTICLE X, SECTION 7, CONSTITUTION OF ARIZONA; AMENDING ARTICLE XI, CONSTITUTION OF ARIZONA ..."),
+         (124, "... AMENDING ARTICLE XXIX, SECTION 1, CONSTITUTION OF ARIZONA; RELATING TO PUBLIC RETIREMENT SYSTEMS.")],
+    )  # fmt: skip
+    con.execute("UPDATE ballot_measures SET passed = (number = 123)")
+    assert store._branch_condition(con, ev) == (
+        "2025-07-01",
+        "the voters approved the amendment the act names (Proposition 123, 2016 Special election): the act's condition 2 applies",
+    )

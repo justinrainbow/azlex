@@ -330,6 +330,25 @@ def provenance_rules(con: sqlite3.Connection) -> list[Rule]:
     return out
 
 
+# JSON lists of cited pages, each entry a string the store reads as a page ("<volume folder>/pNNNN", "<item> pN", a URL)
+PAGE_LISTS = (("ballot_measures", "pages"), ("vetoes", "pages"), ("governor_signatures", "pages"),
+              ("governor_messages", "source_pages"), ("officials", "source_pages"))  # fmt: skip
+
+
+def page_list_rules() -> list[Rule]:
+    return [
+        Rule(
+            f"page_refs_{t}",
+            "provenance",
+            f"every entry of {t}.{c} is a string (a page the store can cite)",
+            f"""SELECT x.rowid AS row, j.value FROM "{t}" x, json_each(CASE WHEN json_valid(x."{c}") THEN x."{c}" END) j
+                 WHERE j.type != 'text'""",
+            tables=(t,),
+        )  # fmt: skip
+        for t, c in PAGE_LISTS
+    ]
+
+
 def connect(db: Path) -> sqlite3.Connection:
     """The index read-only, with the rules' helper functions."""
     from azlex_tools.journals.journal_votes import seats
@@ -345,7 +364,7 @@ def connect(db: Path) -> sqlite3.Connection:
 def run(con: sqlite3.Connection, examples: int = 5) -> list[dict]:
     have = {n for (n,) in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     out = []
-    for r in [*RULES, *provenance_rules(con)]:
+    for r in [*RULES, *provenance_rules(con), *page_list_rules()]:
         res = {"name": r.name, "area": r.area, "description": r.description, "threshold": r.threshold, "known": r.known}
         missing = [t for t in r.tables if t not in have]
         if missing:

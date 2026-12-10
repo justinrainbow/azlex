@@ -1147,6 +1147,62 @@ def test_an_added_chapters_headings_witness_a_title_the_ocr_misread():
     }
 
 
+def test_an_added_chapters_heading_the_ocr_read_with_a_comma():
+    """Prop 211 of 2022: "16-972, Campaign media spending; ..." beside headings read the usual way is an add; a line
+    opening on a citation with a comma ("16-973, Arizona Revised Statutes"), or a comma heading of another title, is
+    not."""
+    text = (
+        "Sec. 3. Title 16, Arizona Revised Statutes, is amended by adding chapter 6.1, to read:\n\n"
+        "CHAPTER 6.1. VOTERS' RIGHT TO KNOW ACT\n\n16-971. Definitions\n\nIn this chapter:\n\n"
+        "16-972, Campaign media spending; transfer records\n\nA. A covered person shall:\n\n"
+        "16-973, Arizona Revised Statutes, as added by this act\n\n"
+        "41-1001, Definitions of another title\n\n16-974. Citizens clean elections commission"
+    )
+    assert sorted(c.section for c in _unit_changes(text) if c.action == "add") == ["16-971", "16-972", "16-974"]
+
+
+def test_a_comma_heading_must_fit_the_numbering_around_it():
+    """1977 ch. 104 sec. 12: "11-768, Weter dnprovement district defined" heads a run 11-769.01 to 11-769.03, so it is
+    11-769 misread (11-768 is another section, 1976 ch. 161's); 8 is no OCR slip for 9, so it is no add at all. A
+    citation run onto a line ("36-102, Laws 1990") is none either, and one read as a caption's (12-2451 under "ARTICLE
+    1. GENERAL PROVISIONS") keeps the caption's basis."""
+    text = (
+        "Sec. 12. Title 11, chapter 5, Arizona Revised Statutes, is amended by adding article 1.3, to read:\n\n"
+        "ARTICLE 1.3. ALTERNATIVE FORM OF GOVERNMENT FOR Sie \u201cRt IMPROVEMENT DISTRICTS\n\n11-768, Weter dnprovement district defined\n\nIN THIS ARTICLE\n\n"
+        "11-769.01. Elected board of directors\n\nA. AT\n\n11-769.02. Compensation; expenses\n\n"
+        "11-769.03. Powers and duties of an elected board"
+    )
+    assert sorted(c.section for c in _unit_changes(text) if c.action == "add") == ["11-769.01", "11-769.02", "11-769.03"]
+    text = (
+        "Sec. 3. Title 36, Arizona Revised Statutes, is amended by adding chapter 1.1, to read:\n\n"
+        "36-101. Definitions\n\nAS DEFINED IN SECTION\n36-102, Laws 1990, chapter 3\n\n36-103. Powers"
+    )
+    assert sorted(c.section for c in _unit_changes(text) if c.action == "add") == ["36-101", "36-103"]
+    text = (
+        "Sec. 2. Title 12, Arizona Revised Statutes, is amended by adding chapter 15, to read:\n\n"
+        "CHAPTER 15 FAMILY RESPONSIBILITY\n\nARTICLE 1. GENERAL PROVISIONS\n\n12-2451, Duties of support\n\n"
+        "A. Every\n\n12-2452. Enforcement"
+    )
+    got = {c.section: c.basis or "" for c in _unit_changes(text) if c.action == "add"}
+    assert sorted(got) == ["12-2451", "12-2452"] and acts.COMMA_HEADING not in got["12-2451"]
+
+
+def test_a_comma_headings_add_keeps_its_number_against_the_acts_title():
+    """1977 ch. 142's title repeals "13-282 through 13-291" and its body adds "13-2911, Interference with ...": the add
+    is 13-2911, not an OCR slip for the title's 13-291."""
+    chapter = "CHAPTER 142\nAN ACT\nREPEALING SECTION 13-291, ARIZONA REVISED STATUTES; ADDING CHAPTER 29.\nBe it enacted:"
+    units = [
+        acts.Unit(
+            number="1",
+            text="Section 1. Title 13, Arizona Revised Statutes, is amended by adding chapter 29, to read:\n\n"
+            "CHAPTER 29. OFFENSES AGAINST PUBLIC ORDER\n\n13-2904. Disorderly conduct\n\nA. A person commits:\n\n"
+            "13-2911, Interference with the peaceful conduct of educational institutions\n\nA. A person commits",
+        )
+    ]
+    act = acts.parse_act(chapter, units)
+    assert sorted(c.section or "" for c in act.changes if c.action == "add") == ["13-2904", "13-2911"]
+
+
 def test_a_bare_section_number_amended_without_the_codes_name():
     """1967 ch. 58 prints "Section 3-709 is amended to read:" with no "Sec. N." label and no "Arizona Revised
     Statutes": the number is no unit label, and the line is an amendment."""

@@ -73,7 +73,7 @@ def test_a_resolution_whose_unit_numbers_are_the_sections_it_amends_is_not_said_
         c["text"] for c in store.get_act(act_db, 1976, chapter="SCR-1009", act_section="4")["caveats"] if c["code"] == "not_found"
     ]
     assert text == (
-        "The index holds no section 4 of this act; its sections: 3, 5, 6. The numbers of a measure's or resolution's"
+        "The index holds no section 4 of this resolution; its sections: 3, 5, 6. The numbers of a measure's or resolution's"
         " units can be those of the constitution's or statute's sections it amends, so a number between them need not"
         " be missing."
     )
@@ -100,4 +100,15 @@ def test_a_measure_takes_the_resolution_wording_and_a_number_above_the_last_held
         ]
 
     assert said("4")[0].endswith("so a number between them need not be missing.")
-    assert said("7") == ["The index holds no section 7 of this act; its sections: 3, 5, 6."]
+    assert said("7") == ["The index holds no section 7 of this measure; its sections: 3, 5, 6."]
+
+
+def test_a_long_list_ends_with_how_many_more_not_a_doubled_stop(act_db):
+    for i in range(3, 60):
+        act_db.execute(
+            "INSERT INTO act_units (id, act_id, number, kind, path, page_first, chars, body_z)"
+            " VALUES (?, 1, ?, 'section', ?, 1, 10, ?)",
+            (100 + i, str(i), f"x{i}", index.z(f"Sec. {i}. text")),
+        )
+    (text,) = _not_found(act_db, "70")
+    assert text.endswith(", 37, 38 and 21 more.") and "..." not in text  # 61 held: the fixture's 4 and 3-59

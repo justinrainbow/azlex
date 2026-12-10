@@ -298,3 +298,52 @@ def test_1978_ch_50_applies_from_the_start_of_the_year():
     ]
     eff = acts.parse_effective(units, dt.date(1978, 9, 3), None, [])
     assert (eff.kind, eff.date, eff.applies_from) == ("general", dt.date(1978, 9, 3), dt.date(1978, 1, 1))
+
+
+def _conditional(clause: str) -> tuple[acts.ActEffective, dict[str, acts.Change]]:
+    changes = {
+        n: acts.Change(act_section=n, action="amend", section=s) for n, s in [("1", "41-101"), ("2", "41-102"), ("3", "41-104")]
+    }
+    units = [acts.classify_unit(acts.Unit(number="9", kind="", text=f"Sec. 9. Conditional enactment\n\n{clause}"))]
+    return acts.parse_effective(units, GENERAL, None, list(changes.values())), changes
+
+
+UNLESS = "shall not become effective unless the voters approve the amendment to article IX, Constitution of Arizona."
+
+
+def test_a_condition_on_a_statute_as_amended_by_a_section_holds_the_other_sections_it_names():
+    eff, c = _conditional(
+        f"Section 41-104, Arizona Revised Statutes, as amended by § 3 of this act, and § 1 of this act {UNLESS}"
+    )
+    assert eff.kind != "conditional"
+    assert {n for n, x in c.items() if x.eff_kind == "conditional"} == {"1", "3"}
+
+
+def test_a_condition_on_the_act_except_a_section_spares_that_section():
+    eff, c = _conditional(f"The provisions of this act, except § 3 of this act, {UNLESS}")
+    assert eff.kind == "conditional"
+    assert (c["3"].eff_kind, c["3"].eff_date) == ("general", GENERAL)
+    assert c["1"].eff_kind is None and c["2"].eff_kind is None  # they take the act's condition
+
+
+def test_a_section_named_after_the_verb_is_the_condition_not_the_subject():
+    eff, c = _conditional("This act shall not become effective unless the voters approve § 3 of this act.")
+    assert eff.kind == "conditional"
+    assert all(x.eff_kind is None for x in c.values())
+
+
+def test_a_subject_naming_sections_in_both_forms_holds_all_of_them():
+    eff, c = _conditional(f"Sections 1 and 2 of this act and § 3 of this act {UNLESS}")
+    assert eff.kind != "conditional"
+    assert {n for n, x in c.items() if x.eff_kind == "conditional"} == {"1", "2", "3"}
+
+
+def test_a_section_the_act_excepts_without_of_this_act_is_the_acts_own():
+    # Laws 1972, ch. 87, sec. 118
+    eff, c = _conditional(
+        "The provisions of this act except for the provisions of section 3, shall not become effective until the "
+        "constitution of Arizona is amended by vote of the people to abolish the corporation commission. The provisions of "
+        "section 3 of this act shall become effective as provided by law."
+    )
+    assert eff.kind == "conditional"
+    assert (c["3"].eff_kind, c["3"].eff_date) == ("general", GENERAL)

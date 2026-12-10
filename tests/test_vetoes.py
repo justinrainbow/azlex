@@ -530,3 +530,18 @@ def test_a_chapter_its_tables_and_its_heading_disagree_on_says_nothing_of_either
         d.mkdir(parents=True)
         (d / "chapter.md").write_text(f"---\npages: [1]\n---\n\n{head}\nAN ACT\nRELATING TO RACING.\n")
     assert V.session_facts(s)["acts"] == {"HB336", "HB9"}
+
+
+def test_a_volume_with_a_vetoed_bill_and_no_veto_block_reads_the_page_in_front_of_it(tmp_path):
+    """1935: no "BILLS VETOED" block, but House Bill 194 is printed as vetoed from p. 558, its letter on p. 557."""
+    from azlex_tools.governor import vetoes as v
+
+    (tmp_path / "README.md").write_text('---\nback_matter: ["index 689-734"]\n---\n', encoding="utf-8")
+    (tmp_path / "sections" / "hb-194").mkdir(parents=True)
+    (tmp_path / "sections" / "hb-194" / "chapter.md").write_text(
+        '---\nchapter: "HB-194"\npages: [558]\nvetoed: true\n---\n\n(House Bill No. 194)\n', encoding="utf-8"
+    )
+    (tmp_path / "pages").mkdir()
+    for n in (556, 557, 558):
+        (tmp_path / "pages" / f"p{n:04d}.md").write_text("---\n---\n", encoding="utf-8")
+    assert [p.name for p in v.block_pages(tmp_path)] == ["p0557.md"]

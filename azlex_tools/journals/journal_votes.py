@@ -2576,6 +2576,11 @@ def resolve(printed: str, roster: list[dict], day: str | None = None, taken: Abs
             found = narrow([r for r in roster if r["surname_key"] in alts - {key}])
         if not found:
             found = narrow([r for r in roster if r["surname_key"] and edit1(r["surname_key"], key)])
+        if not found:
+            # an ñ the OCR read as "fi", "ti", "ri", "ii" or "f" ("Pefia", "Petia", "Pefa" for Peña, 1987-1996 Senate):
+            # before a vowel, as a Spanish name's ñ always is, the one surname on the roster it then spells
+            tilde = {key[: m.start()] + "n" + key[m.end() :] for m in re.finditer(r"(?:[ftri]i|f)(?=[aeiou])", key)}
+            found = narrow([r for r in roster if r["surname_key"] in tilde])
         if not found and len(key) >= 4:
             # the OCR's commonest slips, l for i and a doubled letter read once ("Rlos" for Rios, "Bigs" for Biggs)
             canon = lambda k: re.sub(r"(.)\1", r"\1", k.replace("rn", "m").replace("l", "i"))

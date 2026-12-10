@@ -25,7 +25,7 @@ import bisect
 import re
 import sys
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import cast
 
@@ -601,23 +601,139 @@ def stand_ins(sentences: Iterable[tuple[str | None, str]]) -> list[dict]:
     return out
 
 
-def senate_stand_ins(pdf: Path) -> list[dict]:
-    """``stand_ins`` of a Senate journal: its sentences, each with the day of the page head it falls under."""
+def _senate_lines(pdf: Path) -> list[tuple[str | None, str]]:
+    """(day, line) of a Senate journal's text lines, the day the page head prints."""
     from azlex_tools.journals import journal_votes
 
+    return [(day, line.strip()) for _, day, _, line in journal_votes.lines(pymupdf.open(pdf))]
+
+
+def _sentences(lines: list[tuple[str | None, str]]) -> list[tuple[str | None, str]]:
+    """The journal's sentences, each with the day of the page head it falls under."""
     parts, offsets, days, at = [], [], [], 0
-    for _, day, _, line in journal_votes.lines(pymupdf.open(pdf)):
+    for day, line in lines:
         offsets.append(at)
         days.append(day)
-        parts.append(line.strip())
-        at += len(parts[-1]) + 1
+        parts.append(line)
+        at += len(line) + 1
     text = " ".join(parts)
     sentences, at = [], 0
     for m in re.finditer(r"(?<=\.)\s+(?=[A-Z])|$", text):
         start, at = at, m.end()
         i = bisect.bisect_right(offsets, start) - 1
         sentences.append((days[i] if i >= 0 else None, text[start : m.start()]))
-    return stand_ins(sentences)
+    return sentences
+
+
+def senate_stand_ins(pdf: Path) -> list[dict]:
+    """``stand_ins`` of a Senate journal: its sentences, each with the day of the page head it falls under."""
+    return stand_ins(_sentences(_senate_lines(pdf)))
+
+
+def appointments(sentences: Iterable[tuple[str | None, str]]) -> list[dict]:
+    """The lasting committee appointments in a Senate journal's sentences, each ``{name, committee, day, replaced}``:
+    a sentence that appoints a senator to a "Committee on" with none of a stand-in's marks (``_STAND_IN``: "temporarily",
+    "for today", "for Monday, ..."), as "The President announced that Senator Mesnard was appointed to the Committee on
+    Finance to replace Senator Gray". ``committee`` is folded from the committee's name on, as in ``stand_ins``;
+    ``replaced`` is the senator named after the appointee ("Senator Gray to replace Senator Pace and Senator Quezada
+    to replace Senator Stahl Hamilton to the Committee on Ethics"), else a list's ("the following appointments to
+    replace Senator Mendez: Senator Gonzales to the Committee on Government, ...")."""
+    out = []
+    for day, s in sentences:
+        s = re.sub(r"\s+", " ", s)
+        if not day or len(s) > 800 or _STAND_IN.search(s) or not re.search(r"(?i)\bappoint", s):
+            continue
+        senators = list(_STOOD_IN.finditer(s))
+        on = list(_COMMITTEE_ON.finditer(s))
+        for i, c in enumerate(on):
+            start = on[i - 1].end() if i else 0
+            end = on[i + 1].start() if i + 1 < len(on) else len(s)
+            here = [m for m in senators if start <= m.start() and m.end() <= c.start()]
+            after = [m for m in senators if m.group("replaced") and c.end() <= m.start() < end]
+            for j, m in enumerate(here):
+                if m.group("replaced"):
+                    continue
+                nxt = here[j + 1] if j + 1 < len(here) else None
+                ahead = [x for x in senators if x.group("replaced") and x.end() <= m.start()]
+                replaced = (nxt if nxt and nxt.group("replaced") else None) or (after or ahead[-1:] or [None])[0]
+                out.append(
+                    {
+                        "name": m.group("name"),
+                        "committee": _fold_name(s[c.end() : c.end() + 80]),
+                        "day": day,
+                        "replaced": replaced.group("name") if replaced else None,
+                    }
+                )
+    return out
+
+
+def committee_key(name: str) -> str:
+    """A committee's name folded for matching with the chamber's name off: the member pages' "Senate Ethics" is the
+    journal's "Committee on Ethics"."""
+    return re.sub(r"^senate\s+", "", _fold_name(name))
+
+
+def senate_ethics_roster(lines: Sequence[tuple[str | None, str]]) -> list[str]:
+    """The senators of the Senate Ethics Committee the journal prints after its standing committees at the session's
+    start, a list of its own ("SENATE ETHICS COMMITTEE:", then "Senator Sine Kerr, Chairman", "Senator Tyler Pace",
+    ...): the first such list, the names without "Senator" and a title."""
+    texts = [t for _, t in lines]
+    for i, t in enumerate(texts):
+        if re.fullmatch(r"SENATE ETHICS COMMITTEE:?", t):
+            names = []
+            for u in texts[i + 1 :]:
+                m = re.fullmatch(r"Senator\s+(.+?)(?:,\s*(?:Vice[- ])?Chair(?:man|woman|person)?)?", u)
+                if not m:
+                    break
+                names.append(m[1])
+            if names:
+                return names
+    return []
+
+
+def senate_index_ethics(pdf: Path) -> dict[str, bool]:
+    """Each senator the Senate journal's "Index of Senators" lists on the Senate Ethics Committee among their statutory
+    committees, by the heading's name ("Sine Kerr"): True for a seat, False for a temporary appointment ("Senate Ethics
+    Committee (temporarily appointed February 2, 2021)"; "Senate Ethics, Chairman (temporarily replaced Senator Kerr as
+    Chairman)")."""
+    doc = pymupdf.open(pdf)
+    pages = [
+        i
+        for i, p in enumerate(cast("Iterable[pymupdf.Page]", doc))
+        if re.search(r"(?m)^\s*INDEX OF SENATORS\s*$", cast(str, p.get_text()))
+    ]
+    return index_ethics("\n".join(_INDEX_RUNNING.sub("", cast(str, doc[i].get_text())) for i in pages))
+
+
+def index_ethics(text: str) -> dict[str, bool]:
+    """``senate_index_ethics`` of the index's text."""
+    heads = list(_SENATOR.finditer(text))
+    out = {}
+    for h, nxt in zip(heads, heads[1:] + [None]):
+        body = " ".join(text[h.end() : nxt.start() if nxt else len(text)].split())
+        m = re.search(
+            r"Statutory Committees:(.*?)(?:Personal Privilege|Explanation of [Vv]ote|Approval granted|Presided|Excused|$)", body
+        )
+        e = m and re.search(r"Senate Ethics(?: Committee)?(?:,\s*Chairman)?\s*(\([^)]*\))?", m[1])
+        if e:
+            surname = " ".join(w if re.search(r"[a-z]", w) else w.title() for w in h.group(1).split())
+            out[f"{h.group(2).title()} {surname}"] = not re.search(r"(?i)temporar", e[1] or "")
+    return out
+
+
+def senate_record(pdf: Path) -> dict:
+    """What a Senate journal says of each senator's seats beside its stand-ins, for telling a stand-in's member-page
+    seat from a seat: ``opening``, (name, committee) of the rosters printed at the session's start, the Ethics
+    Committee's included; ``closing``, those of the "Index of Senators" at its close (a lasting Ethics seat only);
+    ``appointed``, its lasting appointments (``appointments``); ``ethics_read``, whether the index lists the Ethics
+    Committee at all."""
+    lines = _senate_lines(pdf)
+    rows, _ = rosters(pdf)
+    index, _ = senate_index(pdf)
+    ethics = senate_index_ethics(pdf)
+    opening = [(r["name"], r["committee"]) for r in rows] + [(n, "Senate Ethics") for n in senate_ethics_roster(lines)]
+    closing = [(r["name"], r["committee"]) for r in index] + [(n, "Senate Ethics") for n, held in ethics.items() if held]
+    return {"opening": opening, "closing": closing, "appointed": appointments(_sentences(lines)), "ethics_read": bool(ethics)}
 
 
 def _fold_name(s: str) -> str:

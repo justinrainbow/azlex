@@ -12,6 +12,8 @@ column gives the changes the page prints, separated by ``;``:
 - ``only: ...``: the changes are the act section's whole list for their actions; any other reading is dropped;
 - ``repeal 36-433 from 1986-04-14``: a change the page dates itself (is repealed from and after April 14, 1986), in
   force the next day (1986-04-15), as Council lists such a date;
+- ``repeal AC1939 70-224 on and after 1945-07-01``: one the page dates "on and after July 1, 1945", in force that day;
+- ``repeal 38-781.43 on 1992-12-31``: one the page dates "repealed on December 31, 1992", gone that day;
 - ``expire 43-1031 on 1985-01-01``: the act sets the section (as it amends it) to expire on that day;
 - ``range 13-241 through 13-253``: beside the listed repeals, the range the page prints them as; the index adds the
   decimal sections it knows inside it (``index.range_repeals``);
@@ -88,7 +90,9 @@ def basis_of(settled_by: str, n: int) -> str:
     elif "council" in s and not any(k in s for k in ("machines", "vision", "text layer")):
         head = "settled by Legislative Council's Table of Sections Affected"
     elif any(k in s for k in ("machines", "vision", "text layer")):
-        head = f"read by machines, not checked by a person ({settled_by})"
+        # a cell that says "read by machines (...)" itself gives what is in its parentheses, not the words twice
+        said = re.fullmatch(r"read by machines\s*\((.*)\)", settled_by.strip(), flags=re.S | re.I)
+        head = f"read by machines, not checked by a person ({said.group(1) if said else settled_by})"
     else:
         raise ValueError(f"review row {n}: cannot tell who settled it from {settled_by!r}")
     return f"{head}; review row {n}"
@@ -155,10 +159,20 @@ def load(path: Path = PATH) -> list[dict]:
 def parse_change(text: str) -> dict:
     """``repeal 41-1279.22`` -> {action, kind, section, ...}; raises ValueError on anything else. A change the page
     dates ("is repealed from and after April 14, 1986") ends ``from 1986-04-14``, the day printed; its effective date
-    (``eff_date``) is the next, the first day in force, and ``printed`` keeps the day for the clause."""
+    (``eff_date``) is the next, the first day in force, and ``clause`` says it as the page does. One the page dates
+    "on and after July 1, 1945" ends ``on and after 1945-07-01``, and one it dates "on December 31, 1992" ends ``on
+    1992-12-31``: that day is its effective date."""
     if m := re.search(r"\s+from (\d{4}-\d{2}-\d{2})\s*$", text):
         day = dt.date.fromisoformat(m.group(1)) + dt.timedelta(days=1)
-        return {**_parse_change(text[: m.start()]), "eff_date": day.isoformat(), "printed": m.group(1)}
+        return {**_parse_change(text[: m.start()]), "eff_date": day.isoformat(), "printed": m.group(1),
+                "clause": f"from and after {m.group(1)}"}  # fmt: skip
+    if m := re.search(r"\s+on and after (\d{4}-\d{2}-\d{2})\s*$", text):
+        day = dt.date.fromisoformat(m.group(1))
+        return {**_parse_change(text[: m.start()]), "eff_date": day.isoformat(), "clause": f"on and after {m.group(1)}"}
+    if (m := re.search(r"\s+on (\d{4}-\d{2}-\d{2})\s*$", text)) and not text.lstrip().startswith("expire "):
+        # "are repealed on December 31, 1992" (1991 ch. 175 sec. 6): gone that day, its effective date
+        day = dt.date.fromisoformat(m.group(1))
+        return {**_parse_change(text[: m.start()]), "eff_date": day.isoformat(), "clause": f"on {m.group(1)}"}
     return _parse_change(text)
 
 
@@ -417,6 +431,8 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                     " scope_chapter = COALESCE(?, scope_chapter), scope_article = COALESCE(?, scope_article),"
                     # the date the page gives the change itself wins over the act section's own effective date
                     " eff_date = COALESCE(?, eff_date), eff_kind = CASE WHEN ? IS NULL THEN eff_kind ELSE 'stated' END,"
+                    # a date the page gives is certain, where the parser could not read it ("Janvary 1, 1999")
+                    " eff_uncertain = CASE WHEN ? IS NULL THEN eff_uncertain ELSE 0 END,"
                     " eff_clause = COALESCE(?, eff_clause) WHERE id = ?",
                     [
                         (
@@ -429,7 +445,8 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                             c.get("scope_article"),
                             c.get("eff_date"),
                             c.get("eff_date"),
-                            f"from and after {c.get('printed', c['eff_date'])} (review row {row['n']})"
+                            c.get("eff_date"),
+                            f"{c.get('clause') or 'from and after ' + c.get('printed', c['eff_date'])} (review row {row['n']})"
                             if c.get("eff_date")
                             else None,
                             h[0],
@@ -453,7 +470,7 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                  *((c["scope_title"], c["scope_chapter"], c["scope_article"]) if "scope_title" in c
                    else (keep.get("scope_title"), keep.get("scope_chapter"), keep.get("scope_article"))), basis, c["kind"],
                  "stated" if c.get("eff_date") else keep.get("eff_kind"), c.get("eff_date") or keep.get("eff_date"),
-                 f"from and after {c.get('printed', c['eff_date'])} (review row {row['n']})" if c.get("eff_date") else keep.get("eff_clause"),
+                 f"{c.get('clause') or 'from and after ' + c.get('printed', c['eff_date'])} (review row {row['n']})" if c.get("eff_date") else keep.get("eff_clause"),
                  keep.get("eff_uncertain") or 0,
                  c.get("target_year"), c.get("target_session"), c.get("target_chapter"), c.get("target_section"),
                  target_act),

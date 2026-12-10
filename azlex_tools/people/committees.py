@@ -20,6 +20,7 @@ import json
 import re
 import sys
 import unicodedata
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any, cast
 
@@ -257,30 +258,86 @@ def from_member_pages(
     return out
 
 
-def drop_stand_ins(rows: list[dict], stand_ins: list[dict]) -> int:
+def _last(name: str) -> str:
+    """A senator's surname folded, its last word: "J.D. Mesnard", "Mesnard." and "MESNARD" are "mesnard"."""
+    from azlex_tools.journals.journal_committees import _fold_name
+
+    words = _fold_name(_person(name)[0] if " " in name.strip() else name).split()
+    return words[-1] if words else ""
+
+
+def _shared_surnames(names: Iterable[str]) -> set[str]:
+    """The surnames two senators of a session share (David and Eddie Farnsworth, 2019-2020; Linda and Chuck Gray,
+    2007-2010): the journal's "Senator Farnsworth" could be either, so the rules that match a senator by surname alone
+    leave those senators' seats as they are. Told apart by the given name's first letter; a name with none counts for
+    no one."""
+    initials: dict[str, set[str]] = {}
+    for n in names:
+        surname, given = _person(n)
+        if surname and given:
+            initials.setdefault(_last(n), set()).add(given[0])
+    return {s for s, i in initials.items() if len(i) > 1}
+
+
+def _named(text_key: str, key: str) -> bool:
+    """A journal sentence's committee words (folded from the name on, the end not marked) begin with that committee's
+    name."""
+    return bool(key) and (text_key + " ").startswith(key + " ")
+
+
+def _unseated(r: dict, stand_ins: list[dict], record: dict) -> bool:
+    """A member page's Senate seat ("member", "member until 2022-01-09") of a senator whom the journal seats on that
+    committee only as a stand-in: on no roster printed at the session's start, not in the "Index of Senators" at its
+    close, appointed to it by no lasting appointment, and stood in on it. Senators Rios and Leach on Ethics in 2021,
+    each "appointed to the Committee on Ethics to temporarily replace" a member, which the index prints as
+    "(temporarily appointed May 11, 2021)". Read only where the journal prints the committee's roster or index."""
+    from azlex_tools.journals.journal_committees import committee_key
+
+    if r["chamber"] != "senate" or not re.fullmatch(r"member(?: until \d{4}-\d{2}-\d{2})?", r.get("role") or ""):
+        return False
+    who, key = _last(r["name"]), committee_key(r["committee"])
+    known = [(_last(n), committee_key(c)) for n, c in record["opening"] + record["closing"]]
+    if key not in {c for _, c in known} or (key == "ethics" and not record["ethics_read"]):
+        return False
+    if (who, key) in known:
+        return False
+    if any(_last(a["name"]) == who and _named(committee_key(a["committee"]), key) for a in record["appointed"]):
+        return False
+    return any(_last(s["name"]) == who and _named(committee_key(s["committee"]), key) for s in stand_ins)
+
+
+def drop_stand_ins(rows: list[dict], stand_ins: list[dict], record: dict | None = None, senators: Sequence[str] = ()) -> int:
     """A member page's seat dated "( until 03-13-2024 )" that the Senate journal announces as a stand-in for that
     senator on that committee (``journal_committees.senate_stand_ins``), on the seat's last day or the day before: a
     day's appointment in an absent member's place (Anna Hernandez on Health and Human Services for March 12, 2024, in
-    Senator Gonzales's), not a seat, as the journal's own rosters leave such appointments out. Dropped in place;
-    returns how many."""
+    Senator Gonzales's), not a seat, as the journal's own rosters leave such appointments out. With the journal's
+    ``record`` (``journal_committees.senate_record``), a stand-in's seat on any dates (``_unseated``) goes too, except
+    a senator's whose surname another of the session's ``senators`` (or a seat's name) shares; nor, on the seat's
+    dates, by a stand-in named by that shared surname alone. Dropped in place; returns how many."""
     import datetime as dt
 
-    from azlex_tools.journals.journal_committees import _fold_name
+    from azlex_tools.journals.journal_committees import _fold_name, committee_key
+
+    shared = _shared_surnames([*senators, *(r["name"] for r in rows if r["chamber"] == "senate")])
 
     def held(r: dict) -> bool:
+        if record and _last(r["name"]) not in shared and _unseated(r, stand_ins, record):
+            return True
         m = re.fullmatch(r".+ until (\d{4}-\d{2}-\d{2})", r.get("role") or "")
         if not (m and r.get("captured") and r["chamber"] == "senate"):
             return False
         until = dt.date.fromisoformat(m[1])
         surname, given = _person(r["name"])
-        committee = _fold_name(r["committee"])
+        committee = committee_key(r["committee"])
         for s in stand_ins:
             name = _fold_name(s["name"]).split()
             if not name or name[-1] != _fold_name(surname).split()[-1]:
                 continue
+            if len(name) == 1 and _last(r["name"]) in shared:  # "Senator Farnsworth" with two in the session: either
+                continue
             if len(name) > 1 and given and _fold_name(given).split()[0] != name[0]:
                 continue
-            if not (s["committee"] + " ").startswith(committee + " "):
+            if not _named(committee_key(s["committee"]), committee):
                 continue
             if dt.date.fromisoformat(s["first"]) <= until <= dt.date.fromisoformat(s["last"]) + dt.timedelta(days=1):
                 return True
@@ -291,33 +348,48 @@ def drop_stand_ins(rows: list[dict], stand_ins: list[dict]) -> int:
     return before - len(rows)
 
 
-def undate_restored(rows: list[dict], stand_ins: list[dict]) -> int:
+def undate_restored(rows: list[dict], stand_ins: list[dict], record: dict | None = None, senators: Sequence[str] = ()) -> int:
     """A Senate seat "member from 2022-01-31" read from a note of the Senate's index ("appointed January 31, 2022")
     where the journal had a stand-in replace that senator on that committee before that day (Senator Gray for Senator
     Mesnard on Finance, January 25, 2022): the appointment that day restored the senator's own seat after the stand-in
     ("Senator Mesnard was appointed to the Committee on Finance to replace Senator Gray"), so the seat is held from the
-    session's start. A chair's or vice chair's date stays. Changed in place; returns how many."""
-    from azlex_tools.journals.journal_committees import _fold_name
+    session's start. With the journal's ``record`` (``journal_committees.senate_record``), only where the senator is on
+    the committee's roster at the session's start or that day's appointment replaces the stand-in: Senator Mesnard's
+    appointment to Government on March 1, 2022 replaced Senator Petersen, not his stand-in, and he is held from the
+    start because the roster lists him. A chair's or vice chair's date stays, as does the seat of a senator whose
+    surname another of the session's ``senators`` (or a seat's name) shares. Changed in place; returns how many."""
+    from azlex_tools.journals.journal_committees import committee_key
 
+    shared = _shared_surnames([*senators, *(r["name"] for r in rows if r["chamber"] == "senate")])
     changed = 0
     for r in rows:
         m = re.fullmatch(r"member from (\d{4}-\d{2}-\d{2})", r.get("role") or "")
         if not m or r["chamber"] != "senate":
             continue
-        surname = _fold_name(_person(r["name"])[0]).split()
-        committee = _fold_name(r["committee"])
-        for s in stand_ins:
-            name = _fold_name(s.get("replaced") or "").split()
-            if (
-                name
-                and surname
-                and name[-1] == surname[-1]
-                and (s["committee"] + " ").startswith(committee + " ")
-                and s["first"] < m[1]
-            ):
-                r["role"] = "member"
-                changed += 1
-                break
+        who, key = _last(r["name"]), committee_key(r["committee"])
+        if not who or who in shared:
+            continue
+        before = [
+            s
+            for s in stand_ins
+            if _last(s.get("replaced") or "") == who and _named(committee_key(s["committee"]), key) and s["first"] < m[1]
+        ]
+        if not before:
+            continue
+        if record is not None:
+            opening = {(_last(n), committee_key(c)) for n, c in record["opening"]}
+            stood = {_last(s["name"]) for s in before}
+            restoring = any(
+                _last(a["name"]) == who
+                and _named(committee_key(a["committee"]), key)
+                and a["day"] == m[1]
+                and _last(a.get("replaced") or "") in stood
+                for a in record["appointed"]
+            )
+            if (who, key) not in opening and not restoring:
+                continue
+        r["role"] = "member"
+        changed += 1
     return changed
 
 
@@ -967,11 +1039,19 @@ def main(argv: list[str] | None = None) -> int:
             senate = args.journals / f"senate-{dirs[0].parent.name}.pdf" if args.journals else None
             if senate and senate.exists():
                 from azlex_tools.journals import journal_committees
+                from azlex_tools.people import rosters as members_data
 
                 ins = journal_committees.senate_stand_ins(senate)
-                if dropped := drop_stand_ins(rows, ins):
+                record = journal_committees.senate_record(senate)
+                roster = dirs[0] / "members.md"
+                senators = (
+                    [m["name"] for m in members_data.load_session(roster) if m.get("chamber") == "senate"]
+                    if roster.exists()
+                    else []
+                )
+                if dropped := drop_stand_ins(rows, ins, record, senators):
                     read["stand_ins_dropped"] = dropped
-                if restored := undate_restored(rows, ins):
+                if restored := undate_restored(rows, ins, record, senators):
                     read["restored_undated"] = restored
             first_rows = found[first][0] if first != slug and first in found else None
             if (session := sessions_data.load().get(slug)) and (

@@ -450,3 +450,22 @@ def test_a_wrong_row_fixed_by_its_removal_is_marked_without_a_register_fact(tmp_
         import_audit.mark_fixed("r69", "2026-12-09", facts, known, unsettled, absent=True)
     with pytest.raises(ValueError, match="not in"):
         import_audit.mark_fixed("nope", "2026-12-09", facts, known, unsettled, absent=True)
+
+
+def test_a_page_list_entry_that_is_not_a_string_is_a_violation(tmp_path):
+    # an index that holds a page entry as a bare number: a row once held 1970's Proposition 102's as [1040, 1049, 1067]
+    db = tmp_path / "p.sqlite"
+    c = sqlite3.connect(db)
+    c.executescript(
+        """CREATE TABLE ballot_measures (session_slug TEXT, number INTEGER, pages TEXT);
+           INSERT INTO ballot_measures VALUES ('a', 102, '[1040, 1049, 1067]');
+           INSERT INTO ballot_measures VALUES ('b', 103, '["session-laws/p0049"]');
+           INSERT INTO ballot_measures VALUES ('c', 104, NULL);"""
+    )
+    c.commit()
+    c.close()
+    con = invariants.connect(db)
+    rules = {r.name: r for r in invariants.page_list_rules()}
+    assert len(con.execute(rules["page_refs_ballot_measures"].sql).fetchall()) == 3
+    con.close()
+    assert rules["page_refs_vetoes"].tables == ("vetoes",)  # skipped where the table is missing
