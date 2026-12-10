@@ -1,6 +1,6 @@
 [project]
 name = "azlex-mcp"
-version = "0.1.1"
+version = "0.2.0"
 description = "Arizona statutes joined with the session laws, bills and ballot measures that changed them: an MCP server, an agent skill and the pipeline that builds the data"
 readme = "README.md"
 requires-python = ">=3.11"
