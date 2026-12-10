@@ -1,5 +1,37 @@
 # Release notes
 
+## v2026.12.10
+
+Known limits of the data in v2026.12.10, one item each. The limits of v2026.12.08 below were written for that
+release; the changes in v2026.12.10, listed in the azlex CHANGELOG, correct some of the cases they name.
+
+- The 2026 session has no floor votes: the House and Senate had not posted its journals, from which the votes are
+  read. Its amendments are held in part: those whose pages were captured from azleg.gov, adopted and proposed; the
+  rest azleg.gov posts only through its bill status application, which the index does not draw on.
+- Bill texts are those fetched from the Legislature's site through December 7, 2026; those fetched after it are in
+  the next release. Committee minutes and the Secretary of State's canvass inputs are also as of December 7, 2026.
+  The session laws and the copy of the compiled statutes were last brought up to date on December 9, 2026; the
+  newest statute text in that copy was fetched on November 28, 2026. These are the dates of the copies, not of the
+  law they hold.
+- A change by a ballot measure the voters rejected is said to have never taken effect, but it can still begin a
+  section's history or one of its eras. In 108 histories the first add of the section (105) or of an era (3) is a
+  rejected measure's, and 14 era notes name the measure as the act that added the section again. 11-1601's note says
+  2000's Proposition 202 added it again; the voters rejected that measure, and Laws 2011, ch. 312 added the section.
+  For 64 numbers no compilation holds, every add the index holds is a rejected measure's, so the history shows a
+  section the law never had.
+- 163 repeals of a whole title, chapter or article, in 156 histories, are shown on sections a later compilation still
+  holds, with nothing on the event to say the section was not repealed then; 19 of those histories carry the
+  `repealed_but_compiled` caveat and the rest only the general ones. Such a repeal is shown on each section placed in
+  its scope. Where the act set it for a later date and a later act cancelled or moved it, or its scope was read too
+  broadly, the section stayed. A later compilation holding the section is the evidence it was not repealed then: trust
+  the compiled text for its year, and read the later act. For example, 32-502 shows a repeal with title 32, chapter 5
+  by Laws 1984, ch. 280, sec. 2, dated 1984-08-03, and the 1998 compilation holds the section. The 163 are the
+  unmarked part of 698 such repeals in 668 histories (dated before a compilation that holds the section, with no add
+  or renumbering between): 467 are marked on the event as never having taken effect, 46 are a rejected measure's and
+  22 carry the date a later act moved them to.
+
+## v2026.12.08
+
 Known limits of the data in the first release (v2026.12.08), one item each.
 
 - 1,127 winners of legislative general elections are marked from the session rosters rather than from a winner's

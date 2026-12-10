@@ -3620,8 +3620,9 @@ def _old_code_history(con: sqlite3.Connection, sec: str) -> dict:
         caveats.append(caveat("not_found", f"No indexed act changes {sec}."))
     if any(e["confidence"] == "low" for e in events):
         caveats.append(caveat("parser_recall", "Some events are low-confidence (a number likely misread)."))
-    if rejected := _mark_referred(con, events):
-        caveats.append(_rejected_caveat(con, rejected))
+    rejected, measures = _mark_referred(con, events), _rejected_measures(events)
+    if rejected or measures:
+        caveats.append(_rejected_caveat(con, rejected, measures))
     caveats.append(caveat("ocr_text", "Act events come from OCR'd session-law print; verify quotes against the cited pages."))
     return {"result": {"section": sec, "snapshots": [], "events": events}, "coverage": {}, "caveats": caveats}
 
@@ -3651,7 +3652,51 @@ def _at_election(election: str | None) -> str:
     return f"at the {election}"
 
 
-def _rejected_caveat(con: sqlite3.Connection, rejected: list[dict]) -> dict:
+_REJECTED_NOTE = re.compile(r"Rejected by the voters (.+?)(?: \(([\d,]+) yes, ([\d,]+) no\))?[:.]")
+
+
+def _rejected_measures(events: list[dict]) -> list[dict]:
+    """The events of a measure on the ballot (an initiative, or a measure the volume prints as a proposition) that the
+    voters rejected: its change never took effect (2000's Proposition 202 adding 11-1601)."""
+    return [e for e in events if e.get("act_kind") == "measure" and e.get("effective_kind") == "rejected"]
+
+
+def _rejected_measure_named(con: sqlite3.Connection, e: dict) -> tuple[str, str, tuple | None]:
+    """A rejected measure's name and where the voters rejected it, from its act's note (the contest it is the text of:
+    1981's Proposition 103 was on the 1980 special ballot too, approved there), and the note's vote."""
+    a = con.execute("SELECT kind, chapter, year, session_slug, effective_note FROM acts WHERE id = ?", (e["act_id"],)).fetchone()
+    chapter = a["chapter"] or ""
+    name = f"Proposition {chapter[5:]}" if chapter.startswith("PROP-") else _act_label(con, dict(a))
+    m = _REJECTED_NOTE.match(a["effective_note"] or "")
+    where = m.group(1) if m else ""
+    vote = (int(m.group(2).replace(",", "")), int(m.group(3).replace(",", ""))) if m and m.group(2) else None
+    return name, where, vote
+
+
+def _rejected_caveat(con: sqlite3.Connection, rejected: list[dict], measures: list[dict] | None = None) -> dict:
+    """The caveat naming the referred acts and the ballot measures the voters rejected, whose changes never took
+    effect: one caveat, each act or measure named once. A measure that is the volume's printing of a referred act
+    already named (the same election and vote: 1999's MEASURE-1 is 1997 ch. 104, Proposition 301) is not named again."""
+    said = {(e["referred_as"]["yes"], e["referred_as"]["no"]) for e in rejected if e["referred_as"]["yes"] is not None}
+    said |= {(f"Proposition {e['referred_as']['proposition']}", _at_election(e["referred_as"]["election"])) for e in rejected}
+    named = list(
+        dict.fromkeys(
+            f"{name} was rejected by the voters {where}" if where else f"{name} was put to the voters and rejected"
+            for name, where, vote in (_rejected_measure_named(con, e) for e in measures or [])
+            if vote not in said and (name, where) not in said
+        )
+    )
+    text = _rejected_referred_caveat(con, rejected)["text"] if rejected else ""
+    if named:
+        text += (
+            (" " if text else "")
+            + "; ".join(named)
+            + (": their changes never took effect." if len(named) > 1 else ": its changes never took effect.")
+        )
+    return caveat("referendum_rejected", text)
+
+
+def _rejected_referred_caveat(con: sqlite3.Connection, rejected: list[dict]) -> dict:
     """The caveat naming the referred acts the voters rejected, whose changes never took effect."""
     return caveat(
         "referendum_rejected",
@@ -4185,8 +4230,9 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
         )
     if versions:
         caveats.append(caveat("multiple_versions", _versions_text(con, versions, [])))
-    if rejected:
-        caveats.append(_rejected_caveat(con, rejected))
+    measures = _rejected_measures(events)
+    if rejected or measures:
+        caveats.append(_rejected_caveat(con, rejected, measures))
     if failed:
         caveats.append(
             caveat(
@@ -4288,7 +4334,7 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
     if not snaps and not events:
         caveats.append(caveat("not_found", f"{sec} appears in no snapshot and no indexed act."))
     if any(e["uncertain"] and not e.get("condition_failed") for e in events):  # a void change has no date to be unsure of
-        caveats.append(caveat("effective_uncertain", "Some events have no firm effective date; their clause text is included."))
+        caveats.append(caveat("effective_uncertain", _NO_FIRM_DATE))
     if any(e["confidence"] == "low" for e in events):
         caveats.append(
             caveat("parser_recall", "Some events are low-confidence mentions (cited in a title or an unparsed clause).")
@@ -4577,6 +4623,12 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
     _voter_protection(con, sec, result, caveats)
     _scheduled_repeal(con, sec, dt.date.today().isoformat(), result, caveats)
     _undate_conditional(con, sec, result)
+    # a date the undating settled (a condition met, Council's or the act's date) leaves no event unsure: the general
+    # caveat, said before, goes where none is left
+    if not any(e.get("uncertain") and not e.get("condition_failed") for e in _all_events(result)):
+        caveats[:] = [c for c in caveats if not (c["code"] == "effective_uncertain" and c["text"] == _NO_FIRM_DATE)]
+    if unsettled := _repeal_on_unsettled_condition(con, sec, result):
+        caveats.append(unsettled)
     _strip_private(result)  # the keys read while the history was built ("_continued_by"), wherever an event went
     return {"result": result, "coverage": coverage, "caveats": caveats}
 
@@ -4762,6 +4814,24 @@ def _clause_date(e: dict, sec: str) -> str | None:
     return day.isoformat()
 
 
+_NO_FIRM_DATE = "Some events have no firm effective date; their clause text is included."
+
+
+def _all_events(result: dict) -> list[dict]:
+    """A history's events, those of its earlier sections under the number too (the section renumbered away before
+    another took the number, and the reused-number eras): every event the answer shows."""
+    return [
+        *(result.get("events") or []),
+        *((result.get("earlier_section_with_this_number") or {}).get("events") or []),
+        *(e for era in result.get("reused_number_eras") or [] for e in era.get("events") or []),
+    ]
+
+
+def _vote_words(m: dict) -> str:
+    """The voters' result on a measure a condition waits on, in words."""
+    return f"the voters {'approved' if m['passed'] else 'rejected'} Proposition {m['proposition']} ({m['election']})"
+
+
 def _undate_conditional(con: sqlite3.Connection, sec: str, result: dict) -> None:
     """A change on a condition that has no date of its own is shown with none (``effective`` null; ``clause`` holds the
     condition), not with its act's general date: 2026 ch. 237 sec. 5 repeals 36-2979 et seq. three years after a
@@ -4781,11 +4851,27 @@ def _undate_conditional(con: sqlite3.Connection, sec: str, result: dict) -> None
             (sec, sec),
         )
     }
-    if not rows:
-        return
     events = list(result.get("events") or [])
     for era in result.get("reused_number_eras") or []:
         events += era.get("events") or []
+    # a conditional repeal of the section's chapter or article with no date of its own, which the history gives the
+    # section (49-1032: 2004 ch. 273 sec. 7 repeals title 49, chapter 6, articles 2 and 3 when a fund has received sixty
+    # million dollars, not on the act's general date of August 25, 2004)
+    for e in events:
+        key = (e.get("act_id"), str(e.get("act_section") or ""), e.get("action"))
+        if (
+            e.get("effective_kind") == "conditional"
+            and e.get("action") == "repeal"
+            and key not in rows
+            and con.execute(
+                "SELECT 1 FROM act_sections WHERE act_id = ? AND COALESCE(act_section, '') = ? AND action = 'repeal'"
+                " AND section IS NULL AND scope_title IS NOT NULL AND eff_kind = 'conditional' AND eff_date IS NULL",
+                (key[0], key[1]),
+            ).fetchone()
+        ):
+            rows[key] = sec
+    if not rows:
+        return
     council: dict = {}
     measure: dict = {}
     for e in events:
@@ -4829,27 +4915,42 @@ def _undate_conditional(con: sqlite3.Connection, sec: str, result: dict) -> None
             continue
         code = council[key]
         listed = f"Legislative Council's Table of Sections Affected: {code}"
+        if act not in measure:
+            measure[act] = _condition_measure(con, act)
+        # the voters' approval of the measure the condition waits on settles it whatever date Council's table gives
+        # (38-856: Laws 2016, ch. 2's repeal, listed G, waited on Proposition 124, approved): met, and the date firm
+        voted = (
+            measure[act]
+            if measure[act] and measure[act]["passed"] and not e.get("condition_met") and not e.get("condition_failed")
+            else None
+        )
+        if voted:
+            e["condition_met"] = _vote_words(voted)
+        met = bool(e.get("condition_met")) and not e.get("condition_failed")  # met by the vote, or already (a review row)
         if code.startswith("G"):
             e["effective_source"] = listed  # the act's general date, as the event already gives it
+            if met:
+                e["uncertain"] = 0
             continue
         if code.startswith("E"):
             signed = con.execute("SELECT signed_date FROM acts WHERE id = ?", (act,)).fetchone()
             e["effective"] = signed[0] if signed and signed[0] else None
             e["effective_source"] = listed
+            if met:
+                e["uncertain"] = int(not e["effective"])
             continue
         if m := re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{2})", code):
             e["effective"] = f"20{m[3]}-{int(m[1]):02d}-{int(m[2]):02d}"
             e["effective_source"] = listed
+            if met:
+                e["uncertain"] = 0
             continue
         e["effective"] = None
         if code == "(Condition met)":
             e["condition_met"] = "Legislative Council's Table of Sections Affected reports the condition met"
             continue
-        if act not in measure:
-            measure[act] = _condition_measure(con, act)
         if (m := measure[act]) and not e.get("condition_met") and not e.get("condition_failed"):
-            vote = f"the voters {'approved' if m['passed'] else 'rejected'} Proposition {m['proposition']} ({m['election']})"
-            e["condition_met" if m["passed"] else "condition_failed"] = vote
+            e["condition_met" if m["passed"] else "condition_failed"] = _vote_words(m)
 
 
 def _repeal_outlived(con: sqlite3.Connection, result: dict, void: list[dict], completeness: dict) -> dict | None:
@@ -4885,6 +4986,77 @@ def _repeal_outlived(con: sqlite3.Connection, result: dict, void: list[dict], co
         "section, so it was enacted again (an act that repeals and re-enacts a section on one date lists the repeal "
         "last), a later act put the repeal off or cancelled it, or an enactment is missing from the history; the text "
         "served is the compilations'.",
+    )
+
+
+def _repeal_on_unsettled_condition(con: sqlite3.Connection, sec: str, result: dict) -> dict | None:
+    """The effective_uncertain caveat, in words, where the history's last change is a repeal on a condition the index
+    does not settle and the latest compilation still holds the section: what the condition was, that the index does
+    not know whether it was met, and the compilations after the act that hold the section (5-810: 2002 ch. 288 repeals
+    it from and after December 31, 2002 only if the voters ended the tourism and sports authority, and the 2003, 2004
+    and 2026 compilations hold it). A section the latest compilation lacks is left to its history: the condition may
+    have been met. A repeal the voters' approval, Council's table or a later act settles says so on its event
+    instead."""
+    changes = [e for e in result.get("events") or [] if e["action"] != "mention" and not e.get("condition_failed")]
+    if not changes:
+        return None
+    last = changes[-1]
+    if last["action"] != "repeal" or last.get("effective_kind") != "conditional" or last.get("condition_met"):
+        return None
+    try:
+        top = con.execute("SELECT MAX(compilation_year) FROM section_versions").fetchone()[0]
+        live = (
+            top
+            and con.execute(
+                "SELECT 1 FROM section_versions WHERE section = ? AND compilation_year = ? LIMIT 1", (sec, top)
+            ).fetchone()
+        )
+    except sqlite3.OperationalError as e:  # an index built before the table
+        _schema_gap(e)
+        return None
+    if not live:
+        return None
+    label = _act_label(con, {"id": last.get("act_id"), **last})
+    clause = re.sub(r"\s+", " ", str(last.get("clause") or last.get("condition") or "")).strip()
+    if clause.startswith("Legislative Council"):
+        # Council's table marks the change conditional ("C", "COND") and the history's event carries no words of the
+        # condition, though the act's text may print it (2010 ch. 117 sec. 18; 2009 ch. 161 sec. 9; 2014 ch. 263 sec.
+        # 27)
+        said = (
+            " Legislative Council's Table of Sections Affected lists the repeal as conditional; the history holds no"
+            " words of the condition, and the act's text may print it."
+        )
+    elif clause:
+        if not clause.endswith((".", '"', ")")) or re.search(r"(?:^|\s)\d+\.$", clause):  # "... the following: 1."
+            clause += " ..."  # the clause as the index holds it, cut short
+        said = f" The condition, as the act prints it: {clause}"
+    else:
+        said = " The act's text gives the condition."
+    when, general = "", ""
+    if day := last.get("effective"):
+        own = con.execute("SELECT effective_date FROM acts WHERE id = ?", (last.get("act_id"),)).fetchone()
+        if own and own[0] == day:  # the act's own date, which the condition may have put off
+            general = f" The date shown, {_long_day(day)}, is the act's, not the condition's."
+        else:  # a date the clause or Council's table gives (2018 ch. 225 sec. 11: August 1, 2023)
+            when = f", from {_long_day(day)},"
+    since = str(day or last["year"])
+    # a compilation of the repeal's own year holds the section after a repeal on January 1 (5-810: 2003)
+    later = sorted(
+        {
+            y
+            for s in result.get("snapshots") or []
+            if (y := s["compilation_year"]) > int(since[:4]) or (y == int(since[:4]) and since[4:] == "-01-01")
+        }
+    )
+    held = ""
+    if later:
+        span = _and([str(y) for y in later]) if len(later) <= 4 else f"{len(later)} years from {later[0]} to {later[-1]}"
+        held = f" The compilations of {span} still hold {sec}: the condition may not have been met."
+    return caveat(
+        "effective_uncertain",
+        f"{label} repealed {sec} on a condition{when} and the index does not know whether the condition was met: it"
+        f" cannot say the section was repealed.{general}{held}{said}",
+        act={"id": last.get("act_id"), "year": last["year"], "chapter": last.get("chapter")},
     )
 
 
@@ -5428,6 +5600,16 @@ def get_act(
                     f"(Proposition {ref['proposition']}): it never took effect.",
                 )
             )
+    if act["kind"] == "measure" and act.get("effective_kind") == "rejected":  # an initiative the voters rejected
+        note = act.get("effective_note") or ""
+        caveats.append(
+            caveat(
+                "referendum_rejected",
+                f"This measure was {note[0].lower()}{note[1:]}"
+                if note.startswith("Rejected by the voters")
+                else "This measure was put to the voters and rejected: it never took effect.",
+            )
+        )
     if act["kind"] == "resolution":
         result["referred_as"] = _referred(con, act["id"])
         if act.get("reprint_of"):

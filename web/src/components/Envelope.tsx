@@ -133,6 +133,12 @@ export const caveatLabel = (c: Caveat) =>
             ? "Cancelled before its date"
             : (LABEL[c.code] ?? c.code.replace(/_/g, " "));
 
+/** An act's own notes: an act the voters rejected never took effect, so its date is not uncertain (it has none, and
+ * the rejection says so). Only for the act's page: a section's history keeps the uncertain note, which there is about
+ * other acts' events. */
+export const ownActCaveats = <C extends { code: string }>(all: C[] | undefined): C[] | undefined =>
+  all?.some((c) => c.code === "referendum_rejected") ? all.filter((c) => c.code !== "effective_uncertain") : all;
+
 /** `scope` says what the notes are about when it is more than the answer beside them ("the whole 2018 General
  * canvass"): it heads the notes, in the rail on a wide screen, rather than sitting apart from them. */
 /** `inline`: the notes above the answer at every width, not a rail beside it, for a section that is itself beside
@@ -149,10 +155,7 @@ export function Caveats({
   /** never fold a long note to two lines (the notes are already behind a disclosure the reader opened) */
   whole?: boolean;
 }) {
-  // an act the voters rejected never took effect: its date is not uncertain, it has none, and the rejection says so
-  const caveats = all?.some((c) => c.code === "referendum_rejected")
-    ? all.filter((c) => c.code !== "effective_uncertain")
-    : all;
+  const caveats = all;
   if (!caveats?.length) return null;
   // notes with the same label (two "Linked by name.", one for the terms and one for the seats) read as one block
   const groups: Caveat[][] = [];

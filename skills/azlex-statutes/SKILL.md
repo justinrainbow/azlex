@@ -90,9 +90,15 @@ Every result is `{result, coverage, caveats}`. Read `caveats` before
 3. **Effective dates can be uncertain.** When an event's `uncertain` (an act's
    `effective_uncertain`, a change row's `eff_uncertain`) is set, quote the clause from the
    event or act instead of a date. Read `effective_kind` before `effective`: "conditional"
-   means the change waits on its condition (an election, another bill), and its `effective`
-   is the earliest it could take effect, its act's own date. Say "not before <date>, and only
-   if <the clause's condition>", never "effective <date>".
+   means the change waits on its condition (an election, another bill). Where such an event
+   has an `effective`, it is the earliest it could take effect: say "not before <date>, and
+   only if <the clause's condition>", never "effective <date>". Where `effective` is null,
+   quote the clause and say the index cannot date the change. `condition_met` says how a
+   condition was met (a date shown with it is firm; where none is shown, the condition was
+   met but the index has no date); `condition_failed` marks a change that never took effect.
+   An event with `effective_kind` "rejected" is a change the voters rejected (a referred act
+   or a ballot measure, initiatives included): it never took effect, and the
+   `referendum_rejected` caveat names it.
 4. **Act text is OCR.** Quote it sparingly, cite the chapter and page, and
    check digits in dollar amounts and section numbers against the page files
    when they matter.

@@ -472,3 +472,24 @@ def test_a_roster_mark_says_what_the_pages_key_says():
     assert rosters.mark_note("31st-legislature-1st-regular-session", "*") == (
         "marked * on the roster (the page's own mark, unexplained)"
     )
+
+
+def test_the_snapshot_of_published_keys_reads_back_as_published(tmp_path):
+    """After a release, its index's keys are written to data/person_keys/<version>.tsv; a later build reads them back
+    as keys a published build gave, each from its first roster entry."""
+    con = _db(LANDRUM)
+    persons.index_persons(con, lambda *a: None, library=[], keys_dir=tmp_path / "none")
+    path = tmp_path / "person_keys" / "0.2.0.tsv"
+    keys = sorted(k for (k,) in con.execute("SELECT key FROM persons"))
+    assert persons.write_published_keys(con, path) == len(keys)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "key\tlibrary_id\tname\tfirst_year\tlast_year\tmembers"
+    assert [line.split("\t")[0] for line in lines[1:]] == keys
+    origin, every = persons.published_keys(path.parent)
+    assert every == set(keys)
+    first = lines[1].split("\t")[5].split(";")[0].split("|")
+    assert origin[persons.origin_entry(*first)] == keys[0]
+    # the next build keeps every key
+    again = _db(LANDRUM)
+    persons.index_persons(again, lambda *a: None, library=[], keys_dir=path.parent)
+    assert sorted(k for (k,) in again.execute("SELECT key FROM persons")) == keys
