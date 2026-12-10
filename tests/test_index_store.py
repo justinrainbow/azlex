@@ -2802,3 +2802,188 @@ def test_a_namesake_one_letter_off_is_listed_apart_when_the_name_matches():
     ]
     assert "also_near" not in store.find_person(con, "Burgess")["result"]
     assert store.find_person(con, "Burges", near=True)["result"]["also_near"] == []  # both match "burges"
+
+
+def test_a_title_mention_between_a_removal_and_an_add_hides_neither():
+    # 42-1491: repealed with its article by 1990 ch. 408, cited in 1991 Proposition 303's title only, added again for
+    # jail facilities by 1998 ch. 225
+    events = [_ev(1985, "308", "add"), _ev(1990, "408", "repeal"), _ev(1991, "PROP-303", "mention"), _ev(1998, "225", "add")]
+    eras, cur = store._reuse_eras(events)
+    assert [(e[1]["year"], e[2], len(e[0])) for e in eras] == [(1998, "repeal", 3)]
+    assert cur == events[-1:]
+
+
+def test_what_did_not_happen_is_not_the_last_thing_done_to_a_number():
+    # 36-437: 1984 H.C.R. 2001 added and repealed it, and the voters rejected the measure; 1994 ch. 115 adds it: one section
+    rejected = {"referred_as": {"passed": False}}
+    events = [
+        {**_ev(1984, "HCR-2001", "add"), **rejected},
+        {**_ev(1984, "HCR-2001", "repeal"), **rejected},
+        _ev(1994, "115", "add"),
+    ]
+    assert store._reuse_eras(events)[0] == []
+    # 41-1516: renumbered by 2002 ch. 260; 2001 ch. 371's repeal, dated 2003, never took effect; 2004 ch. 326 adds it
+    events = [
+        _ev(1994, "353", "add"),
+        _ev(2002, "260", "renumber"),
+        {**_ev(2001, "371", "repeal"), "never_took_effect": "repealed before its day"},
+        _ev(2004, "326", "add"),
+    ]
+    assert [(e[1]["year"], e[2]) for e in store._reuse_eras(events)[0]] == [(2004, "renumber")]
+
+
+def test_a_section_no_compilation_holds_is_placed_by_the_act_that_added_it():
+    import sqlite3
+    import zlib
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_date) VALUES"
+        " (1, 's85', 1985, 'act', '264', 'a', '1986-01-01'), (2, 's95', 1995, 'act', '294', 'b', '1995-07-13'),"
+        " (3, 's97', 1997, 'act', '150', 'c', '1999-01-01')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind) VALUES (1, '2', 'add', '42-683', 'ars')"
+    )
+    con.executemany(
+        "INSERT INTO act_sections (act_id, act_section, action, target_kind, scope_title, scope_chapter, scope_article,"
+        " confidence) VALUES (?, ?, 'repeal', 'ars', '42', ?, ?, 'high')",
+        [(2, "8", "3", "5"), (3, "9", "3", None), (3, "9", "2", None)],
+    )
+    lead = (
+        "Sec. 2. Title 42, chapter 3, article 5, Arizona Revised Statutes, is amended by adding sections 42-681, 42-682,"
+        " 42-683, 42-685 and 42-686, to read: 42-683. Payment"
+    )
+    con.execute("INSERT INTO act_units (act_id, number, body_z) VALUES (1, '2', ?)", (zlib.compress(lead.encode()),))
+    ev = [e for e in store.get_section_history(con, "42-683")["result"]["events"] if e["action"] == "repeal"]
+    # article 5's repeal ends it; chapter 3's later repeal does not reach it again, and chapter 2's never
+    assert [(e["year"], e["scope"]) for e in ev] == [(1995, "Title 42, chapter 3, article 5")]
+    assert "where Laws 1985, ch. 264, § 2 places 42-683" in ev[0]["basis"]
+
+
+def test_an_adding_acts_placement_lapses_where_the_chapter_was_enacted_anew_or_the_section_went_on():
+    import sqlite3
+    import zlib
+
+    def history(removal: str, extra_acts=(), extra_rows=()):
+        con = sqlite3.connect(":memory:")
+        con.row_factory = sqlite3.Row
+        con.executescript(index.SCHEMA)
+        con.execute(
+            "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_date) VALUES"
+            " (1, 's68', 1968, 'act', '12', 'a', '1968-06-01'), (2, 's88', 1988, 'act', '237', 'b', '1988-09-30')"
+        )
+        for a in extra_acts:
+            con.execute(
+                "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_date) VALUES (?, ?, ?, 'act', ?, ?, ?)",
+                a,
+            )
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, section, target_kind) VALUES (1, '1', 'add', '15-1134', 'ars')"
+        )
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, target_kind, scope_title, scope_chapter, confidence)"
+            " VALUES (2, '21', 'repeal', 'ars', '15', '11', 'high')"
+        )
+        for r in extra_rows:
+            con.execute(
+                "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, scope_title, scope_chapter)"
+                " VALUES (?, ?, ?, ?, 'ars', ?, ?)",
+                r,
+            )
+        lead = "Sec. 1. Title 15, chapter 11, Arizona Revised Statutes, is amended by adding section 15-1134, to read:"
+        con.execute("INSERT INTO act_units (act_id, number, body_z) VALUES (1, '1', ?)", (zlib.compress(lead.encode()),))
+        con.execute("INSERT INTO act_units (act_id, number, body_z) VALUES (2, '21', ?)", (zlib.compress(removal.encode()),))
+        events = store.get_section_history(con, "15-1134")["result"]["events"]
+        return [(e["year"], e["action"], e["effective"]) for e in events if e["action"] != "add"]
+
+    plain = "Sec. 21. Repeal Title 15, chapter 11, Arizona Revised Statutes, is repealed."
+    assert history(plain) == [(1988, "repeal", "1988-09-30")]
+    # a delayed repeal is shown at its own date
+    delayed = "Sec. 21. Delayed repeal Title 15, chapter 11, Arizona Revised Statutes, is repealed on January 1, 1994."
+    assert history(delayed) == [(1988, "repeal", "1994-01-01")]
+    # the heading only: the sections stay
+    assert history("Sec. 21. The chapter heading of title 15, chapter 11, Arizona Revised Statutes, is repealed.") == []
+    # the chapter the removal names was added after the placement
+    assert (
+        history("Sec. 21. Title 15, chapter 11, Arizona Revised Statutes, as added by Laws 1981, chapter 1, is repealed.") == []
+    )
+    # the chapter enacted anew in between
+    renewed = [(3, "s81", 1981, "1", "c", "1981-07-01")]
+    assert history(plain, renewed, [(3, "1", "add_chapter", None, "15", "11")]) == []
+    # the section went on: amended after the removal with no add between
+    amended = [(3, "s90", 1990, "5", "c", "1990-09-27")]
+    assert history(plain, amended, [(3, "1", "amend", "15-1134", None, None)]) == [(1990, "amend", "1990-09-27")]
+
+
+def test_an_adding_acts_lead_in_may_name_the_act_that_added_its_chapter():
+    """1996 ch. 76 sec. 214: "Title 28, chapter 13, Arizona Revised Statutes, as added by Laws 1995, chapter 132,
+    section 3, is amended by adding article 2, to read:" places 28-5131 to 28-5140 in article 2, which 1998 ch. 200
+    sec. 12 repealed."""
+    lead = (
+        "Sec. 214. Title 28, chapter 13, Arizona Revised Statutes, as added by Laws 1995, chapter 132, section 3, is "
+        "amended by adding article 2, to read:"
+    )
+    m = store._ADDING_LEAD.search(lead)
+    assert m is not None and (m[1], m[2], m[5]) == ("28", "13", "2")
+    two = "Title 41, chapter 11, Arizona Revised Statutes, as amended by Laws 1990, chapter 5, sections 2 and 3, is amended by adding article 3"
+    assert store._ADDING_LEAD.search(two) is not None
+
+
+def test_a_section_an_act_adds_with_its_chapter_is_placed_by_the_headings_printed_over_it():
+    """1967 ch. 3 sec. 5 adds title 44, chapter 14, articles 1 to 10, printing "ARTICLE 1. GENERAL PROVISIONS" over
+    44-2201 and "ARTICLE 2. ..." over 44-2301: each section is in the article printed before its heading."""
+    body = (
+        "Sec. 5. Title 44, Arizona Revised Statutes, is amended by adding chapter 14, to read: CHAPTER 14 UNIFORM"
+        " COMMERCIAL CODE ARTICLE 1. GENERAL PROVISIONS 44-2201. Short title This chapter shall be known as the code;"
+        " see section 44-2301. ARTICLE 2. SALES 44-2301. Short title This article shall be known as sales."
+    )
+    m = store._ADDING_LEAD.search(body)
+    assert m is not None and (m[7], m[8]) == ("44", "14")
+    assert store._printed_place(body, "44-2201", m.end()) == ("14", "1")
+    # "see section 44-2301" in article 1 is a citation, not the heading
+    assert store._printed_place(body, "44-2301", m.end()) == ("14", "2")
+    assert store._printed_place(body, "44-2401", m.end()) is None
+    runs = "Title 44, chapter 14, Arizona Revised Statutes, is amended by adding articles 3 through 5, to read:"
+    m = store._ADDING_LEAD.search(runs)
+    assert m is not None and m[6] == "articles" and m[5] is None
+    one = "Title 44, chapter 14, Arizona Revised Statutes, is amended by adding article 3 to 5, to read:"
+    assert (store._ADDING_LEAD.search(one) or [None] * 9)[5] is None
+
+
+def test_a_heading_read_over_an_added_section_is_a_heading_not_a_cross_reference_or_a_misread():
+    lead = "Sec. 2. Title 6, Arizona Revised Statutes, is amended by adding chapter 2, to read: CHAPTER 2 BANKS "
+    # a cross-reference in all-caps added text is not a heading (1973 ch. 116 sec. 2, 2025 ch. 207 sec. 2)
+    text = (
+        lead + "ARTICLE 9. CEASE AND DESIST 6-361. Hearing A HEARING HELD PURSUANT TO TITLE 41, CHAPTER 6, ARTICLE 1. THE"
+        " HEARING SHALL BE PUBLIC. 6-362. Order ..."
+    )
+    assert store._printed_place(text, "6-362", len(lead) - 30) == ("2", "9")
+    # nor is a chapter named "under chapter 3 of this title" (1996 ch. 226 sec. 45)
+    text = lead + "ARTICLE 1. GENERAL 6-101. Terms A UNDER CHAPTER 3 OF THIS TITLE. 6-102. Notice ..."
+    assert store._printed_place(text, "6-102", len(lead) - 30) == ("2", "1")
+    # a section number in a list "sections" begins is not that section's heading (1967 ch. 3 sec. 5)
+    text = (
+        lead + "ARTICLE 1. GENERAL 6-201. Terms AS PROVIDED IN SECTIONS 6-212 AND 6-315. Whether ... ARTICLE 2. SALES"
+        " 6-315. Sale ..."
+    )
+    assert store._printed_place(text, "6-315", len(lead) - 30) == ("2", "2")
+    # a heading above both its neighbours, they in order, is misread: "ARTICLE 8" for 3 (1992 ch. 113 sec. 2)
+    text = lead + "ARTICLE 2. A 6-651. X. ARTICLE 8. B 6-657. Y. ARTICLE 4. C 6-681. Z."
+    assert store._printed_place(text, "6-657", len(lead) - 30) == ("2", None)
+    assert store._printed_place(text, "6-681", len(lead) - 30) == ("2", "4")
+
+
+def test_an_article_heading_of_twenty_or_more_beyond_the_chapters_articles_places_nothing():
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE section_versions (section, chapter, article)")
+    con.executemany("INSERT INTO section_versions VALUES (?, '6', ?)", [("49-1001", "1"), ("49-1051", "3")])
+    body = (
+        "Sec. 6. Title 49, chapter 6, Arizona Revised Statutes, is amended by adding articles 3 and 4, to read: "
+        "ARTICLE 38. RECYCLING 49-1051. Definitions ..."
+    )
+    # 1990 ch. 328 sec. 6: "ARTICLE 38" for 3; the lead-in's chapter stands, with no article
+    assert (got := store._adding_place(con, body, "49-1051", "49")) and got[:2] == ("6", "")
+    assert (got := store._adding_place(con, body.replace("ARTICLE 38", "ARTICLE 3"), "49-1051", "49")) and got[:2] == ("6", "3")

@@ -542,3 +542,67 @@ def test_calls_sent_at_once_over_stdio_all_answer(synthetic_index, tmp_path):
         err.close()
     assert [bool(together[i]["result"].get("isError")) for i in calls] == [False] * len(calls)
     assert [together[i]["result"] for i in calls] == [alone[i]["result"] for i in calls]
+
+
+def _private_keys(o, path="") -> list[str]:
+    """Every dict key beginning with "_" anywhere in ``o``, with its path."""
+    if isinstance(o, dict):
+        return [
+            p for k, v in o.items() for p in ([f"{path}/{k}"] if str(k).startswith("_") else []) + _private_keys(v, f"{path}/{k}")
+        ]
+    if isinstance(o, list):
+        return [p for i, v in enumerate(o) for p in _private_keys(v, f"{path}[{i}]")]
+    return []
+
+
+def test_no_tool_answers_with_a_working_key(configured):
+    """A key beginning with "_" is a mark the store keeps while it builds an answer ("_continued_by" once leaked into an
+    earlier section's events): no tool's answer carries one, whatever the tool."""
+    year = {"year_or_slug": "2023"}
+    calls = {
+        "get_section": [{"section": "13-4517"}, {"section": "13-4517", "as_of": "1999"}],
+        "get_section_history": [{"section": "13-4517"}],
+        "get_act": [{"year_or_slug": "2023", "chapter": "130"}, year],
+        "search": [{"query": "incompetent defendants"}],
+        "diff_section": [{"section": "13-4517", "year_a": 2003, "year_b": 2025}],
+        "get_citations": [{"section": "13-4517"}],
+        "get_election_results": [{"year": 2022}],
+        "get_bill_versions": [{"bill": "H.B. 2689", "year_or_slug": 2023}],
+        "get_bills": [year],
+        "get_bill_file": [{"bill": "H.B. 2689", "year_or_slug": 2023}],
+        "get_district": [{"district": 4}],
+        "get_voter_protected": [{}],
+        "get_opinions": [{}],
+        "get_pamphlet": [{"year": 2022}],
+        "get_scheduled_repeals": [{}],
+        "get_appropriations": [{}],
+        "get_executive_budget": [{}],
+        "get_candidate_filings": [{}],
+        "get_amendments": [{}],
+        "get_fiscal_notes": [{}],
+        "get_bill_summaries": [{}],
+        "coverage": [{}, {"detail": True}],
+        "get_legislature": [{"year_or_slug": "2023", "district": 13}],
+        "find_person": [{"name": "fann"}],
+        "get_person": [{"person_id": "x"}],
+        "get_title": [{"title": 13}],
+        "get_governor_message": [year],
+        "get_vetoes": [year],
+        "get_ballot_measures": [{}],
+        "get_committees": [year],
+        "get_committee_votes": [year],
+        "get_floor_votes": [year],
+        "get_sponsors": [year],
+        "get_officeholders": [{"office": "Governor"}],
+    }
+    assert set(calls) == TOOLS
+    answered = 0
+    for name, arg_sets in calls.items():
+        for args in arg_sets:
+            res = _run(lambda c, n=name, a=args: c.call_tool(n, a))
+            if res.is_error:
+                continue  # an argument this index cannot answer: nothing to walk
+            data = res.structured_content or json.loads(res.content[0].text)
+            answered += 1
+            assert not _private_keys(data), (name, args, _private_keys(data)[:5])
+    assert answered >= len(TOOLS)

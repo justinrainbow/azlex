@@ -626,6 +626,18 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   voters approved, strikes "carrying persons or property for hire" from article XV, section 2 and names no motor
   carriers. Whether that meets the condition is a reading of law, put to a person; until then the index does not
   settle it.
+- 36-342: the two delayed versions of the earlier section (2002 ch. 160 sec. 2 and 2003 ch. 188 sec. 18, from and
+  after June 30, 2006) likely never took effect, since 2004 added the number again for a new section; the earlier
+  era's history does not yet say so.
+- Section histories, same-date order: 9 of the 348 histories whose last action it changes on v2026.12.08 no longer
+  agree with the compilations, each from the index, not the order. 13-351 ends on 1977 ch. 142 sec. 123's amendment,
+  which is 13-3851's (our OCR read 13-351): reviewed rows 1356 and 1357 correct it. 42-683, 42-177 and 42-235.03 were
+  repealed with their articles and chapters (1995 ch. 294; 1997 ch. 150 sec. 9), 44-3129 with its chapter, article by
+  article (1984 ch. 77 sec. 2), and 28-205 with Title 28 (1995 ch. 132 sec. 1): scope repeals the index holds but that
+  reached only sections a compilation placed; placing a section by the act that added it reaches 42-683 and 42-235.03.
+  35-325.03 and 32-2196.08 were removed later by an act not found; 10-832 is a reserved number ("Blank"). A caveat for
+  a history that ends on an enactment of a section no complete compilation holds is its own change, measured after
+  that placement.
 - Act sample of 2026-12-07 (the measurement note above): add as reviewed corrections the 22 changes it found
   missing, 44-403, 44-404 and 44-406 first (A.R.S. sections, added by 1990 ch. 37), then 1945 ch. 37's repeal of 70-224
   (1939 Code) and 1925 ch. 37's 18 repeals (Revised Statutes 1913, Civil Code 4409-4415, 4417-4423, 4425-4428). The
@@ -760,6 +772,8 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   (d) "Sections 1 and 2 of this act and § 3 of this act shall not …" holds §§ 1 and 2 and loses § 3.
 - Store (after 0.1.0, `_title_repeal_reaches` orders its rows by year, effective date, act and act section): the numeric chapter tie-break (below); matching a title repeal
   to its act's add by act id, not year and chapter (no instance on v2026.12.07aj); the "as added by" pattern's
+- Store: an ORDER BY in `_title_repeal_reaches` (its rows are read unordered and sorted by year only; two builds from
+  one machine gave identical histories, so latent); matching a title repeal to its act's add by act id, not year and chapter (no instance on v2026.12.07aj); the "as added by" pattern's
   whitespace and special-session forms ("as added by Laws 1997, first special session, chapter 4"); the whole-title
   reading's limits, as `tests/test_whole_title_repeal_limits.py` pins them.
 - Member changes: `journal_votes.tenure` skips a successor's own seated date when the note carries the
@@ -826,13 +840,6 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   `AZLEX_OCR` and `AZLEX_DRIVE`, whose folder names `build_dist.sh` also knows: change both together). The GPU
   worker's scripts now default to a checkout at `~/azlex` (`AZLEX_REPO`): set it, or rename the folder, before its
   next job.
-
-- Section histories, same-day order: `_history_order` breaks a tie of effective date and year by chapter as text.
-  Ordered by chapter number instead, on v2026.12.07aj, 919 histories change: 680 in event order only, 217 in which
-  same-day event is last (the same action), and 49 in substance (eras in 7: 11-361 to 11-363, 43-1163, 8-511,
-  24-553, 24-299; the last action in 42, 33 of them a repeal or renumbering; an earlier section or predecessor in
-  7). Some are judgment calls (an amendment by a later chapter after a same-day repeal: 38-956, 41-3002.21, 43-1031,
-  44-7501, 28-4079; 11-361's re-enacted article as a second era). Review all 49 before changing it.
 
 - Acts: the parser reads a section cited inside an article an act adds as an add of that section (1981 ch. 320
   § 3, adding a nursing-care article that says "filed pursuant to §§ 36-436.02 and 36-436.03", gives 36-436.03 an

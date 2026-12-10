@@ -646,9 +646,13 @@ def test_a_repeal_of_one_version_says_so_and_that_the_section_went_on():
 
 
 def test_a_version_repeal_with_nothing_after_stays_a_repeal():
-    """The same repeal with no later act and no later compilation: nothing shows the section went on, so no mark."""
+    """The same repeal with no later act and no later compilation: the act's own amendment of the other version (sec. 5)
+    shows the section went on; without it, nothing does, so no mark."""
     con = _db()
     _acts_15_1401(con, later=False)
+    rep = next(e for e in store._section_history(con, "15-1401")["result"]["events"] if e["action"] == "repeal")
+    assert rep["note"].endswith("the section continued (the same act amended another version of it)")
+    con.execute("DELETE FROM act_sections WHERE act_id = 2 AND act_section = '5'")
     out = store._section_history(con, "15-1401")
     rep = next(e for e in out["result"]["events"] if e["action"] == "repeal")
     assert "version_only" not in rep and "note" not in rep
