@@ -22,6 +22,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -33,6 +34,9 @@ _TIMEOUT = 60  # seconds without a byte before a request fails
 # a manifest is about 100 KB today (the build's stats and a row per session with acts); the cap only stops a server
 # that sends without end, so it sits far above any real one (scripts/stage_release.sh refuses to stage one over it)
 _MANIFEST_MAX = 4 << 20
+# seconds unwritten after which a .part file is a killed download's, not a running one's: a running download writes
+# each read as it arrives (fetch), and a read waits at most _TIMEOUT, so its file is never this long unwritten
+_STALE_PART = 600
 _ARTIFACT_MAX = 8 << 30  # no release is near this: a server sending more is refused before the disk fills
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.sqlite")
 
@@ -101,6 +105,24 @@ def _unwritable(dest: Path, e: OSError) -> OSError:
 _RESTART = "A running azlex server switches to the new index at its next query; on Windows, close the MCP client first."
 
 
+def remove_stale_parts(dest: Path, name: str, *, quiet: bool = False) -> int:
+    """Delete the ``.<name>.*.part`` files a killed download left in ``dest`` (each up to the index's size); a file
+    written in the last ``_STALE_PART`` seconds is left, as another fetch-data may be writing it. Returns how many."""
+    n = freed = 0
+    for p in dest.glob(f".{name}.*.part"):
+        try:
+            st = p.stat()
+            if time.time() - st.st_mtime < _STALE_PART:
+                continue
+            p.unlink()
+        except OSError:  # gone already, or not ours to remove: the download goes on either way
+            continue
+        n, freed = n + 1, freed + st.st_size
+    if n and not quiet:
+        print(f"removed {n} unfinished download{'s' if n > 1 else ''} ({freed / 1e6:.0f} MB) from {dest}", file=sys.stderr)
+    return n
+
+
 def fetch(base: str, dest: Path, *, quiet: bool = False) -> Path:
     """Download MANIFEST.json and its artifact from ``base`` into ``dest``; return the artifact's path."""
     base = base.rstrip("/")
@@ -119,6 +141,7 @@ def fetch(base: str, dest: Path, *, quiet: bool = False) -> Path:
     except PermissionError as e:
         raise _unwritable(dest, e) from e
     target = dest / name
+    remove_stale_parts(dest, name, quiet=quiet)
     if target.exists() and _sha256(target) == want:
         if not quiet:
             print(f"{target} is already this release ({want[:12]}…)", file=sys.stderr)
@@ -135,11 +158,15 @@ def fetch(base: str, dest: Path, *, quiet: bool = False) -> Path:
     try:
         with os.fdopen(fd, "wb") as out, _open(f"{base}/{name}") as r:
             total = int(r.headers.get("Content-Length") or size or 0)
-            while chunk := r.read(_CHUNK):
+            # read1 returns what has come, up to _CHUNK: read(_CHUNK) waited for a whole megabyte, so on a link
+            # slower than about 1.7 KB/s the file went unwritten past _STALE_PART and a second fetch-data removed it
+            read = getattr(r, "read1", r.read)
+            while chunk := read(_CHUNK):
                 done += len(chunk)
                 if done > limit:
                     raise ValueError(f"{name}: the server sent more than the manifest's {limit / 1e6:.0f} MB")
                 out.write(chunk)
+                out.flush()  # on disk now, so its modification time says the download is alive
                 h.update(chunk)
                 if not quiet and total:
                     print(f"\r{name}: {done / 1e6:.0f} of {total / 1e6:.0f} MB", end="", file=sys.stderr)
@@ -151,6 +178,11 @@ def fetch(base: str, dest: Path, *, quiet: bool = False) -> Path:
             raise ValueError(f"{name}: sha256 {h.hexdigest()[:12]}… does not match the manifest's {want[:12]}…")
         try:
             os.replace(tmp, target)
+        except FileNotFoundError as e:
+            raise OSError(
+                f"the unfinished download {tmp} was removed while it was written (by another fetch-data, or a cleaner "
+                "of temporary files); run fetch-data again"
+            ) from e
         except PermissionError as e:  # Windows: the running server holds the old copy open
             raise OSError(
                 f"can't replace {target} while it is open ({e.strerror}): close the MCP client and run fetch-data again"

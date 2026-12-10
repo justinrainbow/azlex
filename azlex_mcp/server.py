@@ -13,13 +13,15 @@ Every tool returns ``{"result", "coverage", "caveats"}``; see
 from __future__ import annotations
 
 import argparse
+import functools
 import os
 import sqlite3
 import sys
 import threading
 from pathlib import Path
+from typing import Any
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 from azlex_mcp import fetch, store
@@ -35,7 +37,32 @@ def _version() -> str:
         return ""
 
 
-mcp = MCPServer(
+class _Server(MCPServer):
+    """MCPServer whose tools say so when given an argument they do not take. The SDK's argument models drop an unknown
+    name silently (get_act(year=2025, chapter="1") answered as if no year were given), so every call passes here: the
+    answer is the same as without that argument, with an argument_ignored caveat naming it (store.ignored_arguments);
+    a call the arguments fail anyway (a required one missing) keeps its error with the same sentence added."""
+
+    async def call_tool(self, name: str, arguments: dict[str, Any], context: Context | None = None):
+        tool = self._tool_manager.get_tool(name)
+        if tool and isinstance(arguments, dict) and (large := store.too_large(tool.parameters.get("properties", {}), arguments)):
+            raise ToolError(large)  # before the query, which would fail with an overflow the client sees as an error
+        note = tool and store.ignored_arguments(tool.parameters.get("properties", {}), arguments)
+        if not tool or not note:
+            return await super().call_tool(name, arguments, context)
+        if context is None:
+            context = Context(mcp_server=self, subscriptions=self._subscriptions)
+        try:
+            result = await tool.run(arguments, context, convert_result=False)
+        except ToolError as e:
+            failed = store.ignored_arguments(tool.parameters.get("properties", {}), arguments, failed=True)
+            raise ToolError(f"{e}\n{failed['text'] if failed else ''}") from e.__cause__
+        if isinstance(result, dict) and isinstance(result.get("caveats", []), list):
+            result = {**result, "caveats": [*result.get("caveats", []), note]}
+        return tool.fn_metadata.convert_result(result)
+
+
+mcp = _Server(
     "azlex",
     version=_version(),
     instructions=(
@@ -77,6 +104,16 @@ _GIVEN = ("given",)  # _CON_KEY for a connection configure() was handed: no file
 
 
 _CON_LOCK = threading.Lock()
+
+
+def close() -> None:
+    """Close the index the server opened (not one configure() was handed): at exit, so Python 3.13 and later do not
+    warn of an unclosed database."""
+    global _CON, _CON_KEY
+    with _CON_LOCK:
+        if _CON is not None and _CON_KEY is not _GIVEN:
+            _CON.close()
+        _CON = _CON_KEY = None
 
 
 def _con():
@@ -122,7 +159,47 @@ def _con_locked():
     return _CON
 
 
-@mcp.tool()
+_CALL_LOCK = threading.RLock()
+
+
+def _serial(fn):
+    """``fn`` run while holding the index's lock. The SDK runs each sync tool on a worker thread, and all of them read
+    the one connection _con() keeps: eight calls sent at once answered one and failed the rest with "Error executing
+    tool" (sqlite3.InterfaceError), about one in twenty of the answers that came back was silently wrong (a section
+    not found, two sections under one number merged), and a search beside another call stopped the server for good (a
+    worker inside SQLite's word_start callback waiting for the GIL while it held the connection, another holding the
+    GIL and waiting for the connection). One call at a time is as fast as calls in parallel here (they
+    hold the GIL while reading), where a connection per thread was four times slower."""
+
+    @functools.wraps(fn)
+    def serial(*args, **kwargs):
+        with _CALL_LOCK:
+            return fn(*args, **kwargs)
+
+    return serial
+
+
+def _tool():
+    """mcp.tool(), the tool run one call at a time (_serial); the module keeps the plain function."""
+
+    def register(fn):
+        mcp.tool()(_serial(fn))
+        return fn
+
+    return register
+
+
+def _resource(uri: str, **kwargs):
+    """mcp.resource(), read one call at a time (_serial)."""
+
+    def register(fn):
+        mcp.resource(uri, **kwargs)(_serial(fn))
+        return fn
+
+    return register
+
+
+@_tool()
 def get_section(
     section: str,
     as_of: str | int | None = None,
@@ -141,7 +218,7 @@ def get_section(
     return store.get_section(_con(), section, as_of, version, max_chars, compilation_year)
 
 
-@mcp.tool()
+@_tool()
 def get_section_history(
     section: str,
     year_from: int | None = None,
@@ -169,10 +246,10 @@ def get_section_history(
     return store.get_section_history(_con(), section, year_from, year_to, counts_only, include_opinions)
 
 
-@mcp.tool()
+@_tool()
 def get_act(
     year_or_slug: str | int | None = None,
-    chapter: str | None = None,
+    chapter: str | int | None = None,
     bill: str | None = None,
     include_text: bool = False,
     act_section: str | None = None,
@@ -197,7 +274,7 @@ def get_act(
     return store.get_act(_con(), year_or_slug, chapter, bill, include_text, act_section, max_chars, offset, lists, act_id)
 
 
-@mcp.tool()
+@_tool()
 def search(
     query: str,
     kind: str = "all",
@@ -206,7 +283,8 @@ def search(
     limit: int = 20,
     offset: int = 0,
 ) -> dict:
-    """Full-text search (SQLite FTS5; plain words are matched as exact terms, or write FTS syntax yourself).
+    """Full-text search (SQLite FTS5; plain words are matched as exact terms, or write FTS syntax yourself: a quoted
+    phrase, query='"open container"', finds the words together, where open container finds sections holding both).
     `kind`: "sections" (newest text of each ARS section), "acts" (session-law units from 1997 on), "messages"
     (the governor's messages, 1912 on), "bills" (bills whose short title holds every term, passed or not, 1997 on,
     newest first, each with the act it became where it did) or "all"; `offset` pages each kind's results.
@@ -214,7 +292,7 @@ def search(
     return store.search(_con(), query, kind, year_from, year_to, limit, offset)
 
 
-@mcp.tool()
+@_tool()
 def diff_section(
     section: str,
     year_a: int,
@@ -227,7 +305,7 @@ def diff_section(
     return store.diff_section(_con(), section, year_a, year_b, version_a, version_b, max_chars)
 
 
-@mcp.tool()
+@_tool()
 def get_citations(
     section: str,
     kind: str = "all",
@@ -247,7 +325,7 @@ def get_citations(
     return store.get_citations(_con(), section, kind, limit, year_from, year_to, changes_only, counts_only)
 
 
-@mcp.tool()
+@_tool()
 def get_legislature(
     year_or_slug: str | int,
     chamber: str | None = None,
@@ -278,7 +356,7 @@ def get_legislature(
     return store.get_legislature(_con(), year_or_slug, chamber, district, party, include_officials)
 
 
-@mcp.tool()
+@_tool()
 def find_person(name: str, limit: int = 200, near: bool = False) -> dict:
     """Every session in which a legislator or elected state official is listed, by name: each word given must
     appear in the printed name, in any order, ignoring case and accents ("fann", "Karen Fann", "Bolin"); a nickname
@@ -297,7 +375,7 @@ def find_person(name: str, limit: int = 200, near: bool = False) -> dict:
     return store.find_person(_con(), name, limit, near)
 
 
-@mcp.tool()
+@_tool()
 def get_person(person_id: str, include_committees: bool = True, include_citations: bool = True) -> dict:
     """One legislator's whole career in the rosters, by the `person_id` find_person gives ("hull-jane-d-34-house": built from their
     first roster entry, so it changes when that entry's reading or linking changes; a key an earlier release published
@@ -311,7 +389,7 @@ def get_person(person_id: str, include_committees: bool = True, include_citation
     return store.get_person(_con(), person_id, include_committees, include_citations)
 
 
-@mcp.tool()
+@_tool()
 def get_governor_message(year_or_slug: str | int, max_chars: int = store.DEFAULT_MAX_CHARS, offset: int = 0) -> dict:
     """The governor's message to the legislature as the Session Laws print it: the opening address (from the
     1980s "The State of the State"), and special-session and budget messages, 1912 on (1912-1982 from Arizona Memory's message volumes, later ones from the Session Laws). OCR text, paged by
@@ -320,7 +398,7 @@ def get_governor_message(year_or_slug: str | int, max_chars: int = store.DEFAULT
     return store.get_governor_message(_con(), year_or_slug, max_chars, offset)
 
 
-@mcp.tool()
+@_tool()
 def get_committees(
     year_or_slug: str | int | None = None,
     committee: str | None = None,
@@ -343,7 +421,7 @@ def get_committees(
     return store.get_committees(_con(), year_or_slug, committee, name, names_only, year_from, year_to, person_id, role)
 
 
-@mcp.tool()
+@_tool()
 def get_committee_votes(
     year_or_slug: str | int | None = None, bill: str | None = None, committee: str | None = None, limit: int = 200
 ) -> dict:
@@ -361,7 +439,7 @@ def get_committee_votes(
     return store.get_committee_votes(_con(), year_or_slug, bill, committee, limit)
 
 
-@mcp.tool()
+@_tool()
 def get_floor_votes(
     year_or_slug: str | int | None = None,
     bill: str | None = None,
@@ -422,7 +500,7 @@ def get_floor_votes(
     )
 
 
-@mcp.tool()
+@_tool()
 def get_sponsors(
     year_or_slug: str | int | None = None,
     bill: str | None = None,
@@ -444,7 +522,7 @@ def get_sponsors(
     return store.get_sponsors(_con(), year_or_slug, bill, name, person_id, limit, offset, bill_files)
 
 
-@mcp.tool()
+@_tool()
 def get_officeholders(office: str, year_from: int | None = None, year_to: int | None = None) -> dict:
     """Everyone who held a statewide office, in order, with the first and last session each is seen in: Governor,
     Secretary of State, Attorney General, Treasurer, Superintendent, Mine Inspector, Corporation Commissioner, the
@@ -458,7 +536,7 @@ def get_officeholders(office: str, year_from: int | None = None, year_to: int | 
     return store.get_officeholders(_con(), office, year_from, year_to)
 
 
-@mcp.tool()
+@_tool()
 def get_vetoes(
     year_or_slug: str | int,
     bill: str | None = None,
@@ -480,7 +558,7 @@ def get_vetoes(
     )
 
 
-@mcp.tool()
+@_tool()
 def get_ballot_measures(
     year_or_slug: str | int | None = None,
     number: int | None = None,
@@ -501,7 +579,7 @@ def get_ballot_measures(
     return store.get_ballot_measures(_con(), year_or_slug, number, include_pamphlet, max_chars)
 
 
-@mcp.tool()
+@_tool()
 def get_pamphlet(
     year: str | int,
     number: int | None = None,
@@ -524,7 +602,7 @@ def get_pamphlet(
     return store.get_pamphlet(_con(), year, number, part, max_chars, language)
 
 
-@mcp.tool()
+@_tool()
 def get_election_results(
     year: int | None = None,
     office: str | None = None,
@@ -563,7 +641,7 @@ def get_election_results(
                                       election_exact, year_from, year_to, office_group, include_coverage)  # fmt: skip
 
 
-@mcp.tool()
+@_tool()
 def get_appropriations(
     agency: str | None = None,
     fiscal_year: int | None = None,
@@ -596,7 +674,7 @@ def get_appropriations(
     )
 
 
-@mcp.tool()
+@_tool()
 def get_executive_budget(
     agency: str | None = None,
     fiscal_year: int | None = None,
@@ -621,7 +699,7 @@ def get_executive_budget(
     return store.get_executive_budget(_con(), agency, fiscal_year, table, kind, name, limit, agency_key, offset)
 
 
-@mcp.tool()
+@_tool()
 def get_candidate_filings(
     year: int | None = None,
     election: str | None = None,
@@ -644,7 +722,7 @@ def get_candidate_filings(
     return store.get_candidate_filings(_con(), year, election, office, district, party, kind, person_id, limit, office_group)
 
 
-@mcp.tool()
+@_tool()
 def get_fiscal_notes(
     bill: str | None = None,
     year_or_slug: str | int | None = None,
@@ -661,7 +739,7 @@ def get_fiscal_notes(
     return store.get_fiscal_notes(_con(), bill, year_or_slug, text, max_chars, limit)
 
 
-@mcp.tool()
+@_tool()
 def get_amendments(
     bill: str | None = None,
     year_or_slug: str | int | None = None,
@@ -692,7 +770,7 @@ def get_amendments(
                                 newest_first, offset, status, changes_only)  # fmt: skip
 
 
-@mcp.tool()
+@_tool()
 def get_bill_summaries(
     bill: str | None = None,
     year_or_slug: str | int | None = None,
@@ -709,7 +787,7 @@ def get_bill_summaries(
     return store.get_bill_summaries(_con(), bill, year_or_slug, chamber, text, max_chars, limit)
 
 
-@mcp.tool()
+@_tool()
 def get_opinions(
     number: str | None = None,
     section: str | None = None,
@@ -737,7 +815,7 @@ def get_opinions(
     return store.get_opinions(_con(), number, section, year_from, year_to, query, limit, include_text, max_chars)
 
 
-@mcp.tool()
+@_tool()
 def get_scheduled_repeals(
     date_from: str | None = None, date_to: str | None = None, title: int | None = None, limit: int = 200
 ) -> dict:
@@ -754,7 +832,7 @@ def get_scheduled_repeals(
     return store.get_scheduled_repeals(_con(), date_from, date_to, title, limit)
 
 
-@mcp.tool()
+@_tool()
 def get_district(
     district: int | None = None,
     kind: str = "legislative",
@@ -789,7 +867,7 @@ def get_district(
     )
 
 
-@mcp.tool()
+@_tool()
 def get_voter_protected(
     measure_year: int | None = None,
     measure_number: int | None = None,
@@ -812,7 +890,7 @@ def get_voter_protected(
     return store.get_voter_protected(_con(), measure_year, measure_number, section, amended_since, limit)
 
 
-@mcp.tool()
+@_tool()
 def get_bills(
     year_or_slug: str | int,
     limit: int = 500,
@@ -839,7 +917,7 @@ def get_bills(
     return store.get_bills(_con(), year_or_slug, limit, offset, outcome, sponsor, counts_only, flag, bill_files)
 
 
-@mcp.tool()
+@_tool()
 def get_bill_file(bill: str, year_or_slug: str | int) -> dict:
     """One measure's bill file of 1969-1996 (Arizona Memory's Legislative Bill Files, each chamber's file of it):
     title and amended title, sponsors as printed (prime first, each with `member_id`/`person_id` where one roster
@@ -853,7 +931,7 @@ def get_bill_file(bill: str, year_or_slug: str | int) -> dict:
     return store.get_bill_file(_con(), bill, year_or_slug)
 
 
-@mcp.tool()
+@_tool()
 def get_bill_versions(
     bill: str | None = None, year_or_slug: str | int | None = None, section: str | None = None, limit: int = 200
 ) -> dict:
@@ -866,7 +944,7 @@ def get_bill_versions(
     return store.get_bill_versions(_con(), bill, year_or_slug, section, limit)
 
 
-@mcp.tool()
+@_tool()
 def get_title(title: int, year: int | None = None) -> dict:
     """A title's table of contents as one compilation holds it: its chapters and articles with their names, and
     each section number and heading (link to get_section). Without `year`, the newest compilation holding at least
@@ -876,7 +954,7 @@ def get_title(title: int, year: int | None = None) -> dict:
     return store.get_title(_con(), title, year)
 
 
-@mcp.tool()
+@_tool()
 def coverage(
     detail: bool = False,
     year: int | None = None,
@@ -902,7 +980,7 @@ def coverage(
     return store.coverage(_con(), detail, year, session, recesses, timeline, summary)
 
 
-@mcp.resource("azlex://coverage", mime_type="application/json")
+@_resource("azlex://coverage", mime_type="application/json")
 def coverage_resource() -> str:
     import json
 
@@ -926,7 +1004,10 @@ def main(argv=None) -> int:
         if args.db is not None:
             return 1
         # no index yet (a fresh plugin install): serve anyway, so each tool call tells the client how to get one
-    mcp.run()
+    try:
+        mcp.run()
+    finally:
+        close()
     return 0
 
 

@@ -51,14 +51,27 @@ def build_zip(staged_zip: Path, skill: Path, out: Path) -> None:
     new, n = BLOCK.subn(lambda _: m.group(0), text)
     if n != 1:
         raise SystemExit(f"{skill}/SKILL.md: want exactly one coverage block, found {n}")
-    files = sorted(p for p in skill.rglob("*") if p.is_file() and p.name != ".DS_Store")
+    # the layout stage_release.sh's `zip -r` writes: each folder's entry (azlex-statutes/, azlex-statutes/references/)
+    # before what it holds, files 0644 and folders 0755, so a restaged zip lists what the staged one did
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for p in files:
-            name = f"{FOLDER}/{p.relative_to(skill).as_posix()}"
-            if name == f"{FOLDER}/SKILL.md":
-                z.writestr(name, new)
-            else:
-                z.write(p, name)
+
+        def add(folder: Path) -> None:
+            rel = folder.relative_to(skill).as_posix()
+            d = zipfile.ZipInfo(f"{FOLDER}/" if rel == "." else f"{FOLDER}/{rel}/")
+            d.external_attr = (0o40755 << 16) | 0x10  # a directory, as zip -r marks it
+            z.writestr(d, b"")
+            for p in sorted(folder.iterdir()):
+                if p.is_dir():
+                    add(p)
+            for p in sorted(folder.iterdir()):
+                if p.is_file() and p.name != ".DS_Store":
+                    name = f"{FOLDER}/{p.relative_to(skill).as_posix()}"
+                    info = zipfile.ZipInfo.from_file(p, name)
+                    info.external_attr = 0o100644 << 16
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    z.writestr(info, new.encode() if name == f"{FOLDER}/SKILL.md" else p.read_bytes())
+
+        add(skill)
 
 
 def main(argv: list[str] | None = None) -> int:

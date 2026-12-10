@@ -43,9 +43,14 @@ export type Measure = {
     yes: number | null;
     no: number | null;
     pages?: string[];
-    /** the figures left out as misread against Council's memo (builds from 2026-12-06) */
-    misread?: ("yes" | "no")[];
+    /** the figures left out as misread against Council's memo (builds from 2026-12-06); "number" where the volume's
+     * number for it is a misreading (builds from 2026-12-09) */
+    misread?: ("yes" | "no" | "number")[];
+    /** the number that volume prints, where it is a misreading of this one's (builds from 2026-12-09) */
+    number?: number | null;
   }[];
+  /** where the number asked for is a misread printing of this contest: the tool's sentence saying so */
+  note?: string | null;
   /** the printed reason a measure numbered for the ballot was kept off it (no votes); absent on those voted on */
   not_on_ballot?: string | null;
   /** where the results are printed */
@@ -122,9 +127,29 @@ export function alsoPrintedWords(also: NonNullable<Measure["also_printed"]>, m: 
         : same
           ? "the same figures"
           : `${side(a.yes, "yes")}, ${side(a.no, "no")}`;
-    return `the ${a.year} volume (${figures}${a.misread?.length ? "; the figure above is Legislative Council's" : ""})`;
+    const figureMisread = a.misread?.some((k) => k !== "number");
+    // a volume that prints the contest under a misread number (1980's 300 as 800)
+    const misnumbered = a.number != null && a.misread?.includes("number") ? `, printed as Proposition ${a.number}` : "";
+    return `the ${a.year} volume${misnumbered} (${figures}${figureMisread ? "; the figure above is Legislative Council's" : ""})`;
   };
   return `Also printed in ${also.map(one).join(" and ")}.`;
+}
+
+/** The number a reader asked for, where every measure the tool gave for it is another number's (a volume's misread
+ * "800" for 1980's Proposition 300): that number, so the page can go to it; null where the number is a real one. */
+export function misreadNumber(matches: Pick<Measure, "number" | "note">[], asked: string): number | null {
+  if (!matches.length || !matches.every((m) => String(m.number) !== asked && m.note)) return null;
+  const real = new Set(matches.map((m) => m.number));
+  return real.size === 1 ? matches[0].number : null;
+}
+
+/** "No Proposition 800 was on the ballot: the 1981 volume's "800" is a misreading of this one." for a page reached by
+ * the misread number; null where no reprint under this measure prints that number. */
+export function misreadWords(m: Pick<Measure, "also_printed">, asked: string): string | null {
+  const a = m.also_printed?.find((x) => String(x.number) === asked && x.misread?.includes("number"));
+  return a
+    ? `No Proposition ${asked} was on the ballot: the ${a.year} volume's "${asked}" is a misreading of this one.`
+    : null;
 }
 
 /** "Kept off the ballot: <the printed reason>." for a measure numbered but never voted on; null for the rest. */
@@ -573,7 +598,12 @@ export type Referral = {
   passed: boolean | null;
 };
 
-/** "Referred to the voters as Proposition 302 at the 1990 General: rejected, 517,882 yes to 535,151 no", linked to
+/** " at the 1990 General election", or " in 1974" where the index gives the election only as its year (a reprint's
+ * referral, builds from 2026-12-09); "" where no election is held. */
+export const atElection = (election: string | null | undefined) =>
+  !election ? "" : /^\d{4}$/.test(election.trim()) ? ` in ${election.trim()}` : ` at the ${election} election`;
+
+/** "Referred to the voters as Proposition 302 at the 1990 General election: rejected, 517,882 yes to 535,151 no", linked to
  * the proposition; a rejected act never took effect. */
 export function VotersSaid({ r, short = false }: { r: Referral; short?: boolean }) {
   const year = /^\d{4}/.exec(r.election ?? "")?.[0];
@@ -593,7 +623,7 @@ export function VotersSaid({ r, short = false }: { r: Referral; short?: boolean 
   ) : (
     <>
       Referred to the voters as {prop}
-      {r.election ? ` at the ${r.election}` : ""}: {verdict}
+      {atElection(r.election)}: {verdict}
       {tally}
       {r.passed === false && "; it never took effect"}.
     </>

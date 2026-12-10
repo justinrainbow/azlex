@@ -23,6 +23,8 @@ const WARN = new Set([
   "scheduled_repeal",
   // the history ends in a repeal while the text shown is in force: the reader must see it before relying on either
   "repealed_but_compiled",
+  // the history ends by enacting the section, yet no compilation holds it under this number
+  "removed_unrecorded",
   "conditional_enactment",
   "truncated",
   "no_expenditure_printed",
@@ -48,6 +50,9 @@ export const LABEL: Record<string, string> = {
   parser_recall: "Incomplete reading",
   live_crawl_in_progress: "Not all collected",
   truncated: "Shortened",
+  argument_ignored: "Request detail not used",
+  // the server's code until a later pull request in this series renames it argument_ignored
+  arguments_ignored: "Request detail not used",
   struck_text: "Struck wording shown",
   added_text: "Added wording shown",
   repealed: "Repealed",
@@ -58,6 +63,8 @@ export const LABEL: Record<string, string> = {
   voter_protected: "Voter-protected",
   scheduled_repeal: "Repeal scheduled",
   conditional_enactment: "Takes effect only on a condition",
+  // an act that waited on a condition the index shows was met (builds from 2026-12-09): its date is the day it was met
+  condition_settled: "In force once its condition was met",
   roster_from_other_session: "Roster from another session",
   seat_changes_from_journals: "Seats that changed hands",
   inferred_link: "Linked by name",
@@ -81,6 +88,7 @@ export const LABEL: Record<string, string> = {
   general_appropriation: "General appropriation act",
   attribution_required: "Figures from civicAPI",
   repealed_but_compiled: "Ends in a repeal, yet still compiled",
+  removed_unrecorded: "Not in force under this number",
 };
 
 /** A gap with no act after the compilation and no unindexed session in between is not a gap: the text is
@@ -117,7 +125,15 @@ export const caveatLabel = (c: Caveat) =>
       : // letters by the Highway Department's special counsel, filed among the opinions (builds from 2026-12-06)
         Array.isArray(c.highway_counsel)
         ? "Not by the Attorney General"
-        : (LABEL[c.code] ?? c.code.replace(/_/g, " "));
+        : // the hedged form, where the title's latest compilation lacks some of its sections, says "probably"
+          c.code === "removed_unrecorded" && /\bprobably not in force\b/.test(c.text)
+          ? "Probably not in force under this number"
+          : // repeals cancelled before their date, which may be enacted again elsewhere (builds from 2026-12-10)
+            c.code === "never_took_effect" &&
+              /did not take effect under th(?:at|ose) provisions?/.test(c.text) &&
+              !/never took effect/.test(c.text)
+            ? "Cancelled before its date"
+            : (LABEL[c.code] ?? c.code.replace(/_/g, " "));
 
 /** `scope` says what the notes are about when it is more than the answer beside them ("the whole 2018 General
  * canvass"): it heads the notes, in the rail on a wide screen, rather than sitting apart from them. */

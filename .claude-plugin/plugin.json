@@ -1,6 +1,6 @@
 {
   "name": "azlex",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Arizona Revised Statutes by year, joined with the session laws, bills, votes and ballot measures that changed them. Bundles the azlex MCP server and the azlex-statutes skill.",
   "author": { "name": "Justin Rainbow" },
   "homepage": "https://github.com/justinrainbow/azlex",

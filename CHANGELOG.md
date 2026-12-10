@@ -10,6 +10,14 @@ build date and listed there.
 
 ### Corrections since 0.1.0
 
+- Arguments a tool does not take: only ASCII digits are offered a number argument ("２０２０" was offered year_from,
+  which then refused it), a year-like value is never offered act_id or person_id (id=2020 is more often a year than
+  act 2020), and before or after offered year_to, year_from, date_to or date_from now says the argument includes the
+  year or day given where the word does not. A whole number too large for the index (amended_since with 40 digits
+  failed inside the query) is answered with a plain message naming the argument and the largest number it takes;
+  a digit string past that limit is offered no argument that takes a number, and the smallest integer SQLite holds is
+  accepted. `get_act` takes a chapter as a number (chapter=1) and, given an act_id with a year, chapter or bill that
+  name another act, says it used the act id and not the others (caveat arguments_ignored).
 - `get_committee_votes`: a Senate committee's roll call on a bill is given the motion it decided and that motion's
   recommendation where the minutes move an amendment after the bill's do-pass motion. The reader took the last motion
   moved before the roll call, so where the amendment was withdrawn ("Without objection, Senator Martin withdrew his
@@ -81,6 +89,49 @@ build date and listed there.
     changes that had no act section number have one (2025 ch. 244 sec. 1; 2026 ch. 128 secs. 8 and 9, ch. 131 sec. 2,
     ch. 134 sec. 6, ch. 137 sec. 3, ch. 209 secs. 3 and 9), among them ch. 137's amendment of Laws 2022 ch. 321 sec. 3
     that moves 42-1009's repeal.
+
+## [0.1.1] - not yet released
+
+The package only: the server and `fetch-data`. The index it reads is unchanged; the data corrections above come
+with the next data release.
+
+### Fixed
+
+- Tool calls sent at once all answer, and answer right. The server ran each call on a worker thread over its one
+  database connection, so calls sent at once failed with "Error executing tool" (`sqlite3.InterfaceError`), about one
+  in twenty of those that answered was silently wrong (a section reported not found, two sections under one number
+  merged, events missing or mismatched), and a search overlapping another call could stop the server answering at
+  all. `get_section_history` sent at once over stdio to 0.1.0 as published, against v2026.12.08, in 85 runs of 8 or 32
+  calls: 942 of 1,280 failed, and 17 of the 338 that answered (in 16 runs) differed from the same call made alone. 8
+  or 32 calls with a search among them: no answer at all in 13 runs of 13, the search's SQL function waiting for
+  Python while holding the connection, and another call holding Python while waiting for the connection. Calls made
+  one at a time were always right. Calls now take turns on the connection: the same calls sent at once answer exactly
+  as one at a time and take as long (a connection per thread was four times slower), and the searches did not stop
+  the server in 30 runs. `scripts/smoke_wheel.py` sends 32 calls, searches among them, at once to the installed
+  `azlex-mcp`, fails if any is unanswered after 60 seconds, and finds the tools from the server's own list.
+- `fetch-data` removes the unfinished downloads (`.azlex.sqlite.*.part`, each up to the index's size) a killed run
+  left in the data folder, saying how much it freed; one written in the last ten minutes is left, as another run may
+  be writing it. A download writes each read as it arrives, so a slow one's file is never taken for a killed one's,
+  and a file removed under a running download is said in a sentence.
+- The server closes its index when it exits: Python 3.13 and later warned `ResourceWarning: unclosed database`.
+- `get_section_history`: whether a whole title's repeal ended a section reads the section's earlier changes in a fixed
+  order (year, effective date, act, act section), not in the order SQLite returns them, and a repeal of one version
+  ("as amended by Laws ...") is not taken for the section already gone (15-102 keeps 1981 ch. 1's repeal of Title 15,
+  after 1980's repeals of its 1979 ch. 185 version). No answer changes on v2026.12.08.
+- An argument a tool does not take is said, not dropped silently. `get_act(year=2025, chapter="1")` answered "Give a
+  year or session" as if no year were given, and `get_scheduled_repeals(before=...)` returned the whole list: each
+  answer is the same as before, with an `argument_ignored` caveat naming the argument, the tool's own argument that
+  may have been meant (`year_or_slug`, `date_to`), only one whose type takes the value given (a word is never sent to
+  a yes-or-no or number argument; digits such as "2020" may go to a year), and the arguments the tool takes. A call that fails anyway
+  (`get_section(citation=...)`, `section` missing) adds the same sentence to its error. `search`'s description gives a
+  quoted phrase as an example.
+
+### Release tooling
+
+- `scripts/restage_skill.py` writes the skill zip's folder entries and file modes as `stage_release.sh` does;
+  `scripts/smoke_wheel.py` calls every tool over stdio through the installed `azlex-mcp`, as a client does (its
+  `get_person` call had been given no person), and fails on an error, an ignored argument or a warning at the
+  server's exit.
 
 ## [0.1.0] - 2026-12-08
 

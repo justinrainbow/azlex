@@ -36,6 +36,7 @@ CAVEAT_CODES = (
     "live_crawl_in_progress",
     "truncated",
     "not_found",
+    "arguments_ignored",
     "no_snapshot",
     "struck_text",
     "added_text",
@@ -77,6 +78,7 @@ CAVEAT_CODES = (
     "general_appropriation",
     "enactment_requirement",
     "repealed_but_compiled",
+    "argument_ignored",
 )
 DEFAULT_MAX_CHARS = 60_000
 MAX_LISTED = 200  # units or changes of one act listed in full; the rest by act_section=
@@ -197,6 +199,149 @@ def _with_enactment_requirements(fn):
         return _mark_enactment_requirements(con, fn(con, *args, **kwargs))
 
     return wrapped
+
+
+# an argument a tool does not take, and the ones it does that the caller may have meant: said, never guessed
+_ARG_ALIASES = {
+    "year": ("year_or_slug",),
+    "session": ("year_or_slug",),
+    "slug": ("year_or_slug",),
+    "citation": ("section",),
+    "statute": ("section",),
+    "ars": ("section",),
+    "date": ("as_of", "date_from"),
+    "at": ("as_of",),
+    "before": ("date_to", "year_to"),
+    "until": ("date_to", "year_to"),
+    "after": ("date_from", "year_from"),
+    "since": ("date_from", "year_from", "amended_since"),
+    "from": ("date_from", "year_from"),
+    "to": ("date_to", "year_to"),
+    "start": ("date_from", "year_from"),
+    "end": ("date_to", "year_to"),
+    "q": ("query", "text"),
+    "text": ("query",),
+    "term": ("query",),
+    "keywords": ("query",),
+    "id": ("act_id", "person_id"),
+}
+# "page" is not offered offset: offset counts rows or characters, not pages
+
+
+_JSON_TYPES = {bool: "boolean", int: "integer", float: "number", str: "string", list: "array", dict: "object"}
+
+
+def _types(schema: dict) -> set[str]:
+    """The JSON types an argument's schema accepts (an anyOf's, its null left out); empty where it does not say."""
+    out = set()
+    for s in [schema, *schema.get("anyOf", [])]:
+        t = s.get("type")
+        out |= set(t if isinstance(t, list) else [t] if t else [])
+    return out - {"null"}
+
+
+# the largest integer the index can compare with (SQLite's 64-bit integers): a larger one fails in the query
+INT_LIMIT = 2**63 - 1
+
+
+def _fits(value, schema: dict) -> bool:
+    """A value given could be what the argument takes: a word is never offered a boolean or a number argument
+    (q="water" for get_amendments' text, a boolean), but a string of ASCII digits is offered an integer one, which the
+    tools accept as its number (after="2020" for year_from). Other digits ("２０２０") and a number too large for the
+    index fit none: the argument's validation or the query would reject them. A value or schema that says nothing
+    fits."""
+    want = _types(schema)
+    kind = next((name for t, name in _JSON_TYPES.items() if type(value) is t), None)
+    if not want or kind is None:
+        return True
+    if kind == "string" and re.fullmatch(r"[0-9]+", value) and want & {"integer", "number"}:
+        # a digit string is taken as its number: past the index's limit it fits no argument that takes one, even where
+        # the schema also takes a string (date="<40 digits>" for as_of), since the tool refuses it as too large
+        return int(value) <= INT_LIMIT
+    if kind == "integer" and not _in_range(value):
+        return False
+    return kind in want or (kind == "integer" and "number" in want)
+
+
+def _in_range(number: int) -> bool:
+    """Whether SQLite holds the integer: -2**63 to 2**63 - 1."""
+    return -INT_LIMIT - 1 <= number <= INT_LIMIT
+
+
+def _year_like(value) -> bool:
+    """A value that reads as a year (2020, "2020"): never offered an id argument, which would take it as a row's id."""
+    return re.fullmatch(r"(1[89]|20)[0-9]{2}", str(value)) is not None and not isinstance(value, bool)
+
+
+def suggested_arguments(takes, given) -> dict[str, list[str]]:
+    """For each argument given that the tool does not take, the tool's own arguments it may have meant (_ARG_ALIASES):
+    one not given already, whose schema accepts the value given. ``takes`` is the tool's argument names or their
+    schemas by name, ``given`` the names given or the arguments with their values."""
+    schemas = takes if isinstance(takes, dict) else dict.fromkeys(takes, {})
+    values = given if isinstance(given, dict) else dict.fromkeys(given)
+    out = {}
+    for a, v in values.items():
+        if a in schemas:
+            continue
+        alts = [t for t in _ARG_ALIASES.get(a.lower(), ()) if t in schemas and t not in values]
+        alts = [t for t in alts if not isinstance(given, dict) or _fits(v, schemas[t] or {})]
+        # id=2020 is a year more often than act 2020: an id argument is not offered for a year-like value
+        alts = [t for t in alts if not (isinstance(given, dict) and t.endswith("_id") and _year_like(v))]
+        if alts:
+            out[a] = alts
+    return out
+
+
+def _words(name: str) -> str:
+    return name.replace("_", " ")
+
+
+def _and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def too_large(takes: dict, given: dict) -> str | None:
+    """The message for an integer argument beyond what the index can compare with (amended_since with 40 digits fails
+    in SQLite), None where every one is within it. ``takes``: the tool's argument schemas by name; ``given``: the
+    arguments with their values."""
+    for name, value in given.items():
+        schema = takes.get(name)
+        if schema is None or not _types(schema) & {"integer", "number"} or isinstance(value, bool):
+            continue
+        digits = value if isinstance(value, str) and re.fullmatch(r"-?[0-9]+", value.strip()) else None
+        number = int(digits) if digits is not None else value if isinstance(value, int) else None
+        if number is not None and not _in_range(number):
+            return f"{_words(name)} is too large: give a number of at most {INT_LIMIT} ({len(str(INT_LIMIT))} digits)"
+    return None
+
+
+def _inclusive(alias: str, alts: list[str]) -> str:
+    """Where the word given excludes its bound and the argument offered includes it (before=2020 is year_to=2019)."""
+    if alias.lower() not in ("before", "after") or not any(t.endswith(("_from", "_to")) for t in alts):
+        return ""
+    return f" (which includes the year or day given, where {alias.lower()} does not)"
+
+
+def ignored_arguments(takes: list[str] | dict, given: list[str] | dict, failed: bool = False) -> dict | None:
+    """The caveat for arguments a tool does not take (None when every one given is the tool's): the call is answered
+    as if they were not given, and the caveat names them, the tool's own arguments the caller may have meant (an
+    alias such as year for year_or_slug whose schema takes the value given, never its value moved over), and all the
+    arguments the tool takes. ``takes``: the names, or the schemas by name; ``given``: the names, or the arguments
+    with their values. failed: the call failed anyway (a required argument missing), so the text says nothing of an
+    answer."""
+    ignored = [a for a in given if a not in takes]
+    if not ignored:
+        return None
+    meant = [
+        f"the {' or '.join(_words(t) for t in alts)} argument for {_words(a)}" + _inclusive(a, alts)
+        for a, alts in suggested_arguments(takes, given).items()
+    ]
+    them = "it" if len(ignored) == 1 else "them"
+    left_out = "" if failed else f", so the answer leaves {them} out"
+    give = f"; use {_and(meant)} if that is what was meant" if meant else ""
+    takes_words = _and([_words(t) for t in takes]) if takes else "nothing"
+    text = f"This tool does not take {_and([_words(a) for a in ignored])}{left_out}{give}. It takes {takes_words}."
+    return caveat("argument_ignored", text, ignored=ignored)
 
 
 def caveat(code: str, text: str, **extra) -> dict:
@@ -2259,14 +2404,21 @@ def _title_repeal_reaches(con: sqlite3.Connection, sec: str, r: dict, places: li
     amended by 1981 ch. 142 "as added by Laws 1981, chapter 1"), as does a later compilation holding it. A section no
     later act changes and no later compilation holds is left as it was, its end not shown by the index."""
     rows = con.execute(
-        "SELECT year, action FROM events WHERE section = ? AND act_id != ? AND action != 'mention'", (sec, r["act_id"])
+        "SELECT year, COALESCE(effective, ''), act_id, COALESCE(act_section, ''), action, COALESCE(basis, '')"
+        " FROM events WHERE section = ? AND act_id != ? AND action != 'mention' ORDER BY 1, 2, 3, 4, 5",
+        (sec, r["act_id"]),
     ).fetchall()
     # and the repeals and transfers of its chapter or article (`scoped`: 1970 ch. 169's, for the old 15-1222)
-    rows = sorted([*rows, *((e["year"], e["action"]) for e in scoped if e["act_id"] != r["act_id"])], key=lambda x: x[0])
-    prior = [a for y, a in rows if y < r["year"]]
+    scope = [(e["year"], e["effective"] or "", e["act_id"], e["act_section"] or "", e["action"], "") for e in scoped]
+    # in a year's order, by effective date, then act and act section: the last change before the repeal is the same
+    # however SQLite returns the rows (a year holding a repeal and an amendment of the section, say)
+    rows = sorted([*map(tuple, rows), *(x for x in scope if x[2] != r["act_id"])])
+    # a repeal of one version ("as amended by Laws 1979, chapter 185, section 2": 1980 2nd S.S. ch. 9, of 15-102)
+    # leaves the section standing in its other version, so it is not the section already gone
+    prior = [x[4] for x in rows if x[0] < r["year"] and not (x[4] == "repeal" and _VERSION_REPEALED.search(x[5]))]
     if prior and prior[-1] in ("repeal", "renumber"):
         return False
-    later = [(y, a) for y, a in rows if y >= r["year"]]
+    later = [(x[0], x[4]) for x in rows if x[0] >= r["year"]]
     if later:
         return "add" in [a for y, a in later if y == later[0][0]]
     return False
@@ -3053,6 +3205,26 @@ def _long_day(iso: str) -> str:
 
 
 @_with_enactment_requirements
+def _act_id_ignores(act: dict, year_or_slug, chapter, bill) -> str | None:
+    """What get_act says where ``act_id`` names an act and the year, chapter or bill given with it name another
+    (get_act(year_or_slug=2023, chapter="130", act_id=7)): the act id decides; None where they agree or none is given."""
+    off = []
+    if year_or_slug is not None:
+        given = str(year_or_slug).strip()
+        if given not in (str(act.get("year")), act.get("session_slug")):
+            off.append(f"year_or_slug={given}")
+    if chapter is not None and str(chapter).strip().upper() != str(act.get("chapter") or "").upper():
+        off.append(f"chapter={chapter}")
+    if bill is not None and re.sub(r"[\s.-]", "", str(bill)).upper() != re.sub(r"[\s.-]", "", str(act.get("bill") or "")).upper():
+        off.append(f"bill={bill}")
+    if not off:
+        return None
+    return (
+        f"act_id {act.get('id')} names Laws {act.get('year')}, ch. {act.get('chapter')}; the {', '.join(off)} given with it"
+        " name another act and were not used. Leave out act_id to find the act by year and chapter or bill."
+    )
+
+
 def get_act(
     con: sqlite3.Connection,
     year_or_slug=None,
@@ -3069,10 +3241,13 @@ def get_act(
     changes, summaries, later amendments and item vetoes listed (the 1980 Groundwater Management Act's lists are
     ~140k characters). ``act_id`` (the id other tools' rows carry: a vote's, a bill's) names the act alone."""
     offset = max(int(offset or 0), 0)
+    chapter = None if chapter is None else str(chapter)  # chapter=130 as a number: the chapter "130"
+    ignored = None
     if act_id is not None:
         rows = con.execute("SELECT * FROM acts WHERE id = ?", (int(act_id),)).fetchall()
         if not rows:
             return {"result": None, "coverage": {}, "caveats": [caveat("not_found", f"No act with id {act_id}.")]}
+        ignored = _act_id_ignores(dict(rows[0]), year_or_slug, chapter, bill)
         year_or_slug, chapter, bill = rows[0]["session_slug"], rows[0]["chapter"], None
     elif year_or_slug is None:
         return {"result": None, "coverage": {}, "caveats": [caveat(
@@ -3405,6 +3580,8 @@ def get_act(
         }
     if filed_next:
         caveats.insert(0, filed_next)
+    if ignored:
+        caveats.insert(0, caveat("arguments_ignored", ignored))
     return {"result": result, "coverage": coverage, "caveats": caveats}
 
 

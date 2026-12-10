@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, inject, it, onTestFinished } from "vitest";
 
-import { BOOLEAN, NUMERIC, createApp } from "../server/index.ts";
+import { BOOLEAN, NUMERIC, STRING_TOO, createApp } from "../server/index.ts";
 import { readBuild, watchBuild } from "../server/manifest.ts";
 import type { Envelope } from "../src/api.ts";
 import type { Build } from "../src/build.ts";
@@ -284,7 +284,8 @@ describe("the hand-kept lists against the tools' own schemas", () => {
         (t.inputSchema as { properties?: Record<string, unknown> }).properties ?? {},
       )) {
         const ts = types(p);
-        if (ts.includes("integer") && !NUMERIC.has(k)) missing.push(`${t.name}.${k}: integer`);
+        const passedAsString = ts.includes("string") && STRING_TOO.has(`${t.name}.${k}`);
+        if (ts.includes("integer") && !NUMERIC.has(k) && !passedAsString) missing.push(`${t.name}.${k}: integer`);
         if (ts.includes("boolean") && !BOOLEAN.has(k)) missing.push(`${t.name}.${k}: boolean`);
       }
     }

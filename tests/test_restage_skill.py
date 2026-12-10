@@ -41,7 +41,16 @@ def test_the_skill_zip_takes_the_new_source_and_keeps_the_built_coverage_block(t
     before = {p: p.read_bytes() for p in (rel / "azlex.sqlite", rel / "MANIFEST.json")}
     assert _mod().main([str(rel), "--skill", str(skill)]) == 0
     z = zipfile.ZipFile(rel / "azlex-statutes-skill.zip")
-    assert sorted(z.namelist()) == ["azlex-statutes/SKILL.md", "azlex-statutes/references/caveats.md"]
+    # the staged zip's layout (stage_release.sh's zip -r): each folder's entry before what it holds
+    assert z.namelist() == [
+        "azlex-statutes/",
+        "azlex-statutes/references/",
+        "azlex-statutes/references/caveats.md",
+        "azlex-statutes/SKILL.md",
+    ]
+    modes = {i.filename: i.external_attr >> 16 for i in z.infolist()}
+    assert modes["azlex-statutes/"] == modes["azlex-statutes/references/"] == 0o40755
+    assert modes["azlex-statutes/SKILL.md"] == modes["azlex-statutes/references/caveats.md"] == 0o100644
     assert z.read("azlex-statutes/SKILL.md").decode() == f"new wording\n{BUILT}\n"
     assert z.read("azlex-statutes/references/caveats.md") == b"new caveats\n"
     assert {p: p.read_bytes() for p in before} == before

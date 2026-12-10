@@ -241,3 +241,82 @@ def test_a_folder_that_cannot_be_written_is_named(tmp_path, capsys):
         assert list(ro.iterdir()) == []
     finally:
         ro.chmod(0o755)
+
+
+def test_a_killed_downloads_part_file_is_removed_and_a_running_ones_kept(tmp_path, capsys):
+    import os
+    import time
+
+    rel = _release(tmp_path)
+    dest = tmp_path / "data"
+    dest.mkdir()
+    stale, live = dest / ".azlex.sqlite.ab12cd.part", dest / ".azlex.sqlite.ef34gh.part"
+    stale.write_bytes(b"x" * 2_000_000)
+    live.write_bytes(b"y")
+    old = time.time() - 3600
+    os.utime(stale, (old, old))
+    other = dest / ".notes.part"  # not a part of this artifact's download
+    other.write_bytes(b"z")
+    os.utime(other, (old, old))
+    assert fetch.fetch(rel.as_uri(), dest) == dest / "azlex.sqlite"
+    assert not stale.exists() and live.exists() and other.exists()
+    assert "removed 1 unfinished download (2 MB)" in capsys.readouterr().err
+
+
+class _Trickle(_wrap):
+    """A slow link's response: read1 gives a few bytes at a time; read(n) would wait for all n."""
+
+    def read(self, *a):
+        raise AssertionError("read(n) waits for n bytes: on a slow link the .part goes unwritten for minutes")
+
+    def read1(self, n=-1):
+        return self.f.read(min(n, 5) if n > 0 else 5)
+
+
+def test_each_read_of_a_slow_download_is_on_disk_at_once(tmp_path, monkeypatch):
+    """remove_stale_parts takes a .part unwritten for _STALE_PART seconds for a killed download's: each read a running
+    one gets must reach the file, so its modification time moves at least every _TIMEOUT seconds."""
+    rel = _release(tmp_path)
+    dest = tmp_path / "data"
+    sizes: list[tuple[int, int]] = []
+
+    class Seen(_Trickle):
+        def read1(self, n=-1):
+            parts = list(dest.glob(".azlex.sqlite.*.part"))
+            if parts:
+                sizes.append((self.f.tell(), parts[0].stat().st_size))
+            return super().read1(n)
+
+    real_open = fetch._open
+    monkeypatch.setattr(
+        fetch,
+        "_open",
+        lambda url, hops=None: Seen(open(rel / "azlex.sqlite", "rb")) if url.endswith(".sqlite") else real_open(url, hops),
+    )
+    assert fetch.fetch(rel.as_uri(), dest, quiet=True) == dest / "azlex.sqlite"
+    assert len(sizes) > 3 and all(sent == on_disk for sent, on_disk in sizes), sizes
+    assert fetch._STALE_PART > fetch._TIMEOUT
+
+
+def test_a_part_file_removed_under_a_download_is_said(tmp_path, monkeypatch):
+    """Another fetch-data (or a temp cleaner) removed the .part while this one wrote it: a sentence, not a bare
+    FileNotFoundError from os.replace."""
+    rel = _release(tmp_path)
+    dest = tmp_path / "data"
+
+    class Removed(_Trickle):
+        def read1(self, n=-1):
+            for p in dest.glob(".azlex.sqlite.*.part"):
+                p.unlink()
+            return super().read1(n)
+
+    real_open = fetch._open
+    monkeypatch.setattr(
+        fetch,
+        "_open",
+        lambda url, hops=None: Removed(open(rel / "azlex.sqlite", "rb")) if url.endswith(".sqlite") else real_open(url, hops),
+    )
+    with pytest.raises(OSError, match="was removed while it was written"):
+        fetch.fetch(rel.as_uri(), dest, quiet=True)
+    monkeypatch.undo()
+    assert fetch.main(["--from", rel.as_uri(), "--dir", str(dest), "--quiet"]) == 0  # and again it goes through

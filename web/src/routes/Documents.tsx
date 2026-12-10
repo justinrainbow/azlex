@@ -28,6 +28,9 @@ import {
   isSpecial,
   measureKind,
   propositionMatches,
+  atElection,
+  misreadNumber,
+  misreadWords,
   measureWords,
   scopeRereadNote,
   votesFrom,
@@ -566,6 +569,16 @@ export function Proposition() {
   const title = `Proposition ${number} (${when})`;
   const one = matches.length === 1 ? matches[0] : null;
   const env = res.data ? scopedEnv(res.data, matches) : null;
+  // a number no ballot had, a volume's misreading of another (1980's "800" for 300): the page of the one it is,
+  // saying how the reader got there
+  const real = misreadNumber(matches, number);
+  if (real != null) {
+    const to = new URLSearchParams({ printed: number });
+    if (params.get("election")) to.set("election", params.get("election")!);
+    return <Navigate to={`/ballot-measures/${year}/${real}?${to}`} replace />;
+  }
+  const printed = params.get("printed");
+  const misread = printed && one ? misreadWords(one, printed) : null;
   return (
     <div>
       <Entry
@@ -602,6 +615,11 @@ export function Proposition() {
             </p>
           ) : (
             <>
+              {misread && (
+                <p className="small" role="status">
+                  {misread}
+                </p>
+              )}
               {matches.length > 1 && elections.length > 1 && (
                 <p className="small">
                   {year} had a Proposition {number} at {elections.length} elections:{" "}
@@ -655,7 +673,7 @@ export function measureOutcome(m: Measure) {
       : m.yes != null
         ? `, ${num(m.yes)} yes (the no count is not read)`
         : "";
-  const at = m.election ? ` at the ${m.election} election` : "";
+  const at = atElection(m.election);
   return `${outcome}${tally}${at}.${isUnofficial(m) ? " No result is marked until the canvass." : ""}`;
 }
 

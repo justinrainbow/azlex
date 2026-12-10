@@ -360,6 +360,12 @@ export function SectionBody({ body }: { body: string }) {
  * point at nothing here. */
 export const summaryText = (t: string) => t.replace(/\s*Click here (?:for|to) [^.]*\.?/gi, "").trim();
 
+/** A clause a reviewer wrote in place of the act's words: a date and the review row it came from. */
+export const reviewerClause = (clause: string) => /\(review row \d+\)\s*$/.test(clause);
+
+/** A note without the reviewers' row number it ends on ("…; review row 1370"), which points at nothing a reader has. */
+export const withoutReviewRow = (t: string) => t.replace(/(?:;\s*|\s*\()review row \d+\)?\s*$/, "");
+
 /** The clause behind a section's own effective date: the act's sentence, quoted as law, or Legislative Council's
  * table mark in words. With `fold`, the act's sentence sits behind a disclosure (a table of a hundred rows may repeat
  * one sentence); the Council's words always show. */
@@ -373,7 +379,9 @@ export function ClauseNote({
   /** the row's date is the act's own, so the mark only names its source; its words wait in the tooltip */
   short?: boolean;
 }) {
-  if (!clause) return null;
+  // a date a human reviewer set ("from and after 1986-04-14 (review row 125)") is not the act's sentence: the row's
+  // date already says it, so nothing is quoted as law
+  if (!clause || reviewerClause(clause)) return null;
   const words = councilMark(clause);
   if (words) {
     return (
