@@ -8,8 +8,31 @@ build date and listed there.
 
 ## [Unreleased]
 
-### Corrections since 0.1.0
+### The package: the server, its tools' arguments and `fetch-data`
 
+- A page a measure, veto or proclamation cites that is not text is left out of its citation rather than stopping the
+  tool. The build refuses a page in `data/review/ballot_measures_added.tsv` that is not "<volume folder>/pNNNN",
+  naming the row, and the invariants check that every entry of the index's page lists is text. The tests call every
+  tool with no arguments, and `scripts/smoke_wheel.py` calls each tool that needs none that way too.
+- Tool calls sent at once all answer, and answer right. The server ran each call on a worker thread over its one
+  database connection, so calls sent at once failed with "Error executing tool" (`sqlite3.InterfaceError`), about one
+  in twenty of those that answered was silently wrong (a section reported not found, two sections under one number
+  merged, events missing or mismatched), and a search overlapping another call could stop the server answering at
+  all. `get_section_history` sent at once over stdio to 0.1.0 as published, against v2026.12.08, in 85 runs of 8 or 32
+  calls: 942 of 1,280 failed, and 17 of the 338 that answered (in 16 runs) differed from the same call made alone. 8
+  or 32 calls with a search among them: no answer at all in 13 runs of 13, the search's SQL function waiting for
+  Python while holding the connection, and another call holding Python while waiting for the connection. Calls made
+  one at a time were always right. Calls now take turns on the connection: the same calls sent at once answer exactly
+  as one at a time and take as long (a connection per thread was four times slower), and the searches did not stop
+  the server in 30 runs. `scripts/smoke_wheel.py` sends 32 calls, searches among them, at once to the installed
+  `azlex-mcp`, fails if any is unanswered after 60 seconds, and finds the tools from the server's own list.
+- An argument a tool does not take is said, not dropped silently. `get_act(year=2025, chapter="1")` answered "Give a
+  year or session" as if no year were given, and `get_scheduled_repeals(before=...)` returned the whole list: each
+  answer is the same as before, with an `argument_ignored` caveat naming the argument, the tool's own argument that
+  may have been meant (`year_or_slug`, `date_to`), only one whose type takes the value given (a word is never sent to
+  a yes-or-no or number argument; digits such as "2020" may go to a year), and the arguments the tool takes. A call that fails anyway
+  (`get_section(citation=...)`, `section` missing) adds the same sentence to its error. `search`'s description gives a
+  quoted phrase as an example.
 - Arguments a tool does not take: only ASCII digits are offered a number argument ("２０２０" was offered year_from,
   which then refused it), a year-like value is never offered act_id or person_id (id=2020 is more often a year than
   act 2020), and before or after offered year_to, year_from, date_to or date_from now says the argument includes the
@@ -18,6 +41,22 @@ build date and listed there.
   a digit string past that limit is offered no argument that takes a number, and the smallest integer SQLite holds is
   accepted. `get_act` takes a chapter as a number (chapter=1) and, given an act_id with a year, chapter or bill that
   name another act, says it used the act id and not the others (the argument_ignored caveat, its `ignored` naming them).
+- `get_act`'s answer for a section an act lacks ends a list of more than 40 sections "and N more." rather than
+  " ....", and calls a resolution or measure "this resolution" or "this measure".
+- `fetch-data` removes the unfinished downloads (`.azlex.sqlite.*.part`, each up to the index's size) a killed run
+  left in the data folder, saying how much it freed; one written in the last ten minutes is left, as another run may
+  be writing it. A download writes each read as it arrives, so a slow one's file is never taken for a killed one's,
+  and a file removed under a running download is said in a sentence.
+- `fetch-data` writes its per-megabyte progress only to a terminal; piped to a log it writes the two closing lines.
+- The server closes its index when it exits: Python 3.13 and later warned `ResourceWarning: unclosed database`.
+- `scripts/restage_skill.py` writes the skill zip's folder entries and file modes as `stage_release.sh` does;
+  `scripts/smoke_wheel.py` calls every tool over stdio through the installed `azlex-mcp`, as a client does (its
+  `get_person` call had been given no person), and fails on an error, an ignored argument or a warning at the
+  server's exit.
+- `scripts/smoke_wheel.py` passes `get_act`'s chapter as a string.
+
+### Session laws: what an act changes, and from when
+
 - 22 changes a fixed sample of acts found missing are read (chapters 37 and 150 of every fifth year's regular
   session, 1915-2025, checked section by section against the printed text: 330 changes, 22 missing): 1990 ch. 37's
   adds of 44-403, 44-404 and 44-406 (the Uniform Trade Secrets Act's damages, attorney fees and statute of
@@ -51,348 +90,22 @@ build date and listed there.
   review row reads a repeal the page dates "on" a day ("repeal 38-781.43 on 1992-12-31") as in force that day. Review
   row 1369: 1988 ch. 239 sec. 4 repeals title 37, chapters 1 and 2 on January 1, 1999 (our OCR: "Janvary"), read by
   both vision models; a date a review row gives is no longer marked uncertain.
-- `get_election_results`: write-ins the 1974 and 1982 general canvasses print with no party's mark are read. The
-  reader took a row with no party for a candidate only in a nonpartisan race, so "(Write-in) Harold Bates" and
-  "* Sandy Greeneltch (Write-in)" were skipped; it now takes a row with a write-in mark, a name of two words or more
-  and a figure in any race. A write-in every Claude reading gives no party keeps none (DeepSeek-OCR-2's stray "(R)"
-  above Harold Bates had made him a Republican), and a candidate's cell a reader broke over two lines, its write-in
-  mark on the second with the figures (GLM-OCR's "Frank Henry Beversdorf, Sr."), is one row again. Seven candidates
-  are added: for Governor, Wonderful Russ Shaw (149) and Harold Bates (4) in 1974, Frank Henry Beversdorf, Sr. (I, 2)
-  and Sandy Greeneltch (13) in 1982; Thane Read (18, 1974, Congress District 1), James H. Waterhouse (6, 1974, Senate
-  District 24) and David Foster (6, 1982, Senate District 12).
-- `get_floor_votes` and a member's votes: 4,355 names of floor roll calls the index left unlinked are linked to their
-  member, none moved or unlinked. An ñ the OCR read as "fi", "ti", "ri", "ii" or "f" before a vowel is read as the
-  roster's n, where that spells one roster surname: 3,015 of Peña's names ("Pefia", "Petia", "Peria", "Peiia",
-  "Pefa"; 1987-1996 Senate). And on a roll call whose checks pass and which names as many as are seated that day, the
-  one name left unread is the one member it leaves unnamed, where the two surnames are alike: 1,340 names, 177 of them
-  Peña's ("Pea", "Pela", "Pera"), and 1985 Senate's "Tilarelson" for Harelson on HB 2450's final reading, "Grae" for
-  Groe, "Wanng" for Waring, "Dumn" for Dunn.
-- Session-law parser: a delayed repeal on one of two dated conditions ("is repealed: 1. From and after August 6, 2016,
-  if the amendments ... are not approved by a vote of the people at the special election conducted on May 17, 2016.
-  2. From and after June 30, 2025, if [they] are approved") is read as conditional and is no longer given the act's
-  retroactive date. Parsing every act before and after changes one row: 2017 ch. 76 sec. 19 of 35-319, which had read
-  as repealed from August 6, 2016. A retroactivity clause still dates a delayed-repeal unit that has no date or
-  condition of its own (2010 ch. 117 sec. 19 of 15-1474).
-- `get_section_history`: where the constitutional amendments such a condition names had the same outcome, the branch
-  that outcome settles gives the date, with the vote as `condition_met`. The amendments are those of the election
-  whose publicity-pamphlet titles amend an article the clause names; where the index has no titles, every amendment of
-  the election. 35-319 is repealed on July 1, 2025: its clause names article X, section 7 and article XI, which the
-  voters' approval of Proposition 123 at the May 2016 special election amended (124 amends article XXIX).
-  Legislative Council's Table of Sections Affected has no row for this repeal to date it.
-- `get_section_history`: a change made on a condition with no date of its own is no longer shown with its act's general
-  date as if certain. 2026 ch. 237 sec. 5 repeals 36-2979 to 36-2979.10 three years after a federal approval, and was
-  shown as repealed on September 12, 2026. Such a change now has no effective date, its condition in `clause`, unless
-  something dates it, named in `effective_source`: a date the act's clause prints with the condition, unless the
-  sentence excepts the section ("effective from and after June 30, 1998 only if House Bill 2255 ... becomes law": July
-  1, 1998, the condition met where the bill became law, else unsettled); a bill of the act's own session that the
-  condition waits on and that became law ("does not become effective unless House Bill 2035 ... becomes law": Laws 2021,
-  ch. 415), from the later of the two acts' dates; or Legislative Council's Table of Sections Affected for that act
-  section ("G": the general date; "E": the date the act was signed; a date it prints). A change whose condition is that
-  such a bill does not become law, where it did, says in `condition_failed` and the `never_took_effect` caveat that it
-  never took effect (2021 ch. 265 sec. 1's version of 36-2939: House Bill 2521 became law as Laws 2021, ch. 86).
-  Council's "(Condition met)" and the voters' approval of the measure the condition waits on are said in
-  `condition_met`, with no date. On v2026.12.08, of the 845 such events (602 histories) that were shown with the general
-  date: 646 have none now (21 with the condition met, 3 of them waiting on a bill whose own act is undated, 1 failed); 132 take the date their clause prints (58 with the
-  condition met, 74 on a condition the index does not settle, such as 1980 chs. 169 and 240's on a constitutional
-  amendment); 33 the date of the bill they wait on; 32 keep the general date as Council lists it, and 2 take Council's
-  printed date. Each history keeps its order and eras; 36-2939 gains the caveat.
-- Effective dates the acts give by counting from another day are computed, with the row's basis saying so: "the
-  first Sunday following ninety days after the close" of the session (Laws 1971, ch. 172, 44 rows, August 15, 1971;
-  1974 ch. 155, 6 rows, August 11, 1974), "the first of the month following the date it would otherwise become
-  effective" (1974 ch. 139, 27 rows, September 1, 1974; 1981 2nd S.S. ch. 2 secs. 8, 22, 23 and 25, November 1, 1981,
-  which were given the general date October 24, 1981), and "six months after the effective date of this act" (2025
-  ch. 66, 36-2069, March 26, 2026, as Council's table gives it). 2016 chs. 359 and 368, "applies to taxable periods
-  beginning the first day of the month following the general effective date", take the general date, August 6, 2016
-  (Council's "G"), and apply from September 1, 2016; they had no date. No other act's or row's date changes.
-- Session-law parser: a conditional-enactment clause is read by what its subject names, in either form ("section 3
-  of this act" or "§ 3 of this act"). "This act shall not become effective unless the voters approve § 3 of this act"
-  makes the act wait, not § 3. "The provisions of this act, except § 3 of this act, shall not ..." makes the act wait
-  and gives § 3 the general date. "Section 41-104 ..., as amended by § 3 of this act, and § 1 of this act shall not
-  ..." holds § 1 as well as 41-104. "Sections 1 and 2 of this act and § 3 of this act shall not ..." holds all three.
-  Parsing every act before and after changes two:
-  - Laws 1970, ch. 159 is conditional as a whole. Before, its four sections were conditional and the act was dated
-    August 11, 1970.
-  - Laws 1972, ch. 87 now waits as a whole on the amendment abolishing the Corporation Commission, with sec. 116
-    excepted. Before, only sec. 116 waited and the act was dated August 13, 1972.
-- `get_section_history`: a change whose act waited on an amendment to the Constitution of Arizona is settled by the
-  measure's result where a row of `data/review/conditions.md` names the measure. The row gives the act's clause, the
-  measure, the pamphlet's text of it and the vote. Such a change the voters' rejection voided carries
-  `condition_failed`, has no effective date, and is named in a `never_took_effect` caveat. It neither ends nor begins
-  a reused-number era, nor gives the earlier section's heading; `get_section` no longer says it added the section.
-  Two rows: Laws 1972, ch. 87 waited on 1972 Proposition 105 (House Concurrent Resolution 2003, abolishing the
-  Corporation Commission), which the voters rejected (the memo's figures, as the 1973 volume's proclamation and canvass
-  print them). Laws 1970, ch. 159 waited on 1970 Proposition 102 (House Concurrent Resolution 14, a commission on
-  compensation for elective state officers), which the voters approved: 41-1901 to 41-1904 carry `condition_met`
-  and take as their effective date November 27, 1970, the day the Governor proclaimed the amendment approved (PDF p.
-  1049), the act's clause making it effective when the Constitution is amended; the history says it is the day the
-  condition was met, not a date the act prints, and `get_act` says so under a new caveat code, `condition_settled`. A row's last column, `in force`, gives such a day; the
-  session's general effective date is taken where it is later. On
-  ch. 87's 127 sections, 123 histories now say its changes never took effect (the other 4 are 1970 ch. 159's). 11 list their events in another order. 40-110's
-  era now ends at 1983 ch. 308's enactment, not at the void 1972 one. 40-104's era of 2025 is now shown by event order
-  only, the void act's heading no longer counted. Before, 40-101 to 40-111 and the rest showed title 40, chapter 1
-  repealed and enacted anew in 1972.
-- Ballot measures: 1970 Proposition 102, which Council's election results memo does not list, is added from the 1971
-  session laws (the Governor's proclamation, PDF p. 1040; the official canvass, p. 1067, its county figures summing to
-  211,592 yes and 120,016 no) by a row of `data/review/ballot_measures_added.tsv`; such a row is added only where the
-  index has none for its session, number and election.
-- Section histories: events in force the same day from two sessions of one year (a special session sitting beside
-  the regular one) go by the sessions' approval dates, the session whose acts were approved last coming last; each
-  session's own events keep their order. The session's name put them in order, so 1990's 2nd Regular Session came
-  before its 3rd Special Session whatever the dates (42-1482: 1990 3rd S.S. ch. 3, approved July 2, and 1990 ch.
-  408, approved July 10, both amend it from September 27, 1990). An act with no approval date counts its session's
-  last day. The reused-number eras read the same order.
-- Section histories: a number cited only in an act's title between its removal and its next add no longer hides the
-  removal, so the add begins a new section's era as it would without the mention (42-1491, 42-1322.01, 43-1025,
-  43-1029 and 43-1030, each cited in 1991 Proposition 303's title after the 1990 acts that removed them). A mention in
-  an act's body, which may be a change the parser could not read, still does.
-- Section histories: a change that never took effect, or a referred act's change the voters rejected, is not taken for
-  the last thing done to a number before it is added again. 36-437 no longer shows an earlier section made only of 1984
-  H.C.R. 2001's rejected add and repeal; 41-1401's 2026 rewrite by one act is no longer a new section (1988 ch. 5's
-  repeal never took effect); 41-1516's earlier section ends with its 2002 renumbering, not 2001 ch. 371's repeal; 43-1075
-  gains the section 1984 ch. 195 repealed and 1990 ch. 296 added again. 41-196 now shows no earlier section: its only
-  removal in the index, 1968 ch. 209's repeal, never took effect. (Release order: this ships with or after the
-  restated repeals below, whose 1968 4th S.S. ch. 3 repeal ends 41-196's narcotics division section; without it 41-196
-  would show the 1960s section and 1978's witness protection section as one.)
-- Section histories: a section renumbered to a number before its title was recodified is ended by the recodification,
-  not by a later renumbering. 28-2201 to 28-2204 held the federal highway aid agreement sections 1977 ch. 26 moved there
-  from 26-401 to 26-404; 1995 ch. 132 repealed title 28 and enacted the new one, and 1996 ch. 76's table renumbered its
-  fleet registration sections in. Each now shows that earlier section until 1995 (before, its split rested only on 1986
-  ch. 128's repeal, which never took effect). Over the 246 sections a title recodification adds that have acts before
-  it or a renumbering into the number, these four are the only histories that change.
-- `get_section_history`: a reused-number era begins only where the evidence shows a new section. A removal and an add by
-  two acts of one day part the number only where the headings differ (1990 chs. 76 and 374 of 24-299 and 24-553 no
-  longer do), and an act's swap of one of its own versions for another is no end (5-382). Headings are compared by their
-  words, so a reworded heading is the same section (32-721) and another subject is not (36-682 and 41-3027.02 keep their
-  boundary, now shown by the printed and compiled headings). A ballot measure takes its own date, not its volume's year
-  (1996's Proposition 200 enacts 13-901.01 after 1988 ch. 311's section was renumbered away, as a new era; 1990's enacts
-  41-503 after the 1968 section's repeal). On v2026.12.08, 56 histories change, 48 in order only; 3 eras are gained, 6
-  lost and 3 moved (15-978's lost one was 2002 Proposition 202's second 15-978, which 2003 ch. 176 renumbered away).
-  One act that repeals a section alone by number and adds it again, under a heading sharing a word of the old one's
-  subject, rewrites it: no era opens. A section counts as alone where the act repeals and adds no neighbour (one of
-  the same title, chapter and article) and no chapter or article of the title. The repeal must be printed before the
-  add, must not be the act's own later repeal of the section it adds, and must find the section standing: no earlier
-  repeal still in force. This rule removes three more of 0.1.0's eras:
-  - 28-702.01's era of 1987: 1987 ch. 68 secs. 1 and 2. Its sec. 4 repeals 1986 ch. 331 sec. 2, the conditional repeal
-    that would otherwise have ended the section first.
-  - 32-727 (1992 ch. 206 secs. 1 and 2).
-  - 41-764 (1978 ch. 96 secs. 1 and 2).
-  12-115 keeps its era of 2003. 1997 ch. 79 sec. 6 repealed the 1989 section from 1998. 2003 ch. 200 adds a new one by
-  sec. 1, and its sec. 13 is that act's own later repeal of the new section, not a rewrite.
-  A run of sections enacted anew keeps its eras (1982 ch. 229's 15-1601, 2005 ch. 143's 45-2631), and so does a new
-  heading sharing no subject word with the old one.
-- `get_section_history`: a repeal of a whole chapter or article now reaches a section no compilation holds, placed where
-  the act that added it says it goes ("Title 42, chapter 3, article 5, Arizona Revised Statutes, is amended by adding
-  sections 42-681, 42-682, 42-683 ..."; "... by adding a new section"; "... by adding article 5.1"; "... by adding
-  chapter 14"). Such a repeal reached only sections a compilation placed, so a section repealed with its article before
-  1997 read as never removed (42-683, added by 1985 ch. 264 and repealed with its article by 1995 ch. 294 sec. 8). The
-  placement holds until the section's first removal after that add, and lapses where a later session enacted the chapter
-  or article anew or the whole title was repealed in between (1995 ch. 132's title 28, whose new chapters 1996 ch. 76
-  repealed "as added by Laws 1995, chapter 132"), and where the section went on, amended after the repeal with no add
-  between (28-1251). A delayed repeal of such a section is shown at its own date (36-3425: 1990 ch. 41 repeals title 36,
-  chapter 34 on January 1, 1996). A repeal of only a chapter's or article's heading reaches no section (1994 ch. 189
-  sec. 2; 2012 ch. 17 sec. 13, "The article heading of title 27, chapter 1, article 4 ... is repealed", which ended
-  27-151 to 27-155 in 0.1.0). The adding act's lead-in may name the act that added the chapter ("Title 28, chapter 13 ...,
-  as added by Laws 1995, chapter 132, section 3, is amended by adding article 2": 28-5131 to 28-5140, repealed with the
-  article by 1998 ch. 200). Where the lead-in adds a chapter or a run of articles ("... by adding chapter 14"; "... by
-  adding articles 3 through 5"), each section is placed by the ARTICLE and CHAPTER headings the unit prints before its
-  own heading (1967 ch. 3 sec. 5: 44-2201 under "ARTICLE 1. GENERAL PROVISIONS", repealed with that article by 1984 ch.
-  77). A heading pattern a cross-reference makes is not a heading ("PURSUANT TO TITLE 41, CHAPTER 6, ARTICLE 1. THE
-  HEARING", "UNDER CHAPTER 3 OF THIS TITLE"), nor is a section number in a list "sections" begins its heading ("AS
-  PROVIDED IN SECTIONS 44-2212 AND 44-2315. Whether"); an article heading above both its neighbours, they in order, or
-  of 20 or more above every article the compilations hold in the chapter, is a misreading and places nothing ("ARTICLE
-  8" between 2 and 4 in 1992 ch. 113 sec. 2; "ARTICLE 38" for 3 in 1990 ch. 328 sec. 6). `scripts/diagnostics/
-  check_heading_order.py` checks that within each such unit the placed article never goes backward (0 of 524 units;
-  31 before these rules). On v2026.12.08, 1,211 histories change: the last action changes in 1,137, 1,121 of them now
-  agreeing with the compilations and none no longer; 13 end on the same action by another act. 28 sections gain a
-  reused-number era (a section added again after its article's repeal; 26 of them print another heading); 9 multiple-
-  versions notes change.
-- Delayed repeals dated "on" a day, "effective" a day or "effective from and after" a day ("Sections 38-781.48,
-  38-810.01, 88-843.01 and 38-891.01 ..., as added by this act, are repealed on December 31, 1992", 1991 ch. 175 sec. 6;
-  "is repealed effective August 1, 1993", 1993 ch. 176 sec. 1; "is repealed effective from and after December 31,
-  1978", 1974 ch. 150 sec. 7) take that day, or the day after for "from and after". The parser read only "from and
-  after" a day, so these repeals took their act's own date, often years early: the sections 1991 ch. 175 adds were
-  shown repealed the day they were added. A dated repeal on a condition ("If the wastewater management authority ...
-  has no outstanding ... obligations, title 49, chapter 2, article 11 ... is repealed on January 1, 2000", 1989 ch. 280
-  sec. 6; "... is repealed on August 1, 2023 unless the United States environmental protection agency approves ...",
-  2018 ch. 225 sec. 11) is conditional, keeping its date. An act's own dated repeal keeps its date where another
-  section dates the act's sections by number (1989 ch. 266 sec. 26's January 1, 2001, not sec. 27's July 1, 1990). Two
-  dated repeals in one sentence each take their own day. A repeal "on the effective date of this act", "on or before"
-  or "on either" a day takes no day of its own. Against 0.1.0's parse: 170 repeal rows in 98 act sections of 82 acts:
-  164 gain a date (2 of them conditional), 4 dates move from wrong to right, and 2 misread dates ("Janvary 1, 1999",
-  1988 ch. 239 sec. 4) are stated, undated and uncertain until a review row reads them.
-- The Attorney General's opinions: from 1956 on, a section cited by the word alone ("Section 30-505 A.R.S.", "Sections
-  42-1309 and 42-1310, Arizona Revised Statutes", "A,R.S. Section 15-442", "Sec. 15-1471", "Sec- tion 10-211") is one of
-  the opinion's cites where the index holds the section. A citation that names the 1939 Code after its number ("of the
-  1939 Arizona Code", "ACA, 1939", "Arizona Code 1939", "(now A.R.S. § 35-152)", past a subsection or "subdiv. 22") is
-  the 1939 Code's, as is "the former Section 12-711, 1952 Code Supplement", a bare mention of a number the opinion
-  gives that code elsewhere, and a bare number beside such numbers (56-39's 9-102, between 9-101 and 9-103); one that
-  names another
-  state's code, or a title 1 to 9 number in an opinion that names the Uniform Commercial Code, is left out, and so is a
-  section a bill proposes ("Section 23-421 of House Bill 2154", "proposed Section 15-1213", "of the proposed act", and a
-  bare number beside such a section: 74-10-L's 36-2171 and 36-2173). A decimal section split by
-  OCR ("Section 41-511. 26") is read whole. The reader read a section only after "§" or "A.R.S."; 463 opinions gain
-  674 A.R.S. cites and 98 of the 1939 Code, and 6 A.R.S. cites only azag.gov's records gave are now also found in the
-  text. Before 1956 a section is still read by the "§" alone. Limits: "Section
-  NN-NNN" with no code named is the A.R.S.'s, though an opinion of any year may quote a decision on the 1939 Code's
-  section of that number (60-70-L, 65-4), and "of the Arizona Code" alone is taken for the A.R.S. (56-46's "Section
-  54-102 of the Arizona Code, as amended in 1953" is the 1939 Code's and is not read).
-- Section histories of the codes before the A.R.S.: a change by an act or resolution referred to the voters carries
-  its referral, and one the voters rejected is marked with the `referendum_rejected` caveat, as in A.R.S. histories.
-  1944 (2nd S.S.) S.C.R. 7's amendment of section 70-205 of the 1939 Code, rejected as Proposition 300, had shown as a
-  plain amendment. It is the one change by a referred act in the index's older-code histories.
-- `get_section_history` and `get_act`: a rejected referral's caveat names the election in words. "2010 General" reads
-  "rejected at the 2010 General election", where it read "rejected at the 2010 General"; a measure the table dates by
-  year alone reads "rejected in 1976" (Laws 1976, ch. 167, Proposition 300), where it read "rejected at the 1976".
-- `get_ballot_measures`: a contest's `also_printed` lists every volume that prints it again, whatever the filter. It
-  listed only the printings the filter also matched, so asking for 1976 gave the 1976 general's measures no
-  `also_printed`, while asking for 1978 showed the 1978 special session's reprint of them. A reprint read with no election
-  (28 rows, in the 1976, 1978, 1979 and 1980 special sessions' volumes) takes the election of the contest it is a
-  printing of. A printing under a misread number gives that `number` in its `also_printed` entry, with "number" among
-  its `misread` fields. Asking for the misread number (800 for 1980's Proposition 300, 166 for 1992's Proposition 100)
-  answers with the contest and a `note` saying so. Of 1,214 calls (every year, session, number, and year with
-  number), 80 answers change: 158 measures gain or change `also_printed`, 14 answers gain the `ocr_text` caveat a
-  misread reprint carries, and 6 gain the note. The reprints' election also reaches `get_act` (18 outputs, 8 acts):
-  - 1973's S.C.R. 1020 and 1022 and 1974's S.C.R. 1010 and 1012: `referred_as.election` goes from null to "1974". Their
-    measure link joins the 1976 1st special session's reprints, of the 1974 general. (S.C.R. 1010 is linked as
-    Proposition 105, the number the reprint read; the memo lists the school district debt limits as 1974's Proposition
-    103. That link is older than this change, and is on the release checklist.)
-  - 1978 2nd special session, Proposition 200 (a reprint of the 1976 general's): its citation reads "Proposition 200
-    (1976)", not "(Laws 1978)".
-  - `get_act(1978, "PROP-100")`, "PROP-101" and "PROP-300": not found before, now redirected to the 1979 1st special
-    session's printing of the 1978 general's measures (H.C.R. 2024, the school district debt limits; S.C.R. 1002, the
-    state appropriations limit; the legislative salaries recommendation).
-- `get_section_history`: a delayed repeal whose session-law section a later act amended before the date reads the new
-  date from that act's text (31-291: Laws 2021, ch. 403, sec. 15's July 1, 2026, which Laws 2025, ch. 229, sec. 3 made
-  "from and after June 30, 2029"), in `effective`, with the date first enacted in `effective_as_enacted` and the act in
-  `amended_by` and `effective_as_amended`. Where the amending text states no date that is read, the repeal has no date,
-  is `uncertain`, and keeps the date before in `effective_last_read`; a caveat says so. One that a later act repealed,
-  or struck from the section by amendment, before its date (in force at the time, as moved) never took effect (38-961:
-  moved to October 1, 2025, repealed by Laws 2025, ch. 208 in effect September 26; 20-1381: struck by Laws 2003, ch.
-  55). A repeal of one version of the session-law section that a later act amends again cancels nothing (41-608.04's
-  2008 ch. 243 sec. 6), and an amendment in effect after the date had passed moves nothing. The reader keeps the year
-  the print struck where the OCR kept it beside the new one ("September 30, 2044 2017", "December 31, 3888 1993",
-  "1995 ++1997", "2063 JULY 1, 2004"), reads "38 651" and "30- 723" as section numbers, and reads "repealed FOR TAXABLE
-  YEARS BEGINNING from and after", a struck month left alone ("~~June~~ 30-2023 DECEMBER 31, 2022") and a new date
-  marked as added beside an unmarked struck one ("June30 ++December 31,++ 1990"), and keeps a number's title the OCR
-  marked struck with the word before it ("~~and 43-~~ 1083.03", 2012 ch. 343 sec. 18). Where the amending section's
-  unit holds only its lead-in, the restated section is read from the unit the splitter filed it under, headed as a
-  repeal and with struck words (41-608.04: Laws 2026, ch. 134's "December 31, ~~2026~~ 2031"; 42-1009, 45-118). A date comes only from the sentence
-  that names the section or the unit holding it: Laws 2001, ch. 114, sec. 6 struck 28-8528's sentence and kept 30-723's
-  December 31, 2003, so 28-8528's repeal was struck, not moved (its struck number, "28 $528", is read by its title and
-  last digits). Two dates for the section in one text, each on a condition, are not read; and where such an amendment
-  came in force within a year after the date had passed (46-341's article: Laws 2003, ch. 223's July 1, 2004, then
-  Laws 2004, ch. 185 in force August 25, 2004, June 30, 2005 or 2006 on whether Congress reauthorized welfare reform)
-  the caveat names both acts and says whether the repeal took effect is not settled. A repeal cancelled before its
-  date and repealed again by an act in force after it is not settled either (36-448.07: Laws 1993, ch. 208, sec. 3
-  and Laws 1994, ch. 189, sec. 23 both repeal Laws 1990, ch. 292, sec. 16). A delayed repeal that a later amendment
-  names under the number a renumbering gave the section went with it (Laws 2022, ch. 377, sec. 2: "Section ~~38-962~~
-  38-672"), and leaves the old number's history, which ends at the renumbering, with a caveat. A repeal "as added by
-  this act" of a section the act does not add is left out of that section's history with a caveat naming the
-  sections the act adds (14-1101: Laws 2011, ch. 285 prints 14-1101 and adds only 14-1110; 2014 ch. 17 prints 15-216 where it adds 15-217;
-  38-3, 4-244, 18-813 and 38-781.48 are misread numbers that reviewed rows correct; 31-403 is unclear). The act's own
-  words decide which sections the sentence calls "as added by this act": a section it names "as amended by this act"
-  beside one it adds is not caught ("sections 42-14151 and 42-14153 ..., as amended by this act and section 42-14155
-  ..., as added by this act are repealed", 2000 ch. 384 sec. 8). A repeal moved
-  to "the date of the sine die adjournment" of a session is given the day after that adjournment as the index holds it
-  (15-103: 2008-06-28, by Laws 2007, ch. 234; the move was itself repealed before it).
-  Where the OCR misread the restated section, the words two vision readers print alike for it, struck words marked as
-  the print shows them, are read in its place (`data/review/restated_readings.tsv`, loaded into `restated_readings`):
-  13-3423 to 2028-07-01 (Laws 2023, ch. 26: "Section | 3-3423"), 43-1083.01 and 43-1164.01 to 2021-01-01 (Laws 2016, ch. 372, sec. 67, which strikes 41-1512,
-  43-1083.03 and 43-1164.04 for its sec. 68), and 48-5901, whose repeal with its chapter Laws 2004, ch. 321, sec. 6
-  struck whole, so it never took effect (a struck repeal of a chapter of the section's title, none kept, strikes a
-  repeal of the section's chapter), 41-3028.11 to 2023-01-01 (Laws 2022, ch. 314, sec. 10), and 41-2135's, which Laws
-  2016, ch. 232, sec. 57 restates as a repeal of 3-3515, the number the section was renumbered to, goes with it.
-  `get_section` gives a moved repeal the date the history gives (15-2021: 2005-07-01, not 2004-07-01).
-  On v2026.12.08, of the delayed repeals a later act changed before their date: 35 move, each date checked to occur in
-  the sentence naming the section or its unit (the 26 with a whole-title compilation after them agree with it; 49-360,
-  moved to 2021-01-01, was added again by Laws 2021, ch. 69, and 3-901, 3-904, 3-905 and 3-910 by the repealing act),
-  19 have a date not read, and 152 never took effect (8 struck). 260 histories
-  change: 107 in their events (49 in their last action: a moved, cancelled or undated repeal, a renumbering the repeal
-  went with, or a misprinted number's repeal left out), and 153 in their caveats only (119 of them the scheduled-repeal
-  caveat for a section of a chapter or article Council's list names); "repealed_but_compiled" leaves 10 (13-3423, 20-1381, 36-2999.52 and four more of its
-  article, 38-961, 41-1512, 48-5901) and reaches none.
-- `get_section`: the scheduled-repeal caveat is given to every section of a chapter or article Legislative Council's
-  list names (36-1802 to 36-1807 of title 36, chapter 16, as `get_scheduled_repeals` lists them), and to a section
-  whose newest text prints a repeal under its heading that the list does not hold.
-- `get_scheduled_repeals`: a repeal Council's list gives that a later act repealed before its date is left out, and
-  named in a caveat and in `coverage.cancelled_left_out` (`citation`, `date`, `undone_by`): 26-107, 38-672, 38-673 and
-  title 38, chapter 6, article 1.
-- Section histories: a repeal an act states by restating an earlier session-law section ("Laws 1968, chapter 209,
-  section 10 is amended to read: ... C. Sections 28-231 to 28-234, ... and 41-196 ... are repealed effective at such time
-  as the governor by executive order declares that the department of public safety shall become operative ...") is
-  read. Where the restated law already held the repeal (of the section, of a chapter or article holding it, of a number
-  read one character off, or of the number a renumbering gave the section), it is that law's, and the later act moves
-  its date as before. Only a repeal the law did not hold is the restating act's own. One a later restatement in force
-  before its date no longer names is dropped, as is one whose number another act removed and gave a new section before
-  its date. A repeal waiting on an event is conditional and undated, with the clause quoted; a heading ("Delayed
-  conditional repeal") or a condition before the subject ("If the wastewater management authority ...") makes it so.
-  One whose restated law, or the restating act's own section, a later act repealed before the date is dropped: it
-  never took effect. For now only the three restating acts below are read, the ones a second reading of every row
-  confirmed; the others' restated repeals wait for the next release. On v2026.12.08, 225 restated repeals are read, 21
-  of them in these acts; 7 were already held and 14 are new:
-  - 1968, 4th S.S., ch. 3: 28-231 to 28-234, 28-251 to 28-256 and 41-196. 41-196's narcotics division section now ends
-    before 1978 ch. 204 adds "Witness protection" (a number reused). (Release order: the change that passes over a
-    change that never took effect, which no longer counts 1968 ch. 209's repeal, ships with or after this one.)
-  - 1978 ch. 201: 13-602 and 13-603 of the old criminal code.
-  - 2006 ch. 387: 20-224.03, from and after June 30, 2011, before 2011 ch. 1 adds it again (a number reused).
-- Section histories: Laws 1990, ch. 374, sec. 448 repeals title 3, chapter 1, article 1 (the Arizona department of
-  agriculture) on January 1, 2002, as the page prints it and both vision readers read it; the OCR read title 8, so the
-  index gave the repeal to 33 sections of the juvenile code (8-101 to 8-132), dated the act's general effective date.
-  It is now title 3's: 3-101 to 3-108 show the repeal on 2002-01-01, which Laws 1991, ch. 298, sec. 46 repealed
-  before it took effect, and the title 8 sections no longer show it.
-- `get_committee_votes`: a Senate committee's roll call on a bill is given the motion it decided and that motion's
-  recommendation where the minutes move an amendment after the bill's do-pass motion. The reader took the last motion
-  moved before the roll call, so where the amendment was withdrawn ("Without objection, Senator Martin withdrew his
-  proposed 4-page strike-everything amendment"), failed on a division or a count of hands, failed by its mover's name
-  ("Senator Aboud's motion FAILED by voice vote"), or had its own roll call first, the bill's vote was filed under the
-  amendment's motion with no recommendation. It now also reads the roll call's own words ("Senator Huppenthal's motion
-  CARRIED", "The original Gould motion CARRIED", "called for a roll call vote on the motion to return HB 2250"), an
-  amendment's own roll call asked for after its voice vote, and 2019's "Senator Livingston recommended that the
-  Committee return ..." as a motion. Of the 28,736 roll calls read from minutes, 177 change and none is added or lost;
-  no outcome, count, date or committee changes:
-  - 32 gain a recommendation: 17 of the 60 votes v2026.12.08 filed under an amendment's motion without one (2016 HB
-    2250, Senate Appropriations, March 1, now DP 8-0-0; the other 43 are the amendment's own roll call and keep it), 13
-    of the 2000 Senate Appropriations roll call of March 10 on 13 bills, whose motion prints none, from the DP the
-    minutes' table records for each, 2006 HB 2873 and 2019 SB 1469;
-  - 2 amendments' own roll calls lose the bill's recommendation they had been given: 2019 HB 2013 (Water and
-    Agriculture, March 7, the Mendez amendment, 3-4-0, which had DP and the bill's 7-0-0 the amendment's motion) and
-    2021 HB 2035 (Health and Human Services, May 13, the Barto strike-everything amendment, 5-3-0);
-  - 2 change bill: 2004 Senate Commerce's 5-4-0 of March 3 is SB 1226's, upon reconsideration, not SB 1370's, and the
-    2011 House Appropriations roll call of March 31 on the Tovar amendment, 3-9-0-1, is SB 1616's (it had none);
-  - 33 more take their own bill's motion and mover in place of another bill's or an amendment's, 29 of them 2019 Senate
-    Finance, Commerce and Appropriations votes moved by "recommended" (12 lose the note "the motion names ..."); the
-    other 108 lose words from the motion's text that belonged to the next motion ("Senator Harper" before "The motion
-    CARRIED") or to a withdrawal.
-- `get_committees`: a senator's stand-in seat is no longer listed among a committee's members. azleg.gov member pages
-  print it as "( until 03-13-2024 )" and the index kept it as a seat held until that day, so 2024's Senate Health and
-  Human Services listed Anna Hernandez, who sat on it for March 12 only, in Senator Gonzales's place. The Senate
-  journal's announcements of the President's appointments are now read for stand-ins ("temporarily appointed", "to
-  temporarily replace Senator ...", "for today", or one named day: "appointed to the Committee on Appropriations for
-  Thursday, June 13, 2024"; a list "until January 28, 2022"), and a member page's dated seat matching one, by senator,
-  committee and its last day or the day after, is dropped, as the journals' own rosters leave stand-ins out. 58 of the
-  179 dated seats go, all the Senate's: 2019 1, 2020 1, 2022 2, 2023 19, 2024 35. A member page's seat of a senator
-  the journal seats on that committee only as a stand-in goes too, whatever its dates: one on no roster printed at the
-  session's start, not in the Index of Senators at its close, and given no lasting appointment to it. 10 more Senate
-  seats go: Senator Borrelli on Judiciary in 2017 ("temporarily appointed ... on Thursday, February 16, 2017", page
-  144), Senators Rios and Leach on Ethics in 2021 (each "appointed to the Committee on Ethics to temporarily replace"
-  a member, pages 424 and 100, which the index prints as "temporarily appointed"), Senator Rogers on Government in
-  2022 (page 47), and in 2023 Senator Terán on Commerce, Education and Transportation and Technology (pages 185, 354
-  and 152), Senator Wadsack on Director Nominations (page 496), Senator Bravo on Judiciary (page 496) and Senator
-  Borrelli on Natural Resources, Energy and Water (page 551). A seat on an opening roster is never dropped, and one
-  the index lists stays (Senator Gray's 2019 Appropriations seat, "temporarily appointed" on May 20 but listed at the
-  close). The Senate's Ethics Committee is now matched by its name without "Senate", as the journal prints it
-  ("Committee on Ethics"). A dated seat that ended before its session convened is dropped too: 15 of 2022's Senate
-  seats, a 2021 seat a member page still printed (Senator Navarrete's "member until 2021-08-10", the day he resigned;
-  Senators Engel, Peshlakai, Ugenti-Rita and Gray; Senators Rios and Leach on Ethics until 2022-01-09). A seat ending
-  on the first day stays (the Speaker's changes that day). Where the 1st regular session's row of such a seat had no
-  end date, it takes the dropped one's (Senator Peshlakai's three seats until 2021-12-22, the day of her resignation
-  letter; Senator Gray's Appropriations seat until 2022-01-05). A Senate seat dated from the day the senator was
-  appointed back after a stand-in replaced them ("member from 2022-01-31" for Senator Mesnard on Finance, read from
-  the Senate index's "appointed January 31, 2022" after Senator Gray stood in for him on January 25) is held from the
-  session's start where the senator is on the committee's opening roster or that day's appointment replaces the
-  stand-in: 2 of the 24 Senate "member from" seats (Senator Mesnard's Finance and Government seats, both on the
-  opening roster). No other seat changes; the House's dated seats are the Speaker's lasting changes and resignations
-  and stay.
+- Acts: an added chapter's or article's section heading that the OCR read with a comma for its period ("16-972, Campaign
+  media spending; ...", 2022 Proposition 211) is an add, beside the headings read the usual way and of the same title,
+  on its own line, in mixed case and in their numbering: after the heading before it and before the one after it, and,
+  ahead of a decimal run, the run's base. "16-973, Arizona Revised Statutes" and "36-102, Laws 1990" are citations; 1977
+  ch. 104's "11-768, Weter dnprovement district defined" ahead of 11-769.01 to 11-769.03 is 11-769 misread, and as 8 is
+  no OCR slip for 9 it is no add at all (11-768 is 1976 ch. 161's section). Such an add keeps its number: it is no OCR
+  slip for a number the act's title cites (1977 ch. 142's 13-2911 is not the title's 13-291), and its heading confirms a
+  number no compilation holds (2021 ch. 187's 41-151.24 is not 41-151.21). A heading the caption under an article's
+  title already read with a comma (1977 ch. 40's 12-2451 and 12 others) keeps the caption's reading and basis. 2022
+  Proposition 211 now adds all nine of 16-971 to 16-979 (`get_section_history` for 16-972 had no event). Measured by
+  parsing every act of the v2026.12.08 tree before and after: 76 of 32,125 acts gain 108 adds (1974-2023) and lose
+  nothing; 90 of the sections are in a compilation, 14 more have other acts' events, and 4 only this act's (1974 ch.
+  133's 3-394, 1975 ch. 69's 10-149, 1985 ch. 331's 6-918, 1988 ch. 315's 36-3424), each a heading in its chapter's
+  sequence. An index built from the tree adds 77 act_sections rows; 31 rows that only Legislative Council's table (25)
+  or azleg.gov's chaptered version (6) gave are now read from the act's text as well, and 2012 ch. 213's listed repeal
+  of 36-2999.54 is now its article's repeal, as for the article's other sections. Verification passes in full.
 - Seven printed pages the split took for second scans of the page before them are read: each opens like the page
   before it (an act amending a section a second time, a proclamation repeating one), but prints the next page number
   and matches it line by line at 0.62 or less. A page's printed number is now read at either end of the footer ("572
@@ -463,100 +176,71 @@ build date and listed there.
   - a dating part naming sections "as renumbered and amended by this act" is read (2016 ch. 232 sec. 59 D): secs. 25-29
     (3-3491 to 3-3498) take its "from and after June 30, 2016", sec. 25 beside part F's date for the repeal of the 2015
     version (Council gives G for all, the date being before the act's general one: release checklist).
+- Effective dates the acts give by counting from another day are computed, with the row's basis saying so: "the
+  first Sunday following ninety days after the close" of the session (Laws 1971, ch. 172, 44 rows, August 15, 1971;
+  1974 ch. 155, 6 rows, August 11, 1974), "the first of the month following the date it would otherwise become
+  effective" (1974 ch. 139, 27 rows, September 1, 1974; 1981 2nd S.S. ch. 2 secs. 8, 22, 23 and 25, November 1, 1981,
+  which were given the general date October 24, 1981), and "six months after the effective date of this act" (2025
+  ch. 66, 36-2069, March 26, 2026, as Council's table gives it). 2016 chs. 359 and 368, "applies to taxable periods
+  beginning the first day of the month following the general effective date", take the general date, August 6, 2016
+  (Council's "G"), and apply from September 1, 2016; they had no date. No other act's or row's date changes.
+- Session-law parser: a conditional-enactment clause is read by what its subject names, in either form ("section 3
+  of this act" or "§ 3 of this act"). "This act shall not become effective unless the voters approve § 3 of this act"
+  makes the act wait, not § 3. "The provisions of this act, except § 3 of this act, shall not ..." makes the act wait
+  and gives § 3 the general date. "Section 41-104 ..., as amended by § 3 of this act, and § 1 of this act shall not
+  ..." holds § 1 as well as 41-104. "Sections 1 and 2 of this act and § 3 of this act shall not ..." holds all three.
+  Parsing every act before and after changes two:
+  - Laws 1970, ch. 159 is conditional as a whole. Before, its four sections were conditional and the act was dated
+    August 11, 1970.
+  - Laws 1972, ch. 87 now waits as a whole on the amendment abolishing the Corporation Commission, with sec. 116
+    excepted. Before, only sec. 116 waited and the act was dated August 13, 1972.
+- `get_section_history`: a change made on a condition with no date of its own is no longer shown with its act's general
+  date as if certain. 2026 ch. 237 sec. 5 repeals 36-2979 to 36-2979.10 three years after a federal approval, and was
+  shown as repealed on September 12, 2026. Such a change now has no effective date, its condition in `clause`, unless
+  something dates it, named in `effective_source`: a date the act's clause prints with the condition, unless the
+  sentence excepts the section ("effective from and after June 30, 1998 only if House Bill 2255 ... becomes law": July
+  1, 1998, the condition met where the bill became law, else unsettled); a bill of the act's own session that the
+  condition waits on and that became law ("does not become effective unless House Bill 2035 ... becomes law": Laws 2021,
+  ch. 415), from the later of the two acts' dates; or Legislative Council's Table of Sections Affected for that act
+  section ("G": the general date; "E": the date the act was signed; a date it prints). A change whose condition is that
+  such a bill does not become law, where it did, says in `condition_failed` and the `never_took_effect` caveat that it
+  never took effect (2021 ch. 265 sec. 1's version of 36-2939: House Bill 2521 became law as Laws 2021, ch. 86).
+  Council's "(Condition met)" and the voters' approval of the measure the condition waits on are said in
+  `condition_met`, with no date. On v2026.12.08, of the 845 such events (602 histories) that were shown with the general
+  date: 646 have none now (21 with the condition met, 3 of them waiting on a bill whose own act is undated, 1 failed); 132 take the date their clause prints (58 with the
+  condition met, 74 on a condition the index does not settle, such as 1980 chs. 169 and 240's on a constitutional
+  amendment); 33 the date of the bill they wait on; 32 keep the general date as Council lists it, and 2 take Council's
+  printed date. Each history keeps its order and eras; 36-2939 gains the caveat.
+- `get_section_history`: a change Council's table dates ("G", "E" or a printed date) whose condition is the voters'
+  approval of a measure they approved now says so in `condition_met`, and its date is firm, as `get_section` already
+  said. Laws 2016, ch. 2 waited on Proposition 124 (2016 Special): its changes to 38-844.05, 38-856 to 38-856.05,
+  38-865.01 and 38-868 were shown with Council's date and no condition met. The caveat that some events have no firm
+  effective date is now given only where an event shown (in the history, an earlier section under the number or an
+  era) is still unsure after the dates are settled. Over all sections of the candidate's build it goes from 65
+  histories: 8 of those nine (38-856 keeps it for its own undated 1989 change); 56 whose bill condition was met (Laws
+  1997, ch. 220's changes waiting on House Bill 2255 among them), 4 of which keep that caveat code for an amended
+  effective-date section; and 35-319, whose repeal by Laws 2017, ch. 76 takes the branch Proposition 123's approval
+  chose.
+- `get_section_history`: a change whose act waited on an amendment to the Constitution of Arizona is settled by the
+  measure's result where a row of `data/review/conditions.md` names the measure. The row gives the act's clause, the
+  measure, the pamphlet's text of it and the vote. Such a change the voters' rejection voided carries
+  `condition_failed`, has no effective date, and is named in a `never_took_effect` caveat. It neither ends nor begins
+  a reused-number era, nor gives the earlier section's heading; `get_section` no longer says it added the section.
+  Two rows: Laws 1972, ch. 87 waited on 1972 Proposition 105 (House Concurrent Resolution 2003, abolishing the
+  Corporation Commission), which the voters rejected (the memo's figures, as the 1973 volume's proclamation and canvass
+  print them). Laws 1970, ch. 159 waited on 1970 Proposition 102 (House Concurrent Resolution 14, a commission on
+  compensation for elective state officers), which the voters approved: 41-1901 to 41-1904 carry `condition_met`
+  and take as their effective date November 27, 1970, the day the Governor proclaimed the amendment approved (PDF p.
+  1049), the act's clause making it effective when the Constitution is amended; the history says it is the day the
+  condition was met, not a date the act prints, and `get_act` says so under a new caveat code, `condition_settled`. A row's last column, `in force`, gives such a day; the
+  session's general effective date is taken where it is later. On
+  ch. 87's 127 sections, 123 histories now say its changes never took effect (the other 4 are 1970 ch. 159's). 11 list their events in another order. 40-110's
+  era now ends at 1983 ch. 308's enactment, not at the void 1972 one. 40-104's era of 2025 is now shown by event order
+  only, the void act's heading no longer counted. Before, 40-101 to 40-111 and the rest showed title 40, chapter 1
+  repealed and enacted anew in 1972.
 
-## [0.1.1] - not yet released
+### Section histories: order, and where one section under a number ends
 
-The package only: the server and `fetch-data`. The index it reads is unchanged; the data corrections above come
-with the next data release.
-
-### Fixed
-
-- Tool calls sent at once all answer, and answer right. The server ran each call on a worker thread over its one
-  database connection, so calls sent at once failed with "Error executing tool" (`sqlite3.InterfaceError`), about one
-  in twenty of those that answered was silently wrong (a section reported not found, two sections under one number
-  merged, events missing or mismatched), and a search overlapping another call could stop the server answering at
-  all. `get_section_history` sent at once over stdio to 0.1.0 as published, against v2026.12.08, in 85 runs of 8 or 32
-  calls: 942 of 1,280 failed, and 17 of the 338 that answered (in 16 runs) differed from the same call made alone. 8
-  or 32 calls with a search among them: no answer at all in 13 runs of 13, the search's SQL function waiting for
-  Python while holding the connection, and another call holding Python while waiting for the connection. Calls made
-  one at a time were always right. Calls now take turns on the connection: the same calls sent at once answer exactly
-  as one at a time and take as long (a connection per thread was four times slower), and the searches did not stop
-  the server in 30 runs. `scripts/smoke_wheel.py` sends 32 calls, searches among them, at once to the installed
-  `azlex-mcp`, fails if any is unanswered after 60 seconds, and finds the tools from the server's own list.
-- `fetch-data` removes the unfinished downloads (`.azlex.sqlite.*.part`, each up to the index's size) a killed run
-  left in the data folder, saying how much it freed; one written in the last ten minutes is left, as another run may
-  be writing it. A download writes each read as it arrives, so a slow one's file is never taken for a killed one's,
-  and a file removed under a running download is said in a sentence.
-- The server closes its index when it exits: Python 3.13 and later warned `ResourceWarning: unclosed database`.
-- `get_section_history`: whether a whole title's repeal ended a section reads the section's earlier changes in a fixed
-  order (year, effective date, act, act section), not in the order SQLite returns them, and a repeal of one version
-  ("as amended by Laws ...") is not taken for the section already gone (15-102 keeps 1981 ch. 1's repeal of Title 15,
-  after 1980's repeals of its 1979 ch. 185 version). No answer changes on v2026.12.08.
-- An argument a tool does not take is said, not dropped silently. `get_act(year=2025, chapter="1")` answered "Give a
-  year or session" as if no year were given, and `get_scheduled_repeals(before=...)` returned the whole list: each
-  answer is the same as before, with an `argument_ignored` caveat naming the argument, the tool's own argument that
-  may have been meant (`year_or_slug`, `date_to`), only one whose type takes the value given (a word is never sent to
-  a yes-or-no or number argument; digits such as "2020" may go to a year), and the arguments the tool takes. A call that fails anyway
-  (`get_section(citation=...)`, `section` missing) adds the same sentence to its error. `search`'s description gives a
-  quoted phrase as an example.
-
-### Release tooling
-
-- `scripts/restage_skill.py` writes the skill zip's folder entries and file modes as `stage_release.sh` does;
-  `scripts/smoke_wheel.py` calls every tool over stdio through the installed `azlex-mcp`, as a client does (its
-  `get_person` call had been given no person), and fails on an error, an ignored argument or a warning at the
-  server's exit.
-- `get_ballot_measures`: a measure the volume prints without its number ("MEASURE-2") is linked to its text by its
-  title. 1972 Proposition 200 (preemption of income and luxury taxes) had no `act`: the 1973 volume prints it as
-  MEASURE-1, the proclamation, and MEASURE-2, the text. Now a measure with no PROP-N act in its volume takes the
-  volume's unnumbered measure whose title holds every word of the ballot description (three at least), and of several
-  the one that changes a section, not the proclamation quoting its title; an act two measures would take is neither's.
-  Every word of the description must be in the title, so near-identical descriptions do not cross: 1952's Proposition
-  310, "Public employees' retirement", takes 1953's MEASURE-1 ("to activate the public employees' retirement act of
-  1948"), and Proposition 300, "Public employees' retirement fund; repeal", does not, its title lacking "fund" and
-  "repeal". On v2026.12.08, 7 of 493 measures gain their text, nothing else changes: 1972 Proposition 200 (MEASURE-2,
-  five changes), 1946 Proposition 300, 1948 Propositions 302 and 308, 1952 Propositions 308 and 310, and 1956
-  Proposition 200, each read against its title.
-- `get_vetoes`: 1935's veto of House Bill 194 (workmen's compensation insurance; Governor Moeur, March 30, 1935;
-  printed p. 497, PDF p. 557) is indexed. The veto reader reads a volume's veto blocks, and the 1935 volume has none:
-  it prints the letter on the page in front of the vetoed bill. A volume with a vetoed bill and no veto block is now
-  read on the page in front of the first; Governor Moeur is added to the signers. On v2026.12.08's tree, only 1935's
-  `vetoes.md` changes (1951's two vetoed bills have no page files); an index built from it adds that one letter row
-  and nothing else. get_vetoes' answer for 1936-1938 still says letters are indexed from 1939. `vetoes.md` is written
-  by `python -m azlex_tools.governor.vetoes`, not by `scripts/build_dist.sh`: run it for 1935 on the build machine.
-- Scheduled repeals reach every section they cover. Legislative Council's delayed-repeals list numbers a chapter's or
-  article's repeal under one of its sections (Title 36, Ch. 16 under 36-1801), and `get_section` and
-  `get_section_history` gave it only for that one, though `get_scheduled_repeals` listed them all. They now give it
-  for each section of the chapter or article, by the list's own rule, saying that the unit's repeal covers it ("Title
-  36, Ch. 16, which holds 36-1803, ..."): 99 sections gain the caveat (23 dated, 76 conditional), among them 36-1802
-  to 36-1807, 41-2102 to 41-2106, 36-2999.52 to 36-2999.57, 31-282 to 31-285, title 5 chapter 9 and title 48
-  chapter 36. Where a later act's text states Council's own date (Laws 2025 ch. 239 sec. 8 keeps 36-1803 to 36-1807
-  at after December 31, 2026), the caveat says the act states the same date, not that the date may no longer hold.
-- The 17 sections whose repeal only their own heading prints, with no row in Council's list ("(Rpld. 10/1/28)",
-  "(Conditionally Rpld.)"), get the same caveat from the section tools, with the printed note and date
-  `get_scheduled_repeals` gives them. It names the act that sets the repeal where exactly one indexed repeal of the
-  section gives that date (13-604.01, Laws 2026 ch. 109 sec. 2; 36-2979 to 36-2979.10, Laws 2026 ch. 237 sec. 5), and
-  otherwise says to find the act before relying on the date (45-615, 30-301).
-- `get_act`'s answer for a section an act lacks ends a list of more than 40 sections "and N more." rather than
-  " ....", and calls a resolution or measure "this resolution" or "this measure".
-- `fetch-data` writes its per-megabyte progress only to a terminal; piped to a log it writes the two closing lines.
-- `scripts/smoke_wheel.py` passes `get_act`'s chapter as a string, as the tool's schema says.
-- Acts: an added chapter's or article's section heading that the OCR read with a comma for its period ("16-972, Campaign
-  media spending; ...", 2022 Proposition 211) is an add, beside the headings read the usual way and of the same title,
-  on its own line, in mixed case and in their numbering: after the heading before it and before the one after it, and,
-  ahead of a decimal run, the run's base. "16-973, Arizona Revised Statutes" and "36-102, Laws 1990" are citations; 1977
-  ch. 104's "11-768, Weter dnprovement district defined" ahead of 11-769.01 to 11-769.03 is 11-769 misread, and as 8 is
-  no OCR slip for 9 it is no add at all (11-768 is 1976 ch. 161's section). Such an add keeps its number: it is no OCR
-  slip for a number the act's title cites (1977 ch. 142's 13-2911 is not the title's 13-291), and its heading confirms a
-  number no compilation holds (2021 ch. 187's 41-151.24 is not 41-151.21). A heading the caption under an article's
-  title already read with a comma (1977 ch. 40's 12-2451 and 12 others) keeps the caption's reading and basis. 2022
-  Proposition 211 now adds all nine of 16-971 to 16-979 (`get_section_history` for 16-972 had no event). Measured by
-  parsing every act of the v2026.12.08 tree before and after: 76 of 32,125 acts gain 108 adds (1974-2023) and lose
-  nothing; 90 of the sections are in a compilation, 14 more have other acts' events, and 4 only this act's (1974 ch.
-  133's 3-394, 1975 ch. 69's 10-149, 1985 ch. 331's 6-918, 1988 ch. 315's 36-3424), each a heading in its chapter's
-  sequence. An index built from the tree adds 77 act_sections rows; 31 rows that only Legislative Council's table (25)
-  or azleg.gov's chaptered version (6) gave are now read from the act's text as well, and 2012 ch. 213's listed repeal
-  of 36-2999.54 is now its article's repeal, as for the article's other sections. Verification passes in full.
 - `get_section_history`: events of one date are ordered by what they do, not by chapter as text. Ties were broken by
   chapter as text ("10" before "9") and then by the index's row order, so an act that repeals one version of a section
   and amends another, or repeals it and enacts it anew, often ended the history on the repeal (the
@@ -597,6 +281,400 @@ with the next data release.
   2021, ch. 192 amend the sections added again). An amendment enacted before the act that added
   the number again amends the earlier section, though its version took effect later (36-342: 2002 ch. 160 sec. 2 and
   2003 ch. 188 sec. 18, in force 2006-07-01, were listed after 2004 ch. 117's add).
+- Section histories: events in force the same day from two sessions of one year (a special session sitting beside
+  the regular one) go by the sessions' approval dates, the session whose acts were approved last coming last; each
+  session's own events keep their order. The session's name put them in order, so 1990's 2nd Regular Session came
+  before its 3rd Special Session whatever the dates (42-1482: 1990 3rd S.S. ch. 3, approved July 2, and 1990 ch.
+  408, approved July 10, both amend it from September 27, 1990). An act with no approval date counts its session's
+  last day. The reused-number eras read the same order.
+- `get_section_history`: whether a whole title's repeal ended a section reads the section's earlier changes in a fixed
+  order (year, effective date, act, act section), not in the order SQLite returns them, and a repeal of one version
+  ("as amended by Laws ...") is not taken for the section already gone (15-102 keeps 1981 ch. 1's repeal of Title 15,
+  after 1980's repeals of its 1979 ch. 185 version). No answer changes on v2026.12.08.
+- Section histories: a number cited only in an act's title between its removal and its next add no longer hides the
+  removal, so the add begins a new section's era as it would without the mention (42-1491, 42-1322.01, 43-1025,
+  43-1029 and 43-1030, each cited in 1991 Proposition 303's title after the 1990 acts that removed them). A mention in
+  an act's body, which may be a change the parser could not read, still does.
+- Section histories: a change that never took effect, or a referred act's change the voters rejected, is not taken for
+  the last thing done to a number before it is added again. 36-437 no longer shows an earlier section made only of 1984
+  H.C.R. 2001's rejected add and repeal; 41-1401's 2026 rewrite by one act is no longer a new section (1988 ch. 5's
+  repeal never took effect); 41-1516's earlier section ends with its 2002 renumbering, not 2001 ch. 371's repeal; 43-1075
+  gains the section 1984 ch. 195 repealed and 1990 ch. 296 added again. 41-196 now shows no earlier section: its only
+  removal in the index, 1968 ch. 209's repeal, never took effect.
+- Section histories: a section renumbered to a number before its title was recodified is ended by the recodification,
+  not by a later renumbering. 28-2201 to 28-2204 held the federal highway aid agreement sections 1977 ch. 26 moved there
+  from 26-401 to 26-404; 1995 ch. 132 repealed title 28 and enacted the new one, and 1996 ch. 76's table renumbered its
+  fleet registration sections in. Each now shows that earlier section until 1995 (before, its split rested only on 1986
+  ch. 128's repeal, which never took effect). Over the 246 sections a title recodification adds that have acts before
+  it or a renumbering into the number, these four are the only histories that change.
+- `get_section_history`: a reused-number era begins only where the evidence shows a new section. A removal and an add by
+  two acts of one day part the number only where the headings differ (1990 chs. 76 and 374 of 24-299 and 24-553 no
+  longer do), and an act's swap of one of its own versions for another is no end (5-382). Headings are compared by their
+  words, so a reworded heading is the same section (32-721) and another subject is not (36-682 and 41-3027.02 keep their
+  boundary, now shown by the printed and compiled headings). A ballot measure takes its own date, not its volume's year
+  (1996's Proposition 200 enacts 13-901.01 after 1988 ch. 311's section was renumbered away, as a new era; 1990's enacts
+  41-503 after the 1968 section's repeal). On v2026.12.08, 56 histories change, 48 in order only; 3 eras are gained, 6
+  lost and 3 moved (15-978's lost one was 2002 Proposition 202's second 15-978, which 2003 ch. 176 renumbered away).
+  One act that repeals a section alone by number and adds it again, under a heading sharing a word of the old one's
+  subject, rewrites it: no era opens. A section counts as alone where the act repeals and adds no neighbour (one of
+  the same title, chapter and article) and no chapter or article of the title. The repeal must be printed before the
+  add, must not be the act's own later repeal of the section it adds, and must find the section standing: no earlier
+  repeal still in force. This rule removes three more of 0.1.0's eras:
+  - 28-702.01's era of 1987: 1987 ch. 68 secs. 1 and 2. Its sec. 4 repeals 1986 ch. 331 sec. 2, the conditional repeal
+    that would otherwise have ended the section first.
+  - 32-727 (1992 ch. 206 secs. 1 and 2).
+  - 41-764 (1978 ch. 96 secs. 1 and 2).
+  12-115 keeps its era of 2003. 1997 ch. 79 sec. 6 repealed the 1989 section from 1998. 2003 ch. 200 adds a new one by
+  sec. 1, and its sec. 13 is that act's own later repeal of the new section, not a rewrite.
+  A run of sections enacted anew keeps its eras (1982 ch. 229's 15-1601, 2005 ch. 143's 45-2631), and so does a new
+  heading sharing no subject word with the old one.
+- `get_section_history`: a repeal of a whole chapter or article now reaches a section no compilation holds, placed where
+  the act that added it says it goes ("Title 42, chapter 3, article 5, Arizona Revised Statutes, is amended by adding
+  sections 42-681, 42-682, 42-683 ..."; "... by adding a new section"; "... by adding article 5.1"; "... by adding
+  chapter 14"). Such a repeal reached only sections a compilation placed, so a section repealed with its article before
+  1997 read as never removed (42-683, added by 1985 ch. 264 and repealed with its article by 1995 ch. 294 sec. 8). The
+  placement holds until the section's first removal after that add, and lapses where a later session enacted the chapter
+  or article anew or the whole title was repealed in between (1995 ch. 132's title 28, whose new chapters 1996 ch. 76
+  repealed "as added by Laws 1995, chapter 132"), and where the section went on, amended after the repeal with no add
+  between (28-1251). A delayed repeal of such a section is shown at its own date (36-3425: 1990 ch. 41 repeals title 36,
+  chapter 34 on January 1, 1996). A repeal of only a chapter's or article's heading reaches no section (1994 ch. 189
+  sec. 2; 2012 ch. 17 sec. 13, "The article heading of title 27, chapter 1, article 4 ... is repealed", which ended
+  27-151 to 27-155 in 0.1.0). The adding act's lead-in may name the act that added the chapter ("Title 28, chapter 13 ...,
+  as added by Laws 1995, chapter 132, section 3, is amended by adding article 2": 28-5131 to 28-5140, repealed with the
+  article by 1998 ch. 200). Where the lead-in adds a chapter or a run of articles ("... by adding chapter 14"; "... by
+  adding articles 3 through 5"), each section is placed by the ARTICLE and CHAPTER headings the unit prints before its
+  own heading (1967 ch. 3 sec. 5: 44-2201 under "ARTICLE 1. GENERAL PROVISIONS", repealed with that article by 1984 ch.
+  77). A heading pattern a cross-reference makes is not a heading ("PURSUANT TO TITLE 41, CHAPTER 6, ARTICLE 1. THE
+  HEARING", "UNDER CHAPTER 3 OF THIS TITLE"), nor is a section number in a list "sections" begins its heading ("AS
+  PROVIDED IN SECTIONS 44-2212 AND 44-2315. Whether"); an article heading above both its neighbours, they in order, or
+  of 20 or more above every article the compilations hold in the chapter, is a misreading and places nothing ("ARTICLE
+  8" between 2 and 4 in 1992 ch. 113 sec. 2; "ARTICLE 38" for 3 in 1990 ch. 328 sec. 6). `scripts/diagnostics/
+  check_heading_order.py` checks that within each such unit the placed article never goes backward (0 of 524 units;
+  31 before these rules). On v2026.12.08, 1,211 histories change: the last action changes in 1,137, 1,121 of them now
+  agreeing with the compilations and none no longer; 13 end on the same action by another act. 28 sections gain a
+  reused-number era (a section added again after its article's repeal; 26 of them print another heading); 9 multiple-
+  versions notes change.
+- `get_section_history`: a change a later act cancelled before its date is placed on the day the cancellation took
+  effect, not at the date it never reached, so it no longer ends a history after the section's real repeal (49-373: Laws
+  1989, ch. 280, sec. 6's repeal from 2000, cancelled by Laws 1991, ch. 8, now comes before Laws 1998, ch. 72's repeal).
+  It is never placed before its own act's other changes to the section, nor before the add or renumbering in that made
+  the section (42-5029: Laws 1998, 3rd S.S., ch. 1, sec. 52, cancelled July 9, 1998, stays after Laws 1997, ch. 150's
+  renumbering in of January 1, 1999) where the section had not begun by the cancellation; one cancelled after the
+  section began stays at its cancellation day whatever is added later (49-442), and one cancelled before its act's own
+  year stays where it was. A change cancelled before the number was added again, by an act before the one that adds it,
+  is listed with the earlier section that held the number (3-108: Laws 1990, ch. 374, sec. 448's repeal from 2002,
+  cancelled in 1991, is with the section added in 1989, not the one added in 1998). A version repeal's note on what
+  shows the section went on passes over a cancelled change. The `never_took_effect` caveat gives its dates in words, and
+  says of a cancelled repeal or expiry that it did not take effect under that provision and that a cancelled repeal can
+  be enacted again elsewhere, which the history does not follow. On v2026.12.08, 125 histories list their events in
+  another order and none gains or loses an era; 18 no longer end on a cancelled change and none newly does; 8
+  version-repeal notes name another change as the section going on.
+
+### Delayed and scheduled repeals
+
+- Delayed repeals dated "on" a day, "effective" a day or "effective from and after" a day ("Sections 38-781.43,
+  38-810.01, 38-843.01 and 38-891.01 ..., as added by this act, are repealed on December 31, 1992", 1991 ch. 175 sec. 6;
+  "is repealed effective August 1, 1993", 1993 ch. 176 sec. 1; "is repealed effective from and after December 31,
+  1978", 1974 ch. 150 sec. 7) take that day, or the day after for "from and after". The parser read only "from and
+  after" a day, so these repeals took their act's own date, often years early: the sections 1991 ch. 175 adds were
+  shown repealed the day they were added. A dated repeal on a condition ("If the wastewater management authority ...
+  has no outstanding ... obligations, title 49, chapter 2, article 11 ... is repealed on January 1, 2000", 1989 ch. 280
+  sec. 6; "... is repealed on August 1, 2023 unless the United States environmental protection agency approves ...",
+  2018 ch. 225 sec. 11) is conditional, keeping its date. An act's own dated repeal keeps its date where another
+  section dates the act's sections by number (1989 ch. 266 sec. 26's January 1, 2001, not sec. 27's July 1, 1990). Two
+  dated repeals in one sentence each take their own day. A repeal "on the effective date of this act", "on or before"
+  or "on either" a day takes no day of its own. Against 0.1.0's parse: 170 repeal rows in 98 act sections of 82 acts:
+  164 gain a date (2 of them conditional), 4 dates move from wrong to right, and 2 misread dates ("Janvary 1, 1999",
+  1988 ch. 239 sec. 4) are stated, undated and uncertain until a review row reads them.
+- Session-law parser: a delayed repeal on one of two dated conditions ("is repealed: 1. From and after August 6, 2016,
+  if the amendments ... are not approved by a vote of the people at the special election conducted on May 17, 2016.
+  2. From and after June 30, 2025, if [they] are approved") is read as conditional and is no longer given the act's
+  retroactive date. Parsing every act before and after changes one row: 2017 ch. 76 sec. 19 of 35-319, which had read
+  as repealed from August 6, 2016. A retroactivity clause still dates a delayed-repeal unit that has no date or
+  condition of its own (2010 ch. 117 sec. 19 of 15-1474).
+- `get_section_history`: where the constitutional amendments such a condition names had the same outcome, the branch
+  that outcome settles gives the date, with the vote as `condition_met`. The amendments are those of the election
+  whose publicity-pamphlet titles amend an article the clause names; where the index has no titles, every amendment of
+  the election. 35-319 is repealed on July 1, 2025: its clause names article X, section 7 and article XI, which the
+  voters' approval of Proposition 123 at the May 2016 special election amended (124 amends article XXIX).
+  Legislative Council's Table of Sections Affected has no row for this repeal to date it.
+- `get_section_history`: a delayed repeal whose session-law section a later act amended before the date reads the new
+  date from that act's text (31-291: Laws 2021, ch. 403, sec. 15's July 1, 2026, which Laws 2025, ch. 229, sec. 3 made
+  "from and after June 30, 2029"), in `effective`, with the date first enacted in `effective_as_enacted` and the act in
+  `amended_by` and `effective_as_amended`. Where the amending text states no date that is read, the repeal has no date,
+  is `uncertain`, and keeps the date before in `effective_last_read`; a caveat says so. One that a later act repealed,
+  or struck from the section by amendment, before its date (in force at the time, as moved) never took effect (38-961:
+  moved to October 1, 2025, repealed by Laws 2025, ch. 208 in effect September 26; 20-1381: struck by Laws 2003, ch.
+  55). A repeal of one version of the session-law section that a later act amends again cancels nothing (41-608.04's
+  2008 ch. 243 sec. 6), and an amendment in effect after the date had passed moves nothing. The reader keeps the year
+  the print struck where the OCR kept it beside the new one ("September 30, 2044 2017", "December 31, 3888 1993",
+  "1995 ++1997", "2063 JULY 1, 2004"), reads "38 651" and "30- 723" as section numbers, and reads "repealed FOR TAXABLE
+  YEARS BEGINNING from and after", a struck month left alone ("~~June~~ 30-2023 DECEMBER 31, 2022") and a new date
+  marked as added beside an unmarked struck one ("June30 ++December 31,++ 1990"), and keeps a number's title the OCR
+  marked struck with the word before it ("~~and 43-~~ 1083.03", 2012 ch. 343 sec. 18). Where the amending section's
+  unit holds only its lead-in, the restated section is read from the unit the splitter filed it under, headed as a
+  repeal and with struck words (41-608.04: Laws 2026, ch. 134's "December 31, ~~2026~~ 2031"; 42-1009, 45-118). A date comes only from the sentence
+  that names the section or the unit holding it: Laws 2001, ch. 114, sec. 6 struck 28-8528's sentence and kept 30-723's
+  December 31, 2003, so 28-8528's repeal was struck, not moved (its struck number, "28 $528", is read by its title and
+  last digits). Two dates for the section in one text, each on a condition, are not read; and where such an amendment
+  came in force within a year after the date had passed (46-341's article: Laws 2003, ch. 223's July 1, 2004, then
+  Laws 2004, ch. 185 in force August 25, 2004, June 30, 2005 or 2006 on whether Congress reauthorized welfare reform)
+  the caveat names both acts and says whether the repeal took effect is not settled. A repeal cancelled before its
+  date and repealed again by an act in force after it is not settled either (36-448.07: Laws 1993, ch. 208, sec. 3
+  and Laws 1994, ch. 189, sec. 23 both repeal Laws 1990, ch. 292, sec. 16). A delayed repeal that a later amendment
+  names under the number a renumbering gave the section went with it (Laws 2022, ch. 377, sec. 2: "Section ~~38-962~~
+  38-672"), and leaves the old number's history, which ends at the renumbering, with a caveat. A repeal "as added by
+  this act" of a section the act does not add is left out of that section's history with a caveat naming the
+  sections the act adds (14-1101: Laws 2011, ch. 285 prints 14-1101 and adds only 14-1110; 2014 ch. 17 prints 15-216 where it adds 15-217;
+  38-3, 4-244, 18-813 and 38-781.48 are misread numbers that reviewed rows correct; 31-403 is unclear). The act's own
+  words decide which sections the sentence calls "as added by this act": a section it names "as amended by this act"
+  beside one it adds is not caught ("sections 42-14151 and 42-14153 ..., as amended by this act and section 42-14155
+  ..., as added by this act are repealed", 2000 ch. 384 sec. 8). A repeal moved
+  to "the date of the sine die adjournment" of a session is given the day after that adjournment as the index holds it
+  (15-103: 2008-06-28, by Laws 2007, ch. 234; the move was itself repealed before it).
+  Where the OCR misread the restated section, the words two vision readers print alike for it, struck words marked as
+  the print shows them, are read in its place (`data/review/restated_readings.tsv`, loaded into `restated_readings`):
+  13-3423 to 2028-07-01 (Laws 2023, ch. 26: "Section | 3-3423"), 43-1083.01 and 43-1164.01 to 2021-01-01 (Laws 2016, ch. 372, sec. 67, which strikes 41-1512,
+  43-1083.03 and 43-1164.04 for its sec. 68), and 48-5901, whose repeal with its chapter Laws 2004, ch. 321, sec. 6
+  struck whole, so it never took effect (a struck repeal of a chapter of the section's title, none kept, strikes a
+  repeal of the section's chapter), 41-3028.11 to 2023-01-01 (Laws 2022, ch. 314, sec. 10), and 41-2135's, which Laws
+  2016, ch. 232, sec. 57 restates as a repeal of 3-3515, the number the section was renumbered to, goes with it.
+  `get_section` gives a moved repeal the date the history gives (15-2021: 2005-07-01, not 2004-07-01).
+  On v2026.12.08, of the delayed repeals a later act changed before their date: 35 move, each date checked to occur in
+  the sentence naming the section or its unit (the 26 with a whole-title compilation after them agree with it; 49-360,
+  moved to 2021-01-01, was added again by Laws 2021, ch. 69, and 3-901, 3-904, 3-905 and 3-910 by the repealing act),
+  19 have a date not read, and 152 never took effect (8 struck). 260 histories
+  change: 107 in their events (49 in their last action: a moved, cancelled or undated repeal, a renumbering the repeal
+  went with, or a misprinted number's repeal left out), and 153 in their caveats only (119 of them the scheduled-repeal
+  caveat for a section of a chapter or article Council's list names); "repealed_but_compiled" leaves 10 (13-3423, 20-1381, 36-2999.52 and four more of its
+  article, 38-961, 41-1512, 48-5901) and reaches none.
+- Section histories: a repeal an act states by restating an earlier session-law section ("Laws 1968, chapter 209,
+  section 10 is amended to read: ... C. Sections 28-231 to 28-234, ... and 41-196 ... are repealed effective at such time
+  as the governor by executive order declares that the department of public safety shall become operative ...") is
+  read. Where the restated law already held the repeal (of the section, of a chapter or article holding it, of a number
+  read one character off, or of the number a renumbering gave the section), it is that law's, and the later act moves
+  its date as before. Only a repeal the law did not hold is the restating act's own. One a later restatement in force
+  before its date no longer names is dropped, as is one whose number another act removed and gave a new section before
+  its date. A repeal waiting on an event is conditional and undated, with the clause quoted; a heading ("Delayed
+  conditional repeal") or a condition before the subject ("If the wastewater management authority ...") makes it so.
+  One whose restated law, or the restating act's own section, a later act repealed before the date is dropped: it
+  never took effect. For now only the three restating acts below are read, the ones a second reading of every row
+  confirmed; the others' restated repeals wait for the next release. On v2026.12.08, 225 restated repeals are read, 21
+  of them in these acts; 7 were already held and 14 are new:
+  - 1968, 4th S.S., ch. 3: 28-231 to 28-234, 28-251 to 28-256 and 41-196. 41-196's narcotics division section now ends
+    before 1978 ch. 204 adds "Witness protection" (a number reused).
+  - 1978 ch. 201: 13-602 and 13-603 of the old criminal code.
+  - 2006 ch. 387: 20-224.03, from and after June 30, 2011, before 2011 ch. 1 adds it again (a number reused).
+- Section histories: Laws 1990, ch. 374, sec. 448 repeals title 3, chapter 1, article 1 (the Arizona department of
+  agriculture) on January 1, 2002, as the page prints it and both vision readers read it; the OCR read title 8, so the
+  index gave the repeal to 33 sections of the juvenile code (8-101 to 8-132), dated the act's general effective date.
+  It is now title 3's: 3-101 to 3-108 show the repeal on 2002-01-01, which Laws 1991, ch. 298, sec. 46 repealed
+  before it took effect, and the title 8 sections no longer show it.
+- Scheduled repeals reach every section they cover. Legislative Council's delayed-repeals list numbers a chapter's or
+  article's repeal under one of its sections (Title 36, Ch. 16 under 36-1801), and `get_section` and
+  `get_section_history` gave it only for that one, though `get_scheduled_repeals` listed them all. They now give it
+  for each section of the chapter or article, by the list's own rule, saying that the unit's repeal covers it ("Title
+  36, Ch. 16, which holds 36-1803, ..."): against v2026.12.08, 99 sections gain the caveat (23 dated, 76
+  conditional), and with the 21 sections Council lists the units under, 120 carry it (32 dated, 88 conditional).
+  Among them are 36-1802 to 36-1807, 41-2102 to 41-2106, 36-2999.52 to 36-2999.57, 31-282 to 31-285, title 5
+  chapter 9 and title 48 chapter 36. Where a later act's text states Council's own date (Laws 2025 ch. 239 sec. 8
+  keeps 36-1803 to 36-1807 at after December 31, 2026), the caveat says the act states the same date, not that the
+  date may no longer hold.
+- The 17 sections whose repeal only their own heading prints, with no row in Council's list ("(Rpld. 10/1/28)",
+  "(Conditionally Rpld.)"), get the same caveat from the section tools, with the printed note and date
+  `get_scheduled_repeals` gives them. It names the act that sets the repeal where exactly one indexed repeal of the
+  section gives that date (13-604.01, Laws 2026 ch. 109 sec. 2; 36-2979 to 36-2979.10, Laws 2026 ch. 237 sec. 5), and
+  otherwise says to find the act before relying on the date (45-615, 30-301).
+- `get_scheduled_repeals`: a repeal Council's list gives that a later act repealed before its date is left out, and
+  named in a caveat and in `coverage.cancelled_left_out` (`citation`, `date`, `undone_by`): 26-107, 38-672, 38-673 and
+  title 38, chapter 6, article 1.
+- Section histories: a history whose last change is a repeal on a condition the index does not settle, of a section
+  the latest compilation still holds, says so in words (an `effective_uncertain` caveat naming the act): that the
+  index does not know whether the condition was met, so it cannot say the section was repealed; the compilations after
+  the repeal that still hold the section; and the condition as the act prints it, or that Legislative Council's table
+  lists the repeal as conditional where the history holds no words of the condition. A date shown is said to be the
+  act's only where it is the act's own; a date the condition's clause gives is given as the repeal's. 52 sections gain
+  it: 2002 ch. 288's 5-810, 5-813 and 5-832 to 5-834, on the tourism and sports authority's election; 2004 ch. 273's
+  49-1032 to 49-1035; 2009 ch. 161's 32-2091.01 and 32-2091.10 to 32-2091.13; 2010 ch. 117's 37 sections of title 5,
+  chapter 9; 2014 ch. 263's 42-6056. A section the latest compilation lacks is given no such caveat: its condition may
+  have been met. A conditional repeal of a chapter or article with no date of its own is shown undated, as one of a
+  section already was: 14 events no longer take their act's date, among them 2004 ch. 273 sec. 7's repeal of title 49,
+  chapter 6, articles 2 and 3, which waits on a fund's receiving sixty million dollars (not August 25, 2004), and 1980
+  2nd S.S. ch. 8 sec. 71's of 42-511 and 42-671.
+
+### People, votes and elections
+
+- `get_floor_votes` and a member's votes: 4,355 names of floor roll calls the index left unlinked are linked to their
+  member, none moved or unlinked. An ñ the OCR read as "fi", "ti", "ri", "ii" or "f" before a vowel is read as the
+  roster's n, where that spells one roster surname: 3,015 of Peña's names ("Pefia", "Petia", "Peria", "Peiia",
+  "Pefa"; 1987-1996 Senate). And on a roll call whose checks pass and which names as many as are seated that day, the
+  one name left unread is the one member it leaves unnamed, where the two surnames are alike: 1,340 names, 177 of them
+  Peña's ("Pea", "Pela", "Pera"), and 1985 Senate's "Tilarelson" for Harelson on HB 2450's final reading, "Grae" for
+  Groe, "Wanng" for Waring, "Dumn" for Dunn.
+- `get_committee_votes`: a Senate committee's roll call on a bill is given the motion it decided and that motion's
+  recommendation where the minutes move an amendment after the bill's do-pass motion. The reader took the last motion
+  moved before the roll call, so where the amendment was withdrawn ("Without objection, Senator Martin withdrew his
+  proposed 4-page strike-everything amendment"), failed on a division or a count of hands, failed by its mover's name
+  ("Senator Aboud's motion FAILED by voice vote"), or had its own roll call first, the bill's vote was filed under the
+  amendment's motion with no recommendation. It now also reads the roll call's own words ("Senator Huppenthal's motion
+  CARRIED", "The original Gould motion CARRIED", "called for a roll call vote on the motion to return HB 2250"), an
+  amendment's own roll call asked for after its voice vote, and 2019's "Senator Livingston recommended that the
+  Committee return ..." as a motion. Of the 28,736 roll calls read from minutes, 177 change and none is added or lost;
+  no outcome, count, date or committee changes:
+  - 32 gain a recommendation: 17 of the 60 votes v2026.12.08 filed under an amendment's motion without one (2016 HB
+    2250, Senate Appropriations, March 1, now DP 8-0-0; the other 43 are the amendment's own roll call and keep it), 13
+    of the 2000 Senate Appropriations roll call of March 10 on 13 bills, whose motion prints none, from the DP the
+    minutes' table records for each, 2006 HB 2873 and 2019 SB 1469;
+  - 2 amendments' own roll calls lose the bill's recommendation they had been given: 2019 HB 2013 (Water and
+    Agriculture, March 7, the Mendez amendment, 3-4-0, which had DP and the bill's 7-0-0 the amendment's motion) and
+    2021 HB 2035 (Health and Human Services, May 13, the Barto strike-everything amendment, 5-3-0);
+  - 2 change bill: 2004 Senate Commerce's 5-4-0 of March 3 is SB 1226's, upon reconsideration, not SB 1370's, and the
+    2011 House Appropriations roll call of March 31 on the Tovar amendment, 3-9-0-1, is SB 1616's (it had none);
+  - 33 more take their own bill's motion and mover in place of another bill's or an amendment's, 29 of them 2019 Senate
+    Finance, Commerce and Appropriations votes moved by "recommended" (12 lose the note "the motion names ..."); the
+    other 108 lose words from the motion's text that belonged to the next motion ("Senator Harper" before "The motion
+    CARRIED") or to a withdrawal.
+- `get_committees`: a senator's stand-in seat is no longer listed among a committee's members. azleg.gov member pages
+  print it as "( until 03-13-2024 )" and the index kept it as a seat held until that day, so 2024's Senate Health and
+  Human Services listed Anna Hernandez, who sat on it for March 12 only, in Senator Gonzales's place. The Senate
+  journal's announcements of the President's appointments are now read for stand-ins ("temporarily appointed", "to
+  temporarily replace Senator ...", "for today", or one named day: "appointed to the Committee on Appropriations for
+  Thursday, June 13, 2024"; a list "until January 28, 2022"), and a member page's dated seat matching one, by senator,
+  committee and its last day or the day after, is dropped, as the journals' own rosters leave stand-ins out. 58 of the
+  179 dated seats go, all the Senate's: 2019 1, 2020 1, 2022 2, 2023 19, 2024 35. A member page's seat of a senator
+  the journal seats on that committee only as a stand-in goes too, whatever its dates: one on no roster printed at the
+  session's start, not in the Index of Senators at its close, and given no lasting appointment to it. 10 more Senate
+  seats go: Senator Borrelli on Judiciary in 2017 ("temporarily appointed ... on Thursday, February 16, 2017", page
+  144), Senators Rios and Leach on Ethics in 2021 (each "appointed to the Committee on Ethics to temporarily replace"
+  a member, pages 424 and 100, which the index prints as "temporarily appointed"), Senator Rogers on Government in
+  2022 (page 47), and in 2023 Senator Terán on Commerce, Education and Transportation and Technology (pages 185, 354
+  and 152), Senator Wadsack on Director Nominations (page 496), Senator Bravo on Judiciary (page 496) and Senator
+  Borrelli on Natural Resources, Energy and Water (page 551). A seat on an opening roster is never dropped, and one
+  the index lists stays (Senator Gray's 2019 Appropriations seat, "temporarily appointed" on May 20 but listed at the
+  close). The Senate's Ethics Committee is now matched by its name without "Senate", as the journal prints it
+  ("Committee on Ethics"). A dated seat that ended before its session convened is dropped too: 15 of 2022's Senate
+  seats, a 2021 seat a member page still printed (Senator Navarrete's "member until 2021-08-10", the day he resigned;
+  Senators Engel, Peshlakai, Ugenti-Rita and Gray; Senators Rios and Leach on Ethics until 2022-01-09). A seat ending
+  on the first day stays (the Speaker's changes that day). Where the 1st regular session's row of such a seat had no
+  end date, it takes the dropped one's (Senator Peshlakai's three seats until 2021-12-22, the day of her resignation
+  letter; Senator Gray's Appropriations seat until 2022-01-05). A Senate seat dated from the day the senator was
+  appointed back after a stand-in replaced them ("member from 2022-01-31" for Senator Mesnard on Finance, read from
+  the Senate index's "appointed January 31, 2022" after Senator Gray stood in for him on January 25) is held from the
+  session's start where the senator is on the committee's opening roster or that day's appointment replaces the
+  stand-in: 2 of the 24 Senate "member from" seats (Senator Mesnard's Finance and Government seats, both on the
+  opening roster). No other seat changes; the House's dated seats are the Speaker's lasting changes and resignations
+  and stay.
+- `get_election_results`: write-ins the 1974 and 1982 general canvasses print with no party's mark are read. The
+  reader took a row with no party for a candidate only in a nonpartisan race, so "(Write-in) Harold Bates" and
+  "* Sandy Greeneltch (Write-in)" were skipped; it now takes a row with a write-in mark, a name of two words or more
+  and a figure in any race. A write-in every Claude reading gives no party keeps none (DeepSeek-OCR-2's stray "(R)"
+  above Harold Bates had made him a Republican), and a candidate's cell a reader broke over two lines, its write-in
+  mark on the second with the figures (GLM-OCR's "Frank Henry Beversdorf, Sr."), is one row again. Seven candidates
+  are added: for Governor, Wonderful Russ Shaw (149) and Harold Bates (4) in 1974, Frank Henry Beversdorf, Sr. (I, 2)
+  and Sandy Greeneltch (13) in 1982; Thane Read (18, 1974, Congress District 1), James H. Waterhouse (6, 1974, Senate
+  District 24) and David Foster (6, 1982, Senate District 12).
+- `get_vetoes`: 1935's veto of House Bill 194 (workmen's compensation insurance; Governor Moeur, March 30, 1935;
+  printed p. 497, PDF p. 557) is indexed. The veto reader reads a volume's veto blocks, and the 1935 volume has none:
+  it prints the letter on the page in front of the vetoed bill. A volume with a vetoed bill and no veto block is now
+  read on the page in front of the first; Governor Moeur is added to the signers. On v2026.12.08's tree, only 1935's
+  `vetoes.md` changes (1951's two vetoed bills have no page files); an index built from it adds that one letter row
+  and nothing else. get_vetoes' answer for 1936-1938 still says letters are indexed from 1939. `vetoes.md` is written
+  by `python -m azlex_tools.governor.vetoes`, not by `scripts/build_dist.sh`: run it for 1935 on the build machine.
+
+### Ballot measures and referrals
+
+- A change by a ballot measure the voters rejected (an initiative, or another measure the volume prints, chapter
+  "PROP-202") is marked with the `referendum_rejected` caveat, as a referred act's is. The events carried
+  `effective_kind` "rejected" and no date, but no caveat said so: 2000's Proposition 202, rejected 436,345 to
+  1,027,674, showed as adding 11-1601, and 1982's Proposition 203 as repealing 37-901 and other sections of its chapter,
+  sections the 2026 compilation holds. `get_section_history` now names each such measure and its election, once,
+  beside any referred act's; a measure that is the volume's printing of a referred act already named (1998's
+  Proposition 301, which the 1999 volume prints as MEASURE-1) is not named again. `get_act` on the measure gives the caveat with the vote.
+  Events, their order and the eras are unchanged. On v2026.12.10, of 37,105 histories, 184 gain the caveat and 2
+  gain a second measure in their referred act's caveat (28-301.01, 42-5155), and all 155 rejected measures gain it in
+  `get_act`; nothing else changes.
+
+- Ballot measures: 1970 Proposition 102, which Council's election results memo does not list, is added from the 1971
+  session laws (the Governor's proclamation, PDF p. 1040; the official canvass, p. 1067, its county figures summing to
+  211,592 yes and 120,016 no) by a row of `data/review/ballot_measures_added.tsv`; such a row is added only where the
+  index has none for its session, number and election. Its citation names the 1971 volume's pages 1040, 1049 (the
+  resolution's note) and 1067.
+- `get_ballot_measures`: a measure the volume prints without its number ("MEASURE-2") is linked to its text by its
+  title. 1972 Proposition 200 (preemption of income and luxury taxes) had no `act`: the 1973 volume prints it as
+  MEASURE-1, the proclamation, and MEASURE-2, the text. Now a measure with no PROP-N act in its volume takes the
+  volume's unnumbered measure whose title holds every word of the ballot description (three at least), and of several
+  the one that changes a section, not the proclamation quoting its title; an act two measures would take is neither's.
+  Every word of the description must be in the title, so near-identical descriptions do not cross: 1952's Proposition
+  310, "Public employees' retirement", takes 1953's MEASURE-1 ("to activate the public employees' retirement act of
+  1948"), and Proposition 300, "Public employees' retirement fund; repeal", does not, its title lacking "fund" and
+  "repeal". On v2026.12.08, 7 of 493 measures gain their text, nothing else changes: 1972 Proposition 200 (MEASURE-2,
+  five changes), 1946 Proposition 300, 1948 Propositions 302 and 308, 1952 Propositions 308 and 310, and 1956
+  Proposition 200, each read against its title.
+- `get_ballot_measures`: a contest's `also_printed` lists every volume that prints it again, whatever the filter. It
+  listed only the printings the filter also matched, so asking for 1976 gave the 1976 general's measures no
+  `also_printed`, while asking for 1978 showed the 1978 special session's reprint of them. A reprint read with no election
+  (28 rows, in the 1976, 1978, 1979 and 1980 special sessions' volumes) takes the election of the contest it is a
+  printing of. A printing under a misread number gives that `number` in its `also_printed` entry, with "number" among
+  its `misread` fields. Asking for the misread number (800 for 1980's Proposition 300, 166 for 1992's Proposition 100)
+  answers with the contest and a `note` saying so. Of 1,214 calls (every year, session, number, and year with
+  number), 80 answers change: 158 measures gain or change `also_printed`, 14 answers gain the `ocr_text` caveat a
+  misread reprint carries, and 6 gain the note. The reprints' election also reaches `get_act` (18 outputs, 8 acts):
+  - 1973's S.C.R. 1020 and 1022 and 1974's S.C.R. 1010 and 1012: `referred_as.election` goes from null to "1974". Their
+    measure link joins the 1976 1st special session's reprints, of the 1974 general. (S.C.R. 1010 is linked as
+    Proposition 105, the number the reprint read; the memo lists the school district debt limits as 1974's Proposition
+    103. That link is older than this change, and is on the release checklist.)
+  - 1978 2nd special session, Proposition 200 (a reprint of the 1976 general's): its citation reads "Proposition 200
+    (1976)", not "(Laws 1978)".
+  - `get_act(1978, "PROP-100")`, "PROP-101" and "PROP-300": not found before, now redirected to the 1979 1st special
+    session's printing of the 1978 general's measures (H.C.R. 2024, the school district debt limits; S.C.R. 1002, the
+    state appropriations limit; the legislative salaries recommendation).
+- Section histories of the codes before the A.R.S.: a change by an act or resolution referred to the voters carries
+  its referral, and one the voters rejected is marked with the `referendum_rejected` caveat, as in A.R.S. histories.
+  1944 (2nd S.S.) S.C.R. 7's amendment of section 70-205 of the 1939 Code, rejected as Proposition 300, had shown as a
+  plain amendment. It is the one change by a referred act in the index's older-code histories.
+- `get_section_history` and `get_act`: a rejected referral's caveat names the election in words. "2010 General" reads
+  "rejected at the 2010 General election", where it read "rejected at the 2010 General"; a measure the table dates by
+  year alone reads "rejected in 1976" (Laws 1976, ch. 167, Proposition 300), where it read "rejected at the 1976".
+
+### The Attorney General's opinions
+
+- The Attorney General's opinions: from 1956 on, a section cited by the word alone ("Section 30-505 A.R.S.", "Sections
+  42-1309 and 42-1310, Arizona Revised Statutes", "A,R.S. Section 15-442", "Sec. 15-1471", "Sec- tion 10-211") is one of
+  the opinion's cites where the index holds the section. A citation that names the 1939 Code after its number ("of the
+  1939 Arizona Code", "ACA, 1939", "Arizona Code 1939", "(now A.R.S. § 35-152)", past a subsection or "subdiv. 22") is
+  the 1939 Code's, as is "the former Section 12-711, 1952 Code Supplement", a bare mention of a number the opinion
+  gives that code elsewhere, and a bare number beside such numbers (56-39's 9-102, between 9-101 and 9-103); one that
+  names another
+  state's code, or a title 1 to 9 number in an opinion that names the Uniform Commercial Code, is left out, and so is a
+  section a bill proposes ("Section 23-421 of House Bill 2154", "proposed Section 15-1213", "of the proposed act", and a
+  bare number beside such a section: 74-10-L's 36-2171 and 36-2173). A decimal section split by
+  OCR ("Section 41-511. 26") is read whole. The reader read a section only after "§" or "A.R.S."; 463 opinions gain
+  674 A.R.S. cites and 98 of the 1939 Code, and 6 A.R.S. cites only azag.gov's records gave are now also found in the
+  text. Before 1956 a section is still read by the "§" alone. Limits: "Section
+  NN-NNN" with no code named is the A.R.S.'s, though an opinion of any year may quote a decision on the 1939 Code's
+  section of that number (60-70-L, 65-4), and "of the Arizona Code" alone is taken for the A.R.S. (56-46's "Section
+  54-102 of the Arizona Code, as amended in 1953" is the 1939 Code's and is not read).
+
+### The web reader
+
+- A section's history reads newest first within a year too, each year's events turned over rather than sorted again, and
+  its summary sentence ends on the last whole repeal or renumbering away ("Laws 2008, ch. 273 renumbers it as 19-113"),
+  or, for a repeal on a condition nothing settles, "names it for repeal on a condition not known to be met". A repeal a
+  later act cancelled before its date does not end the summary, nor an earlier section under the number. Amendments
+  listed before the add that begins the section are counted as the number's earlier text, not as amendments since the
+  add (3-101).
+- History rows say what became of a delayed repeal: moved to a new date (only where the new date is read; otherwise
+  "with a date not read"), cancelled before its date ("Set for Jan 1, 2014; Laws 2013, ch. 168 (SB1417) repealed it
+  first"), and a cancelled one no longer shows a retroactive date. A conditional change with a date reads "on a
+  condition", with what gives the date; a condition met or failed is named.
+- Caveats in words: `condition_settled` ("In force once its condition was met") and get_act's `argument_ignored` for an
+  act asked for by its number in the index beside a year and chapter naming another act.
+- Ballot measures: an election the index gives only as a year reads "in 1974", a named one "at the 1990 General
+  election"; a page asked for by a misread proposition number goes to the real measure's page and says so, and the "Also
+  printed" line names the misread printing.
+- A date a reviewer gave in place of the act's words ("from and after 2001-12-31 (review row 1370)") is not quoted as
+  the act's sentence, and a note's trailing review row number is left out.
+- The link for a probable misreading of a section number is gone with the caveat form that gave it.
 
 ## [0.1.0] - 2026-12-08
 

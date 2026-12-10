@@ -1479,3 +1479,216 @@ def test_a_change_cancelled_before_the_number_was_added_again_is_of_the_earlier_
     ]  # fmt: skip
     assert next(e for e in era["events"] if e["year"] == 1990)["never_took_effect"]["effective"] == "1991-09-21"
     assert [(e["year"], e["action"]) for e in res["events"] if e["action"] != "mention"] == [(1998, "add"), (1999, "amend")]
+
+
+def test_a_conditional_change_council_dates_is_met_by_the_voters_approval_of_the_measure_it_waits_on():
+    """38-856.04: Laws 2016, ch. 2 (SB 1428, 52nd Legislature, 2nd regular session), sec. 13 repeals it; sec. 22 makes
+    the repeal wait on the voters' approval of S.C.R. 1019 of that session at the special election of May 17, 2016,
+    Proposition 124, approved. Council's table lists the repeal "G". get_section said the condition was met; the
+    history gave Council's date but neither the vote nor a firm date, and a caveat that the date was not firm. (The
+    vote figures here are the fixture's.)"""
+    con = _db()
+    slug = "52nd-legislature-2nd-regular-session"
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date, measure_year,"
+        " measure_number) VALUES (1, ?, 2016, 'act', '2', 'a', 'general', '2016-08-06', NULL, NULL),"
+        " (2, ?, 2016, 'resolution', 'SCR-1019', 'b', 'general', '2016-08-06', 2016, 124)",
+        (slug, slug),
+    )
+    con.execute(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, passed) VALUES"
+        " (?, 2016, 124, '2016 Special', 1000, 900, 1)",
+        (slug,),
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, eff_kind, eff_date,"
+        " eff_uncertain) VALUES (1, '13', 'repeal', '38-856.04', 'ars', 'high', 'conditional', NULL, 1)"
+    )
+    body = "Sec. 22. Conditional enactment\nA. Sections 38-856, 38-856.01, 38-856.02, 38-856.03 and 38-856.04, Arizona"
+    body += " Revised Statutes, as repealed by this act, ... do not become effective unless the Constitution of Arizona is"
+    body += " amended as prescribed in Senate concurrent resolution 1019, fifty-second legislature, second regular"
+    body += " session, by vote of the people at the special election conducted on May 17, 2016."
+    con.execute(
+        "INSERT INTO act_units (act_id, number, kind, body_z) VALUES (1, '22', 'conditional', ?)", (zlib.compress(body.encode()),)
+    )
+    con.execute(
+        "INSERT INTO council_sections (session_slug, year, section, action, chapter, act_section, effective, act_id, matched)"
+        " VALUES (?, 2016, '38-856.04', 'repeal', '2', '13', 'G', 1, 'section')",
+        (slug,),
+    )
+    out = store.get_section_history(con, "38-856.04")
+    (e,) = out["result"]["events"]
+    assert e["effective_source"] == "Legislative Council's Table of Sections Affected: G"
+    assert e["condition_met"] == "the voters approved Proposition 124 (2016 Special)"
+    assert not e["uncertain"]
+    assert "effective_uncertain" not in {c["code"] for c in out["caveats"]}
+
+
+_UNSETTLED = "This act is effective only if the United States approves the waiver."
+
+
+def _acts(con: sqlite3.Connection, acts: list[tuple], rows: list[tuple]) -> None:
+    """acts: (id, year, chapter, effective date); rows: (act id, act section, action, section, new number, conditional)."""
+    con.executemany(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, effective_date, effective_kind, path)"
+        " VALUES (?, 's', ?, 'act', ?, ?, 'general', 'p' || ?1)",
+        acts,
+    )
+    con.executemany(
+        "INSERT INTO act_sections (act_id, act_section, action, section, new_number, target_kind, confidence, eff_kind,"
+        " eff_uncertain, eff_clause) VALUES (?, ?, ?, ?, ?, 'ars', 'high', ?, ?, ?)",
+        [
+            (a, n, act, sec, new, "conditional" if c else None, int(c), _UNSETTLED if c else None)
+            for a, n, act, sec, new, c in rows
+        ],
+    )
+
+
+def test_an_unsure_change_to_the_earlier_section_under_the_number_keeps_the_caveat():
+    """A change on an unsettled condition to the section a number held before another was renumbered into it is shown
+    under earlier_section_with_this_number: the caveat that some events have no firm date stays."""
+    con = _db()
+    _acts(con, [(1, 1990, "10", "1990-09-27"), (2, 1995, "20", "1995-07-13")],
+          [(1, "3", "amend", "41-9001", None, True), (2, "4", "renumber", "41-9050", "41-9001", False)])  # fmt: skip
+    out = store.get_section_history(con, "41-9001")
+    (e,) = out["result"]["earlier_section_with_this_number"]["events"]
+    assert e["uncertain"]
+    assert "effective_uncertain" in {c["code"] for c in out["caveats"]}
+
+
+def test_an_unsure_change_in_an_earlier_era_keeps_the_caveat():
+    """A change on an unsettled condition to a section repealed before the number was added again is shown in a
+    reused-number era: the caveat that some events have no firm date stays."""
+    con = _db()
+    _acts(con, [(1, 1969, "5", "1969-06-20"), (2, 1970, "6", "1970-06-20"), (3, 1981, "1", "1981-04-29")],
+          [(1, "2", "amend", "15-9211", None, True), (2, "39", "repeal", "15-9211", None, False),
+           (3, "4", "add", "15-9211", None, False)])  # fmt: skip
+    con.execute("INSERT INTO compilations (year, section_files, titles) VALUES (2024, 1, 1)")
+    out = store.get_section_history(con, "15-9211")
+    (era,) = out["result"]["reused_number_eras"]
+    assert era["events"][0]["uncertain"]
+    assert "effective_uncertain" in {c["code"] for c in out["caveats"]}
+
+
+def test_a_condition_already_met_under_councils_date_is_firm_and_keeps_its_text():
+    """A change whose condition_met an earlier step set (a reviewed condition), listed G by Council: the date is firm,
+    and the voters' result does not replace the text already given."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date)"
+        " VALUES (1, 's', 2016, 'act', '2', 'a', 'general', '2016-08-06')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, eff_kind, eff_date,"
+        " eff_uncertain) VALUES (1, '13', 'repeal', '38-9856', 'ars', 'high', 'conditional', NULL, 1)"
+    )
+    con.execute(
+        "INSERT INTO council_sections (session_slug, year, section, action, chapter, act_section, effective, act_id, matched)"
+        " VALUES ('s', 2016, '38-9856', 'repeal', '2', '13', 'G', 1, 'section')"
+    )
+    e = {"act_id": 1, "act_section": "13", "action": "repeal", "effective_kind": "conditional", "effective": "2016-08-06",
+         "uncertain": 1, "condition_met": "a review row's reading", "clause": None, "year": 2016}  # fmt: skip
+    store._undate_conditional(con, "38-9856", {"events": [e]})
+    assert e["condition_met"] == "a review row's reading"
+    assert e["uncertain"] == 0 and e["effective"] == "2016-08-06"
+
+
+def _rejected_initiative_db() -> sqlite3.Connection:
+    """2001's volume prints Proposition 202, the 2000 initiative the voters rejected, adding 11-1601; Laws 2011, ch. 312
+    adds 11-1601 and amends 5-101, which 2003's Proposition 201 (rejected at the 2002 election) also amended."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_uncertain,"
+        " effective_note) VALUES (1, '45th-legislature-1st-regular-session', 2001, 'measure', 'PROP-202', 'a', 'rejected',"
+        " 0, 'Rejected by the voters at the 2000 General election (436,345 yes, 1,027,674 no): it never took effect.'),"
+        " (2, '46th-legislature-1st-regular-session', 2003, 'measure', 'PROP-201', 'b', 'rejected', 0,"
+        " 'Rejected by the voters at the 2002 General election (234,935 yes, 947,341 no): it never took effect.')"
+    )
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (3, '50th-legislature-1st-regular-session', 2011, 'act', '312', 'c', 'general', '2011-07-20'),"
+        " (4, '44th-legislature-2nd-regular-session', 2000, 'act', '9', 'd', 'general', '2000-07-18')"
+    )
+    con.execute(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, passed, kind) VALUES"
+        " ('45th-legislature-1st-regular-session', 2001, 202, '2000 General', 436345, 1027674, 0, 'initiative'),"
+        " ('46th-legislature-1st-regular-session', 2003, 201, '2002 General', 234935, 947341, 0, 'initiative')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence) VALUES"
+        " (1, '1', 'add', '11-1601', 'ars', 'high'), (3, '1', 'add', '11-1601', 'ars', 'high'),"
+        " (4, '1', 'amend', '5-101', 'ars', 'high'), (2, '1', 'amend', '5-101', 'ars', 'high'),"
+        " (3, '2', 'amend', '5-101', 'ars', 'high')"
+    )
+    return con
+
+
+def test_a_history_says_the_voters_rejected_an_initiative_it_shows():
+    """A ballot measure's changes (kind "measure") the voters rejected were never law: the history says so, at its
+    start (11-1601) and in its middle (5-101), with its election (the vote is get_act's); the events are left as they were."""
+    con = _rejected_initiative_db()
+    for sec, prop in (("11-1601", "Proposition 202 was rejected by the voters at the 2000 General election:"
+                      " its changes never took effect."), ("5-101", "Proposition 201 was rejected by the voters at"
+                      " the 2002 General election: its changes never took effect.")):  # fmt: skip
+        out = store.get_section_history(con, sec)
+        assert [c["text"] for c in out["caveats"] if c["code"] == "referendum_rejected"] == [prop]
+        (e,) = [e for e in out["result"]["events"] if e["chapter"].startswith("PROP-")]
+        assert (e["effective_kind"], e["effective"], "referred_as" in e) == ("rejected", None, False)
+    narrowed = store.get_section_history(con, "5-101", year_from=2011)
+    assert "referendum_rejected" in {c["code"] for c in narrowed["caveats"]}  # the caveats are the whole history's
+
+
+def test_get_act_on_a_rejected_initiative_says_it_never_took_effect():
+    con = _rejected_initiative_db()
+    got = [c["text"] for c in store.get_act(con, act_id=1)["caveats"] if c["code"] == "referendum_rejected"]
+    assert got == ["This measure was rejected by the voters at the 2000 General election (436,345 yes, 1,027,674 no): it"
+                   " never took effect."]  # fmt: skip
+    assert not [c for c in store.get_act(con, act_id=3)["caveats"] if c["code"] == "referendum_rejected"]
+
+
+def test_a_rejected_measure_a_referred_act_already_names_is_not_named_twice():
+    """2010's H.C.R. 2001 was Proposition 302 of 2010, rejected; a volume printing the same proposition as a measure
+    would name it twice."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, measure_year, measure_number,"
+        " effective_note) VALUES (1, '49th-legislature-2nd-regular-session', 2010, 'resolution', 'HCR-2001', 'a',"
+        " 'rejected', 2011, 302, NULL), (2, '50th-legislature-1st-regular-session', 2011, 'measure', 'PROP-302', 'b',"
+        " 'rejected', NULL, NULL, 'Rejected by the voters at the 2010 General election: it never took effect.')"
+    )
+    con.execute(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, passed) VALUES"
+        " ('50th-legislature-1st-regular-session', 2011, 302, '2010 General', 492060, 1142744, 0)"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence) VALUES"
+        " (1, '1', 'amend', '42-3372', 'ars', 'high'), (2, '1', 'amend', '42-3372', 'ars', 'high')"
+    )
+    out = store.get_section_history(con, "42-3372")
+    (only,) = [c["text"] for c in out["caveats"] if c["code"] == "referendum_rejected"]
+    assert "was referred to the voters and rejected at the 2010 General election" in only
+    assert "Proposition 302 was rejected" not in only
+
+
+def test_a_measure_printing_a_referred_act_with_its_vote_is_not_named_twice():
+    """1999's MEASURE-1 is the volume's printing of 1997 ch. 104, referred as Proposition 301 and rejected in 1998: the
+    same election and vote, so the history names the referred act alone."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, measure_year, measure_number,"
+        " effective_note) VALUES (1, '43rd-legislature-1st-regular-session', 1997, 'act', '104', 'a', 'general', 1999,"
+        " 301, NULL), (2, '44th-legislature-1st-regular-session', 1999, 'measure', 'MEASURE-1', 'b', 'rejected', NULL,"
+        " NULL, 'Rejected by the voters at the 1998 General election (464,776 yes, 494,520 no): it never took effect.')"
+    )
+    con.execute(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, passed) VALUES"
+        " ('44th-legislature-1st-regular-session', 1999, 301, '1998 General', 464776, 494520, 0)"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence) VALUES"
+        " (1, '1', 'amend', '13-3420', 'ars', 'high'), (2, '1', 'amend', '13-3420', 'ars', 'high')"
+    )
+    out = store.get_section_history(con, "13-3420")
+    (only,) = [c["text"] for c in out["caveats"] if c["code"] == "referendum_rejected"]
+    assert only.startswith("Laws 1997, ch. 104 was referred to the voters and rejected at the 1998 General election")
+    assert "measure 1" not in only

@@ -95,13 +95,13 @@ Every result is `{result, coverage, caveats}`.
 
 ## Coverage and caveats
 
-Figures from the build of 2026-12-08; each release's `MANIFEST.json` and the `coverage` tool give the current
+Figures from the data release v2026.12.10; each release's `MANIFEST.json` and the `coverage` tool give the current
 ones.
 
 - **Session laws:** 23,078 acts and 2,778 resolutions and ballot measures in 238 sessions, 1912 to 2026, read by OCR from the
   printed volumes (2025 and 2026 from azleg.gov's chaptered laws until their volumes are scanned), with
-  115,563 statute changes parsed from them, 99% read with high confidence and the rest marked low. Of the
-  changes a later snapshot can check, 49,007 were checked and 18 corrected.
+  115,671 statute changes parsed from them, 99% read with high confidence and the rest marked low. Of the
+  changes a later snapshot can check, 49,127 were checked and 20 corrected.
 - **Statute text:** yearly snapshots from 1997, from azleg.gov and the Wayback Machine. Near-complete
   years: 1999-2003, 2024 and 2026 (the live site, 25,151 of its 25,158 listed sections). Every other year holds only the sections the Wayback
   Machine happened to capture (from about 160 to 9,800 a year), so a section missing from a snapshot was

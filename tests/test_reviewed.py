@@ -288,3 +288,25 @@ def test_a_misread_title_of_a_scope_repeal_is_replaced_on_two_agreeing_machine_r
         "SELECT scope_title, scope_chapter, scope_article, eff_kind, eff_date, confidence FROM act_sections"
     ).fetchall()
     assert got == [("3", "1", "1", "stated", "2002-01-01", "high")]
+
+
+def test_row_1368_replaces_the_repeal_as_read_before_the_impossible_number_repair(tmp_path):
+    """1991 ch. 175 sec. 6 repeals 38-843.01 "as added by this act"; our OCR read 88-843.01. The review rows apply
+    before repair_impossible_numbers makes that reading a mention, so the row names the repeal as read, at high
+    confidence: written as a mention, it matched nothing and the index held no repeal of 38-843.01."""
+    con = sqlite3.connect(":memory:")
+    con.executescript(SCHEMA)
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, page_first, page_last)"
+        " VALUES (1, '40th-legislature-1st-regular-session', 1991, 'act', 175, 'a', 724, 727)"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, eff_kind, eff_date,"
+        " basis) VALUES (1, '6', 'repeal', '88-843.01', 'ars', 'high', 'stated', '1992-12-31', 'as added by this act')"
+    )
+    p = tmp_path / "reviewed.md"
+    p.write_text(HEAD + next(line for line in reviewed.PATH.read_text().splitlines() if line.startswith("| 1368 |")) + "\n")
+    stats = reviewed.apply(con, log=lambda *_: None, path=p)
+    assert stats["not_found"] == [] and stats["not_found_unsettled"] == []
+    got = con.execute("SELECT action, section, eff_date, confidence FROM act_sections").fetchall()
+    assert got == [("repeal", "38-843.01", "1992-12-31", "high")]

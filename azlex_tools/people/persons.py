@@ -756,6 +756,31 @@ def published_keys(folder: Path = PERSON_KEYS) -> tuple[dict[tuple[str, str, str
     return origin, set(latest)
 
 
+KEY_COLUMNS = ("key", "library_id", "name", "first_year", "last_year", "members")
+
+
+def write_published_keys(con: sqlite3.Connection, path: Path) -> int:
+    """Write the person keys an index gives, in ``data/person_keys``'s form (``published_keys`` reads it): one line a key,
+    by key, with its library id, name, years and roster entries (session|chamber|name as printed, by year, then the
+    roster's order). Written for each published index once it is out, so a later build keeps or redirects every key it
+    gave. Returns the number of keys."""
+    members: dict[int, list[str]] = {}
+    for pid, slug, chamber, name in con.execute(
+        "SELECT pm.person_id, m.session_slug, m.chamber, m.name FROM person_members pm JOIN members m ON m.id = pm.member_id"
+        " ORDER BY pm.person_id, m.year, m.id"
+    ):
+        members.setdefault(pid, []).append(f"{slug}|{chamber}|{name}")
+    lines = ["\t".join(KEY_COLUMNS)]
+    for pid, key, lib, name, first, last in con.execute(
+        "SELECT id, key, library_id, name, first_year, last_year FROM persons ORDER BY key"
+    ):
+        cells = [key, lib, name, first, last, ";".join(members.get(pid, []))]
+        lines.append("\t".join("" if c is None else str(c).replace("\t", " ").replace("\n", " ") for c in cells))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return len(lines) - 1
+
+
 def _as_printed(slug: str, chamber: str, name: str) -> tuple[str, str, str]:
     """A key file's roster entry with its name as the index now gives it: a reading put right (``rosters.READ_SLIPS``,
     "Rlijah Allen" now "Elijah Allen") is the same entry."""

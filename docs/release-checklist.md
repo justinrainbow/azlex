@@ -137,7 +137,7 @@ Decided 2026-11-28: the first release waits about a week, to take in more featur
          `uv run python scripts/verify/check_facts.py --report <a scratch file>` (no failure) and
          `uv run python scripts/verify/accuracy_report.py`.
   7. [ ] **Build machine.** From the build: the floor-votes table (`uv run python
-         scripts/review/floor_votes_before_1997.py dist/azlex.sqlite`, as above), the README's figures and build date
+         scripts/review/floor_votes_before_1997.py dist/azlex.sqlite`, as above), the README's figures and data release
          (`uv run python scripts/check_readme_figures.py dist/azlex.sqlite`, below) and the scan for private details
          (below), on the same branch. Then re-measure what no script checks, on the built index: the data README's
          count of election rows read by a looser check (152 on v2026.12.07am: `election_results.read` ending in
@@ -425,6 +425,12 @@ threshold. With step 6's two marks: 3,115 of 3,115.
 
 ## Before building a release
 
+- A standing gate before the final build: list every merged change that lives in a writer step (a step that writes
+  files the build reads: committees, canvass results, vetoes, rosters, committee votes and the others in the rebuild
+  runbook's table), and confirm each writer was re-run on the build tree. `scripts/build_dist.sh` re-runs none of them,
+  so such a change is otherwise merged and released without reaching the index (the committees' stand-in rule and the
+  canvass write-ins of 2026-12-09).
+
 - Do not rerun the member-changes writer (`azlex_tools.journals.member_changes`) before the release: the build reads
   `data/member_changes/journals.tsv` as tracked, and a rerun brings back the 1960 Senate row's "Mrs. Thelma Bollinger
   died" (fixed by hand in the tracked file), which the index would show as a disagreement beside C. Clyde Bollinger.
@@ -435,8 +441,9 @@ threshold. With step 6's two marks: 3,115 of 3,115.
   ("0 of 30 Senate and 0 of 30 House districts": before 1966 each county elected its own members).
 
 - After the final build: `uv run python scripts/check_readme_figures.py dist/azlex.sqlite` prints the figures the
-  README's "Coverage and caveats" should carry for that build (counts, build date, roster sessions, the latest
-  compilation, canvass sums) and exits 1 while any is missing: put them in the README before publishing.
+  README's "Coverage and caveats" should carry for that build (counts, the data release's tag from built_at's UTC
+  date, roster sessions, the latest compilation, canvass sums) and exits 1 while any is missing: put them in the
+  README before publishing.
 
 - After the final build: `uv run python scripts/smoke_wheel.py` builds the wheel, installs it in a fresh environment
   without the `pipeline` extra and calls every MCP tool once against `dist/azlex.sqlite`. The script counts the tools
@@ -661,11 +668,47 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
 
 ## After the release
 
+- On release day, write and commit the key snapshot of the index actually published:
+  `uv run python scripts/people/person_keys_snapshot.py --db dist/release/<tag>/azlex.sqlite --version <version>`
+  makes `data/person_keys/<version>.tsv`. A later build keeps or redirects every key in those files. (0.1.0.tsv came
+  from the build of 2026-11-27, not the index published as v2026.12.08; that index's keys were written after the fact
+  as 0.1.0.1.tsv.)
+- Review rows 17 and 18 (1998 ch. 276 sec. 6, renumbering 8-251 and 8-252 to 8-345 and 8-346): mark them settled by
+  the quoted act, Laws 1997, ch. 220, sec. 56, which the index holds with both renumberings. Sec. 6 amends that
+  section, and the quoted section stays in the section amending it, so the rows' own act gives no renumbering and the
+  build lists them among the reviewed rows not found and unsettled.
+- A writer that rebuilds a session from its own earlier output miscounts its provenance line: the committees writer
+  re-run on 2016 (2026-12-09) wrote "(2016, 3 seats dated)" where 7 are dated, since the dates already in the file are
+  not counted again. Count from the rows, or run it from the files it first wrote from.
+- Conditions the voters settled (from the read of 2026-12-09): nothing checks that the election came before the date
+  the approval makes firm (the measures table holds no election date); a measure the voters rejected under Council's
+  G or E keeps Council's date with no failed marking (no case today); 1997 ch. 220's effective-date section was
+  amended by three later acts, yet its conditional events show a firm 1998-07-01 with no caveat, because the
+  amended-effective-date flag reads only stated events; 111 older-code histories show unsure events with no caveat
+  (another path); and tests for Council's E, a printed date, and a failed measure under G.
+- Failed conditions (from the tests of 2026-12-09): a change whose condition is the voters' approval of a measure they
+  rejected gets no `never_took_effect` caveat in the section history (the undating step that settles it runs after the
+  caveats are built), where a failed bill condition gets one; the two `condition_failed` texts differ in form ("This
+  change never took effect: House Bill ... became law as ..." and "the voters rejected Proposition ..."); and both
+  failed events keep `uncertain` 1, which the caveats ignore but a client may read as unsettled. Changes tool output.
 - Section histories, cancelled changes (from the read of the sort at a cancellation, 2026-12-09): a version
   repeal's continuation passes over a cancelled change, but not where the next act has both a real version repeal and
   a cancelled amendment; get_section's origin pointer takes the last add or renumbering in without passing over a
   cancelled one; a cancelled change of an earlier section under the number is listed in the current era (3-108's 1990
   ch. 374 sec. 448, cancelled in 1991, beside the section added in 1998).
+- Profile the section tools after the release: against 0.1.0 on v2026.12.08, `get_section_history`'s mean call rose
+  about 27% (18 to 23 ms) and `get_section`'s about 35% (11.5 to 15.5 ms); worst cases unchanged.
+- A reviewer's date in an event's `clause`: a correction row that dates a change writes the clause as "from and after
+  2001-12-31 (review row 1370)" (21 act_sections rows of 11 acts), which is not the act's sentence the field describes.
+  Proposed: the clause is the row's own quote of the act where it gives one, else empty, and the row number stays in
+  the basis; the build's carrying of a reviewed date from a measure to its resolution (index.py) finds such rows by
+  "(review row" in the clause and would look in the basis instead. Changes tool output: decide before doing it.
+- A question for the user: the basis of 1,396 rows names a review row ("review row N") and the vision models that read
+  the page. That is the provenance as designed; say whether a client should see it in that form.
+- 46-281 to 46-284: each ends on Laws 1973, ch. 157, sec. 77's repeal of one version, with the section shown going on;
+  the compilations hold them, but no later act is indexed after 1973: a later repeal or renumbering is probably
+  missing. And 32-2195.08, 41-2575 and 41-2993.04 end on a repeal that the latest compilation contradicts with no
+  "(Rpld." mark (a stale page or a missed re-enactment).
 - Section histories, filing a cancelled change in the earlier section's era (from the read of the era filing,
   2026-12-09): an event is removed from its segment by equality, not identity; a cancelled amendment enacted before
   the add is taken by the older rule for amendments and put at the era's end, not at its place; an event cancelled
@@ -733,9 +776,6 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   35-325.03 and 32-2196.08 were removed later by an act not found; 10-832 is a reserved number ("Blank"). A caveat for
   a history that ends on an enactment of a section no complete compilation holds is its own change, measured after
   that placement.
-- Act sample of 2026-12-07 (the measurement note above): add as reviewed corrections the 22 changes it found
-  missing, 44-403, 44-404 and 44-406 first (A.R.S. sections, added by 1990 ch. 37), then 1945 ch. 37's repeal of 70-224
-  (1939 Code) and 1925 ch. 37's 18 repeals (Revised Statutes 1913, Civil Code 4409-4415, 4417-4423, 4425-4428). The
 - Act sample of 2026-12-07 (the measurement note above): the 22 changes it found missing are review rows 1344-1346
   (after 0.1.0), settled by the volumes' text layer and our OCR, not by a person; a person's reading of the three
   pages would make them "reviewed against the page". The

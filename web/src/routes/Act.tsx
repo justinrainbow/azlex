@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { Failed, FailedInline } from "../components/Failed.tsx";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useTool, type Caveat } from "../api.ts";
-import { Caveats, Coverage } from "../components/Envelope.tsx";
+import { Caveats, Coverage, ownActCaveats } from "../components/Envelope.tsx";
 import { readerText } from "../caveats.ts";
 import { Info } from "../components/Info.tsx";
 import { Entry, dayVital, type Vital } from "../components/Entry.tsx";
@@ -640,7 +640,7 @@ function ActView({ env }: { env: any }) {
         ]}
         // the notes on the money are said once, in its own section below; the item-veto note below names the
         // vetoed sections, so the caveat saying the same is not repeated
-        caveats={env.caveats?.filter(
+        caveats={ownActCaveats(env.caveats as Caveat[] | undefined)?.filter(
           (c: { code: string }) =>
             !["budgetary_basis", "appropriation_link"].includes(c.code) &&
             !(c.code === "item_veto" && a.item_vetoed?.length > 0) &&

@@ -34,7 +34,7 @@ def expected(con: sqlite3.Connection) -> list[str]:
     assert isinstance(elections, dict)
     share = 100 * elections["checked"] / elections["candidates"]
     out = [
-        f"Figures from the build of {built};",
+        f"Figures from the data release v{built.replace('-', '.')};",  # tagged by built_at's date (UTC)
         f"{acts:,} acts and {resolutions:,} resolutions and ballot measures in {sessions} sessions",
         f"{changes:,} statute changes",
         f"{validation['checked']:,} were checked and {validation['corrected']:,} corrected",

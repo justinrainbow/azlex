@@ -245,8 +245,15 @@ def get_section_history(
     rests on the order of events alone, no heading to compare, so it may be wrong), and the history's own events and
     snapshots are the current section's. A number reached by renumbering (`predecessor`) keeps the earlier section's
     acts under `earlier_section_with_this_number`. An event's `effective` is its act's date where it has none of its
-    own; with `effective_kind` "conditional" it is the earliest it could take effect, not the day it did. An act that
-    repealed one version of the section ("as amended by Laws ...") carries `version_only` and a `note`."""
+    own, except a change on a condition with no date of its own: its `effective` is null and its condition is in
+    `clause` where the index holds its words, unless something dates it, named in `effective_source` (a date the clause
+    prints, a bill of the session that became law, Legislative Council's table, or the voters' approval of the measure
+    it waited on). `condition_met` says how a condition was met; `condition_failed` marks a change whose condition
+    failed (the voters rejected the measure, or a bill it required not to become law did). An event whose
+    `effective_kind` is "rejected" (a referred act or a ballot measure the voters rejected, initiatives included) never
+    took effect, and the `referendum_rejected` caveat names its measure. An event still `uncertain`
+    with `effective_kind` "conditional" that has a date gives the earliest it could take effect, not the day it did.
+    An act that repealed one version of the section ("as amended by Laws ...") carries `version_only` and a `note`."""
     return store.get_section_history(_con(), section, year_from, year_to, counts_only, include_opinions)
 
 
@@ -833,7 +840,9 @@ def get_scheduled_repeals(
     (repeal, conditional_repeal), the condition, Council's citation and the repealing act, `changed_since` (later
     acts that amended the session-law section setting it, which may have moved the date), `date_changed_by` (those
     that leave Council's date in doubt), `undone_by`, `passed`, `added_again` (adds of the number after the repeal took
-    effect: a new section, not the repealed one) and `printed` (the heading's own note). Council's list is as of its edition: check the act."""
+    effect: a new section, not the repealed one) and `printed` (the heading's own note).
+    A repeal a later act cancelled before its date is left out and named in `coverage.cancelled_left_out` (`citation`,
+    `date`, `undone_by`). Council's list is as of its edition: check the act."""
     return store.get_scheduled_repeals(_con(), date_from, date_to, title, limit)
 
 
