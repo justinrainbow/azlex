@@ -10,8 +10,17 @@ import { ProposedBy } from "../components/BillVersions.tsx";
 import { Caveats, Coverage } from "../components/Envelope.tsx";
 import { Entry, type Vital } from "../components/Entry.tsx";
 import { Info } from "../components/Info.tsx";
-import { Citation, ClauseNote, SectionBody, SectionLink, actHref, actLabel, waybackDate } from "../components/Text.tsx";
-import { effectiveKindWords, num, rangeBasisWords } from "../format.ts";
+import {
+  Citation,
+  ClauseNote,
+  SectionBody,
+  SectionLink,
+  actHref,
+  actLabel,
+  waybackDate,
+  withoutReviewRow,
+} from "../components/Text.tsx";
+import { councilMark, effectiveKindWords, num, rangeBasisWords } from "../format.ts";
 import { voteDate } from "../components/Votes.tsx";
 import { VotersSaid, type Referral } from "../components/Measures.tsx";
 import { Skeleton } from "../components/Skeleton.tsx";
@@ -26,7 +35,7 @@ type Snapshot = {
   wayback_timestamp: string | null;
   creation_date: string | null;
 };
-type Event = {
+export type Event = {
   /** the voters' verdict on an act referred to them (get_section_history, 82887cc) */
   referred_as?: Referral | null;
   act_id: number;
@@ -59,9 +68,48 @@ type Event = {
    * (builds from 2026-12-06x: Laws 1997, ch. 220, § 59 restated by Laws 1997, 2nd S.S., ch. 4, § 44) */
   amended_by?: ActPoint | null;
   effective_as_amended?: { date: string | null; kind: string | null } | null;
+  /** a delayed repeal a later act moved: the date as enacted; effective is then the date as amended (31-291) */
+  effective_as_enacted?: string | null;
+  /** an amended repeal whose new date is not read: the date it had before (41-608.04's Jan 1, 2027) */
+  effective_last_read?: string | null;
+  /** a change undone before its date: repealed, or struck by a later amendment (20-1381) */
+  never_took_effect?: { by: string; effective: string | null; struck?: boolean } | null;
   /** on the later act's own row: the earlier act's change it makes again */
   restates?: ActPoint | null;
+  /** an amendment "as added by" another act whose add takes effect later: it takes effect with that add (15-1071) */
+  takes_effect_with?: TakesEffectWith | null;
+  /** a conditional change's date and what gives it, in words ("the act's own effective-date clause, whose condition
+   * was met"; "Legislative Council's Table of Sections Affected: G") */
+  effective_source?: string | null;
+  /** what met the condition, in words ("the voters approved Proposition 125 (2018 General)") */
+  condition_met?: string | null;
+  /** a sentence: "This change never took effect: House Bill 2521 became law as Laws 2021, ch. 86." */
+  condition_failed?: string | null;
 };
+
+export type TakesEffectWith = {
+  act: string;
+  act_section: string | null;
+  action: string;
+  effective: string | null;
+};
+
+/** "takes effect with Laws 1997, ch. 4, § 8's add, effective Jul 21, 1997": an amendment of a section another act adds
+ * comes into force no earlier than the add, whatever date its own act states. */
+export function takesEffectWithWords(t: TakesEffectWith): string {
+  const what = t.action === "add" ? "add" : (ACTION[t.action] ?? t.action).toLowerCase();
+  const point = `${t.act}${t.act_section ? `, § ${t.act_section}` : ""}`;
+  return `takes effect with ${point}'s ${what}${t.effective ? `, effective ${voteDate(t.effective)}` : ""}`;
+}
+
+/** What gives a conditional change its date, as a reader's sentence: Council's table code in words, else the tool's
+ * own words. */
+export function effectiveSourceWords(src: string): string {
+  // "Legislative Council's table marks it effective on the general date."
+  const council = councilMark(src);
+  if (council) return council;
+  return `Date from ${src.replace(/\.$/, "")}.`;
+}
 
 type ActPoint = {
   session_slug: string;
@@ -93,13 +141,20 @@ type SectionEvent = {
   action?: string | null;
   version_only?: unknown;
   effective?: string | null;
+  new_number?: string | null;
+  /** a change undone before its date (a cancelled scheduled repeal): it ended nothing */
+  never_took_effect?: unknown;
+  /** "conditional" for a change on a condition; condition_met where the index knows the day it was met */
+  effective_kind?: string | null;
+  condition_met?: string | null;
 };
 /** An act by its year and chapter; a ballot measure by its number ("Proposition 203 (Laws 2001)"), not "ch. PROP-203". */
 const lawOf = (e: SectionEvent) => {
   const prop = /^PROP-(\d+)$/.exec(e.chapter ?? "");
   return prop ? `Proposition ${prop[1]} (Laws ${e.year})` : `Laws ${e.year}${e.chapter ? `, ch. ${e.chapter}` : ""}`;
 };
-/** The acts that amended a section, each once, oldest first. */
+/** The acts that amended a section, each once, oldest first. Events come in the tool's order, oldest first within a
+ * year too (currentEvents' sort keeps it), so the events after the add are the amendments since it, even in its year. */
 const amendingActs = (events: SectionEvent[]) => {
   const seen = new Map<string, SectionEvent>();
   for (const e of events) if (e.action === "amend") seen.set(lawOf(e), e);
@@ -112,7 +167,12 @@ const amendingActs = (events: SectionEvent[]) => {
  * repeal the adding act sets for a later day (15-817: added 2006, repealed from 2011) stays. */
 export function currentEvents<E extends SectionEvent>(events: E[]): E[] {
   const sorted = events.toSorted((a, b) => a.year - b.year);
-  const whole = (e: E) => e.action === "repeal" && !e.version_only;
+  // a repeal or renumbering away of the whole section (10-1003: Laws 1994, ch. 223 renumbers the old section away in
+  // § 15 and adds a new 10-1003 in § 4, which the compilations hold through 2026)
+  const whole = (e: E) =>
+    (e.action === "repeal" || e.action === "renumber" || e.action === "renumber_out") &&
+    !e.version_only &&
+    !e.never_took_effect;
   const ends = (r: E, add: E) =>
     whole(r) &&
     (r.year < add.year ||
@@ -130,11 +190,42 @@ export function currentEvents<E extends SectionEvent>(events: E[]): E[] {
 export function sectionFinding(all: SectionEvent[], years: number[], compiledAfterRepeal = false): string | null {
   const events = currentEvents(all);
   const added = events.find((e) => e.action === "add");
-  const amended = amendingActs(events);
-  // a repeal of one version only did not end the section
-  const repeal = events.filter((e) => e.action === "repeal" && !e.version_only).at(-1);
+  // amendments before the add (3-101: amended 1962-1986, added again by Laws 1989, ch. 162 with no repeal held) are
+  // of the number's earlier text, not "since"
+  const at = added ? events.indexOf(added) : -1;
+  const amended = amendingActs(events.slice(at + 1));
+  const before = added ? amendingActs(events.slice(0, at)) : [];
+  // how the section ends: the last whole repeal or renumbering away that took effect (one that names a version only did
+  // not end it)
+  const end = events
+    .filter(
+      (e) =>
+        (e.action === "repeal" || e.action === "renumber" || e.action === "renumber_out") &&
+        !e.version_only &&
+        // a repeal cancelled before its date (49-373's 1989 repeal from 2000) did not end it
+        !e.never_took_effect,
+    )
+    .at(-1);
+  const repeal = end?.action === "repeal" ? end : undefined;
+  const ends = !end
+    ? ""
+    : repeal
+      ? // a repeal on a condition nothing settles (49-1032: Laws 2004, ch. 273) may never have taken effect
+        repeal.effective_kind === "conditional" && !repeal.condition_met
+        ? "names it for repeal on a condition not known to be met"
+        : "names it for repeal"
+      : `renumbers it${end.new_number ? ` as ${end.new_number}` : ""}`;
   const parts: string[] = [];
-  if (added) parts.push(`added by ${lawOf(added)}`);
+  if (added)
+    parts.push(
+      `added by ${lawOf(added)}${
+        !before.length
+          ? ""
+          : before.length === 1
+            ? ` (${lawOf(before[0])} amended the number's earlier text)`
+            : ` (${num(before.length)} acts amended the number's earlier text, the last ${lawOf(before.at(-1)!)})`
+      }`,
+    );
   if (amended.length)
     parts.push(
       amended.length === 1
@@ -142,12 +233,11 @@ export function sectionFinding(all: SectionEvent[], years: number[], compiledAft
         : `amended by ${num(amended.length)} acts${added ? " since" : ""}, the last ${lawOf(amended.at(-1)!)}`,
     );
   let s = parts.join(" and ");
-  // the act that amended it last and also names it for repeal (a repeal and re-add, a delayed repeal) is named once
-  if (repeal && amended.length > 1 && lawOf(repeal) === lawOf(amended.at(-1)!)) s += ", which also names it for repeal";
-  // the act that added it names it for repeal too (a program with a sunset): "Added by Laws 1988, ch. 305, which also …"
-  else if (repeal && added && !amended.length && lawOf(repeal) === lawOf(added))
-    s += ", which also names it for repeal";
-  else if (repeal) s += `${s ? "; " : ""}${lawOf(repeal)} names it for repeal`;
+  // the act that amended it last and also repeals or renumbers it (a repeal and re-add, a delayed repeal) is named once
+  if (end && amended.length > 1 && lawOf(end) === lawOf(amended.at(-1)!)) s += `, which also ${ends}`;
+  // the act that added it repeals or renumbers it too (a program with a sunset): "Added by Laws 1988, ch. 305, which …"
+  else if (end && added && !amended.length && lawOf(end) === lawOf(added)) s += `, which also ${ends}`;
+  else if (end) s += `${s ? "; " : ""}${lawOf(end)} ${ends}`;
   // no span of years here: the caveat beside it counts from the repeal's effective year, which a delayed repeal sets
   // later than the act's, so a span counted from the act would read as a second, different answer
   if (repeal && compiledAfterRepeal) s += ", yet later compilations still hold it";
@@ -170,7 +260,8 @@ const chapterNote = (e?: SectionEvent) => {
 function sectionVitals(all: SectionEvent[], years: number[], shown?: number | null): Vital[] {
   const events = currentEvents(all);
   const added = events.find((e) => e.action === "add");
-  const amended = amendingActs(events);
+  // as the finding counts them: amendments since the add, not those of the number's earlier text
+  const amended = amendingActs(added ? events.slice(events.indexOf(added) + 1) : events);
   const last = amended.at(-1);
   return [
     { label: "Text shown", value: shown ?? null, note: shown ? "compilation" : undefined },
@@ -463,6 +554,19 @@ export function oneNoTextNote(text: Note[] = [], history: Note[] = []): { text: 
   };
 }
 
+/** The history's rows, newest first throughout. The tool gives events oldest first, within a year and within a day
+ * too, in an order that means something (a day's repeal before the re-enactment the history ends on), so that order
+ * is turned over, never sorted again; a year's compilation sits above the sessions it follows. */
+export function timelineRows<E extends { year: number }, S extends { compilation_year: number }>(
+  events: E[],
+  snaps: S[],
+) {
+  return [
+    ...events.map((e, i) => ({ year: e.year, order: 0, i, e })),
+    ...snaps.map((s) => ({ year: s.compilation_year, order: 1, i: 0, s })),
+  ].toSorted((a, b) => b.year - a.year || b.order - a.order || b.i - a.i);
+}
+
 function History({
   env,
   section,
@@ -478,11 +582,7 @@ function History({
   const h = env.data!.result;
   const snaps: Snapshot[] = h.snapshots ?? [];
   const events: Event[] = (h.events ?? []).filter((e: Event) => e.action !== "mention");
-  // sessions before the compilation that follows them in the same year
-  const rows = [
-    ...events.map((e) => ({ year: e.year, order: 0, e })),
-    ...snaps.map((s) => ({ year: s.compilation_year, order: 1, s })),
-  ].toSorted((a, b) => b.year - a.year || b.order - a.order);
+  const rows = timelineRows(events, snaps);
   let prevSnap: number | null = null;
   const prevOf = new Map<number, number | null>();
   for (const s of snaps.toSorted((a, b) => a.compilation_year - b.compilation_year)) {
@@ -582,7 +682,7 @@ function EarlierSections({ section, eras }: { section: string; eras: Era[] }) {
 }
 
 /** One act's change in a section's history: what it did, the act, its date and how sure the date is. */
-function EventRow({ e }: { e: Event }) {
+export function EventRow({ e }: { e: Event }) {
   return (
     <li className={`event ${e.version_only ? "repeal-version" : e.action}`}>
       <span className="when">{e.year}</span>
@@ -590,7 +690,7 @@ function EventRow({ e }: { e: Event }) {
         <strong>{e.version_only ? "Repealed one version" : (ACTION[e.action] ?? e.action)}</strong>
         {/* a repeal of the whole title, chapter or article holding the section */}
         {e.scope && <> with {e.scope}</>}
-        {e.scope && e.basis && <Info label="How this repeal reaches the section" text={e.basis} />}
+        {e.scope && e.basis && <Info label="How this repeal reaches the section" text={withoutReviewRow(e.basis)} />}
         {/* a repeal of a range of sections this one's number falls inside */}
         {!e.scope && rangeBasisWords(e.basis) && (
           <Info label="How this repeal reaches the section" text={rangeBasisWords(e.basis)!.replace(/^n/, "N") + "."} />
@@ -611,8 +711,19 @@ function EventRow({ e }: { e: Event }) {
               effective on the governor's proclamation
               {e.effective && `, not before ${voteDate(e.effective)}`}
             </>
-          ) : e.referred_as?.passed === false || e.effective_kind === "rejected" ? (
-            <span className="voters-rejected">never took effect</span>
+          ) : e.referred_as?.passed === false ||
+            e.effective_kind === "rejected" ||
+            e.condition_failed ||
+            e.never_took_effect ? (
+            // a repeal undone before its date did not take effect under this provision, but may be enacted again
+            // elsewhere, which the history does not follow (the caveat says so; builds from 2026-12-10)
+            <span className="voters-rejected">
+              {e.never_took_effect && (e.action === "repeal" || e.action === "expire")
+                ? "cancelled before its date"
+                : "never took effect"}
+            </span>
+          ) : e.effective_kind === "conditional" && e.effective && e.effective_source ? (
+            <>effective {voteDate(e.effective)}, on a condition</>
           ) : e.effective_kind === "conditional" ? (
             <>
               effective on a condition
@@ -620,21 +731,33 @@ function EventRow({ e }: { e: Event }) {
             </>
           ) : e.effective ? (
             <>effective {voteDate(e.effective)}</>
-          ) : !e.effective_kind && e.uncertain ? (
-            <span className="muted">effective date not known</span>
+          ) : (!e.effective_kind || e.effective_last_read) && e.uncertain ? (
+            <span className="muted">
+              effective date not known
+              {e.effective_last_read && `; last read as ${voteDate(e.effective_last_read)}`}
+            </span>
           ) : (
             <span className="muted">no effective date</span>
           )}
-          {e.applies_from ? (
+          {e.applies_from && !e.never_took_effect ? (
             <span className="muted"> (retroactive to {voteDate(e.applies_from)})</span>
           ) : (
             e.effective_kind !== "proclamation" &&
             e.effective_kind !== "conditional" &&
+            // a moved date is the amending act's, not the date this act states
+            !(e.effective_as_enacted && e.effective) &&
+            !e.effective_last_read &&
+            !e.never_took_effect &&
             effectiveKindWords(e.effective_kind, e.enactment_requirement) && (
               <span className="muted"> ({effectiveKindWords(e.effective_kind, e.enactment_requirement)})</span>
             )
           )}
-          {e.uncertain && e.effective_kind !== "proclamation" && e.referred_as?.passed !== false ? (
+          {e.takes_effect_with && <>; {takesEffectWithWords(e.takes_effect_with)}</>}
+          {e.uncertain &&
+          e.effective_kind !== "proclamation" &&
+          e.referred_as?.passed !== false &&
+          !e.condition_failed &&
+          !e.never_took_effect ? (
             <span className="flag">uncertain</span>
           ) : null}
           {e.confidence !== "high" && <span className="flag">reading in doubt: check the act</span>}
@@ -644,8 +767,28 @@ function EventRow({ e }: { e: Event }) {
               <VotersSaid r={e.referred_as} short />
             </>
           )}
-          {e.amended_by && e.effective_as_amended && <AsAmended by={e.amended_by} eff={e.effective_as_amended} />}
+          {/* moved only where the new date is read; an unread one keeps "with a date not read" (41-608.04) */}
+          {e.amended_by && e.effective_as_enacted && e.effective && !e.never_took_effect ? (
+            <MovedFrom by={e.amended_by} from={e.effective_as_enacted} />
+          ) : (
+            e.amended_by && e.effective_as_amended && <AsAmended by={e.amended_by} eff={e.effective_as_amended} />
+          )}
         </div>
+        {e.condition_failed ? (
+          <div className="small muted">{e.condition_failed}</div>
+        ) : e.never_took_effect ? (
+          <div className="small muted">{undoneWords(e)}</div>
+        ) : (
+          (e.effective_source || e.condition_met) && (
+            <div className="small muted">
+              {/* a source that is the met condition itself ("House Bill 2035 became law as …") is said once */}
+              {e.effective && e.effective_source && e.effective_source !== e.condition_met && (
+                <>{effectiveSourceWords(e.effective_source)} </>
+              )}
+              {e.condition_met && <>Condition met: {e.condition_met.replace(/\.$/, "")}.</>}
+            </div>
+          )
+        )}
         {e.restates && (
           <div className="small muted">
             Makes again the change of <Link to={actHref(e.restates)}>{pointLabel(e.restates)}</Link>, which it amended,
@@ -744,6 +887,29 @@ function Citations({ section }: { section: string }) {
 
 /** Beside an act's own date, the date a later act gave the same change when it amended the act and made the change
  * again: "; as amended by Laws 1997, ch. 4, § 44, effective July 1, 1998 (stated in the act)". */
+/** "; moved from Jul 1, 2026 by Laws 2025, ch. 229, § 3": a delayed repeal a later act put off, its date now the
+ * amending act's (31-291). */
+function MovedFrom({ by, from }: { by: ActPoint; from: string }) {
+  return (
+    <span className="as-amended">
+      {`; moved from ${voteDate(from)} by `}
+      <Link to={actHref(by)}>{pointLabel(by)}</Link>
+    </span>
+  );
+}
+
+/** Why a change never took effect: the date it was set for, and the act that undid it before then. "Set for Jan 1,
+ * 2014; Laws 2013, ch. 168 (SB1417) repealed it first, in effect Sep 13, 2013." A struck change (20-1381) was taken
+ * out of its act by a later amendment, not repealed. */
+export function undoneWords(e: Pick<Event, "effective" | "never_took_effect">): string {
+  const n = e.never_took_effect!;
+  const set = e.effective ? `Set for ${voteDate(e.effective)}; ` : "";
+  const how = n.struck ? "struck it from its act first" : "repealed it first";
+  const when = n.effective ? `, in effect ${voteDate(n.effective)}` : "";
+  const text = `${set}${n.by} ${how}${when}.`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function AsAmended({ by, eff }: { by: ActPoint; eff: { date: string | null; kind: string | null } }) {
   const kind = effectiveKindWords(eff.kind);
   return (

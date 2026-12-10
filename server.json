@@ -4,12 +4,12 @@
   "title": "Arizona statutes and session laws",
   "description": "Arizona statutes by year, joined with the session laws and bills that changed them.",
   "repository": { "url": "https://github.com/justinrainbow/azlex", "source": "github" },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "azlex-mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "runtimeHint": "uvx",
       "transport": { "type": "stdio" },
       "packageArguments": [

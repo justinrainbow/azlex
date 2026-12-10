@@ -352,6 +352,19 @@ const RULES: Rule[] = [
     /^(.+) The agency code, where printed, still says which agency \(agency_key\); (.+)$/,
     (_, head, rest) => `${head} The agency code, where printed, still says which agency; ${rest}`,
   ],
+  // get_act: an act asked for by its number in the index and also by a year and chapter or bill naming another act
+  // (builds from 2026-12-10): the number wins
+  [
+    "argument_ignored",
+    /^act_id \d+ names (Laws [^;]+); the (.+?) given with it name another act and were not used\. .*$/,
+    (_, law, given) => {
+      const named = [...given.matchAll(/\b(year_or_slug|chapter|bill)=/g)].map((p) =>
+        p[1] === "year_or_slug" ? "year" : p[1],
+      );
+      const what = named.length ? named.join(" and ") : "year and chapter";
+      return `The act shown is ${law}, the act the link named by its number in the index; the ${what} given with it name another act and were not used.`;
+    },
+  ],
   // get_act
   [
     "effective_uncertain",

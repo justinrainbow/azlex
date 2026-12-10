@@ -429,3 +429,116 @@ def test_a_directory_as_the_index_is_a_tool_error(tmp_path, monkeypatch):
     monkeypatch.setattr(server, "_CON_KEY", None)
     with pytest.raises(ToolError):
         server._con()
+
+
+# sections of the synthetic index with a history to read, and one without, called over and over at once
+_PARALLEL = [
+    ("get_section_history", {"section": "13-4517"}),
+    ("get_section", {"section": "13-4517"}),
+    ("get_section_history", {"section": "1-215"}),
+    ("get_act", {"act_id": 1}),
+] * 8
+# and over stdio searches among them: a search beside other calls deadlocked 0.1.0 (a worker inside SQLite's
+# word_start callback waiting for the GIL, another holding it and waiting for the connection), which in-process would
+# leave the test's own worker threads stuck, so only the subprocess, which can be killed, is given them
+_PARALLEL_STDIO = [
+    ("get_section_history", {"section": "13-4517"}),
+    ("search", {"query": "dangerous"}),
+    ("get_section", {"section": "13-4517"}),
+    ("get_scheduled_repeals", {}),
+    ("search", {"query": "offenders"}),
+    ("get_section_history", {"section": "1-215"}),
+    ("search", {"query": "dangerous", "kind": "acts"}),
+    ("get_act", {"act_id": 1}),
+] * 4
+_ANSWER_WITHIN = 60  # seconds: a server that stops answering fails the test, not hangs it
+
+
+def test_calls_sent_at_once_all_answer_as_one_at_a_time(configured):
+    """The SDK runs each tool on a worker thread over the one connection: 32 calls at once answer, each as alone."""
+
+    async def at_once(c):
+        return await asyncio.gather(*(c.call_tool(n, a) for n, a in _PARALLEL))
+
+    async def one_by_one(c):
+        return [await c.call_tool(n, a) for n, a in _PARALLEL]
+
+    together, alone = _run(at_once), _run(one_by_one)
+    assert [r.is_error for r in together] == [False] * len(_PARALLEL), [r.content[0].text for r in together if r.is_error][:2]
+    assert [r.content[0].text for r in together] == [r.content[0].text for r in alone]
+
+
+def test_calls_sent_at_once_over_stdio_all_answer(synthetic_index, tmp_path):
+    """The server as a client starts it, over stdio: 32 requests, searches among them, written before any answer is
+    read; each must answer within _ANSWER_WITHIN seconds, and as it does alone."""
+    import queue
+    import subprocess
+    import sys
+    import threading
+    import time
+
+    dbp, _ = synthetic_index
+    err = (tmp_path / "stderr").open("w")  # read only at the end: a pipe the test did not drain could fill and stall the server
+    p = subprocess.Popen(
+        [sys.executable, "-m", "azlex_mcp.server", "--db", str(dbp)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=err,
+        text=True,
+    )
+    assert p.stdin is not None and p.stdout is not None
+    stdin, stdout = p.stdin, p.stdout
+    lines: queue.Queue[str] = queue.Queue()
+
+    def read() -> None:
+        for line in stdout:
+            lines.put(line)
+        lines.put("")
+
+    threading.Thread(target=read, daemon=True).start()
+
+    def send(msg: dict) -> None:
+        stdin.write(json.dumps({"jsonrpc": "2.0", **msg}) + "\n")
+        stdin.flush()
+
+    def answers(ids: set) -> dict:
+        got, end = {}, time.monotonic() + _ANSWER_WITHIN
+        while set(got) < ids:
+            try:
+                line = lines.get(timeout=max(0.0, end - time.monotonic()))
+            except queue.Empty:
+                raise AssertionError(f"no answer to {len(ids - set(got))} of {len(ids)} calls in {_ANSWER_WITHIN} s") from None
+            assert line, (tmp_path / "stderr").read_text()[-2000:]
+            msg = json.loads(line)
+            if msg.get("id") in ids:
+                got[msg["id"]] = msg
+        return got
+
+    calls = {i + 1: c for i, c in enumerate(_PARALLEL_STDIO)}
+    try:
+        send(
+            {
+                "id": 0,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}},
+            }
+        )
+        answers({0})
+        send({"method": "notifications/initialized"})
+        for i, (name, args) in calls.items():
+            send({"id": i, "method": "tools/call", "params": {"name": name, "arguments": args}})
+        together = answers(set(calls))
+        alone = {}
+        for i, (name, args) in calls.items():
+            send({"id": 100 + i, "method": "tools/call", "params": {"name": name, "arguments": args}})
+            alone[i] = answers({100 + i})[100 + i]
+    finally:
+        stdin.close()
+        try:
+            p.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
+        err.close()
+    assert [bool(together[i]["result"].get("isError")) for i in calls] == [False] * len(calls)
+    assert [together[i]["result"] for i in calls] == [alone[i]["result"] for i in calls]

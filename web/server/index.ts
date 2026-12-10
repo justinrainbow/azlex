@@ -51,6 +51,10 @@ export const NUMERIC = new Set([
   "measure_number",
   "amended_since",
 ]);
+// tool parameters typed str | int that the web passes as the string the address holds: get_act's chapter ("130",
+// "PROP-207") takes a number too since 2026-12-09, and get_appropriations' chapter is a string only, so "chapter"
+// is not in NUMERIC (tests/api.test.ts allows these)
+export const STRING_TOO = new Set(["get_act.chapter"]);
 // tool parameters typed bool: only these turn "true"/"false" into a boolean, so a search for the word "false" is text
 export const BOOLEAN = new Set([
   "include_places",

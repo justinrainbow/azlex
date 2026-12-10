@@ -369,6 +369,54 @@ describe("alsoPrintedWords, a misread reprint figure", () => {
   });
 });
 
+describe("a reprint under a misread number (1980's Proposition 300 printed as 800)", () => {
+  it("names the number it is printed as, and says nothing of Council's figure", async () => {
+    const { alsoPrintedWords } = await import("../src/components/Measures.tsx");
+    expect(
+      alsoPrintedWords([{ session_slug: "x", year: 1981, yes: 5, no: 6, number: 800, misread: ["number"] }], {
+        yes: 5,
+        no: 6,
+      }),
+    ).toBe("Also printed in the 1981 volume, printed as Proposition 800 (the same figures).");
+  });
+  it("sends the misread number to the measure it is, and says why there", async () => {
+    const { misreadNumber, misreadWords } = await import("../src/components/Measures.tsx");
+    const m = {
+      number: 300,
+      note: "No Proposition 800 was on the ballot: …",
+      also_printed: [{ session_slug: "x", year: 1981, yes: 5, no: 6, number: 800, misread: ["number" as const] }],
+    };
+    expect(misreadNumber([m], "800")).toBe(300);
+    expect(misreadNumber([m], "300")).toBeNull();
+    expect(misreadNumber([{ number: 300, note: null }], "800")).toBeNull();
+    expect(misreadWords(m, "800")).toBe(
+      'No Proposition 800 was on the ballot: the 1981 volume\'s "800" is a misreading of this one.',
+    );
+    expect(misreadWords(m, "301")).toBeNull();
+  });
+});
+
+describe("atElection, a referral whose election is held only as its year", () => {
+  it("reads 'in 1974', not 'at the 1974'", async () => {
+    const { atElection } = await import("../src/components/Measures.tsx");
+    expect(atElection("1974")).toBe(" in 1974");
+    expect(atElection("2010 General")).toBe(" at the 2010 General election");
+    expect(atElection(null)).toBe("");
+  });
+});
+
+describe("argument_ignored, an act number that overrides a year and chapter", () => {
+  it("says which act is shown and what was not used, in a reader's words", () => {
+    const t =
+      "act_id 812 names Laws 1997, ch. 4; the year_or_slug=1998, chapter=5 given with it name another act and were not used. Leave out act_id to find the act by year and chapter or bill.";
+    const r = readerText("argument_ignored", t);
+    expect(r).toBe(
+      "The act shown is Laws 1997, ch. 4, the act the link named by its number in the index; the year and chapter given with it name another act and were not used.",
+    );
+    expect(r).not.toMatch(AGENT_WORDS);
+  });
+});
+
 describe("effective_uncertain, a change made again by a later act", () => {
   it("reads as the server writes it, with no field names", () => {
     const t =

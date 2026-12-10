@@ -54,3 +54,35 @@ def test_known_limits_of_the_hundreds_rule():
     assert not store._in_excepted_part("15-91", "9", None)
     # KNOWN LIMIT: a chapter that ran past its hundred is not followed (an old 15-1001 in chapter 9 would not be spared)
     assert not store._in_excepted_part("15-1001", "9", None)
+
+
+def _events(rows: list[tuple]):
+    import sqlite3
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE events (section, year, effective, act_id, act_section, action, basis)")
+    con.executemany("INSERT INTO events VALUES ('15-102', ?, ?, ?, ?, ?, ?)", rows)
+    return con
+
+
+# 15-102's events around 1981 ch. 1's repeal of Title 15 (act 9999 here), from the index: in 1980 two acts repeal one
+# version ("as amended by Laws 1979, chapter 185, section 2") while others amend the section's other version
+_15_102 = [
+    (1979, "1979-07-21", 8892, "1", "amend", ""),
+    (1980, "1980-07-03", 9240, "5", "repeal", "as amended by Laws 1979, chapter 185, section 2"),
+    (1980, "1980-07-03", 9240, "6", "amend", "as amended by Laws 1979, chapter 37, section 1"),
+    (1980, "1980-07-31", 9026, "1", "amend", "as amended by Laws 1980, second special session, chapter 9, section 6"),
+    (1980, "1980-07-31", 9146, "8", "repeal", "as amended by Laws 1979, chapter 185, section 2"),
+    (1987, "1987-08-18", 11867, "1", "add", ""),
+]
+
+
+def test_a_repeal_of_one_version_is_not_the_section_already_gone():
+    """The last change before the title's repeal is a repeal of one version: the section stood on in its other
+    version, so the title's repeal ended it (get_section_history's "repealed with Title 15")."""
+    assert store._title_repeal_reaches(_events(_15_102), "15-102", {"act_id": 9999, "year": 1981}, [], [])
+
+
+def test_a_repeal_of_the_whole_section_before_the_title_is_still_the_end():
+    gone = [*_15_102[:-1], (1980, "1980-12-31", 9300, "2", "repeal", ""), _15_102[-1]]
+    assert not store._title_repeal_reaches(_events(gone), "15-102", {"act_id": 9999, "year": 1981}, [], [])

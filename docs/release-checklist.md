@@ -631,8 +631,7 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
 - 2022 Proposition 211: the add of 16-972, which the index lacks.
 - 1935 House Bill 194 (release notes): a veto row for its letter (1935 vol. p. 497, March 30, 1935) or an
   act-level caveat, so a tool shows the bill as vetoed before 1937's ballot.
-- `scripts/smoke_wheel.py` calls the store's functions directly, so its `get_act` sample passes the chapter as an
-  int, which MCP validation would refuse (chapter is a string): make the sample "1", or drive the tools over stdio.
+- (After 0.1.0: `scripts/smoke_wheel.py` drives every tool over stdio through the installed `azlex-mcp`.)
 - `fetch-data`'s progress writes a carriage-return update for every MB when stderr is not a terminal: write a line
   now and then instead, or nothing.
 - Opinions' cites (release notes): read "Section(s) NN-NNN" from 1956 on where no other code is named ("Section
@@ -669,10 +668,8 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   delayed-repeal section that a later act amended (184 amendments to 119 acts on v2026.12.08; 31-291, 2021 ch. 403
   sec. 15 by 2025 ch. 229 sec. 3, June 30, 2026 to 2029), as `_effective_date_amended_by` does for effective-date
   sections without reading the date.
-- The restaged skill zip (`scripts/restage_skill.py`) holds only its three files, without the directory entries
-  (`azlex-statutes/`, `azlex-statutes/references/`) that `stage_release.sh`'s `zip -r` writes: v2026.12.08's zip
-  (b608c6b8…) lists 3 entries where the zip first staged listed 5. Unpacking gives the same folder; write the
-  directory entries so a restaged zip has the staged zip's layout.
+- (After 0.1.0: the restaged skill zip writes the folder entries, 5 entries as staged; v2026.12.08's restaged zip,
+  b608c6b8…, lists 3.)
 - `get_act`'s not-found text for an act with more than 40 sections ends its list in " ...." (the ellipsis, then the
   sentence's full stop: 2016 ch. 372, section 21); end the list with the ellipsis alone, or say how many are left out.
 - A repeat of the honest-history checks on v2026.12.08, after the repeal caveat and the measure wording: of the three
@@ -716,9 +713,9 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
     reason): no instance on v2026.12.07aj.
   - `_districts_lacking`: a race with a qualifier, and a non-integer district: no instance on v2026.12.07aj.
   - Race notes are static text: none follows a change to the rows it describes.
-- `fetch-data`: remove stale `.azlex.sqlite.*.part` files a killed download left (each up to the index's size);
-  fetch the `LicenseRef-*.txt` the manifest's licence names beside the index; check free space before downloading.
-  The server ignores an unknown tool argument silently (`get_section(..., date=...)` returns today's text).
+- `fetch-data` (after 0.1.0 it removes a killed download's `.part` files): fetch the `LicenseRef-*.txt` the manifest's licence names beside the index; check free space before downloading.
+  (After 0.1.0: an unknown tool argument is said by an `argument_ignored` caveat, `get_section(..., date=...)`
+  naming `as_of`; it was dropped silently.)
 - Data release: a full data dictionary for direct readers of the index (69 tables on v2026.12.07aj, ten with
   comments in their CREATE text); the data README's "Reading the index directly" covers the essentials only.
 - Parser, before the 2027 session's acts are parsed (the conditional clauses that name act sections by "§"; tests
@@ -728,8 +725,7 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   (b) "The provisions of this act, except § 3 of this act, shall not …" holds only § 3, the reverse of the text;
   (c) "This act shall not become effective unless the voters approve § 3 of this act" holds § 3, not the act;
   (d) "Sections 1 and 2 of this act and § 3 of this act shall not …" holds §§ 1 and 2 and loses § 3.
-- Store: an ORDER BY in `_title_repeal_reaches` (its rows are read unordered and sorted by year only; two builds from
-  one machine gave identical histories, so latent); the numeric chapter tie-break (below); matching a title repeal
+- Store (after 0.1.0, `_title_repeal_reaches` orders its rows by year, effective date, act and act section): the numeric chapter tie-break (below); matching a title repeal
   to its act's add by act id, not year and chapter (no instance on v2026.12.07aj); the "as added by" pattern's
   whitespace and special-session forms ("as added by Laws 1997, first special session, chapter 4"); the whole-title
   reading's limits, as `tests/test_whole_title_repeal_limits.py` pins them.
@@ -787,9 +783,8 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   signed-date fixes, and `signed_dates.py`), the `emergency_override_three_fourths` invariant (the clause asks three-
   fourths over a veto too), the web's `effectiveKindWords` and the Act and Section routes, and section events'
   `COALESCE(s.eff_kind, a.effective_kind)` (1,466 events take the act's kind).
-- The server leaves its SQLite connection open at exit: Python 3.13 and later print `ResourceWarning: unclosed
-  database in <azlex_mcp.store._Index ...>` when warnings are on (`-W default`; seen on 3.14.8 in the clean-install
-  check of 2026-12-07, not on 3.11 or 3.12). Harmless; close the connection when the server's run returns.
+- (After 0.1.0: the server closes its index at exit; a connection dropped mid-run for a new fetch-data is left to
+  the collector, as a request may still be reading it.)
 - Bill versions: two of 2013's versions read from azleg.gov's .htm copies (HB2011 and HB2031, version s) take the
   label "Senate Engrossed" where the PDF printed "Senate Engrossed House Bill" (v2026.12.07aj against ak). Take the
   longer label where a version's two copies differ.

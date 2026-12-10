@@ -54,3 +54,27 @@ def test_the_server_names_its_version():
     from importlib.metadata import version
 
     assert server.mcp.version == version("azlex-mcp")
+
+
+def test_the_server_closes_its_index_at_exit(synthetic_index):
+    # Python 3.13 and later warn of a database left open when the process ends; stdin closed ends the stdio session
+    import subprocess
+    import sys
+
+    run = subprocess.run(
+        [sys.executable, "-W", "default", "-m", "azlex_mcp.server", "--db", str(synthetic_index[0])],
+        input="",
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert run.returncode == 0, run.stderr
+    assert "ResourceWarning" not in run.stderr, run.stderr
+
+
+def test_close_leaves_a_connection_it_was_handed(synthetic_index):
+    con = store.open_db(synthetic_index[0])
+    server.configure(con=con)
+    server.close()
+    assert tuple(con.execute("SELECT 1").fetchone()) == (1,)  # the caller's to close
+    con.close()
