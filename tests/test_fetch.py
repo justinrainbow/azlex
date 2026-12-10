@@ -221,6 +221,17 @@ def test_what_a_user_sees(tmp_path, capsys):
     assert "is already this release" in err and "switches to the new index" not in err  # nothing changed
 
 
+def test_progress_redraws_only_on_a_terminal(tmp_path, capsys, monkeypatch):
+    """Piped to a log, a line per megabyte is noise: progress shows only where it redraws one line."""
+    rel = _release(tmp_path)
+    monkeypatch.setattr(fetch.sys.stderr, "isatty", lambda: False)
+    assert fetch.main(["--from", rel.as_uri(), "--dir", str(tmp_path / "a")]) == 0
+    assert "\r" not in capsys.readouterr().err
+    monkeypatch.setattr(fetch.sys.stderr, "isatty", lambda: True)
+    assert fetch.main(["--from", rel.as_uri(), "--dir", str(tmp_path / "b")]) == 0
+    assert "\r" in capsys.readouterr().err
+
+
 def test_a_manifest_without_a_sha256_says_so(tmp_path, capsys):
     rel = _release(tmp_path)
     (rel / "MANIFEST.json").write_text(json.dumps({"artifact": "azlex.sqlite", "bytes": 5}))

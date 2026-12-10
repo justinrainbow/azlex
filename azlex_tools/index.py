@@ -49,6 +49,7 @@ from azlex_tools.session_laws import (
     acts,
     bill_tables,
     chaptered_witness,
+    conditions,
     delayed_repeals,
     governor_signatures,
     journal_bills,
@@ -1915,12 +1916,15 @@ def validate_against_compilations(con: sqlite3.Connection, threshold: float, yea
         (year_from,),
     ).fetchall()
 
-    def confirmed(value: str, act_id: int, act_section: str | None, title_text: str | None) -> bool:
+    def confirmed(value: str, act_id: int, act_section: str | None, title_text: str | None, basis: str | None) -> bool:
         if title_text and re.search(rf"(?<![\d.-]){re.escape(value)}(?![\d.])", title_text):
             return True
         unit = con.execute("SELECT body_z FROM act_units WHERE act_id = ? AND number = ?", (act_id, act_section)).fetchone()
         text = zlib.decompress(unit[0]).decode("utf-8", "replace") if unit and unit[0] else ""
-        return bool(re.search(rf"(?:^|[\s§]){re.escape(value)}\.\s+[A-Z]", text, re.M))
+        # an added section's heading read with a comma ("41-151.24, Museum gift shop revolving fund", 2021 ch. 187)
+        # confirms it as one read with its period does; elsewhere a comma follows a citation ("13-291, Arizona")
+        stop = "[.,]" if acts.COMMA_HEADING in (basis or "") else r"\."
+        return bool(re.search(rf"(?:^|[\s§]){re.escape(value)}{stop}\s+[A-Z]", text, re.M))
 
     for sid, section, new_number, basis, act_id, act_section, title_text in rows:
         for col, value in (("section", section), ("new_number", new_number)):
@@ -1943,7 +1947,7 @@ def validate_against_compilations(con: sqlite3.Connection, threshold: float, yea
             found = [v for v in number_variants(value) if v in universe]
             if len(found) == 1 and _drops_section_digit(value, found[0]):
                 stats["unknown"] += 1  # a number cut short is no correction (41-3023 is not 41-323)
-            elif len(found) == 1 and confirmed(value, act_id, act_section, title_text):
+            elif len(found) == 1 and confirmed(value, act_id, act_section, title_text, basis):
                 stats["confirmed"] += 1
             elif len(found) == 1:
                 note = f"{col} read as {value}; {found[0]} is the number the compilations know"
@@ -2924,6 +2928,13 @@ def _council_version_key(note: str, year: int, chapter: str) -> tuple[str, re.Pa
     return ("law", re.compile(rf"\bLaws\s+{y},\s*{special}chapter\s+{ch},\s*section\s+{sec}\b", re.I))
 
 
+def _amending_words(con: sqlite3.Connection, act_id: int, act_section: str | None, basis: str | None) -> str:
+    """A row's basis and its unit's opening words: what it amends ("as amended by Laws 2007, chapter 292, section 13")."""
+    body = con.execute("SELECT body_z FROM act_units WHERE act_id = ? AND number = ?", (act_id, act_section)).fetchone()
+    head = re.sub(r"\s+", " ", unz(body[0]))[:400] if body and body[0] else ""
+    return f"{basis or ''} {head}"
+
+
 def council_version_dates(con: sqlite3.Connection, log) -> dict:
     """A statute an act amends in more than one version (the current one, and one with a delayed date), each listed by
     Legislative Council with its own effective value: each of the index's rows takes Council's value for its version,
@@ -3124,6 +3135,20 @@ def reconcile_with_council(con: sqlite3.Connection, root: Path, log) -> dict:
             ).fetchall()
             if h[1] == "mention" or (h[1] == kind if kind in ("repeal", "renumber") else h[1] != "repeal")
         ]
+        if (
+            act_section is None
+            and len(have) > 1
+            and (
+                key := _council_version_key(
+                    note, *con.execute("SELECT year, chapter FROM acts WHERE id = ?", (act_id,)).fetchone()
+                )
+            )
+        ):
+            # Council names no act section but the version ("(L07, ch 292, sec 13)"): the row amending that version, not
+            # the first (2008 ch. 77: sec. 1 amends sec. 12's version, general; sec. 2 sec. 13's, conditional)
+            by_version = [h for h in have if key[1].search(_amending_words(con, act_id, h[4], h[3]))]
+            if len(by_version) == 1:
+                have = by_version + [h for h in have if h is not by_version[0]]
         same_unit = have and (act_section is None or have[0][4] == str(act_section) or len(have) == 1)
         if have and eff_kind and same_unit:  # a date the act's own reading lacks, on the row Council's date is for
             n = con.execute(
@@ -4431,6 +4456,7 @@ def index_people(con: sqlite3.Connection, root: Path, log) -> dict:
                         ),
                     )
                     counts["committees"] += 1
+    counts["ballot_measures_added"] = _index_reviewed_measures(con)
     counts["ballot_measures_same"] = _same_measures(con)
     counts["names_split"] = split_joined_names(con, log)
     counts["officer_roles"] = officer_roles(con, log)
@@ -4439,6 +4465,51 @@ def index_people(con: sqlite3.Connection, root: Path, log) -> dict:
 
 
 REVIEWED_VOTES = Path(__file__).resolve().parent.parent / "data" / "review" / "ballot_measure_votes.tsv"
+
+
+REVIEWED_MEASURES = Path(__file__).resolve().parent.parent / "data" / "review" / "ballot_measures_added.tsv"
+
+
+# a page a ballot measure, veto or proclamation cites: "<volume folder>/pNNNN" (the store cites it by its volume)
+_PAGE_REF = re.compile(r"[a-z0-9-]+/p\d{4}")
+
+
+def _check_page_refs(pages: str, where: str) -> None:
+    """Fails the build on a pages cell that is not a JSON list of "<volume folder>/pNNNN" strings: 1970's Proposition
+    102 once held [1040, 1049, 1067], and the server's citations of a measure's pages stopped on it."""
+    try:
+        refs = json.loads(pages)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"{where}: pages is not JSON: {pages!r}") from e
+    bad = [r for r in refs if not isinstance(r, str) or not _PAGE_REF.fullmatch(r)] if isinstance(refs, list) else [refs]
+    if bad:
+        raise ValueError(f'{where}: pages must be "<volume folder>/pNNNN" strings, not {bad!r}')
+
+
+def _index_reviewed_measures(con: sqlite3.Connection, path: Path | None = None) -> int:
+    """``REVIEWED_MEASURES``: a measure Council's memo does not list and no session's results file reads (1970's
+    Proposition 102, the 1971 volume's proclamation and canvass), added where the index has no row for its session,
+    number and election. Returns how many rows."""
+    path = path or REVIEWED_MEASURES
+    if not path.exists():
+        return 0
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#")]
+    n = 0
+    for line in lines[1:]:
+        slug, year, num, election, yes, no, kind, subject, pages, source = line.split("\t")
+        _check_page_refs(pages, f"{path.name}: {slug} Proposition {num} ({election})")
+        if con.execute(
+            "SELECT 1 FROM ballot_measures WHERE session_slug = ? AND number = ? AND election = ?", (slug, int(num), election)
+        ).fetchone():
+            continue
+        con.execute(
+            "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, passed, description, pages,"
+            " votes_source, subject, kind, kind_source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (slug, int(year), int(num), election, int(yes), int(no), int(int(yes) > int(no)), subject, pages, source,
+             subject, kind, "session laws"),
+        )  # fmt: skip
+        n += 1
+    return n
 
 
 def _reviewed_votes(path: Path | None = None) -> dict[tuple, tuple]:
@@ -4947,7 +5018,20 @@ def _floor_vote_member_ids(printed: list[str], roster: list[dict], before: list[
     again = [i or journal_votes.resolve(p, rest, day) for i, p in zip(ids, printed)]
     twice = {i for i in again if i and again.count(i) > 1}
     ids = [i if i or j in twice else j for i, j in zip(ids, again)]
-    return _one_name_each(printed, ids, [*roster, *before])
+    ids = _one_name_each(printed, ids, [*roster, *before])
+    # a vote whose checks pass naming as many as are seated that day, every name read but one: that name is the one
+    # member it leaves unnamed, where the two are alike (1985 Senate, HB 2450's final reading: "Tilarelson", "H" read as
+    # "Til", the one name unread and Harelson the one senator unnamed)
+    if not checked and len(printed) == len(roster) and ids.count(None) == 1:
+        left = [r for r in roster if r["id"] not in set(ids)]
+        key = journal_votes.voter_parts(printed[ids.index(None)])[0]
+        if (
+            len(left) == 1
+            and key
+            and difflib.SequenceMatcher(None, key, left[0]["surname_key"] or "", autojunk=False).ratio() >= 0.7
+        ):
+            ids[ids.index(None)] = left[0]["id"]
+    return ids
 
 
 def index_floor_votes(con: sqlite3.Connection, root: Path, log) -> dict:
@@ -9212,6 +9296,8 @@ def build(
     people["resolutions_undated"] = fix_resolution_effective(con, log)  # after every step that fills a date
     people["unofficial_measures"] = index_unofficial_measures(con, root, log)  # after the links: none is made to a count
     people["pamphlets"] = index_pamphlets(con, log)  # after the measures and their acts are linked
+    # an act's condition on a ballot measure, settled by its result: after the measures are loaded
+    people["conditions"] = conditions.apply(con, log, root.parent / conditions.PATH)
     referred["by_pamphlet"] = link_referred_by_pamphlet(con, log)
     referred["resolutions_dated_by_pamphlet"] = date_referred_resolutions_by_pamphlet(con, log)
     referred["resolutions_without_result"] = unlinked_referred_resolutions(con, log)  # after every link and date

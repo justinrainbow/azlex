@@ -231,3 +231,35 @@ def test_a_date_before_the_general_date_under_the_heading_stays_retroactive():
         dt.date(2016, 8, 6),
     )
     assert set(got.values()) == {("retroactive", dt.date(2016, 7, 1), False)}
+
+
+# Laws 2017, ch. 76, secs. 19 and 22 (abridged): a delayed repeal on one of two dated conditions, named in the act's
+# retroactivity clause
+CH76_19 = (
+    "Sec. 19. Delayed repeal\n\nSection 35-319, Arizona Revised Statutes, is repealed:\n\n1. From and after August 6, "
+    "2016, if the amendments to article X, section 7, Constitution of Arizona, and article XI, Constitution of Arizona, "
+    "are not approved by a vote of the people at the special election conducted on May 17, 2016.\n\n2. From and after "
+    "June 30, 2025, if the amendments to article X, section 7, Constitution of Arizona, and article XI, Constitution of "
+    "Arizona, are approved by a vote of the people at the special election conducted on May 17, 2016."
+)
+
+
+def test_a_delayed_repeal_on_two_dated_conditions_is_conditional_and_not_retroactive():
+    general = dt.date(2017, 8, 9)
+    parsed, _ = _act(
+        [
+            ("4", "Sec. 4. Repeal\n\nSection 28-2055, Arizona Revised Statutes, is repealed.", [1]),
+            ("19", CH76_19, [2]),
+            (
+                "22",
+                "Sec. 22. Retroactivity\n\nSections 4 and 19 of this act apply retroactively to from and after August 5, 2016.",
+                [3],
+            ),
+        ],
+        general,
+    )
+    sec4 = next(c for c in parsed.changes if c.section == "28-2055")
+    assert (sec4.eff_kind, sec4.eff_date) == ("retroactive", dt.date(2016, 8, 6))
+    sec19 = next(c for c in parsed.changes if c.section == "35-319")
+    assert (sec19.eff_kind, sec19.eff_date, sec19.eff_uncertain) == ("conditional", None, True)
+    assert (sec19.eff_clause or "").startswith("repealed: 1. From and after August 6, 2016, if the amendments")

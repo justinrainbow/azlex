@@ -474,11 +474,62 @@ def _header_by_place(named: list[str | None], cells: list[str]) -> list[str | No
     return out
 
 
-def reading_rows(text: str, nonpartisan: bool = False, short: list[dict] | None = None) -> list[dict]:
+# a mark before a name that is no party's: an asterisk or a dot ("* Sandy Greeneltch (Write-in)", 1982; GLM-OCR's
+# "$\\cdot$ Sandy Greeneltch")
+_LEADING_MARK = re.compile(r"^(?:[*·•]|\$\\cdot\$)\s*")
+
+
+def _party_less_write_in(cell: str) -> re.Match[str] | None:
+    """A write-in the canvass prints with no party's mark ("(Write-in) Harold Bates", 1974): its name as ``_NO_PARTY``
+    matches it, in a partisan race too, since the write-in mark says it is a candidate's row. A one-word name is a
+    reader's fragment (GLM-OCR's "BAUM (Write-in)" with Rosenbaum's figures, 1994 primary), not a candidate."""
+    name, write_in = write_in_of(_LEADING_MARK.sub("", cell))
+    return _NO_PARTY.match(name) if write_in and len(name.split()) >= 2 and not _NOT_A_NAME.match(name) else None
+
+
+# a race heading that names the one party its candidates stand for (1980's presidential electors: "PRESIDENT OF THE
+# UNITED STATES (Barry Commoner, President, LaDonna Harris, Vice President) Citizens Party - Presidential Electors")
+# every "<Name> Party" it prints counts, one or two capitalised words ("Citizens", "Workers World"): a heading naming two
+# ("... Republican Party and Democratic Party") carries neither
+_HEADING_PARTY = re.compile(r"\b(?P<party>[A-Z][a-z]+(?: [A-Z][a-z]+)?) Party\b")
+
+
+def _heading_party(race: str | None) -> str | None:
+    """The party a race's heading names, as printed ("Citizens", "Communist", "Workers World"), where it names one."""
+    found = {m["party"] for m in _HEADING_PARTY.finditer(race or "")}
+    return found.pop() if len(found) == 1 else None
+
+
+def _joined_write_ins(lines: list[str]) -> list[str]:
+    """A candidate's cell a reader broke over two lines, its write-in mark on the second with the row's figures
+    ("(I) Frank Henry Beversdorf, Sr." then "(Write-in) | | ... | 2 |", GLM-OCR, 1982): one row again."""
+    out: list[str] = []
+    for line in lines:
+        cells = _split_cells(line.strip()) if " | " in line or line.strip().startswith("|") else []
+        if (
+            cells
+            and out
+            and cells[0]
+            and not write_in_of(cells[0])[0]
+            and _CANDIDATE.match(out[-1].strip())
+            and " | " not in out[-1]
+        ):
+            out[-1] = f"{out[-1].strip()} {cells[0]} | " + " | ".join(cells[1:])
+            continue
+        out.append(line)
+    return out
+
+
+def reading_rows(
+    text: str, nonpartisan: bool = False, short: list[dict] | None = None, unmarked_write_ins: bool = True
+) -> list[dict]:
     """A vision-model reading's candidates (``vlm.plain`` text: a table row a line, cells " | "-joined): the header row
     names the columns, a row of one cell is a race's heading, a "(DEM) Name" row a candidate's figures by column.
     A row with fewer cells than the header (a "--" lost, so no figure's column is known) is no row; given ``short``,
-    its name and sorted digits are added there, a witness of digits like ``loose_rows``'s."""
+    its name and sorted digits are added there, a witness of digits like ``loose_rows``'s. ``unmarked_write_ins``: a
+    write-in with no party's mark in a partisan race is a candidate (``_party_less_write_in``); not in a half of a page,
+    whose edge cuts a name's head, party mark and all (DeepSeek-OCR-2's right half of the 1994 primary's p. 5: "AVID C.
+    FARNSWORTH (Write-in)" for "(R) DAVID C. FARNSWORTH")."""
     cols: list[str | None] = []
     race = None
     district = None  # a district table's number (1974-1990), for the bare office headings under it
@@ -508,7 +559,7 @@ def reading_rows(text: str, nonpartisan: bool = False, short: list[dict] | None 
                 dropped.extend(unheaded)
         unheaded = None
 
-    for line in text.splitlines():
+    for line in _joined_write_ins(text.splitlines()):
         # a row's cells, empty ones kept: a district's race leaves the counties outside it blank
         raw = re.sub(
             r"(?i)\bRER?PRESENT(?:IVE|ATIVES?)\b",
@@ -590,6 +641,12 @@ def reading_rows(text: str, nonpartisan: bool = False, short: list[dict] | None 
                 and not _NOT_A_NAME.match(first)
                 and _NO_PARTY.match(first)
             )
+            or (
+                unmarked_write_ins
+                and cols
+                and any(c and _FIGURE.match(c.replace(" ", "")) for c in cells[1:])
+                and _party_less_write_in(first)
+            )
             or None,
         )
         if m and not _CANDIDATE.match(first) and _LEGISLATIVE_HEADING.match(first):
@@ -628,6 +685,10 @@ def reading_rows(text: str, nonpartisan: bool = False, short: list[dict] | None 
             # 1990's highlighter for an (R)): no party, not a wrong one
             if party == "?" or (party and len(party) == 1 and party not in _PARTY_LETTERS_PRINTED):
                 party = None
+            # a write-in under a heading that names its party (1980's Commoner, Citizens Party): that party, not none
+            unmarked = write_in or bool(re.search(r"Write-?\s*In", first, re.I))
+            if party is None and unmarked and (heading := _heading_party(race)):
+                party = heading
             if race is None and unheaded is not None:
                 unheaded.append(row := {})
             else:
@@ -1217,7 +1278,10 @@ def _settled_name(g: dict, readings: dict[str, list[dict]], key, printed=None) -
         name = glm or max(counts, key=lambda n: counts[n])
     if re.sub(r"[^a-z]", "", name.lower()) == letters:
         name = g["name"]
-    if not party:
+    # a write-in every Claude reading of the row gives no party is printed with none ("(Write-in) Harold Bates", 1974):
+    # not another reader's stray mark (DeepSeek-OCR-2's "(R)", left from the line above)
+    unmarked = g.get("write_in") and sure and len(sure) == len(spelled) and not any(r["party"] for r in sure)
+    if not party and not unmarked:
         parties = {_party(r["party"]) for rows in readings.values() for r in rows if r["party"] and near(r)}
         party = parties.pop() if len(parties) == 1 else None
     return {**g, "name": name, "party": party}
@@ -1549,7 +1613,7 @@ def mend_feed(
                         read[f"{rd}-loose"] = loose
                     # a half read alone: the small district tables wholly in it (1976's SD20, Alston's Total in the
                     # right half, the whole page's cell unread), and its names and figures as a witness
-                    if part in ("L", "R") and (rows := reading_rows(text, recall)):
+                    if part in ("L", "R") and (rows := reading_rows(text, recall, unmarked_write_ins=False)):
                         read[f"{rd}-half-{part}"] = rows
                     if part in ("L", "R") and (loose := loose_rows(text)):
                         read.setdefault(f"{rd}-halves-loose", []).extend(loose)

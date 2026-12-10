@@ -223,3 +223,43 @@ def test_a_reviewed_row_finds_its_act_by_resolution_volume_and_page():
     assert reviewed._act(con, row(node="20920"), []) == 1
     assert reviewed._act(con, row(year=1987, chapter="2", node="20910", page=47), []) == 4
     assert reviewed._act(con, row(session="3"), []) is None  # a session named that holds no such chapter
+
+
+def test_a_change_the_page_dates_on_and_after_a_day_is_in_force_that_day_and_says_so(tmp_path):
+    # 1945 ch. 37 sec. 1: "On and after July 1, 1945, the provisions of section 70-224, Arizona Code of 1939, are repealed"
+    c = reviewed.parse_change("repeal AC1939 70-224 on and after 1945-07-01")
+    assert (c["section"], c["eff_date"], c["clause"]) == ("AC1939 70-224", "1945-07-01", "on and after 1945-07-01")
+    assert reviewed.parse_change("repeal AC1939 70-224 from 1945-06-30")["clause"] == "from and after 1945-06-30"
+
+
+def test_a_settled_by_cell_that_says_read_by_machines_is_not_said_twice():
+    got = reviewed.basis_of("read by machines (text layer, glm-ocr and deepseek-ocr-2 agree)", 1348)
+    assert got == "read by machines, not checked by a person (text layer, glm-ocr and deepseek-ocr-2 agree); review row 1348"
+
+
+def test_a_change_the_page_dates_on_a_day_is_gone_that_day():
+    # 1991 ch. 175 sec. 6: "... as added by this act, are repealed on December 31, 1992"
+    c = reviewed.parse_change("repeal 38-781.43 on 1992-12-31")
+    assert (c["action"], c["section"], c["eff_date"], c["clause"]) == ("repeal", "38-781.43", "1992-12-31", "on 1992-12-31")
+    assert reviewed.parse_change("expire 43-1031 on 1985-01-01")["action"] == "expire"
+
+
+def test_a_misread_date_the_page_gives_dates_the_scope_repeal_for_certain(tmp_path):
+    # 1988 ch. 239 sec. 4: "Title 37, chapters 1 and 2 ... are repealed on Janvary 1, 1999" in our OCR
+    con = _db()
+    for ch in ("1", "2"):
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, scope_title, scope_chapter, target_kind, confidence,"
+            " eff_kind, eff_uncertain) VALUES (2, '4', 'repeal', '37', ?, 'ars', 'high', 'stated', 1)",
+            (ch,),
+        )
+    p = tmp_path / "reviewed.md"
+    p.write_text(
+        HEAD + "|---|---|---|---|---|---|---|---|---|---|---|---|\n"
+        "| 1 | 1923 | 51 | 4 | repeal |  | date misread |  |  |  | read by machines |"
+        " repeal title 37 chapter 1 on 1999-01-01; repeal title 37 chapter 2 on 1999-01-01 |\n"
+    )
+    reviewed.apply(con, log=lambda *a: None, path=p)
+    assert con.execute(
+        "SELECT scope_chapter, eff_kind, eff_date, eff_uncertain FROM act_sections WHERE act_id = 2 ORDER BY scope_chapter"
+    ).fetchall() == [("1", "stated", "1999-01-01", 0), ("2", "stated", "1999-01-01", 0)]

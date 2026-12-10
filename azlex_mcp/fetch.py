@@ -155,6 +155,7 @@ def fetch(base: str, dest: Path, *, quiet: bool = False) -> Path:
     except PermissionError as e:
         raise _unwritable(dest, e) from e
     h, done = hashlib.sha256(), 0
+    live = not quiet and sys.stderr.isatty()  # a line per chunk only where it redraws one line, not in a log
     try:
         with os.fdopen(fd, "wb") as out, _open(f"{base}/{name}") as r:
             total = int(r.headers.get("Content-Length") or size or 0)
@@ -168,9 +169,9 @@ def fetch(base: str, dest: Path, *, quiet: bool = False) -> Path:
                 out.write(chunk)
                 out.flush()  # on disk now, so its modification time says the download is alive
                 h.update(chunk)
-                if not quiet and total:
+                if live and total:
                     print(f"\r{name}: {done / 1e6:.0f} of {total / 1e6:.0f} MB", end="", file=sys.stderr)
-        if not quiet and total:
+        if live and total:
             print(file=sys.stderr)
         if size and done != size:
             raise ValueError(f"{name}: download incomplete ({done / 1e6:.0f} of {size / 1e6:.0f} MB); try again")

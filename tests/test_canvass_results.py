@@ -1610,3 +1610,60 @@ def test_the_vote_by_congressional_district_of_a_preference_election_is_not_a_ra
     C.write_sessions(results, root)
     _, rows = C.load_session(root / "1997" / "43rd-legislature-1st-regular-session" / C.OUT_NAME)
     assert [(r["office"], r["district"], r["votes"]) for r in rows] == [("President of the United States", None, 30)]
+
+
+_1982_GOVERNOR = """| | Apache | Cochise | Coconino | Gila | Graham | Greenlee | Maricopa | Mohave | Navajo | Pima | Pinal | Santa Cruz | Yavapai | Yuma | TOTAL |
+| GOVERNOR |
+| (R) Dave Duncan (Write-in) | — | — | 4 | — | — | — | 18 | — | 5 | — | — | — | 1 | — | 28 |
+(I) Frank Henry Beversdorf, Sr.
+(Write-in) |  |  |  |  |  |  | 1 |  | 1 |  |  |  |  |  | 2 |
+$\\cdot$ Sandy Greeneltch (Write-in) |  |  | 2 |  |  |  | 4 |  | 1 | 2 | 1 |  | 1 | 2 | 13 |
+| (Write-in) Harold Bates | — | — | — | — | — | — | 4 | — | — | — | — | — | — | — | 4 |
+| SECRETARY OF STATE |"""
+
+
+def test_a_write_in_without_a_party_and_one_broken_over_two_lines_are_candidates_in_a_partisan_race():
+    # the 1974 and 1982 general canvasses' Governor's race: write-ins the canvass prints with no party's mark ("(Write-in)
+    # Harold Bates", "* Sandy Greeneltch (Write-in)") were skipped as no candidate's row, and GLM-OCR's cell broken
+    # after "Sr." left Beversdorf's figures on a row of their own
+    got = [(r["party"], r["name"], r["write_in"], r["figures"]["TOTAL"]) for r in C.reading_rows(_1982_GOVERNOR)]
+    assert got == [
+        ("REP", "Dave Duncan", True, 28),
+        ("I", "Frank Henry Beversdorf, Sr.", True, 2),
+        (None, "Sandy Greeneltch", True, 13),
+        (None, "Harold Bates", True, 4),
+    ]
+    assert all(r["race"] == "GOVERNOR" for r in C.reading_rows(_1982_GOVERNOR))
+
+
+def test_a_party_less_row_without_a_write_in_mark_is_still_no_candidate_in_a_partisan_race():
+    text = _1982_GOVERNOR.replace("$\\cdot$ Sandy Greeneltch (Write-in)", "Sandy Greeneltch")
+    assert "Sandy Greeneltch" not in [r["name"] for r in C.reading_rows(text)]
+
+
+def test_a_half_page_reading_admits_no_write_in_without_a_party_mark():
+    # DeepSeek-OCR-2's right half of the 1994 primary's p. 5: the half's edge cut "(R) D" from Farnsworth's name
+    half = """| | Apache | Gila | Graham | Greenlee | Maricopa | Navajo | Pinal | TOTAL |
+| STATE REPRESENTATIVE |
+AVID C. FARNSWORTH (Write-in) | 7 | 4 | 6 | 0 | 0 | 565 | 0 | 582 | """
+    assert [r["name"] for r in C.reading_rows(half)] == ["AVID C. FARNSWORTH"]
+    assert C.reading_rows(half, unmarked_write_ins=False) == []
+
+
+def test_a_write_in_under_a_heading_that_names_its_party_carries_that_party():
+    # 1980 general, p. 2: the presidential electors' race heading names the party; the row prints none
+    text = """| | Apache | Cochise | Coconino | Gila | Graham | Greenlee | Maricopa | Mohave | Navajo | Pima | Pinal | Santa Cruz | Yavapai | Yuma | TOTAL |
+| PRESIDENT OF THE UNITED STATES (Barry Commoner, President, LaDonna Harris, Vice President) Citizens Party - Presidential Electors |
+| Barry Commoner (WRITE-IN) | 8 | 7 | 51 | — | 2 | — | 295 | 3 | — | 148 | 11 | — | 23 | 3 | 551 |
+| PRESIDENT OF THE UNITED STATES (Deirdre Griswold, President) Workers World Party - Presidential Electors |
+| Deirdre Griswold (WRITE-IN) | — | — | — | — | — | — | 2 | — | — | — | — | — | — | — | 2 |"""
+    got = [(r["name"], r["party"], r["write_in"], r["figures"]["TOTAL"]) for r in C.reading_rows(text)]
+    assert got == [("Barry Commoner", "Citizens", True, 551), ("Deirdre Griswold", "Workers World", True, 2)]
+
+
+def test_a_heading_that_names_two_parties_gives_a_write_in_none():
+    assert C._heading_party("PRESIDENT (Gus Hall, President) Communist Party - Presidential Electors") == "Communist"
+    assert C._heading_party("PRESIDENT (A, President) Workers World Party - Presidential Electors") == "Workers World"
+    assert C._heading_party("U.S. SENATOR (Jones) Republican Party and Democratic Party") is None
+    assert C._heading_party("U.S. SENATOR Libertarian Party, Republican Party") is None
+    assert C._heading_party("U.S. SENATOR") is None

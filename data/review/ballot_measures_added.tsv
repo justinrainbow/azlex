@@ -1,0 +1,6 @@
+# A ballot measure Legislative Council's election results memo does not list and no session's results file reads, as
+# the session laws print it; read by index._index_reviewed_measures, which adds a row only where the index has none
+# for that session, number and election. Each row's figures were read by machine from the index's page texts, where
+# the pages named agree with one another; source says which.
+session	year	number	election	yes	no	kind	subject	pages	source
+30th-legislature-1st-regular-session	1971	102	1970	211592	120016	constitutional amendment, referred by the Legislature	Commission on compensation for elective state officers	["session-laws/p1040", "session-laws/p1049", "session-laws/p1067"]	Session laws, 1971 (https://azmemory.azlibrary.gov/nodes/view/20971): the Governor's proclamation of House Concurrent Resolution 14, PDF p. 1040 (211,592 in favor, 120,016 against); the resolution's note, p. 1049 (proclamation dated November 27, 1970, declaring approval); the official canvass of constitutional amendments, general election November 3, 1970, p. 1067 (the 14 county figures sum to both totals). Read by machine from the index's page texts

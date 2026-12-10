@@ -14,6 +14,7 @@ import functools
 import json
 import re
 import sqlite3
+from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
@@ -23,6 +24,7 @@ from azlex_tools import ag_opinions
 from azlex_tools.journals import emergency
 from azlex_tools.ocr.deletions import has_added, has_struck
 from azlex_tools.people import places
+from azlex_tools.session_laws import acts as acts_mod
 from azlex_tools.session_laws import prop105
 from azlex_tools.textkeys import fold, unz
 
@@ -79,6 +81,7 @@ CAVEAT_CODES = (
     "enactment_requirement",
     "repealed_but_compiled",
     "argument_ignored",
+    "condition_settled",
 )
 DEFAULT_MAX_CHARS = 60_000
 MAX_LISTED = 200  # units or changes of one act listed in full; the rest by act_section=
@@ -825,13 +828,15 @@ def _volume(con: sqlite3.Connection, *, node_id=None, slug=None, vdir=None) -> d
     return dict(r) if r else None
 
 
-def _page_citations(con: sqlite3.Connection, slug: str, pages: list[str]) -> list[str]:
+def _page_citations(con: sqlite3.Connection, slug: str, pages: Sequence[object] | None) -> list[str]:
     """Citations for printed pages, one per volume with its pages as runs. A page is "<volume folder>/pNNNN" or, in
     the officials lists, "<Arizona Memory item> pN" ("house-journal-2025 pN" for a journal the chamber posts); a veto
-    letter azleg.gov posts is cited by its URL."""
+    letter azleg.gov posts is cited by its URL. An entry that is not a string (an index that holds a page entry as a
+    bare number) is left out."""
     by_vol: dict[tuple[str, str], list[int]] = {}
-    out = [citations.veto_letter(ref) for ref in pages or [] if ref.startswith("https://")]  # azlex_tools.governor.govlettr
-    for ref in pages or []:
+    refs = [ref for ref in pages or [] if isinstance(ref, str)]
+    out = [citations.veto_letter(ref) for ref in refs if ref.startswith("https://")]  # azlex_tools.governor.govlettr
+    for ref in refs:
         m = re.fullmatch(r"(.+)/p(\d+)|(\d+|[a-z]+-journal-\d{4}) p(\d+)", ref)  # an item, or a journal posted
         if m:
             key = ("dir", m.group(1)) if m.group(1) else ("node", m.group(3))
@@ -1182,6 +1187,39 @@ def _measure_join(con: sqlite3.Connection) -> str:
     return join
 
 
+def _settled_condition(con: sqlite3.Connection, e: dict) -> dict | None:
+    """Whether the ballot measure change ``e``'s act waited on passed, where a settled row names it
+    (``act_conditions``, from data/review/conditions.md): {passed, why}; None where no row covers the change."""
+    try:
+        cur = con.execute(
+            "SELECT c.*, b.number, b.election FROM act_conditions c"
+            " JOIN ballot_measures b ON b.id = c.measure_id WHERE c.act_id = ?",
+            (e.get("act_id"),),
+        )
+        names = [d[0] for d in cur.description]
+        rows = [dict(zip(names, r)) for r in cur.fetchall()]
+    except sqlite3.OperationalError as err:
+        _schema_gap(err)
+        return None
+    n = str(e.get("act_section") or "")
+    for c in rows:
+        sections, excepted, passed = c["sections"], c["except_sections"], c["passed"]
+        waits = n in json.loads(sections) if sections else n not in json.loads(excepted or "[]")
+        if not waits:
+            continue
+        vote = f"{c['election']} Proposition {c['number']}"
+        # the day in force the row gives (data/review/conditions.md): the day the condition was met, said as such
+        day = c.get("in_force") if passed and e.get("effective") == c.get("in_force") else None
+        when = f"; in force {_long_day(day)}, {c['in_force_note']}" if day and c.get("in_force_note") else ""
+        return {
+            "passed": bool(passed),
+            "why": f"waited on an amendment to the Constitution of Arizona that the voters "
+            f"{'approved' if passed else 'rejected'} ({vote}){when}",
+            "dated": bool(when),  # met, and the change is given the day it was met
+        }
+    return None
+
+
 def _rejected_acts(con: sqlite3.Connection) -> set[tuple[str, str]]:
     """(session slug, chapter) of the acts, and the resolutions, referred to the voters and rejected (index.py
     link_referred_acts, link_referred_measures)."""
@@ -1272,6 +1310,7 @@ def _origin_pointer(con: sqlite3.Connection, sec: str, snapshot_years: list[int]
     24-633.01 until Laws 1990, ch. 374, § 230"), the last such by the first snapshot's year (a number reused after a
     repeal began again then); empty where the history holds neither."""
     events = (get_section_history(con, sec).get("result") or {}).get("events") or []
+    events = [e for e in events if not e.get("condition_failed")]  # a change that never took effect began nothing
     first = min(snapshot_years, default=9999)
     began = [e for e in events if e.get("action") in ("add", "renumber_in") and (e.get("year") or 0) <= first]
     e = began[-1] if began else None
@@ -2052,6 +2091,11 @@ def _scheduled_repeal(con: sqlite3.Connection, sec: str, in_force_by: str, resul
     except sqlite3.OperationalError as e:  # an index built before the table
         _schema_gap(e)
         return
+    rows += _unit_repeals(con, sec, {r["citation"] for r in rows})
+    if not rows and (printed := _printed_only_repeal(con, sec)):
+        result.setdefault("scheduled_repeal", []).append(printed["row"])
+        caveats.append(caveat("scheduled_repeal", printed["text"], changed_since=[]))
+        return
     # Council's list gives the day a repeal takes effect (1/1/44 for an act's "from and after December 31, 2043")
     for r in rows:
         what = sec if r["citation"] == sec else f"{r['citation']}, which holds {sec},"
@@ -2059,11 +2103,14 @@ def _scheduled_repeal(con: sqlite3.Connection, sec: str, in_force_by: str, resul
         moved, undone, amended, amends = _repeal_changed_since(con, r)
         listed_only = False  # the caveat opens with the list's date, not as fact
         superseded = None  # Council's date, where a later act states another (31-291: July 1, 2026, moved to 2029)
+        restated = None  # the later act that states Council's own date (Laws 2025 ch. 239 sec. 8 keeps 36-1803's)
         if r["kind"] == "repeal" and r["date"] and not undone and (mv := _moved_repeal_date(con, amends, sec, r["citation"])):
             amended = []  # the act states the date: it is not stale
             if mv[0] != r["date"]:
                 superseded = {"council_date": r["date"], "date_source": mv[1]}
                 r = {**r, "date": mv[0], **superseded}
+            else:
+                restated = mv[1]
         if r["kind"] == "conditional":
             code = "conditional_enactment"
             deadline = f"by {r['date']}" if r["date"] else (r["condition"] or "no deadline").lower()
@@ -2110,7 +2157,7 @@ def _scheduled_repeal(con: sqlite3.Connection, sec: str, in_force_by: str, resul
                 "scheduled_repeal",
                 f"{what} was set to be repealed effective {r['date']} {by}: the text returned may no longer be law.",
             )
-        elif r["date"] and not superseded and (since := [m for m in moved if m not in amended]):
+        elif r["date"] and not superseded and not restated and (since := [m for m in moved if m not in amended]):
             # a later act changed the provision setting the date: Council's date is not stated as fact (41-608.04's
             # 2027-01-01, which Laws 2026 ch. 134 moved; the 2026 compilation prints "(Rpld. 1/1/32)")
             listed_only = True
@@ -2129,12 +2176,109 @@ def _scheduled_repeal(con: sqlite3.Connection, sec: str, in_force_by: str, resul
                 f" {superseded['date_source']} moved it there from {superseded['council_date']}, the date Council's list"
                 " gives, which it supersedes."
             )
+        elif restated:
+            text += f" {restated}, a later act that changed the session-law section that sets it, states the same date."
         elif (since := [m for m in moved if m not in amended]) and not undone and not listed_only:
             text += f" Since that list, {', '.join(since)} changed the session-law section that sets it, which may have moved the date."
         if amended and not r["date"] and not undone:
             text += f" {', '.join(amended)}, which Council's citation does not name, also amended the session-law section that sets it."
         result.setdefault(code, []).append({**r, "changed_since": moved})
         caveats.append(caveat(code, f"{text} As {r['source']} lists it; check the act.", changed_since=moved))
+
+
+def _printed_only_repeal(con: sqlite3.Connection, sec: str) -> dict | None:
+    """A repeal the section's text prints under its heading ("(Rpld. 10/1/28)", "(Conditionally Rpld.)") that no row of
+    Council's list holds, by get_scheduled_repeals' rules for such rows: the newest text that mentions a repeal, and not
+    a date before the years the list reads nor an undated repeal of a section a later whole-title compilation no longer
+    lists. The act setting it is named where exactly one indexed repeal of the section gives the printed date (or, for
+    one with no date, is conditional): 13-604.01's by Laws 2026 ch. 109 sec. 2."""
+    found = None
+    for y, b in con.execute(
+        "SELECT compilation_year, body FROM fts_sections WHERE fts_sections MATCH 'Rpld' AND section = ?", (sec,)
+    ):
+        found = (int(y), b)  # the last, as get_scheduled_repeals keeps it
+    if found is None or not (p := printed_repeal(found[1], found[0])):
+        return None
+    y = found[0]
+    lists = _rows(con, "SELECT DISTINCT edition, source FROM delayed_repeals WHERE edition IS NOT NULL")
+    newest = max(lists, key=lambda r: r["edition"], default=None)
+    through = newest["edition"] if newest else dt.date.today().year - 1
+    if p["date"] and p["date"] < f"{through}-01-01":
+        return None
+    if not p["date"]:
+        title = int(sec.split("-")[0]) if sec.split("-")[0].isdigit() else None
+        if title is not None:
+            done = _title_completeness(con, title)
+            top = max((int(k) for k in done if str(k).isdigit()), default=y)
+            if _not_in_complete_listing(done, title, sec, y, top):
+                return None
+    named = _rows(
+        con,
+        "SELECT a.year, a.chapter, s.act_section, s.eff_kind, s.eff_date FROM act_sections s JOIN acts a ON a.id = s.act_id"
+        " WHERE s.section = ? AND s.action = 'repeal'",
+        (sec,),
+    )
+    if p["date"]:
+        setting = [r for r in named if r["eff_kind"] == "stated" and r["eff_date"] == p["date"]]
+    else:
+        setting = [r for r in named if p["conditional"] and r["eff_kind"] == "conditional"]
+    act = (
+        f"Laws {setting[0]['year']}, ch. {setting[0]['chapter']}, sec. {setting[0]['act_section']}"
+        if len(setting) == 1 and setting[0]["act_section"]
+        else None
+    )
+    m = re.search(r"\d{4}", newest["source"] or "") if newest else None
+    listed = f"Legislative Council's list ({m.group(0)})" if m else "Legislative Council's list"
+    head = f'The {y} compilation prints "{p["printed"]}" under {sec}\'s heading: '
+    if p["date"]:
+        text = head + (
+            f"a repeal set for {p['date']} by {act}, which {listed} does not hold."
+            if act
+            else f"a repeal set for {p['date']} that {listed} does not hold. Find the act that sets it before relying on the date."
+        )
+    else:
+        text = head + (
+            f"a repeal on a condition, by {act}, that {listed} does not hold; the text gives no date."
+            if act
+            else f"a repeal on a condition that {listed} does not hold; the text gives no date. Find the act that sets it."
+        )
+    row = {
+        "kind": "conditional_repeal" if p["conditional"] else "repeal", "citation": sec, "date": p["date"],
+        "condition": "conditionally repealed; the text gives no date" if p["conditional"] else None,
+        "source": PRINTED_SOURCE, "printed": p["printed"], "compilation_year": y,
+    }  # fmt: skip
+    return {"row": row, "text": text}
+
+
+def _unit_repeals(con: sqlite3.Connection, sec: str, seen: set) -> list[dict]:
+    """Council's rows for a chapter or article that holds ``sec`` though the row numbers another of its sections
+    (Title 36, Ch. 16 is listed under 36-1801; it holds 36-1802 to 36-1807), by the sections get_scheduled_repeals
+    gives the unit (_unit_sections)."""
+    head = con.execute(
+        "SELECT title, chapter, article FROM section_versions WHERE section = ? ORDER BY compilation_year DESC LIMIT 1",
+        (sec,),
+    ).fetchone()
+    if not head:
+        return []
+    found = []
+    for r in _rows(
+        con,
+        "SELECT kind, citation, et_seq, date, condition, act_citation, subject, edition, source FROM delayed_repeals"
+        " WHERE et_seq = 1 AND number != ? ORDER BY id",
+        (sec,),
+    ):
+        m = _UNIT.match(r["citation"] or "")
+        if (
+            r["citation"] in seen
+            or not m
+            or (int(m[1]), m[2]) != (head[0], head[1])
+            or (m[3] and m[3] != head[2])
+            or sec not in _unit_sections(con, r["citation"], r["edition"])
+        ):
+            continue
+        seen.add(r["citation"])
+        found.append(r)
+    return found
 
 
 def _printed_heading_note(con: sqlite3.Connection, sec: str) -> str:
@@ -2627,7 +2771,9 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
         events = events + scoped
     events.sort(key=_history_order)
     rejected = []
+    failed = []  # changes whose act waited on an amendment the voters rejected (data/review/conditions.md)
     unmade = []
+    unbilled: list[tuple[dict, str]] = []
     moved = []
     restated = []
     recods = _recodification_repeals(events)  # the act's add carries what is said of its date
@@ -2643,11 +2789,22 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
         if e["action"] != "mention" and (later := _restated_by(con, e)):
             e["amended_by"], e["effective_as_amended"] = later
             restated.append(e)
+        if e.get("effective_kind") == "conditional" and (bill := _bill_condition(con, e)) and not bill[0]:
+            unbilled.append((e, bill[1]))  # its condition is that a bill not become law, and it did
         # a referred measure, or an act referred to the voters, is law only if the voters passed it
         if e["act_kind"] in ("resolution", "act") and (ref := _referred(con, e["act_id"])):
             e["referred_as"] = ref
             if ref["passed"] is False:  # an act referred, or a resolution's own change of a statute (1984 H.C.R. 2001)
                 rejected.append(e)
+        if e["action"] != "mention" and e.get("effective_kind") == "conditional" and (cond := _settled_condition(con, e)):
+            if cond["passed"]:
+                e["condition_met"] = cond["why"]
+                if cond["dated"]:
+                    e["uncertain"] = 0  # settled: the day the condition was met, said as such
+            else:
+                e["condition_failed"], e["effective"] = cond["why"], None
+                e["uncertain"] = 0  # settled: it never took effect
+                failed.append(e)
     for e in restated:  # the later act's own event of the change, where this history holds it, points back
         by = e["amended_by"]
         for f in events:
@@ -2693,20 +2850,37 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
                 ),
             )
         )
-    if unmade:
+    if failed:
+        caveats.append(
+            caveat(
+                "never_took_effect",
+                "; ".join(dict.fromkeys(f"{_act_label(con, {'id': e['act_id'], **e})} {e['condition_failed']}" for e in failed))
+                + ": its changes never took effect.",
+            )
+        )
+    if unmade or unbilled:
         caveats.append(
             caveat(
                 "never_took_effect",
                 "; ".join(
                     dict.fromkeys(
-                        f"{_act_label(con, {'id': e['act_id'], **e})}, sec. {e['act_section']} ({e['action']}, to take effect "
-                        f"{e['effective']}) was repealed by {e['never_took_effect']['by']}, in effect "
-                        f"{e['never_took_effect']['effective']}"
-                        for e in unmade
+                        [
+                            *(
+                                f"{_act_label(con, {'id': e['act_id'], **e})}, sec. {e['act_section']} ({e['action']}, to take "
+                                f"effect {e['effective']}) was repealed by {e['never_took_effect']['by']}, in effect "
+                                f"{e['never_took_effect']['effective']}"
+                                for e in unmade
+                            ),
+                            *(
+                                f"{_act_label(con, {'id': e['act_id'], **e})}, sec. {e['act_section']} ({e['action']}) was to take "
+                                f"effect only if a bill did not become law, and {why}"
+                                for e, why in unbilled
+                            ),
+                        ]
                     )
                 )
                 + ": "
-                + ("those changes" if len(unmade) > 1 else "that change")
+                + ("those changes" if len(unmade) + len(unbilled) > 1 else "that change")
                 + " never took effect.",
             )
         )
@@ -2740,7 +2914,7 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
         )
     if not snaps and not events:
         caveats.append(caveat("not_found", f"{sec} appears in no snapshot and no indexed act."))
-    if any(e["uncertain"] for e in events):
+    if any(e["uncertain"] and not e.get("condition_failed") for e in events):  # a void change has no date to be unsure of
         caveats.append(caveat("effective_uncertain", "Some events have no firm effective date; their clause text is included."))
     if any(e["confidence"] == "low" for e in events):
         caveats.append(
@@ -2892,7 +3066,17 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
         basis[id(add)] = "event order only"
         return not shown
 
+    # a change that never took effect (its act waited on an amendment the voters rejected) neither parts the number nor
+    # gives the earlier section's heading (1972 ch. 87's repeal and re-enactment of title 40, chapter 1): filed by its
+    # year with the section that held the number then
+    order = {id(e): i for i, e in enumerate(result["events"])}
+    void = [e for e in result["events"] if e.get("condition_failed")]
+    result["events"] = [e for e in result["events"] if not e.get("condition_failed")]
     eras, cur = _reuse_eras(result["events"], differs)
+    for v in void:
+        segment = next((era for era, add, _ in eras if v["year"] < add["year"]), cur)
+        segment.append(v)
+        segment.sort(key=lambda e: order[id(e)])
     result["events"] = cur  # all of them where nothing parts (a recodification's repeal aside: see _reuse_eras)
     if eras:
         result["snapshots"] = [s for s in snaps if s["compilation_year"] >= eras[-1][1]["year"]]
@@ -2940,11 +3124,269 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
         "acts_indexed": _acts_indexed(con),
         "sessions_without_acts": missing,
     }
-    if lives := _repeal_outlived(con, result, [*rejected, *unmade], coverage["title_completeness"]):
+    if lives := _repeal_outlived(
+        con, result, [*rejected, *failed, *unmade, *(e for e, _ in unbilled)], coverage["title_completeness"]
+    ):
         caveats.append(lives)
     _voter_protection(con, sec, result, caveats)
     _scheduled_repeal(con, sec, dt.date.today().isoformat(), result, caveats)
+    _undate_conditional(con, sec, result)
     return {"result": result, "coverage": coverage, "caveats": caveats}
+
+
+_DATED_ON_CONDITION = re.compile(
+    r"(?:effective|operative|repealed|in\s+effect)\s+(?:on\s+(?:and\s+after\s+)?|from\s+and\s+after\s+|beginning\s+)"
+    r"(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}",
+    re.I,
+)
+
+
+_BILL_CONDITION = re.compile(
+    r"\b(House|Senate) Bill (\d{3,4})\b(?:,\s*([a-z-]+) legislature,\s*([a-z]+) (regular|special) session)?[^.;]{0,160}?"
+    r"\b(does not become law|do not become law|(?:is|are) not enacted(?: into law)?|becomes? law|is enacted|are enacted)",
+    re.I,
+)
+_ORDINAL_WORDS = {
+    w: n
+    for n, w in enumerate(
+        "first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth "
+        "fifteenth sixteenth seventeenth eighteenth nineteenth".split(),
+        start=1,
+    )
+}
+_TENS_WORDS = {"twentieth": 20, "thirtieth": 30, "fortieth": 40, "fiftieth": 50, "sixtieth": 60}
+_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60}
+
+
+def _ordinal(word: str) -> int | None:
+    word = word.lower()
+    if word in _ORDINAL_WORDS:
+        return _ORDINAL_WORDS[word]
+    if word in _TENS_WORDS:
+        return _TENS_WORDS[word]
+    tens, _, unit = word.partition("-")
+    return _TENS[tens] + _ORDINAL_WORDS[unit] if tens in _TENS and unit in _ORDINAL_WORDS else None
+
+
+def _bill_condition(con: sqlite3.Connection, e: dict) -> tuple[bool, str, str | None] | None:
+    """A change on the condition that a bill of the act's own session becomes law, or does not ("does not become
+    effective unless House Bill 2035, fifty-fifth legislature, first regular session ... becomes law"; "only if House
+    Bill 2521 ... does not become law"), where the index holds whether it did: (met, the reason, the date in force where
+    met: the later of the act's general date and the bill's own). None where no such bill is named or it is not found."""
+    clause = e.get("clause") or ""
+    found = list(_BILL_CONDITION.finditer(clause))
+    # a sentence that names sections of this act conditions only those ("A. Section 36-2939, as amended by section 1 of
+    # this act, becomes effective only if House Bill 2521 ... does not become law. B. ...": not sec. 2's version)
+    own = rf"\b(?:section|sections|§§?)\s+(?:[\d, ]+(?:and|through)\s+)?{re.escape(str(e.get('act_section') or ''))}\b[^.]*?of this act"
+    named = r"\b(?:section|sections|§§?)\s+[\d, ]+(?:(?:and|through)\s+\d+\s*)?(?:,\s*)?of this act"
+    found = [
+        f
+        for f in found
+        if not re.search(named, sentence := clause[clause.rfind(".", 0, f.start()) + 1 : f.end()], re.I)
+        or (e.get("act_section") and re.search(own, sentence, re.I))
+    ]
+    if len(found) != 1 or not e.get("session_slug"):
+        return None
+    m = found[0]
+    if m[3]:  # the session named must be the act's own
+        own = re.match(r"(\d+)\w*-legislature-(\d+)\w*-(regular|special)", e["session_slug"])
+        if not own or (int(own[1]), int(own[2]), own[3]) != (_ordinal(m[3]), _ordinal(m[4]), m[5].lower()):
+            return None
+    bill = ("HB" if m[1].lower() == "house" else "SB") + m[2]
+    row = con.execute(
+        "SELECT a.id, a.year, a.chapter, a.effective_date, g.effective_date FROM acts a, acts g"
+        " WHERE a.session_slug = ? AND REPLACE(a.bill, ' ', '') = ? AND a.kind = 'act' AND g.id = ?",
+        (e["session_slug"], bill, e["act_id"]),
+    ).fetchone()
+    if not row:
+        return None
+    became = f"{m[1].capitalize()} Bill {m[2]} became law as Laws {row[1]}, ch. {row[2]}"
+    if "not" in m[6].lower():
+        if re.match(r"\s*,?\s*or\b", clause[m.end() :]):
+            return None  # "is not enacted into law or is enacted into law but does not amend title 8, chapter 3" (1997 ch. 222)
+        return False, became, None
+    if not row[3]:  # the bill's act has no date of its own (1993 ch. 1 on HB 2003, ch. 3, itself conditional)
+        return True, became, None
+    dates = [d for d in (row[3], row[4]) if d]
+    return True, became, max(dates)
+
+
+_BRANCH = re.compile(
+    r"\b([12])\.\s*From\s+and\s+after\s+([A-Z][a-z]+\.?\s+\d{1,2},?\s*\d{4}),?\s+if\s+the\s+amendments?\b[^.]{0,300}?"
+    r"\b(?:is|are)\s+(not\s+)?approved\s+by\s+a\s+vote\s+of\s+the\s+people\s+at\s+the\s+(special|general)\s+election\s+"
+    r"(?:conducted|held)\s+on\s+[A-Z][a-z]+\s+\d{1,2},\s*(\d{4})",
+    re.I,
+)
+
+
+def _branch_condition(con: sqlite3.Connection, e: dict) -> tuple[str | None, str] | None:
+    """A repeal on one of two dated branches, each on the voters' approval or rejection of the constitutional
+    amendments put to one election (2017 ch. 76 sec. 19 of 35-319: "1. From and after August 6, 2016, if the amendments
+    ... are not approved ... at the special election conducted on May 17, 2016. 2. From and after June 30, 2025, if
+    [they] are approved"): the date of the branch the vote settles, with that reason, where every constitutional
+    amendment the index holds for that election had the same outcome (2016 Special: Propositions 123 and 124, both
+    approved); else no date, with the reason. None where the act's unit is not of this form."""
+    row = con.execute(
+        "SELECT body_z FROM act_units WHERE act_id = ? AND number = ?", (e.get("act_id"), str(e.get("act_section") or ""))
+    ).fetchone()
+    if not row or not row[0]:
+        return None
+    branches = list(_BRANCH.finditer(re.sub(r"\s+", " ", unz(row[0]))))
+    if len(branches) != 2 or {b[3] is None for b in branches} != {True, False}:
+        return None
+    if len({(b[4].lower(), b[5]) for b in branches}) != 1:
+        return None
+    election = f"{branches[0][5]} {branches[0][4].title()}"
+    votes = con.execute(
+        "SELECT number, passed FROM ballot_measures WHERE election = ? AND kind LIKE 'constitutional amendment%'"
+        " AND same_as IS NULL AND not_on_ballot IS NULL",
+        (election,),
+    ).fetchall()
+    # the amendments the clause names, by article ("article X, section 7 ... and article XI": 2016's Proposition 123
+    # alone, whose pamphlet title amends both; 124 amends article XXIX), where the pamphlet's titles say
+    named = {a.upper() for a in re.findall(r"\barticle\s+([IVXL]+)\b", branches[0][0], re.I)}
+    titles: dict[int, set[str]] = {}
+    try:
+        for number, title in con.execute(
+            "SELECT number, official_title FROM pamphlet_measures WHERE election = ? AND language = 'en'", (election,)
+        ):
+            titles[number] = set(re.findall(r"\bARTICLE\s+([IVXL]+)\b", (title or "").upper()))
+    except sqlite3.OperationalError as err:  # an index built before the pamphlets
+        _schema_gap(err)
+    if named and titles:
+        votes = [v for v in votes if titles.get(v[0], set()) & named]
+    outcomes = {p for _, p in votes}
+    if not votes or len(outcomes) != 1 or None in outcomes:
+        return (
+            None,
+            f"the act's two dated conditions wait on the {election} election's amendments, which the index does not settle",
+        )
+    passed = outcomes.pop() == 1
+    b = next(b for b in branches if (b[3] is None) == passed)
+    day = acts_mod.effective_day(f"from and after {b[2]}")
+    nums = [str(n) for n in sorted(v[0] for v in votes)]
+    props = f"Proposition {nums[0]}" if len(nums) == 1 else f"Propositions {', '.join(nums[:-1])} and {nums[-1]}"
+    why = (
+        f"the voters {'approved' if passed else 'rejected'} "
+        + (
+            f"the amendment{'s' if len(nums) > 1 else ''} the act names ({props}, {election} election)"
+            if named and titles
+            else f"every constitutional amendment of the {election} election ({props})"
+        )
+        + f": the act's condition {b[1]} applies"
+    )
+    return (day.isoformat() if day else None), why
+
+
+def _clause_date(e: dict, sec: str) -> str | None:
+    """The date an act's conditional effective-date clause prints for change ``e`` of ``sec`` ("effective from and after
+    June 30, 1998 only if House Bill 2255 ... becomes law": 1998-07-01), unless the sentence excepts the section
+    ("This act is effective from and after June 30, 2020, except section 28-4301 ... and section 41-3451 ... become
+    effective on the date ...", 2019 ch. 252: the date is the rest of the act's)."""
+    clause = e.get("clause") or ""
+    m = _DATED_ON_CONDITION.search(clause)
+    if not m or not (day := acts_mod.effective_day(m[0])):
+        return None
+    rest = re.split(r"\.\s+(?=[A-Z])", clause[m.end() :], maxsplit=1)[0]
+    if (x := re.search(r"\bexcept\b", rest, re.I)) and (
+        re.search(rf"(?<![\d.-]){re.escape(sec)}(?![\d-]|\.\d)", rest[x.end() :])
+        or (
+            e.get("act_section")
+            and re.search(rf"\bsections?\s+(?:[\d, ]+and\s+)?{e['act_section']}\b[^.]*?of this act", rest[x.end() :])
+        )
+    ):
+        return None
+    return day.isoformat()
+
+
+def _undate_conditional(con: sqlite3.Connection, sec: str, result: dict) -> None:
+    """A change on a condition that has no date of its own is shown with none (``effective`` null; ``clause`` holds the
+    condition), not with its act's general date: 2026 ch. 237 sec. 5 repeals 36-2979 et seq. three years after a
+    federal approval, not on September 12, 2026. The history keeps its order, which puts such a change at that date.
+    A clause that prints a date with its condition ("effective from and after June 30, 1998 only if House Bill 2255
+    ...") gives that date. Otherwise, where something says the change took effect, the answer says so with its source
+    (``effective_source``):
+    Legislative Council's Table of Sections Affected listing it on the general date ("G", the act's date kept), as an
+    emergency ("E", the date the act was signed) or on a date it prints; Council's "(Condition met)", and the voters'
+    approval of the measure the condition waits on, as ``condition_met`` (no date: the index holds no in-force date for
+    either)."""
+    rows = {
+        (act_id, str(act_section or ""), "renumber_in" if action == "renumber" and section != sec else action): section
+        for act_id, act_section, action, section in con.execute(
+            "SELECT act_id, act_section, action, section FROM act_sections WHERE eff_kind = 'conditional'"
+            " AND eff_date IS NULL AND (section = ? OR (action = 'renumber' AND new_number = ?))",
+            (sec, sec),
+        )
+    }
+    if not rows:
+        return
+    events = list(result.get("events") or [])
+    for era in result.get("reused_number_eras") or []:
+        events += era.get("events") or []
+    council: dict = {}
+    measure: dict = {}
+    for e in events:
+        key = (e.get("act_id"), str(e.get("act_section") or ""), e.get("action"))
+        if e.get("effective_kind") != "conditional" or key not in rows:
+            continue
+        act = e["act_id"]
+        if key not in council:
+            listed_rows = con.execute(
+                "SELECT act_section, effective FROM council_sections WHERE act_id = ? AND section = ?", (act, rows[key])
+            ).fetchall()
+            # Council's row for this act section; else its rows for the section, where they agree (2006 ch. 308's
+            # 38-881 is listed G and C with no act section: that says nothing)
+            codes = {(c or "").strip() for n, c in listed_rows if str(n or "") == key[1] and key[1]}
+            if not codes:
+                codes = {(c or "").strip() for n, c in listed_rows if not n}
+            council[key] = codes.pop() if len(codes) == 1 else ""
+        bill = _bill_condition(con, e)
+        if bill and not bill[0]:
+            e["effective"], e["condition_failed"] = None, f"This change never took effect: {bill[1]}."
+            continue
+        if branch := _branch_condition(con, e):
+            # "is repealed: 1. From and after D1, if [the amendments] are not approved ... at the special election
+            # conducted on May 17, 2016. 2. From and after D2, if [they] are approved ..." (2017 ch. 76 sec. 19)
+            e["effective"], e["effective_source"] = branch
+            if branch[0]:
+                e["condition_met"], e["uncertain"] = branch[1], 0
+            continue
+        if day := _clause_date(e, sec):
+            e["effective"] = day  # the act prints a date and a condition: the date, the condition in clause
+            if bill:
+                e["effective_source"] = "the act's own effective-date clause, whose condition was met"
+                e["condition_met"] = bill[1]
+                e["uncertain"] = 0  # the date printed, the condition met by an act the index holds
+            else:
+                e["effective_source"] = "the act's own effective-date clause, on a condition the index does not settle"
+            continue
+        if bill:
+            e["effective"], e["effective_source"], e["condition_met"] = bill[2], bill[1], bill[1]
+            e["uncertain"] = int(not bill[2])
+            continue
+        code = council[key]
+        listed = f"Legislative Council's Table of Sections Affected: {code}"
+        if code.startswith("G"):
+            e["effective_source"] = listed  # the act's general date, as the event already gives it
+            continue
+        if code.startswith("E"):
+            signed = con.execute("SELECT signed_date FROM acts WHERE id = ?", (act,)).fetchone()
+            e["effective"] = signed[0] if signed and signed[0] else None
+            e["effective_source"] = listed
+            continue
+        if m := re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{2})", code):
+            e["effective"] = f"20{m[3]}-{int(m[1]):02d}-{int(m[2]):02d}"
+            e["effective_source"] = listed
+            continue
+        e["effective"] = None
+        if code == "(Condition met)":
+            e["condition_met"] = "Legislative Council's Table of Sections Affected reports the condition met"
+            continue
+        if act not in measure:
+            measure[act] = _condition_measure(con, act)
+        if (m := measure[act]) and not e.get("condition_met") and not e.get("condition_failed"):
+            vote = f"the voters {'approved' if m['passed'] else 'rejected'} Proposition {m['proposition']} ({m['election']})"
+            e["condition_met" if m["passed"] else "condition_failed"] = vote
 
 
 def _repeal_outlived(con: sqlite3.Connection, result: dict, void: list[dict], completeness: dict) -> dict | None:
@@ -3370,7 +3812,15 @@ def get_act(
                 f"This is {act['session_slug']}; pass that session's slug for another one.",
             )
         )
-    if act["effective_uncertain"]:
+    settled = (
+        act["effective_kind"] == "conditional"
+        and act["effective_date"]
+        and (act["effective_note"] or "").startswith("In force ")  # conditions.py's note: the day the condition was met
+    )
+    if settled:
+        # a condition settled by the measure it waited on (data/review/conditions.md): the date is the day it was met
+        caveats.append(caveat("condition_settled", f"The act waited on a condition, now met. {act['effective_note']}"))
+    elif act["effective_uncertain"]:
         caveats.append(
             caveat(
                 "effective_uncertain",
@@ -3421,8 +3871,9 @@ def get_act(
         units = [u for u in units if u["number"] == str(act_section)]
         changes = [c for c in changes if c["act_section"] == str(act_section)]
         if not units:  # not empty text with nothing said: a statement about the index, not the act (2016 ch. 372)
-            text = (f"The index holds no section {act_section} of this act; its sections: "
-                    f"{', '.join(str(h) for h in held[:40])}{' ...' if len(held) > 40 else ''}.")  # fmt: skip
+            this = {"resolution": "this resolution", "measure": "this measure"}.get(act["kind"], "this act")
+            text = (f"The index holds no section {act_section} of {this}; its sections: "
+                    f"{', '.join(str(h) for h in held[:40])}{f' and {len(held) - 40} more' if len(held) > 40 else ''}.")  # fmt: skip
             nums = [int(h) for h in held if str(h).isdigit()]
             if str(act_section).isdigit() and any(n < int(act_section) for n in nums) and any(n > int(act_section) for n in nums):
                 text += (
@@ -6340,8 +6791,8 @@ def get_governor_message(con: sqlite3.Connection, year_or_slug, max_chars: int =
 
 def _no_veto_sentence(con: sqlite3.Connection, year_or_slug, bill: str | None) -> str:
     """get_vetoes' not_found sentence. Before the first year whose veto letters are indexed (1939) the volumes were not
-    read for them, so it says the index holds none, not that the volume printed none (Laws 1935 prints Governor
-    Moeur's veto of House Bill No. 194 on p. 557)."""
+    read for them, so it says the index holds none, not that the volume printed none (1935's one letter, Governor
+    Moeur's veto of House Bill No. 194 on p. 557, is read from the page in front of the bill)."""
     what = f"{year_or_slug}" + (f" {bill}" if bill else "")
     y = str(year_or_slug)
     year = (
@@ -6349,7 +6800,8 @@ def _no_veto_sentence(con: sqlite3.Connection, year_or_slug, bill: str | None) -
         if y.isdigit()
         else next(iter(con.execute("SELECT year FROM sessions WHERE slug = ?", (y,)).fetchone() or ()), None)
     )
-    first = con.execute("SELECT MIN(year) FROM vetoes WHERE kind = 'letter'").fetchone()[0]
+    # 1935's one letter, read in front of its bill (no veto block in that volume), does not make 1935 the first year
+    first = con.execute("SELECT MIN(year) FROM vetoes WHERE kind = 'letter' AND year >= 1939").fetchone()[0]
     if year is not None and first is not None and year < first:
         return (
             f"The index holds no veto letter for {what}: veto letters are indexed from {first} on, and an earlier "
@@ -8323,6 +8775,48 @@ _COUNTIES = (
     r"\b(?:Apache|Cochise|Coconino|Gila|Graham|Greenlee|La\s*Paz|Maricopa|Mohave|Navajo|Pima|Pinal|Santa\s+Cruz"
     r"|Yavapai|Yuma)\b"
 )
+_TITLE_FILLER = frozenset(
+    "the and for of to by in on a an or with from that this its their relating providing act measure proposed amending"
+    " state arizona".split()
+)
+
+
+def _title_words(text: str | None) -> frozenset:
+    """The words of four letters or more in a title or ballot description, less the filler of acts' titles."""
+    return frozenset(w for w in re.findall(r"[a-z]{4,}", (text or "").lower()) if w not in _TITLE_FILLER)
+
+
+def _measure_by_title(con: sqlite3.Connection, unnumbered: dict, slug: str, description: str | None):
+    """A measure the volume prints without its number (the 1973 volume's "MEASURE-2" for 1972's Proposition 200): the
+    one of the volume's unnumbered measures whose title holds every word of the ballot description (three at least).
+    Of several, the one that changes a section, not its proclamation quoting the title (MEASURE-1); None when that
+    does not settle it."""
+    words = _title_words(description)
+    if len(words) < 3:
+        return None
+    hits = [a for a, title in unnumbered.get(slug, []) if words <= title]
+    if len(hits) > 1:
+        hits = [
+            a
+            for a in hits
+            if con.execute("SELECT 1 FROM act_sections WHERE act_id = ? AND action != 'mention' LIMIT 1", (a["id"],)).fetchone()
+        ]
+    return hits[0] if len(hits) == 1 else None
+
+
+def _texts_by_title(con: sqlite3.Connection, rows: list[dict], as_printed: dict, unnumbered: dict) -> dict:
+    """The unnumbered measure's text for each measure (by ``id`` of its row) its volume prints with no PROP-N act,
+    found by title (``_measure_by_title``); an act two measures would take is neither's."""
+    found = {
+        id(r): a
+        for r in rows
+        if (r["session_slug"], f"PROP-{r['number']}") not in as_printed
+        and (a := _measure_by_title(con, unnumbered, r["session_slug"], r["description"])) is not None
+    }
+    claims = collections.Counter(a["id"] for a in found.values())
+    return {k: a for k, a in found.items() if claims[a["id"]] == 1}
+
+
 _UNREAD_DESCRIPTION = re.compile(
     rf"{_COUNTIES}.*{_COUNTIES}|\bWHEREAS\b|\bComp\w*\s+and\s+Issued\s+by\b|\bWinner\b|^\W*\(In\s+compliance\s+with\b",
     re.I | re.S,
@@ -8434,6 +8928,10 @@ def get_ballot_measures(
     as_printed: dict[tuple, sqlite3.Row] = {}
     for a in con.execute("SELECT * FROM acts WHERE kind = 'measure' ORDER BY id"):
         as_printed.setdefault((a["session_slug"], a["chapter"]), a)
+    unnumbered: dict[str, list[tuple]] = {}  # the volume's measures printed without their number ("MEASURE-2")
+    for a in as_printed.values():
+        if str(a["chapter"]).startswith("MEASURE-"):
+            unnumbered.setdefault(a["session_slug"], []).append((a, _title_words(a["title_text"])))
     # by volume year, number and election kind (1950's Prop 102 at the general and at the special); a link naming no
     # election answers for either
     referred: dict[tuple, sqlite3.Row] = {}
@@ -8468,6 +8966,7 @@ def get_ballot_measures(
     except sqlite3.OperationalError as e:
         _schema_gap(e)
         pass
+    by_title = _texts_by_title(con, rows, as_printed, unnumbered)
     for r in rows:
         if "not_on_ballot" in r and r["not_on_ballot"] is None:
             del r["not_on_ballot"]  # put to the voters: the key only where a measure was not
@@ -8496,7 +8995,7 @@ def get_ballot_measures(
         if (ey, r["number"]) in protected:
             r["voter_protected_sections"] = protected[(ey, r["number"])]
             r["voter_protected"] = True  # Council's list names sections it protects
-        act = as_printed.get((r["session_slug"], f"PROP-{r['number']}"))
+        act = as_printed.get((r["session_slug"], f"PROP-{r['number']}")) or by_title.get(id(r))
         by = referred.get((r["year"], r["number"], "Special" in str(r["election"] or "")))
         if (r["session_slug"], r["number"]) in shared:
             # a number two of the volume's elections used (1980's general and special): the volume's PROP-N and the

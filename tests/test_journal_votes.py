@@ -2368,3 +2368,23 @@ def test_a_reading_printed_passed_that_the_seat_count_says_failed_is_left_blank(
     )
     (v,) = J.parse(rows, "house", 1970)
     assert (v["outcome"], v["outcome_basis"]) == ("passed", "journal")
+
+
+def test_an_n_with_a_tilde_read_as_fi_or_ti_or_f_before_a_vowel_is_the_roster_s_n():
+    # 1987-1996 Senate: Peña printed "Pefia", "Petia", "Peria", "Peiia", "Pefa" (3,175 names unlinked in v2026.12.08)
+    senate = [_m(1, "pena", "manuel", name='Peña, Manuel "Lito", Jr'), _m(2, "pierce", "steve")]
+    assert [J.resolve(p, senate) for p in ("Pefia", "Petia", "Peria", "Peiia", "Pefa")] == [1] * 5
+    # not where the letters spell no roster surname, nor before a consonant
+    assert J.resolve("Pefis", senate) is None and J.resolve("Griffin", [_m(3, "grinn", "a")]) is None
+
+
+def test_the_one_name_unread_on_a_full_roll_call_is_the_one_member_it_leaves_unnamed_where_alike():
+    from azlex_tools.index import _floor_vote_member_ids
+
+    # 1985 Senate, HB 2450's final reading: every senator named, "Tilarelson" ("H" read as "Til") the one unread
+    senate = [_m(1, "harelson", "juanita"), _m(2, "hardt", "bill"), _m(3, "hays", "jacque")]
+    assert _floor_vote_member_ids(["Hardt", "Tilarelson", "Hays"], senate, [], "1985-05-06", False) == [2, 1, 3]
+    # not on a vote whose checks fail, nor one naming fewer than are seated, nor a name unlike the member left
+    assert _floor_vote_member_ids(["Hardt", "Tilarelson", "Hays"], senate, [], "1985-05-06", True)[1] is None
+    assert _floor_vote_member_ids(["Hardt", "Tilarelson"], senate, [], "1985-05-06", False)[1] is None
+    assert _floor_vote_member_ids(["Hardt", "Quimby", "Hays"], senate, [], "1985-05-06", False)[1] is None

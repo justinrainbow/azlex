@@ -597,19 +597,53 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
 
 ## After the release
 
+- Acts, 1995 ch. 200 sec. 21 J-L (OCR): the retroactivity parts print "48-10xx" where the act amends 43-10xx, so
+  43-1168 and 43-1170 have no retroactive date. Read the number against the act's own amended sections.
+- Acts, a stated date before the act's general effective date: 96 act_sections rows in 15 acts (78 in 2016, as 2016
+  ch. 232's "from and after June 30, 2016" with the act in force August 6) hold the earlier date, where Council gives
+  G. Decide whether such a row takes the general date, and measure.
+- Acts, version lists: a version is (year, chapter, section) without the session, so a special session's chapter 9
+  and the regular session's chapter 9 of one year read as one version. No collision found on v2026.12.08.
+- Ballot measures, 1947 (pre-existing): the volume prints 1946's Proposition 300 a second time under a chapter label
+  the OCR reads as "BALLOT-800-301" (Ballot Nos. 300-301), which holds the proclamation and the one change read
+  (66-301), while MEASURE-1, the act `get_ballot_measures` links, shows 0 changes. Fold the two or read the change
+  into MEASURE-1.
+- Ballot measures, 1957 (pre-existing): MEASURE-1 (premarital examinations, 1956's Proposition 200) holds no text in
+  the index though the OCR prints it (the 1957 volume from p. 285).
+- 1977 ch. 104 sec. 12 (pre-existing): the OCR reads the added article's 11-769 run as 11-768 (comma), 11-789.01,
+  11-760.02, 11-761.02 and 11-765.04 beside 11-769.02, .03 and .05; the index holds the misread numbers as adds, and
+  none of 11-769 or 11-769.01. A second reading of the pages (1977 vol., the act's section 12) would settle them.
+- Added-chapter captions (pre-existing): a heading read with a comma under an article's caption ("ARTICLE 1. GENERAL
+  PROVISIONS 12-2451, Duties of support") is taken without the numbering check the comma rule makes.
+- 1970 Proposition 102 (an amendment adding article 5, section 13, the commission on salaries for elective state
+  officers) is in the 1970 publicity pamphlet but not in the measures table: Council's election results memo, the
+  source of the 1970 rows, lists 100, 101, 103, 104, 105 and 300. Look for its result in what the index holds (the
+  1970 canvass pages, the Secretary of State's files, a journal's proclamation). Where a source gives it, add the
+  measure's row, then a row of `data/review/conditions.md` for 1970 ch. 159, whose sections 41-1901 to 41-1904 wait on
+  it.
+- The 1980 conditions on removing the corporation commission's power to regulate motor carriers (1980 ch. 169 secs. 2
+  and 3, ch. 240 sec. 15, "effective on July 1, 1982 if and only if"): 1980 Proposition 101 (S.C.R. 1015), which the
+  voters approved, strikes "carrying persons or property for hire" from article XV, section 2 and names no motor
+  carriers. Whether that meets the condition is a reading of law, put to a person; until then the index does not
+  settle it.
 - Act sample of 2026-12-07 (the measurement note above): add as reviewed corrections the 22 changes it found
   missing, 44-403, 44-404 and 44-406 first (A.R.S. sections, added by 1990 ch. 37), then 1945 ch. 37's repeal of 70-224
   (1939 Code) and 1925 ch. 37's 18 repeals (Revised Statutes 1913, Civil Code 4409-4415, 4417-4423, 4425-4428). The
+- Act sample of 2026-12-07 (the measurement note above): the 22 changes it found missing are review rows 1344-1346
+  (after 0.1.0), settled by the volumes' text layer and our OCR, not by a person; a person's reading of the three
+  pages would make them "reviewed against the page". The
   four section numbers the OCR misread in 1935 House Bill No. 194 (1423, 1430, 1432, 1438 read as 1428, 1480, 1482,
   1488) need nothing once it is a vetoed bill. The general appropriation note's title pattern misses "RELATING TO
   APPROPRIATIONS FOR THE DIFFERENT DEPARTMENTS" and "... VARIOUS DEPARTMENTS" (50 acts, 1951-2009: the caveat only,
   no date changes). The day an act became law without the Governor's signature, as its text prints it (212 acts).
-- Second act sample of 2026-12-07: 1947 ch. 75's four misread numbers (56-1003 and 56-1003a to 56-1003c of the 1939
-  Code, held as 56-1008...), 1937 ch. 75's add of Revised Code 1928 section 864a (a low mention today), 1977 ch. 12's
+- Second act sample of 2026-12-07: 1937 ch. 75's add of Revised Code 1928 section 864a (a low mention today), 1977 ch. 12's
   duplicated 41-1629 row, and 1927 ch. 75's approval date (House Bill No. 82, the referendum measure: "Approved March
   15, 1927", whose sections sit in its MEASURE-1 unit). Titles that keep OCR noise: 1917 ch. 75 (its enacting clause),
   1927 ch. 12 ("XT", "19138"), 1977 ch. 12 and ch. 75 (margin line numbers). 1964 2R ch. 1's bill: the page prints
   Senate Bill No. 57, the index has none.
+- 1980 general canvass, the presidential write-ins Barry Commoner (Citizens, 551), Gus Hall (Communist, 25) and Deirdre
+  Griswold (Workers World, 2): one Claude reading of pp. 2-3 reads them, the party from the race heading, so none
+  settles; a second reader of those pages (GLM-OCR or DeepSeek-OCR-2 rows with figures) would add them.
 - Elections and rosters sample of 2026-12-07: the four missing write-ins for Governor (1974: "Wonderful Russ Shaw"
   149, Harold Bates 4; 1982: Frank Henry Beversdorf, Sr. (I) 2, Sandy Greeneltch 13, no party); the two 2022
   Governor write-ins cut at the line break, with their write-in marks (Mikaela "Mikki" Shonnie Lutes-Burton, LBT;
@@ -620,18 +654,17 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   PERSONAL FINANCIAL INTEREST N:" from the first excused name (1985 House HB 2350, both passages). The coverage note
   of `get_floor_votes` (`FLOOR_VOTE_GAPS` in the server) says a name can be unlinked for 2007's OCR only: say any
   journal read from a scan.
-- Conditional clauses naming a version (release notes): a clause making a section "as amended by Laws 2007, chapter
-  292, section 13 and this act" conditional holds only the act section that amends that version (2008 ch. 77 sec. 2),
-  not every change the act makes to the section number (sec. 1, which amends sec. 12's version).
 - Section histories: order a section's repeal before its enactment when one act does both on the same date
   (release notes: 161 sections in 31 acts), and give the nine whose history ends in a repeal their enactment (15-751
   to 15-754 of 2000 Proposition 203's article 3.1, 13-3307, 41-1491.02, 47-10101, 10-11806, 36-681). Re-measure by
   the rule in the measurement note.
-- Link 1972 Proposition 200 to the 1973 volume's MEASURE-2 (and its proclamation, MEASURE-1).
 - 2022 Proposition 211: the add of 16-972, which the index lacks.
+- Link 1972 Proposition 200 to the 1973 volume's MEASURE-2 (and its proclamation, MEASURE-1).
 - 1935 House Bill 194 (release notes): a veto row for its letter (1935 vol. p. 497, March 30, 1935) or an
   act-level caveat, so a tool shows the bill as vetoed before 1937's ballot.
 - (After 0.1.0: `scripts/smoke_wheel.py` drives every tool over stdio through the installed `azlex-mcp`.)
+- `scripts/smoke_wheel.py` calls the store's functions directly, so its `get_act` sample passes the chapter as an
+  int, which MCP validation would refuse (chapter is a string): make the sample "1", or drive the tools over stdio.
 - `fetch-data`'s progress writes a carriage-return update for every MB when stderr is not a terminal: write a line
   now and then instead, or nothing.
 - Opinions' cites (release notes): read "Section(s) NN-NNN" from 1956 on where no other code is named ("Section
@@ -817,6 +850,13 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   that copes with reordered and extended words ("Mufflers; prevention of noise and air pollution; civil sanction" and
   "Mufflers; noise and air pollution prevention; emission control devices" are one section). Measure over every
   section, both directions, before branching.
+
+- Numbers the compilations give other sections (216 numbers in 61 runs: 1995 ch. 291's 48-5242 to 48-5267, compiled
+  as 48-5542 to 48-5567; 1984 ch. 251's 41-2642 to 41-2647, as 41-2632 to 41-2637). The index states the move for
+  only a few: where a later act rewrites a cross-reference "~~28-2885~~ 28-1385" (1996 ch. 76) or "~~15-690~~
+  15-1466" (1981 ch. 1). Read those struck-and-replaced pairs as evidence of a renumbering. Where nothing states one,
+  say the section is compiled under the other number with the same heading, not that it was renumbered or misread.
+  Measure over every run before branching.
 
 - An invariant on the AG opinions' count by source (azag.gov, Arizona Memory): a build without the downloads and
   their OCR held no Arizona Memory opinions and nothing caught it; build_dist.sh now stops when they are unset, but

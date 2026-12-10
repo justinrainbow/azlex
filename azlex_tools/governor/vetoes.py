@@ -155,20 +155,27 @@ def _bill(m: re.Match) -> str:
 def block_pages(vol: Path) -> list[Path]:
     """The page files of a volume's veto blocks, in order. To 1971 each letter after the first is printed in front of
     its vetoed bill, which the split files as a chapter (``vetoed: true``) outside the block: the pages from the block
-    on through the last vetoed bill are read too, short of the next back-matter block."""
+    on through the last vetoed bill are read too, short of the next back-matter block. A volume with vetoed bills and
+    no block is read on the page in front of the first, where its letter is."""
     fm = frontmatter.read(vol / "README.md")[0] if (vol / "README.md").exists() else {}
     blocks = back_matter_blocks(fm)
     vetoed_last = 0
+    vetoed_first = 0
     for chapter in sorted((vol / "sections").glob("*/chapter.md")) if (vol / "sections").is_dir() else []:
         cfm = frontmatter.read(chapter)[0]
         if cfm.get("vetoed") and cfm.get("pages"):
             vetoed_last = max(vetoed_last, max(cfm["pages"]))
+            vetoed_first = min(vetoed_first or min(cfm["pages"]), min(cfm["pages"]))
     out: list[int] = []
     for kind, lo, hi in blocks:
         if kind in KINDS:
             later = [b_lo for _, b_lo, _ in blocks if b_lo > hi]
             stop = min(later) - 1 if later else vetoed_last
             out += [n for n in range(lo, max(hi, min(vetoed_last, stop)) + 1) if n not in out]
+    if not out and vetoed_first:
+        # no veto block, but a vetoed bill: its letter is printed on the page in front of it (1935: Governor Moeur's
+        # veto of House Bill No. 194 on p. 557, the bill from p. 558)
+        out = [vetoed_first - 1]
     return [p for p in (vol / "pages" / f"p{n:04d}.md" for n in out) if p.exists()]
 
 
@@ -314,6 +321,7 @@ def _companion(sentence: str, m: re.Match) -> bool:
 # Arizona's governors from the first volume that prints veto letters, as they sign, with the years they held office:
 # a letter's signature is read as one of them, in office in the letter's year, or as none
 GOVERNORS = (
+    ("Benjamin B. Moeur", 1933, 1937),  # 1935's one letter, in front of its bill
     ("Robert T. Jones", 1939, 1941),
     ("Sidney P. Osborn", 1941, 1948),
     ("Dan E. Garvey", 1948, 1951),
