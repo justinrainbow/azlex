@@ -942,3 +942,26 @@ def test_a_change_inside_another_units_text_goes_under_the_missing_section_print
     _units(con, 2, dict.fromkeys(("1", "2", "3"), "x"))
     assert index.file_under_printed_section(con, lambda _: None) == 1
     assert dict(con.execute("SELECT section, act_section FROM act_sections")) == {"32-1160": "2", "28-1004": "2"}
+
+
+def test_an_older_code_section_marks_the_change_the_voters_rejected():
+    """1944 (2nd S.S.) S.C.R. 7 amended section 70-205 of the 1939 Code; it was Proposition 300 of 1944, rejected."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, measure_year, measure_number) VALUES"
+        " (1, '16th-legislature-2nd-special-session', 1944, 'resolution', 'SCR-7', 'a', 1945, 300),"
+        " (2, '17th-legislature-regular-session', 1946, 'act', '12', 'b', NULL, NULL)"
+    )
+    con.execute(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, passed) VALUES"
+        " ('17th-legislature-regular-session', 1945, 300, '1944', 37287, 48228, 0)"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence) VALUES"
+        " (1, '1', 'amend', 'AC1939 70-205', 'ac1939', 'high'), (2, '1', 'amend', 'AC1939 70-205', 'ac1939', 'high')"
+    )
+    out = store.get_section_history(con, "AC1939 70-205")
+    assert [e.get("referred_as", {}).get("passed") for e in out["result"]["events"]] == [False, None]
+    text = next(c["text"] for c in out["caveats"] if c["code"] == "referendum_rejected")
+    assert "rejected in 1944 (Proposition 300)" in text  # the table gives the year alone, not which election
+    assert store._at_election("2010 General") == "at the 2010 General election"

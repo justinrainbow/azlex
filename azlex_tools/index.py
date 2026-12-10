@@ -4636,6 +4636,12 @@ def _same_measures(con: sqlite3.Connection) -> int:
         "UPDATE ballot_measures SET kind = (SELECT m.kind FROM ballot_measures m WHERE m.id = ballot_measures.same_as)"
         " WHERE same_as IS NOT NULL AND kind IS NULL"
     )
+    # a reprint read with no election (a special session's volume printing the last election's results under no
+    # heading the reader takes: 1976's, 1978's, 1979's and 1980's) is of the election of the contest it points at
+    con.execute(
+        "UPDATE ballot_measures SET election = (SELECT m.election FROM ballot_measures m WHERE m.id = ballot_measures.same_as)"
+        " WHERE same_as IS NOT NULL AND (election IS NULL OR election = '')"
+    )
     return n
 
 
@@ -6252,8 +6258,11 @@ def index_opinions(
     con.execute("DROP TABLE IF EXISTS fts_opinions")  # contentless: cleared by dropping it (a refresh runs this again)
     con.execute("CREATE VIRTUAL TABLE fts_opinions USING fts5(title, text, content='', tokenize='porter unicode61')")
     counts = collections.Counter()
+    # the sections the index holds (the compilations', the acts'): an opinion's "Section NN-NNN" is read as one of them
+    known = {s for (s,) in con.execute("SELECT section FROM section_versions UNION SELECT section FROM act_sections"
+                                       " UNION SELECT new_number FROM act_sections") if s}  # fmt: skip
     for o in merged:
-        cites = ao.cites(o)
+        cites = ao.cites(o, known)
         # every opinion's text ships, an in-copyright-labelled scan's too: an official's legal opinion is public domain
         # under the government edicts doctrine (ADR 0004, decided 2026-11-30); `rights` keeps the source's own label
         text = o.get("text")

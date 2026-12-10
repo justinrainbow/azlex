@@ -92,7 +92,7 @@ def _basis_digits(basis: str) -> str:
 _VERB = re.compile(
     r"(?:\b(?:is|are|iS|1[5s])|\bi[$5]|\b[1Il][$5]|\b\w{0,2}s\b|\S?is|[fj1l{\[(\d]s)(?:[.,;:]\s*|\s+)(?:\S{1,2}\s+)?(?:hereby\s+)?(?P<verb>(?:[ae][mn]e[nmr][a-z]{1,2}ed|\w{2,7})[.,]?\s*[-–]?\s*(?:(?:effective|from\s+and\s+after|as\s+provided\s+by\s+section\s+\d+\s+of\s+this\s+act)\b[^:;]{0,70}?,?\s*)?[bhd][yv]\s+(?:\S{1,2}\s+)?(?:a[dcl]d-?\s?i?\s?n[gaqez?]|enacting)\s+(?P<added>.+?)(?=,\s*to\s+read|:|\.(?!\d))|[ae][mn]e[nmr][a-z]{1,2}ed[.,]?(?:\s+(?:effective|from\s+and\s+after)\b[^:;]{0,80}?,?)?(?:\s+\w{1,3})?\s*[-–—]?\s*(?:t[oace]|fo)(?:\s+read)?|[ae][mn]e[nmr][a-z]{1,2}ed[.,]?(?:[\s\W]{0,6}\w{1,3})?[\s\W]{0,6}(?:[tif]o|t[ace])(?:[\s\W]{0,6}(?:read|ead|road))?|[ae][mn]e[nmr][a-z]{1,2}ed,\s+subject\s+to\s+[^,]{1,60},\s+to\s+read|[ae][mn]e[nmr][a-z]{1,2}ed[.,]?(?:\s+\S{1,3})?\s+(?:read|ead|rcad)\b|[ae][mn]e[nmr][a-z]{1,2}ed\s+as\s+provided\b"
     r"|(?:transfer\w{1,2}ed|renu[mn]bered)(?:\s+\W?\w{1,3})?(?:\s+and\s+renu[mn]bered)?(?:\s+from\s+and\s+after\s+[A-Za-z]+\s+\d{1,2},?\s+\d{4},?)?(?:\s+from\s+(?:title|chapter|article)\s+[^:;]{1,120}?,?)?\s+for\s+pl\w{4,8}ent\b(?P<place>[^:;]*?)(?=[:;]|\.\s|$)"
-    r"|rep[eé]a[il1]e?d(?P<rdelay>\s+from\s+and\s+after\s+[A-Z][a-z]+\.?\s+[\dIl|]{1,2}\W{0,3}\s*\d{4})?"
+    r"|rep[eé]a[il1]e?d(?P<rdelay>\s+(?:(?:effective\s+)?from\s+and\s+after|on|effective)\s+[A-Z][a-z]+\.?\s+[\dIl|]{1,2}\W{0,3}\s*\d{4})?"
     r"|renu[mn]bered,?\s*(?:respectively,?\s*)?(?:from\s+and\s+after\s+[A-Za-z]+\s+\d{1,2},?\s+\d{4},?\s*)?as\s+(?:(?:sections?|§§?)\s+)?(?P<renum>.+?)(?:,?\s*respectively)?(?=\.(?!\d)|[:;]|$))",
     re.I | re.S,
 )
@@ -1492,8 +1492,26 @@ def _unit_changes(unit: Unit) -> list[Change]:
             # store where the index holds the vote
             eff = dict(eff_kind="conditional", eff_date=None, eff_clause=re.sub(r"\s+", " ", two.group(0))[:300],
                        eff_uncertain=True)  # fmt: skip
+        if vm.group("rdelay") and _repeal_on_condition(text[: ars.end() + vm.start()], tail[vm.end() :]):
+            # "If the wastewater management authority ... has no outstanding ... obligations ..., title 49, chapter 2,
+            # article 11 ... is repealed on January 1, 2000" (1989 ch. 280 sec. 6); "is repealed on August 1, 2023 unless
+            # the United States environmental protection agency approves ..." (2018 ch. 225 sec. 11): the day, if
+            eff["eff_kind"] = "conditional"
+        # two dated repeals in one sentence ("... is repealed effective July 1, 1997, and section 12-116 ... is repealed
+        # from and after December 31, 1998"): each section the first date after it
+        dated = [
+            (m.start(), m.group(0))
+            for m in re.finditer(
+                r"\brepealed\s+(?:(?:effective\s+)?from\s+and\s+after|on|effective)\s+[A-Z][a-z]+\.?\s+\d{1,2},?\s*\d{4}", text
+            )
+        ]
         for s in subjects:
-            out.append(Change(n, "repeal", section=s, basis=basis, confidence="low" if s in loose else "high", **eff))
+            own = eff
+            if len(dated) > 1 and (at := text.find(s)) >= 0:
+                after = next((d for d in dated if d[0] > at), None)
+                if after and (day := effective_day(re.sub(r"^repealed\s+", "", after[1]))) and day != rdate:
+                    own = {**eff, "eff_date": day, "eff_clause": after[1]}
+            out.append(Change(n, "repeal", section=s, basis=basis, confidence="low" if s in loose else "high", **own))
         if scope_first and subjects:
             out.append(
                 Change(
@@ -2126,6 +2144,17 @@ _ON_THIS_ACTS_DATE = re.compile(r"\bon\s+the\s+effective\s+date\s+of\s+this\s+ac
 _AS_AMENDED = re.compile(r"\bas\s+(?:amended|added)\s+by\b", re.I)
 # a repeal dated by its own sentence ("are repealed from and after September 30, 2002"), as _unit_changes reads it
 _OWN_REPEAL = re.compile(r"^(?:is|are)\s+repealed\b", re.I)
+
+
+def _repeal_on_condition(before: str, after: str) -> bool:
+    """A dated repeal on a condition: its sentence (``before``: the text up to the verb) opens with "If" (capital: a
+    condition, not a title's word), or the date is followed (``after``) by "unless" or "if"."""
+    flat = re.sub(r"(?<=\d)\.(?=\d)", "", before)
+    start = max(flat.rfind(". "), flat.rfind(": "))
+    lead = flat[start + 1 :] if start >= 0 else flat
+    return bool(re.search(r"\bIf\b", lead)) or bool(re.match(r"\W{0,3}\s*(?:unless|if)\b", after[:40], re.I))
+
+
 # the words that make a sentence date something
 _DATING_VERB = re.compile(
     r"\b(?:effective|operative|in\s+(?:full\s+)?force|take\s+effect|appl(?:y|ies)|repealed|retroactiv\w*|expires?|terminates?)\b",
@@ -2381,6 +2410,11 @@ def parse_effective(
         for num in numbers:
             for c in by_unit.get(num, []):
                 if spelled is not None and num not in spelled and c.eff_kind:
+                    continue
+                # a delayed repeal's own date stays: the section taking effect is not the repeal happening (1989 ch. 266
+                # sec. 26, "repealed on January 1, 2001", in sec. 27's "Sections 1 through 7, ... and 26 of this act are
+                # effective from and after June 30, 1990")
+                if c.action.startswith("repeal") and c.eff_date and _OWN_REPEAL.search(c.eff_clause or ""):
                     continue
                 for k, v in fields.items():
                     setattr(c, k, v)

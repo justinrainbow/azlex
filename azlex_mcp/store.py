@@ -3269,8 +3269,54 @@ def _old_code_history(con: sqlite3.Connection, sec: str) -> dict:
         caveats.append(caveat("not_found", f"No indexed act changes {sec}."))
     if any(e["confidence"] == "low" for e in events):
         caveats.append(caveat("parser_recall", "Some events are low-confidence (a number likely misread)."))
+    if rejected := _mark_referred(con, events):
+        caveats.append(_rejected_caveat(con, rejected))
     caveats.append(caveat("ocr_text", "Act events come from OCR'd session-law print; verify quotes against the cited pages."))
     return {"result": {"section": sec, "snapshots": [], "events": events}, "coverage": {}, "caveats": caveats}
+
+
+def _mark_referred(con: sqlite3.Connection, events: list[dict]) -> list[dict]:
+    """Marks each event of a referred measure, or of an act referred to the voters, with ``referred_as``; returns the
+    events the voters rejected (an act referred, or a resolution's own change of a statute, 1984 H.C.R. 2001): such a
+    change is law only if the voters passed it."""
+    rejected = []
+    for e in events:
+        if e["act_kind"] in ("resolution", "act") and (ref := _referred(con, e["act_id"])):
+            e["referred_as"] = ref
+            if ref["passed"] is False:
+                rejected.append(e)
+    return rejected
+
+
+def _at_election(election: str | None) -> str:
+    """Where a measure was decided, in words: "at the 2010 General election" from "2010 General", "in 1944" from a bare
+    year (the table does not say which election of the year), "at the election" when the table gives none."""
+    if not election:
+        return "at the election"
+    if m := re.fullmatch(r"(\d{4})\s+(General|Special)", election.strip()):
+        return f"at the {m.group(1)} {m.group(2)} election"
+    if re.fullmatch(r"\d{4}", election.strip()):
+        return f"in {election.strip()}"
+    return f"at the {election}"
+
+
+def _rejected_caveat(con: sqlite3.Connection, rejected: list[dict]) -> dict:
+    """The caveat naming the referred acts the voters rejected, whose changes never took effect."""
+    return caveat(
+        "referendum_rejected",
+        "; ".join(
+            dict.fromkeys(
+                f"{_act_label(con, {'id': e['act_id'], **e})} was referred to the voters and rejected "
+                f"{_at_election(e['referred_as']['election'])} (Proposition {e['referred_as']['proposition']})"
+                for e in rejected
+            )
+        )  # fmt: skip
+        + (
+            ": their changes never took effect."
+            if len({e["act_id"] for e in rejected}) > 1
+            else ": its changes never took effect."
+        ),
+    )
 
 
 _REMOVALS = ("repeal", "renumber")
@@ -3628,23 +3674,7 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
     if versions:
         caveats.append(caveat("multiple_versions", _versions_text(con, versions, [])))
     if rejected:
-        caveats.append(
-            caveat(
-                "referendum_rejected",
-                "; ".join(
-                    dict.fromkeys(
-                        f"{_act_label(con, {'id': e['act_id'], **e})} was referred to the voters and rejected at the "
-                        f"{e['referred_as']['election'] or 'election'} (Proposition {e['referred_as']['proposition']})"
-                        for e in rejected
-                    )
-                )  # fmt: skip
-                + (
-                    ": their changes never took effect."
-                    if len({e["act_id"] for e in rejected}) > 1
-                    else ": its changes never took effect."
-                ),
-            )
-        )
+        caveats.append(_rejected_caveat(con, rejected))
     if failed:
         caveats.append(
             caveat(
@@ -4517,7 +4547,6 @@ def _long_day(iso: str) -> str:
     return f"{d:%B} {d.day}, {d.year}"
 
 
-@_with_enactment_requirements
 def _act_id_ignores(act: dict, year_or_slug, chapter, bill) -> str | None:
     """What get_act says where ``act_id`` names an act and the year, chapter or bill given with it name another
     (get_act(year_or_slug=2023, chapter="130", act_id=7)): the act id decides; None where they agree or none is given."""
@@ -4538,6 +4567,7 @@ def _act_id_ignores(act: dict, year_or_slug, chapter, bill) -> str | None:
     )
 
 
+@_with_enactment_requirements
 def get_act(
     con: sqlite3.Connection,
     year_or_slug=None,
@@ -4824,10 +4854,10 @@ def get_act(
             caveats.append(
                 caveat(
                     "referendum_rejected",
-                    f"This act was referred to the voters and rejected at the {ref['election'] or 'election'} "
+                    f"This act was referred to the voters and rejected {_at_election(ref['election'])} "
                     f"(Proposition {ref['proposition']}, {ref['yes']:,} yes to {ref['no']:,} no): it never took effect."
                     if ref["yes"] is not None and ref["no"] is not None
-                    else f"This act was referred to the voters and rejected at the {ref['election'] or 'election'} "
+                    else f"This act was referred to the voters and rejected {_at_election(ref['election'])} "
                     f"(Proposition {ref['proposition']}): it never took effect.",
                 )
             )
@@ -9777,12 +9807,38 @@ def get_ballot_measures(
                     memo[0]["_by_reprint"] = True  # found by the volume that reprinted it, not by its own year
                     rows.insert(rows.index(dups[0]), memo[0])
                     kept.add(target)
+        # every printing of a kept contest, whether or not the filter matched it (a query for 1976 lists the 1978
+        # special session's reprint of the 1976 general as a query for 1978 does)
+        printings: dict[int, list[dict]] = {}
+        if kept:
+            marks = ",".join("?" * len(kept))
+            for d in _rows(
+                con,
+                f"SELECT session_slug, year, number, yes, no, pages, same_as FROM ballot_measures WHERE same_as IN ({marks})"
+                " ORDER BY id",
+                tuple(sorted(kept)),
+            ):
+                printings.setdefault(d["same_as"], []).append(d)
         for r in rows:
-            if r["id"] in again:
+            # a number asked for that only a misread printing has (the governor's proclamation's "800" for 1980's
+            # Proposition 300): the answer is the contest's, and says so
+            if (
+                number is not None
+                and r["number"] != int(number)
+                and any(d["number"] == int(number) for d in printings.get(r["id"], []))
+            ):
+                r["note"] = (
+                    f'No Proposition {int(number)} was on the ballot: the page\'s "{int(number)}" is a misreading of'
+                    f" Proposition {r['number']} (the same yes and no votes), and this is Proposition {r['number']}."
+                )
+            if r["id"] in printings:
                 r["also_printed"] = []
-                for d in again[r["id"]]:
+                for d in printings[r["id"]]:
                     printed = {"session_slug": d["session_slug"], "year": d["year"], "yes": d["yes"], "no": d["no"],
                                "pages": json.loads(d["pages"] or "[]")}  # fmt: skip
+                    if d["number"] != r["number"]:
+                        printed["number"] = d["number"]  # the number as misread
+                        printed.setdefault("misread", []).append("number")
                     # a figure the volume's page reads otherwise than Council's memo is the OCR's slip (1978's Prop
                     # 300: 868,229 no for the memo's 368,229): left out, the memo's given
                     off = [k for k in ("yes", "no") if d[k] is not None and r[k] is not None and d[k] != r[k]]

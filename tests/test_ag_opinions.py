@@ -637,3 +637,90 @@ def test_one_attorney_general_is_written_one_way():
         "Thomas C. Horne", "Thomas C. Horne", "Thomas C. Horne", "Thomas C. Horne",
         "Ross F. Jones", "Ross F. Jones", "Wiley E. Jones", "Ann Horne",
     ]  # fmt: skip
+
+
+def test_a_section_cited_by_the_word_from_1956_on_is_the_ars_s_unless_its_citation_names_another_code():
+    text = (
+        "Section 30-505 A.R.S. applies, as do Sections 42-1309 and 42-1310, Arizona Revised Statutes, and A,R.S. Section"
+        " 15-442. The judges acted under Section 19-404 of the 1939 Arizona Code; see also Sec. 10-401, A,C.,A. 1939,"
+        " Section 10-921, supra, (now A,R,S. § 35-152), and Section 76-227, Nebraska Revised Statutes."
+    )
+    o = {"number": "63-41-L", "year": 1963, "text": text}
+    assert sorted(ao.cites(o)) == [
+        ("10-401", "code1939", "text"),
+        ("10-921", "code1939", "text"),
+        ("15-442", "ars", "text"),
+        ("19-404", "code1939", "text"),
+        ("30-505", "ars", "text"),
+        ("35-152", "ars", "text"),
+        ("42-1309", "ars", "text"),
+        ("42-1310", "ars", "text"),
+    ]
+    # only a section the index holds, where the caller names them: 56-20's "Section 16-2010 provides" is the 1939 Code's
+    assert [s for s, _, _ in ao.cites(o, known={"30-505", "15-442"})] == [
+        "30-505",
+        "15-442",
+        "19-404",
+        "10-401",
+        "10-921",
+        "35-152",
+    ]
+    # before 1956 a section is read by the "§" alone
+    assert ao.cites({"number": "50-111", "year": 1950, "text": "Section 12-401 provides"}) == []
+    # a "§" citation of the same number says which code, wherever it stands
+    later = "Section 12-401 of the Code of 1939 is now A.R.S. § 38-503; Opinion 50-111 construed A.R.S. § 12-401."
+    assert ("12-401", "ars", "text") in ao.cites({"number": "75-14", "year": 1975, "text": later})
+
+
+def _word_cites(number, year, text, known):
+    return sorted(ao.cites({"number": number, "year": year, "text": text}, known))
+
+
+def test_a_bare_word_cite_takes_the_code_the_opinion_names_for_that_number():
+    # 56-39: "Section 9-101, et seq." first, then "Section 9-101, ACA, 1939"; "Sec- tion" split at a line's end
+    text = "under Section 9-101, et seq. The same Section 9-101, ACA, 1939 reads; see Sec- tion 9-103, ACA, 1939."
+    assert _word_cites("56-39", 1956, text, {"9-101", "9-103"}) == [("9-101", "code1939", "text"), ("9-103", "code1939", "text")]
+    # 58-18: "of the Arizona Code" without 1939 is the A.R.S. of the opinion's day
+    assert _word_cites("58-18", 1958, "Section 15-445 (B) of the Arizona Code provides", {"15-445"}) == [
+        ("15-445", "ars", "text")
+    ]
+
+
+def test_a_word_cite_s_code_named_after_a_brace_a_subdivision_or_the_next_cite_of_its_list():
+    assert _word_cites("57-25", 1957, "section 16-801 {now A.R.S. § 9-402) provides", {"16-801", "9-402"}) == [
+        ("16-801", "code1939", "text"),
+        ("9-402", "ars", "text"),
+    ]
+    text = "section 17-307 and section 17-309, subdiv. 22, Arizona Code 1939, provide"
+    assert _word_cites("75-131", 1975, text, {"17-307", "17-309"}) == [
+        ("17-307", "code1939", "text"),
+        ("17-309", "code1939", "text"),
+    ]
+
+
+def test_in_an_opinion_naming_the_uniform_commercial_code_its_own_section_numbers_are_not_the_ars():
+    assert _word_cites("68-2", 1968, "A.R.S. § 44-3141 (U.C.C. § 9-402) and Section 9-402(3)", {"44-3141", "9-402"}) == [
+        ("44-3141", "ars", "text")
+    ]
+    assert _word_cites("75-54", 1975, "(Uniform Commercial Code, hereinafter U.C.C.) Section 3-104 defines", {"3-104"}) == []
+
+
+def test_a_decimal_section_split_by_ocr_is_read_whole_where_the_index_holds_it():
+    assert _word_cites("65-43-L", 1965, "Section 41-511. 26, A.R.S. provides", {"41-511", "41-511.26"}) == [
+        ("41-511.26", "ars", "text")
+    ]
+    assert _word_cites("60-34-L", 1960, "under Sec. 41-571. 15 the board", {"41-571"}) == []
+
+
+def test_a_section_a_bill_proposes_is_not_a_cite():
+    assert _word_cites("72-15", 1972, "Section 23-421 of House Bill 2154 would", {"23-421"}) == []
+    text = "Section 36-2172.B of Senate Bill 1268 and proposed Section 36-2172.A"
+    assert _word_cites("74-10-L", 1974, text, {"36-2172"}) == []
+    text = "The proposed Section 15-1213 has adopted the terms. We regard Section 15-1213, as it 1s proposed, as valid."
+    assert _word_cites("58-39", 1958, text, {"15-1213"}) == []
+    text = "which would be amended by Senate Bill 1202, by adding sections 41-826 and 41-826.01 through 41-826.07"
+    assert _word_cites("75-123", 1975, text, {"41-826", "41-826.01"}) == []
+    # an act's amendment stays a cite
+    assert _word_cites("60-1", 1960, "Section 15-442, as amended by House Bill 161, provides", {"15-442"}) == [
+        ("15-442", "ars", "text")
+    ]

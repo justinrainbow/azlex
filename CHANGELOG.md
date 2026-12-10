@@ -197,6 +197,48 @@ build date and listed there.
   agreeing with the compilations and none no longer; 13 end on the same action by another act. 28 sections gain a
   reused-number era (a section added again after its article's repeal; 26 of them print another heading); 9 multiple-
   versions notes change.
+- Delayed repeals dated "on" a day, "effective" a day or "effective from and after" a day ("Sections 38-781.48,
+  38-810.01, 88-843.01 and 38-891.01 ..., as added by this act, are repealed on December 31, 1992", 1991 ch. 175 sec. 6;
+  "is repealed effective August 1, 1993", 1993 ch. 176 sec. 1; "is repealed effective from and after December 31,
+  1978", 1974 ch. 150 sec. 7) take that day, or the day after for "from and after". The parser read only "from and
+  after" a day, so these repeals took their act's own date, often years early: the sections 1991 ch. 175 adds were
+  shown repealed the day they were added. A dated repeal on a condition ("If the wastewater management authority ...
+  has no outstanding ... obligations, title 49, chapter 2, article 11 ... is repealed on January 1, 2000", 1989 ch. 280
+  sec. 6; "... is repealed on August 1, 2023 unless the United States environmental protection agency approves ...",
+  2018 ch. 225 sec. 11) is conditional, keeping its date. An act's own dated repeal keeps its date where another
+  section dates the act's sections by number (1989 ch. 266 sec. 26's January 1, 2001, not sec. 27's July 1, 1990). Two
+  dated repeals in one sentence each take their own day. A repeal "on the effective date of this act", "on or before"
+  or "on either" a day takes no day of its own. Against 0.1.0's parse: 170 repeal rows in 98 act sections of 82 acts:
+  164 gain a date (2 of them conditional), 4 dates move from wrong to right, and 2 misread dates ("Janvary 1, 1999",
+  1988 ch. 239 sec. 4) are stated, undated and uncertain until a review row reads them.
+- The Attorney General's opinions: from 1956 on, a section cited by the word alone ("Section 30-505 A.R.S.", "Sections
+  42-1309 and 42-1310, Arizona Revised Statutes", "A,R.S. Section 15-442", "Sec. 15-1471", "Sec- tion 10-211") is one of
+  the opinion's cites where the index holds the section. A citation that names the 1939 Code after its number ("of the
+  1939 Arizona Code", "ACA, 1939", "Arizona Code 1939", "(now A.R.S. § 35-152)", past a subsection or "subdiv. 22") is
+  the 1939 Code's, as is a bare mention of a number the opinion gives that code elsewhere; one that names another
+  state's code, or a title 1 to 9 number in an opinion that names the Uniform Commercial Code, is left out, and so is a
+  section a bill proposes ("Section 23-421 of House Bill 2154", "proposed Section 15-1213"). A decimal section split by
+  OCR ("Section 41-511. 26") is read whole. The reader read a section only after "§" or "A.R.S."; 464 opinions gain
+  684 A.R.S. cites and 94 of the 1939 Code. Before 1956 a section is still read by the "§" alone. Limits: "Section
+  NN-NNN" with no code named is the A.R.S.'s, though an opinion of any year may quote a decision on the 1939 Code's
+  section of that number (60-70-L, 65-4), and "of the Arizona Code" alone is taken for the A.R.S. (56-46's "Section
+  54-102 of the Arizona Code, as amended in 1953" is the 1939 Code's and is not read).
+- Section histories of the codes before the A.R.S.: a change by an act or resolution referred to the voters carries
+  its referral, and one the voters rejected is marked with the `referendum_rejected` caveat, as in A.R.S. histories.
+  1944 (2nd S.S.) S.C.R. 7's amendment of section 70-205 of the 1939 Code, rejected as Proposition 300, had shown as a
+  plain amendment. It is the one change by a referred act in the index's older-code histories.
+- `get_section_history` and `get_act`: a rejected referral's caveat names the election in words. "2010 General" reads
+  "rejected at the 2010 General election", where it read "rejected at the 2010 General"; a measure the table dates by
+  year alone reads "rejected in 1976" (Laws 1976, ch. 167, Proposition 300), where it read "rejected at the 1976".
+- `get_ballot_measures`: a contest's `also_printed` lists every volume that prints it again, whatever the filter. It
+  listed only the printings the filter also matched, so asking for 1976 gave the 1976 general's measures no
+  `also_printed`, while asking for 1978 showed the 1978 special session's reprint of them. A reprint read with no election
+  (28 rows, in the 1976, 1978, 1979 and 1980 special sessions' volumes) takes the election of the contest it is a
+  printing of. A printing under a misread number gives that `number` in its `also_printed` entry, with "number" among
+  its `misread` fields. Asking for the misread number (800 for 1980's Proposition 300, 166 for 1992's Proposition 100)
+  answers with the contest and a `note` saying so. Of 1,214 calls (every year, session, number, and year with
+  number), 80 answers change: 158 measures gain or change `also_printed`, 14 answers gain the `ocr_text` caveat a
+  misread reprint carries, and 6 gain the note.
 - `get_committee_votes`: a Senate committee's roll call on a bill is given the motion it decided and that motion's
   recommendation where the minutes move an amendment after the bill's do-pass motion. The reader took the last motion
   moved before the roll call, so where the amendment was withdrawn ("Without objection, Senator Martin withdrew his
