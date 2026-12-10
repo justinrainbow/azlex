@@ -311,17 +311,106 @@ def _marked(t: str, m: re.Match, prev: tuple[int, str] | None) -> str:
     return ""
 
 
+# "Section 30-505 A.R.S.", "Sections 42-1309 and 42-1310, Arizona Revised Statutes", "A,R.S. Section 15-442", "Sec.
+# 15-1471": a section cited by the word, with no "§" and no "A.R.S." before it (``ARS`` reads those)
+# "Section 30-505 A.R.S.", "Sections 42-1309 and 42-1310, Arizona Revised Statutes", "A,R.S. Section 15-442", "Sec.
+# 15-1471", "Sec- tion 9-103" (split at a line's end): a section cited by the word, with no "§" and no "A.R.S." before it
+# (``ARS`` reads those)
+WORD = re.compile(
+    rf"\b(?:[Ss]ec-?\s?tions?|SEC-?\s?TIONS?|[Ss]ecs?\.)\s*(?<![\d-])({_SEC}){_SUB}((?:{_CONT})*)(?P<split>\.\s\d{{2}}(?![\d,.]?\d))?"
+)
+# what may stand between a word citation's number and the code it names: a subsection ("(B)", "(4)"), "subdiv. 22",
+# "supra", a comma
+_WORD_GAP = r"^(?:[a-z]|\.[A-Z](?![a-z]))?(?:[\s,)]|\(\s*[A-Za-z0-9]{1,4}\s*\)|subdiv(?:ision|s?\.)?\s*\d+|supra\b)*"
+# the 1939 Code named after the number: "of the 1939 Arizona Code", "ACA, 1939", "A,C.,A. 1939", "Arizona Code 1939",
+# "Code of 1939"; not "of the Arizona Code" alone, which an opinion of the A.R.S.'s first years gives the A.R.S. too
+# ("Section 15-445 (B) of the Arizona Code", 58-18)
+_ACA_NAMED = (
+    r"A\s?[.,]{1,2}\s?C\s?[.,]{1,2}\s?A\b|ACA\b|Ariz(?:ona|\.)?\s+Code\s+Ann(?:otated|\.)?|Ariz(?:ona|\.)?\s+(?:Penal\s+)?Code,?\s+(?:of\s+)?1939"
+    r"|Code,?\s+(?:of\s+)?1939|1939\s+(?:Ariz(?:ona|\.)?\s+)?Code|\(?1939\)?\s*,?\s*Supp"
+)
+_WORD_1939_AFTER = re.compile(rf"{_WORD_GAP}(?:of\s+(?:the\s+)?)?(?:{_ACA_NAMED})", re.I)
+# "Section 10-921, supra, (now A,R,S. § 35-152)", "section 16-801 {now A.R.S. § 9-402)": the earlier code's number, the
+# A.R.S.'s given after it
+_WORD_NOW_AFTER = re.compile(rf"(?i){_WORD_GAP}[(\[{{]?\s*now\s+(?:A\s?[.,]\s?R\s?[.,]\s?S|Ariz|§|sections?)")
+_WORD_1928 = re.compile(
+    rf"(?i){_WORD_GAP}(?:of\s+(?:the\s+)?)?(?:R\.?\s?C\.?\s*,?\s*1928|Revised\s+Code\s+of\s+1928|1928\s+Code)"
+)
+_WORD_FOREIGN_AFTER = re.compile(
+    rf"{_WORD_GAP}(?:of\s+(?:the\s+)?)?(?:{_JURIS})(?![A-Za-z])\.?\s*(?:Rev(?:ised|\.)\s*)?(?i:Code|Stat|Statutes|Laws)\b"
+)
+# a section a bill proposes, not one in force: "Section 23-421 of House Bill 2154", "of S.B. 1268", "proposed Section
+# 36-2172.A", "Section 15-1213, as it is proposed"
+_WORD_BILL_AFTER = re.compile(
+    rf"(?i){_WORD_GAP}(?:of\s+(?:the\s+)?(?:(?:House|Senate)\s+Bill|[HS]\.\s?B\.|[HS]B\s?\d)|as\s+(?:it\s+[il1]s\s+)?proposed)"
+)
+_WORD_BILL_BEFORE = re.compile(
+    r"(?i)\bproposed\s+(?:new\s+)?(?:amendments?\s+to\s+)?$|\b(?:Bill|[HS]\.\s?B\.)\s*(?:No\.\s*)?\d+\s*,?\s*by\s+adding\s+$"
+)  # "which would be amended by Senate Bill 1202, by adding sections 41-826 and ..." (75-123)
+# the Uniform Commercial Code named anywhere in the opinion: its own "Section 9-402" or "§ 3-104" is not the A.R.S.'s
+_UCC_NAMED = re.compile(r"U\.\s?C\.\s?C\.|Uniform\s+Com-?\s*mercial\s+Code", re.I)
+
+
+def _word_marked(t: str, m: re.Match, prev: tuple[int, str] | None, ucc: bool = False) -> str:
+    """What a word citation ("Section 15-442") names: "word" (the A.R.S. from 1956 on), "word:code1939" where its
+    citation names the 1939 Code (or the 1928 Code, whose numbers have no dash and are never read), "word:foreign" where
+    it names another code (or, in an opinion that names the Uniform Commercial Code, a title 1 to 9 number: the code's
+    own article and section), "word:bill" where it is a bill's proposed section; before its number as ``_marked`` reads
+    it, or after it."""
+    after = t[m.end() : m.end() + 60]
+    lo = max(m.start() - 60, prev[0] if prev else 0)
+    before = t[lo : m.start()].rsplit(";", 1)[-1]
+    if _WORD_BILL_AFTER.match(after) or _WORD_BILL_BEFORE.search(before):
+        return "word:bill"
+    if _WORD_1939_AFTER.match(after) or _WORD_NOW_AFTER.match(after) or _WORD_1928.match(after):
+        return "word:code1939"
+    if _WORD_FOREIGN_AFTER.match(after):
+        return "word:foreign"
+    if prev and prev[0] > m.start() - 60 and _JOIN.match(before) and prev[1].endswith(("code1939", "foreign")):
+        # "Section 11-601, A.C.A. 1939 and Section 11-602": the citation before goes on
+        return "word:" + prev[1].removeprefix("word:")
+    if _CODE1939_BEFORE.search(before):
+        return "word:code1939"
+    title = int(m[1].split("-")[0])
+    if ((f := _FOREIGN.search(before)) and not _ARIZ.search(f[0])) or (_UNIFORM.search(before) and title < 12):
+        return "word:foreign"
+    if ucc and title <= 9:
+        return "word:foreign"
+    return "word"
+
+
 def read_sections(text: str | None) -> list[tuple[str, str]]:
     """Every "NN-NNN" section a text cites, subsections dropped, in order of first mention, with what its citation
-    names (``_marked``: "", "code1939" or "foreign"). A section cited both ways is listed once per way."""
+    names (``_marked``: "", "code1939" or "foreign"; a citation by the word alone, "Section 15-442", ``_word_marked``:
+    "word", "word:code1939" or "word:foreign"). A section cited both ways is listed once per way."""
     t = " ".join((text or "").split())
-    out: list[tuple[str, str]] = []
+    found = [(m, False) for m in ARS.finditer(t)]
+    spans = [(m.start(), m.end()) for m, _ in found]
+    found += [(m, True) for m in WORD.finditer(t) if not any(a <= m.start(1) < b for a, b in spans)]
+    found.sort(key=lambda f: f[0].start())
+    ucc = bool(_UCC_NAMED.search(t))
+    kinds = []
     prev: tuple[int, str] | None = None
-    for m in ARS.finditer(t):
-        kind = _marked(t, m, prev)
+    for m, by_word in found:
+        kinds.append(kind := _word_marked(t, m, prev, ucc) if by_word else _marked(t, m, prev))
         prev = (m.end(), kind)
+    # "section 17-307 and section 17-309, subdiv. 22, Arizona Code 1939" (75-131): a word citation joined to the next
+    # takes the code that one names
+    for i in range(len(found) - 2, -1, -1):
+        (m, by_word), (n, _) = found[i], found[i + 1]
+        if by_word and kinds[i] == "word" and kinds[i + 1] in ("word:code1939", "word:foreign", "word:bill"):
+            if _JOIN.match(t[m.end() : n.start()].replace("section", "").replace("Section", "")):
+                kinds[i] = kinds[i + 1]
+    out: list[tuple[str, str]] = []
+    for (m, by_word), kind in zip(found, kinds):
         title = m[1].split("-")[0]
-        for piece in _PIECE.finditer(m[0][m.start(1) - m.start() :]):
+        if by_word and m["split"] and not m[2]:
+            # "Section 41-511. 26, A.R.S.": a decimal section split by OCR (65-43-L), read whole ("41-511.26")
+            sec = f"{m[1]}.{m['split'][-2:]}"
+            if (sec, kind) not in out:
+                out.append((sec, kind))
+            continue
+        for piece in _PIECE.finditer(m[0][m.start(1) - m.start() : m.end(2) - m.start()]):
             sec = piece[1] or f"{title}-{piece[2]}"
             title = sec.split("-")[0]
             if (sec, kind) not in out:
@@ -1009,14 +1098,17 @@ def own_sections_1939(number: str | None) -> set[str]:
 _RESEARCH_LIST = re.compile(r"(?i)\bRESEARCH(?:\s+FOR)?\s+19\d\d\b(?=[\s\S]{0,400}?\bR\s?[-=]\s?\d{1,3}\s+In\s?re\b)")
 
 
-def cites(o: dict) -> list[tuple[str, str, str]]:
+def cites(o: dict, known: set[str] | frozenset[str] | None = None) -> list[tuple[str, str, str]]:
     """(section, code, found_in) of every section an opinion cites: in its text, and on azag.gov's records; before 1956
     the 1939 Code's ("code1939"), and at any date a section its citation gives to the 1939 Code ("A.C.A. 1939, §
     14-101"). Not a section its citation gives another code ("Idaho Code § 18-622"), nor the opinion's own number (as
     its footer prints it, a "5" read "§" before 1956: ``own_sections_1939``), nor a letter opinion's number ("§3-103~L"),
     nor before 1956 a "§" glued to one digit after "Section" (a misread "5"), nor an A.R.S. section of no A.R.S. title
     (1 to 49) or a 1939 Code section of no chapter of that code (1 to 77); nor one in the list of the year's requests a
-    scan carries after the opinion (``_RESEARCH_LIST``)."""
+    scan carries after the opinion (``_RESEARCH_LIST``). From 1956 on, a section cited by the word alone ("Section
+    15-442", ``WORD``), where its citation names no other code: one of ``known`` (the sections the index holds) where
+    that is given, since an opinion of the A.R.S.'s first years cites the 1939 Code's by the word too ("Section 16-2010
+    provides", 56-20); never in place of the same section cited by "§" or "A.R.S."."""
     year = o.get("year") or o.get("years_from")
     default = "code1939" if year and year < ARS_FROM else "ars"
     own = own_sections(o.get("number"))
@@ -1029,17 +1121,43 @@ def cites(o: dict) -> list[tuple[str, str, str]]:
         return sec not in own and title in ARS_TITLES
 
     found: dict[str, tuple[str, str]] = {}
+    by_word: set[str] = set()  # sections ``found`` holds from a word citation alone
     foreign: set[str] = set()
     text = o.get("text") or ""
     if research := _RESEARCH_LIST.search(text):
         text = text[: research.start()]
-    for s, kind in read_sections(f"{o.get('title') or ''}\n{text}"):
+    read = read_sections(f"{o.get('title') or ''}\n{text}")
+    # the code the opinion gives a number where it names one ("Section 9-101, ACA, 1939", 56-39), and none names the
+    # A.R.S.: a bare "Section 9-101" of the same opinion is that code's; a number it says a bill proposes is the bill's
+    # wherever it stands
+    named: dict[str, set[str]] = {}
+    for s, kind in read:
+        if kind != "word":
+            named.setdefault(s, set()).add(kind.removeprefix("word:") or "ars")
+    for s, kind in read:
+        word = kind.startswith("word")
+        if kind == "word" and "bill" in named.get(s, set()):
+            kind = "word:bill"  # "The proposed Section 15-1213" and later "Section 15-1213, as it 1s proposed" (58-39)
+        elif kind == "word" and len(codes := named.get(s, set()) - {"glued", "number"}) == 1 and "ars" not in codes:
+            kind = "word:" + codes.pop()
+        if word:
+            if kind == "word:bill" or default == "code1939" or s in found:
+                continue  # a bill's proposed section; before 1956 a citation is read by the "§" alone
+            if kind == "word" and known is not None and s not in known:
+                continue
+            kind = "glued" if kind == "word" else kind.removeprefix("word:")
+        elif s in by_word and kind not in ("number", "foreign"):
+            del found[s]  # "Section 12-401 of the Code of 1939" and later "A.R.S. § 12-401": the "§" says
+            by_word.discard(s)
         if kind == "foreign":
             foreign.add(s)
         elif kind == "number" or (kind == "glued" and default == "code1939"):
-            continue  # an opinion's number, or before 1956 a "5" read "§" ("Section §7-402" for 57-402)
+            continue  # an opinion's number; before 1956 a "5" read "§" ("Section §7-402" for 57-402), or a "Section
+            # NN-NNN" (the 1939 Code's, its citations read only where they name it)
         elif s not in found and keep(s, code := default if kind == "glued" else kind or default):
             found[s] = (code, "text")
+            if word:
+                by_word.add(s)
     for s in o.get("listed_cites") or []:  # azag.gov's records were read with the spiders' earlier pattern
         if s in found:
             found[s] = (found[s][0], "text, azag.gov" if found[s][1] == "text" else found[s][1])

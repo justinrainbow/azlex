@@ -180,3 +180,27 @@ def index_db() -> Path | None:
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     cols = {r[1] for r in con.execute("PRAGMA table_info(acts)")}
     return db if "enactment_requirement" in cols else None
+
+
+def test_get_act_itself_gives_the_caveat():
+    # 48435d33 put a helper between the decorator and get_act, and get_act lost the caveat: the tool, called
+    from azlex_tools import index
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, enactment_requirement)"
+        " VALUES (202, '46th-legislature-1st-regular-session', 2003, 'act', '202', 'a', 'emergency', ?)",
+        ("two-thirds of the members of each house (Ariz. Const. art. IX, sec. 22)",),
+    )
+    out = store.get_act(con, 2003, "202")
+    assert "enactment_requirement" in [c["code"] for c in out["caveats"]]
+
+
+def test_each_tool_the_decorator_names_is_the_one_wrapped():
+    # the decorator wraps what follows it: a function put between it and a tool takes the wrapping silently
+    for name in ("get_act", "get_section", "get_section_history", "diff_section"):
+        fn = getattr(store, name)
+        assert getattr(fn, "__wrapped__", None) is not None and fn.__wrapped__.__name__ == name, name
+    assert not hasattr(store._act_id_ignores, "__wrapped__")

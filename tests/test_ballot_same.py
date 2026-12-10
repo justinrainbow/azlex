@@ -253,3 +253,43 @@ def test_a_description_from_the_secretary_of_state_s_canvass_says_so():
     )  # fmt: skip
     got = store.get_ballot_measures(con, slug)["result"]["measures"][0]
     assert got["description_source"] == "ballot wording (Secretary of State's canvass)"
+
+
+def test_a_reprint_takes_its_contests_election_and_every_filter_lists_it():
+    # the 1978 special session's volume prints the 1976 general's results under no heading the reader takes
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.executemany(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, votes_source, pages)"
+        " VALUES (?,?,?,?,?,?,?,'[]')",
+        [
+            ("33rd-legislature-1st-regular-session", 1977, 100, "1976", 368505, 190326, MEMO),
+            ("33rd-legislature-2nd-special-session", 1978, 100, None, 368505, 190326, "page OCR"),
+        ],
+    )
+    index._same_measures(con)
+    assert con.execute("SELECT election FROM ballot_measures WHERE year = 1978").fetchone()[0] == "1976"
+    for asked in ("1976", "1977", "1978", "33rd-legislature-1st-regular-session"):
+        (m,) = store.get_ballot_measures(con, asked)["result"]["measures"]
+        assert [p["year"] for p in m["also_printed"]] == [1978], asked
+
+
+def test_asking_for_a_misread_number_says_whose_contest_answers():
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.executemany(
+        "INSERT INTO ballot_measures (session_slug, year, number, election, yes, no, votes_source, subject, pages)"
+        " VALUES (?,?,?,?,?,?,?,?,'[]')",
+        [
+            ("35th-legislature-1st-regular-session", 1981, 300, "1980 General", 434162, 354421, MEMO, "Salaries"),
+            ("35th-legislature-1st-regular-session", 1981, 800, "1980 General", 434162, 354421, "page OCR", None),
+        ],
+    )
+    index._same_measures(con)
+    (m,) = store.get_ballot_measures(con, number=800)["result"]["measures"]
+    assert m["number"] == 300 and "misreading of Proposition 300" in m["note"]
+    assert m["also_printed"][0]["number"] == 800 and m["also_printed"][0]["misread"] == ["number"]
+    (m,) = store.get_ballot_measures(con, number=300)["result"]["measures"]
+    assert "note" not in m

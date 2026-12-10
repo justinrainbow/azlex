@@ -199,6 +199,10 @@ Still open (the maintainer's, as of 2026-11-18):
   publisher, 2026-12-07; `azlex`: skipped for the first release, decided 2026-12-07, see the maintainer's step 3).
 - The first release's version: 0.1.0, as `pyproject.toml` already has it (decided 2026-12-07; no bump).
 - The plugin icon (in progress; optional, the directory check warns without one).
+- A delayed repeal in a lettered clause that repeals a session-law section ("D. Laws 1990, chapter 343, section 5 is
+  repealed on ...", 1992 ch. 70 sec. 2 D-J) gets no date: the clause reader dates only A.R.S. repeals. Ten rows in 1992
+  ch. 70; not counted elsewhere. Likewise 2018 ch. 225 sec. 11 A's eight sections, "as amended by this act, are
+  repealed on August 1, 2023 unless ...", hold no rows at all.
 
 ## Before publishing the package
 
@@ -679,10 +683,13 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   int, which MCP validation would refuse (chapter is a string): make the sample "1", or drive the tools over stdio.
 - `fetch-data`'s progress writes a carriage-return update for every MB when stderr is not a terminal: write a line
   now and then instead, or nothing.
-- Opinions' cites (release notes): read "Section(s) NN-NNN" from 1956 on where no other code is named ("Section
-  30-505 A.R.S.", "Sections 42-1309 and 42-1310, Arizona Revised Statutes", "A,R.S. Section 15-442"; not "Section
-  19-404 of the 1939 Arizona Code"): about 420 opinions; read the request number the scans print; take Arizona
-  Memory's reading of pages azag.gov's PDF has no text for (I24-013's appendix).
+- Opinions (release notes): read the request number the scans print; take Arizona Memory's reading of pages
+  azag.gov's PDF has no text for (I24-013's appendix).
+- Opinions' word cites (release notes): a "Section NN-NNN" that names no code is read as the A.R.S.'s, though an opinion
+  may quote a decision on the 1939 Code's section of that number (60-70-L's "section 12-844", 65-4's "Section 16-801 of
+  the state statutes"); "of the Arizona Code" alone is read as the A.R.S. (56-46's 1939 Code "Section 54-102" is not
+  read); a proposed section a bill names elsewhere in the opinion than beside the number is still read (74-10-L's
+  36-2171 and 36-2173).
 - Bill files' sponsors: the three-column sponsor block of the 1993-1996 history reports (1993 HB 2300 holds 3 of 9;
   at least 30 files of 1993); drop a sponsor that is words of the bill's title (about 460 rows of 1969-1996).
 - Sponsors: a member's House term before an appointment to the Senate early in a session (Robert Cannell, 2003,
