@@ -135,6 +135,68 @@ build date and listed there.
   session laws (the Governor's proclamation, PDF p. 1040; the official canvass, p. 1067, its county figures summing to
   211,592 yes and 120,016 no) by a row of `data/review/ballot_measures_added.tsv`; such a row is added only where the
   index has none for its session, number and election.
+- Section histories: events in force the same day from two sessions of one year (a special session sitting beside
+  the regular one) go by the sessions' approval dates, the session whose acts were approved last coming last; each
+  session's own events keep their order. The session's name put them in order, so 1990's 2nd Regular Session came
+  before its 3rd Special Session whatever the dates (42-1482: 1990 3rd S.S. ch. 3, approved July 2, and 1990 ch.
+  408, approved July 10, both amend it from September 27, 1990). An act with no approval date counts its session's
+  last day. The reused-number eras read the same order.
+- Section histories: a number cited only in an act's title between its removal and its next add no longer hides the
+  removal, so the add begins a new section's era as it would without the mention (42-1491, 42-1322.01, 43-1025, 43-1029
+  and 43-1030, each cited in 1991 Proposition 303's title after the 1990 acts that removed them).
+- Section histories: a change that never took effect, or a referred act's change the voters rejected, is not taken for
+  the last thing done to a number before it is added again. 36-437 no longer shows an earlier section made only of 1984
+  H.C.R. 2001's rejected add and repeal; 41-1401's 2026 rewrite by one act is no longer a new section (1988 ch. 5's
+  repeal never took effect); 41-1516's earlier section ends with its 2002 renumbering, not 2001 ch. 371's repeal; 43-1075
+  gains the section 1984 ch. 195 repealed and 1990 ch. 296 added again. 41-196 now shows no earlier section: its only
+  removal in the index, 1968 ch. 209's repeal, never took effect.
+- `get_section_history`: a reused-number era begins only where the evidence shows a new section. A removal and an add by
+  two acts of one day part the number only where the headings differ (1990 chs. 76 and 374 of 24-299 and 24-553 no
+  longer do), and an act's swap of one of its own versions for another is no end (5-382). Headings are compared by their
+  words, so a reworded heading is the same section (32-721) and another subject is not (36-682 and 41-3027.02 keep their
+  boundary, now shown by the printed and compiled headings). A ballot measure takes its own date, not its volume's year
+  (1996's Proposition 200 enacts 13-901.01 after 1988 ch. 311's section was renumbered away, as a new era; 1990's enacts
+  41-503 after the 1968 section's repeal). On v2026.12.08, 56 histories change, 48 in order only; 3 eras are gained, 6
+  lost and 3 moved (15-978's lost one was 2002 Proposition 202's second 15-978, which 2003 ch. 176 renumbered away).
+  One act that repeals a section alone by number and adds it again, under a heading sharing a word of the old one's
+  subject, rewrites it: no era opens. A section counts as alone where the act repeals and adds no neighbour (one of
+  the same title, chapter and article) and no chapter or article of the title. The repeal must be printed before the
+  add, must not be the act's own later repeal of the section it adds, and must find the section standing: no earlier
+  repeal still in force. This rule removes three more of 0.1.0's eras:
+  - 28-702.01's era of 1987: 1987 ch. 68 secs. 1 and 2. Its sec. 4 repeals 1986 ch. 331 sec. 2, the conditional repeal
+    that would otherwise have ended the section first.
+  - 32-727 (1992 ch. 206 secs. 1 and 2).
+  - 41-764 (1978 ch. 96 secs. 1 and 2).
+  12-115 keeps its era of 2003. 1997 ch. 79 sec. 6 repealed the 1989 section from 1998. 2003 ch. 200 adds a new one by
+  sec. 1, and its sec. 13 is that act's own later repeal of the new section, not a rewrite.
+  A run of sections enacted anew keeps its eras (1982 ch. 229's 15-1601, 2005 ch. 143's 45-2631), and so does a new
+  heading sharing no subject word with the old one.
+- `get_section_history`: a repeal of a whole chapter or article now reaches a section no compilation holds, placed where
+  the act that added it says it goes ("Title 42, chapter 3, article 5, Arizona Revised Statutes, is amended by adding
+  sections 42-681, 42-682, 42-683 ..."; "... by adding a new section"; "... by adding article 5.1"; "... by adding
+  chapter 14"). Such a repeal reached only sections a compilation placed, so a section repealed with its article before
+  1997 read as never removed (42-683, added by 1985 ch. 264 and repealed with its article by 1995 ch. 294 sec. 8). The
+  placement holds until the section's first removal after that add, and lapses where a later session enacted the chapter
+  or article anew or the whole title was repealed in between (1995 ch. 132's title 28, whose new chapters 1996 ch. 76
+  repealed "as added by Laws 1995, chapter 132"), and where the section went on, amended after the repeal with no add
+  between (28-1251). A delayed repeal of such a section is shown at its own date (36-3425: 1990 ch. 41 repeals title 36,
+  chapter 34 on January 1, 1996). A repeal of only a chapter's or article's heading reaches no section (1994 ch. 189
+  sec. 2; 2012 ch. 17 sec. 13, "The article heading of title 27, chapter 1, article 4 ... is repealed", which ended
+  27-151 to 27-155 in 0.1.0). The adding act's lead-in may name the act that added the chapter ("Title 28, chapter 13 ...,
+  as added by Laws 1995, chapter 132, section 3, is amended by adding article 2": 28-5131 to 28-5140, repealed with the
+  article by 1998 ch. 200). Where the lead-in adds a chapter or a run of articles ("... by adding chapter 14"; "... by
+  adding articles 3 through 5"), each section is placed by the ARTICLE and CHAPTER headings the unit prints before its
+  own heading (1967 ch. 3 sec. 5: 44-2201 under "ARTICLE 1. GENERAL PROVISIONS", repealed with that article by 1984 ch.
+  77). A heading pattern a cross-reference makes is not a heading ("PURSUANT TO TITLE 41, CHAPTER 6, ARTICLE 1. THE
+  HEARING", "UNDER CHAPTER 3 OF THIS TITLE"), nor is a section number in a list "sections" begins its heading ("AS
+  PROVIDED IN SECTIONS 44-2212 AND 44-2315. Whether"); an article heading above both its neighbours, they in order, or
+  of 20 or more above every article the compilations hold in the chapter, is a misreading and places nothing ("ARTICLE
+  8" between 2 and 4 in 1992 ch. 113 sec. 2; "ARTICLE 38" for 3 in 1990 ch. 328 sec. 6). `scripts/diagnostics/
+  check_heading_order.py` checks that within each such unit the placed article never goes backward (0 of 524 units;
+  31 before these rules). On v2026.12.08, 1,211 histories change: the last action changes in 1,137, 1,121 of them now
+  agreeing with the compilations and none no longer; 13 end on the same action by another act. 28 sections gain a
+  reused-number era (a section added again after its article's repeal; 26 of them print another heading); 9 multiple-
+  versions notes change.
 - `get_committee_votes`: a Senate committee's roll call on a bill is given the motion it decided and that motion's
   recommendation where the minutes move an amendment after the bill's do-pass motion. The reader took the last motion
   moved before the roll call, so where the amendment was withdrawn ("Without objection, Senator Martin withdrew his
@@ -352,6 +414,46 @@ with the next data release.
   sequence. An index built from the tree adds 77 act_sections rows; 31 rows that only Legislative Council's table (25)
   or azleg.gov's chaptered version (6) gave are now read from the act's text as well, and 2012 ch. 213's listed repeal
   of 36-2999.54 is now its article's repeal, as for the article's other sections. Verification passes in full.
+- `get_section_history`: events of one date are ordered by what they do, not by chapter as text. Ties were broken by
+  chapter as text ("10" before "9") and then by the index's row order, so an act that repeals one version of a section
+  and amends another, or repeals it and enacts it anew, often ended the history on the repeal (the
+  "repealed_but_compiled" caveat on sections the compilations still hold). Now, of one date and session: a repeal of the
+  whole title, chapter or article by an act that does nothing else to the section first; then the acts that amend it
+  without removing it, among them one that repeals one version and amends another (2026 ch. 184 of 48-261); then the
+  acts that only add it or only remove it, by chapter, the order of enactment (41-3027.02: 2022 ch. 21 repeals, ch. 366
+  adds another; 22-248: 2021 ch. 401 repeals ch. 172's add; 38-956: 2014 ch. 215's amendment does not outlast ch. 44's
+  repeal); then the acts that remove it and also amend or enact it. Within an act: a mention or a repeal of one version
+  first, then its amendments and removals of the section in its own section order, then an add, then a removal "as added
+  by this act" (or a renumbering away "as amended by this act" of what the act renumbered in: 1997 ch. 220 of 8-230.01).
+  Another act's amendment of a section "as added by" an act comes after that add, on the add's date where its own is
+  earlier (1997 ch. 266, effective July 1, of 15-1071 "as added by Laws 1997, chapter 4", effective July 21), as does
+  another act's amendment of the date of a section's only add with nothing before it (2016 ch. 346 of 16-926); such an
+  amendment keeps its own date and names in `takes_effect_with` the add it takes effect with (`act`, `act_section`,
+  `action`, `effective`; 32 histories). The reused-number eras are found as before, and none is gained or lost; an act's
+  removal of the earlier section that the new order would read at the head of the next era stays at the end of the era
+  before (36-682: 2022 ch. 263 sec. 1 repeals, sec. 2 adds), so on 9 sections an era's last event differs from 0.1.0's. A version repeal's note on what shows the section went on names an
+  act's amendment over its repeal of another version, and a later act's amendment over a nearer act's version repeal; an
+  act that adds the section without amending it begins it again and shows nothing (nor does its own later repeal of
+  the section it adds: 13-604.01, 2026 ch. 109); another act's add of that day is
+  looked past; and another act's amendment of that day read before the repeal shows it where nothing later does
+  ("amended it the same day"). get_section names both acts that added a number the same day (42-1495: 1986 chs. 38 and
+  251). On v2026.12.08, 1,630 of 37,078 histories change: 1,621 in event order, and in 9 an earlier section's removal
+  moves from the current section's events to the era before. The last action changes in 348, 305 of them now agreeing
+  with the compilations (a section held by the latest ends on an enactment or amendment, one held by none on a removal)
+  and 9 no longer (release checklist); 117 more end on the same action by another act. "repealed_but_compiled" leaves
+  121 sections and reaches none; the version-repeal notes of 215 sections change, each reviewed with its reason. A note
+  no longer names as evidence the change whose version the repeal removes (51 of 0.1.0's did: 42-177 named 1994 ch. 323
+  sec. 25, which 1995 ch. 249 sec. 19 repealed; it now names that act's own amendment of the other version, sec. 18); an
+  act that repeals the section by number before enacting a new one shows the section stood until then ("repealed it":
+  1990 ch. 339 of 32-1432); and the repeal's own amendment of another version shows it where nothing later and no
+  compilation does ("the same act amended another version of it"). The note on a version repeal in an earlier section
+  under a reused number is said of that section ("Of the earlier section under this number (before 2017), ...", 44
+  sections, 13-604 and 42-136 among them), not of the section in force. Such a note takes what shows the section went
+  on only from that section's own era, no later than its last year; where the era holds nothing, there is no note,
+  the number's re-enactment ending it (20-1001, 20-1002 and 28-1150; 42-136's Laws 1987, ch. 181 and 13-604's Laws
+  2021, ch. 192 amend the sections added again). An amendment enacted before the act that added
+  the number again amends the earlier section, though its version took effect later (36-342: 2002 ch. 160 sec. 2 and
+  2003 ch. 188 sec. 18, in force 2006-07-01, were listed after 2004 ch. 117's add).
 
 ## [0.1.0] - 2026-12-08
 
