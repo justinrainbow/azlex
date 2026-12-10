@@ -6,7 +6,10 @@ All notable changes to this project are recorded here. The format follows
 [azlex-data](https://github.com/justinrainbow/azlex-data) are tagged by
 build date and listed there.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-10
+
+Comes with the data release v2026.12.10: the corrections are in the index it reads, the fixes in the server
+and `fetch-data`.
 
 ### The package: the server, its tools' arguments and `fetch-data`
 
