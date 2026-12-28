@@ -6,9 +6,9 @@ All notable changes to this project are recorded here. The format follows
 [azlex-data](https://github.com/justinrainbow/azlex-data) are tagged by
 build date and listed there.
 
-## [Unreleased]
+## [0.3.0]
 
-The next data release after v2026.12.10, with the server changes it needs. Against v2026.12.10's index, counting
+Comes with the data release after v2026.12.10, with the server changes it needs. Against v2026.12.10's index, counting
 change rows by act, act section, action, section and new number: 2,411 rows gained in 478 acts, 289 removed in 90 acts,
 and 1,789 rows whose own day, kind, applies-from day or uncertainty differs. Rows that only gain the chapter or article
 they sit in are not counted. No human reviewer has checked these figures; rows marked "read by machines" were read by
