@@ -6,7 +6,7 @@ import zlib
 
 from azlex_mcp import store
 from azlex_tools import index
-from azlex_tools.session_laws import amended_dates
+from azlex_tools.session_laws import amended_dates, conditions
 
 S95, S96 = "42nd-legislature-1st-regular-session", "42nd-legislature-2nd-regular-session"
 SEC12 = "Sec. 12. Delayed effective date\n\nThis act is effective from and after December 31, 1996.\n\nApproved by the Governor April 17, 1995."
@@ -118,3 +118,36 @@ def test_the_note_is_served_as_a_caveat_on_the_act_and_the_history(tmp_path):
     assert [
         c["text"] for c in store._amended_late(con.execute("SELECT effective_note FROM acts WHERE id = 2").fetchone()[0])
     ] == [LATE_132.replace("sec. 306", "sec. 307")]
+
+
+def test_the_conditional_act_serves_its_clause_as_amended_and_its_rows_name_the_amending_section(tmp_path):
+    # ch. 147's clause and its met condition are served as sec. 307 amends them, as ch. 132's clause is (a blind read
+    # found ch. 147's rows quoting sec. 23 as enacted beside the moved day)
+    con = _db()
+    con.executescript(conditions.SCHEMA)
+    con.execute(
+        "INSERT INTO act_conditions (act_id, sections, except_sections, measure_id, passed, clause, basis, in_force,"
+        " in_force_note, condition_act_id) VALUES (2, NULL, '[]', NULL, 1, ?, 'S.B. 1364 is Laws 1995, ch. 132 in the"
+        " index, by its printed bill number', '1997-01-01', 'the date the act prints', 1)",
+        (SEC23.split("\n\n")[1],),
+    )
+    amended_dates.apply(con, lambda *_: None)
+    clause147, clause132 = (r[0] for r in con.execute("SELECT effective_clause FROM acts WHERE id IN (2, 1) ORDER BY id DESC"))
+    assert clause147 == (
+        "This act is effective from and after SEPTEMBER 30, 1997 but only if Senate Bill 1364, forty-second legislature,"
+        " first regular session, relating to transportation, is enacted into law."
+    )  # the struck day the print leaves unmarked and garbled ("Beeember3+,1996") is dropped
+    assert "SEPTEMBER 30, 1997" in clause132
+    assert con.execute("SELECT in_force, in_force_note FROM act_conditions WHERE act_id = 2").fetchone() == (
+        "1997-10-01",
+        "the date the act prints as amended by Laws 1996, ch. 76, sec. 307",
+    )
+    path = tmp_path / "i.sqlite"
+    con.commit()
+    con.execute("VACUUM INTO ?", (str(path),))
+    (e,) = store.get_section_history(store.open_db(path), "28-2001")["result"]["events"]
+    assert e["effective"] == "1997-10-01"
+    assert e["effective_source"] == (
+        "the act's own effective-date clause as amended by Laws 1996, ch. 76, sec. 307, whose condition was met"
+    )
+    assert "SEPTEMBER 30, 1997" in e["clause"]

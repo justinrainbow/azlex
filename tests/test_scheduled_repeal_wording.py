@@ -82,7 +82,7 @@ def test_a_superseded_date_an_undone_repeal_and_an_unchanged_one_keep_their_word
     _act(con, 30, 2025, "239", "8", (2022, "330", "3"), body=_LAWS_2025_239_8)
     assert _text(con, "36-1801") == (
         "Title 36, Ch. 16, which holds 36-1801, is set to be repealed effective 2027-07-01 by L22, Ch. 330, sec. 3. Laws"
-        " 2025, ch. 239, sec. 8 moved it there from 2027-01-01, the date Council's list gives, which it supersedes. " + SOURCE
+        " 2025, ch. 239, sec. 8 moved it there from 2027-01-01, the date Council's list still gives; check the act."
     )
     # 38-672: Laws 2026 ch. 18 repealed the provision that set the repeal
     _row(con, "38-672", "2027-01-01", "L16, Ch. 240, sec. 2, as amended by L22, Ch. 377, sec. 2")

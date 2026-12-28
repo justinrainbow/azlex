@@ -571,8 +571,9 @@ def apply(con: sqlite3.Connection, log=print) -> dict:
                 for rid, _unit, sec, basis in waiting:
                     if mine(i, _unit, sec):
                         con.execute(
-                            "UPDATE act_sections SET basis = ? WHERE id = ?", (f"{basis}; {note}" if basis else note, rid)
-                        )
+                            "UPDATE act_sections SET basis = ?, eff_uncertain = 0 WHERE id = ?",
+                            (f"{basis}; {note}" if basis else note, rid),
+                        )  # settled: it never took effect, so nothing about it is uncertain
                         stats.setdefault("rows_failed", []).append(f"{label}: sec. {_unit} {sec} | {part[:160]}")
                 continue
             got = settle(cond, base[0], dated, base[1])

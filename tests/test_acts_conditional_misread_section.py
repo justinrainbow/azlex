@@ -77,3 +77,22 @@ def test_no_misread_is_read_where_the_clause_names_one_of_the_acts_changes():
     assert eff.kind == "general"
     assert thirteen.eff_kind == "conditional"
     assert two.eff_kind is None
+
+
+def test_1997_ch_125_the_clause_is_quoted_through_its_sentence_end():
+    # a blind read found the quote cut at 300 characters, mid-word: "... only if Senate Bill 1009, for"
+    clause = (
+        "Sec. 7. Conditional enactment\n\n_ .Because this act amends sections of the Arizona Revised Statutes as amended"
+        " by Senate Bill 1009 (title 28 rewrite; conforming legislation), sections 28-4079 and 28-4148, Arizona Revised"
+        " Statutes, as amended by this act, are effective from and after September 30, 1997 only if Senate Bill 1009,"
+        " forty-third legislature, first regular session, relating to transportation, is enacted into law."
+    )
+    _, rows = _parse(
+        ("7", clause), [("5", "amend", "28-4079"), ("6", "amend", "28-4148"), ("2", "amend", "20-1631")], dt.date(1997, 7, 21)
+    )
+    held = [r for r in rows if r.eff_kind == "conditional"]
+    assert [r.section for r in held] == ["28-4079", "28-4148"]
+    for r in held:
+        assert r.eff_clause is not None
+        assert r.eff_clause.endswith("relating to transportation, is enacted into law.")
+        assert r.eff_clause.startswith("_ .Because this act amends")

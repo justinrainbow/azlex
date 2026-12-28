@@ -53,6 +53,7 @@ from azlex_tools.session_laws import (
     chaptered_witness,
     clause_readings,
     conditions,
+    date_settlements,
     delayed_repeals,
     governor_signatures,
     journal_bills,
@@ -9727,6 +9728,8 @@ def build(
     validation["amended_dates"] = amended_dates.apply(con, log)
     # after every step that dates a row; a dating clause the OCR misreads read as both vision readers print it
     validation["retroactive_in_part"] = retro_part.apply(con, log, clause_readings.checked(con, root.parent)[0])
+    # after every rule that dates a row: the dates read from the acts' words where the rules give a wrong one
+    validation["date_settlements"] = date_settlements.apply(con, log, root.parent / date_settlements.PATH)
     date_note_last(con, log)  # after every step that adds to a basis
     phase("validation")
     validation["voter_protected"] = index_voter_protected(con, root, log)
