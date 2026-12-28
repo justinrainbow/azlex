@@ -533,6 +533,9 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
     plan = []  # every row read wrong goes first, so that one row's correction cannot raise another's misreading
     for row in rows:
         changes = row.get("changes") or by_n.get(row.get("see"), {}).get("changes") or []
+        seen = by_n.get(row.get("see"), {})
+        if seen and all(seen.get(k) == row.get(k) for k in ("year", "chapter", "act_section", "action", "as_read")):
+            continue  # a later row settles this very reading again (row 105, a machine's, under the reviewer's row 1621)
         aid = _act(con, row, changes)
         if aid is None:
             stats["no_act"].append(row["n"])
