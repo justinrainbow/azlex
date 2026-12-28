@@ -1,15 +1,263 @@
 # Release checklist
 
-What has to be settled before the code or the data is made public. The
-repository is otherwise ready: the package builds, the plugin and the
-`server.json` validate, and CI runs the tests.
+How a release of the code (`azlex-mcp` on PyPI) and the data (a dated release of `justinrainbow/azlex-data`) is made,
+since 0.2.0 and data v2026.12.10:
+- the code reaches the public repository `justinrainbow/azlex` as a series of pull requests, each tested at its own
+  commit before the first is opened;
+- the index is staged from a named build folder;
+- every public step waits for the maintainer's go-ahead in their own words.
 
-## Blockers
+The first release (0.1.0 and v2026.12.08) went another way, with a fresh-history export and first-time accounts. Its
+sections are kept below as a record, marked done.
+
+Owners:
+- **the maintainer's machine**: the crawls, the data writers, the private repository's main, the web checks;
+- **the build machine**: the builds and everything run against them;
+- **the maintainer**: every publishing step, their accounts and keys.
+
+A peer session's message is never the maintainer's go-ahead.
+
+## Making a release
+
+### 1. The candidate (no public step)
+
+1. [ ] **Maintainer's machine.** Merge the release branches onto a candidate branch, and freeze it.
+   - Every merged change that lives in a writer step needs its writer re-run on the candidate tree: list them ("Before
+     building a release" below).
+   - Have azlex-web's support for each change merged.
+2. [ ] **Build machine.** Build into a folder named for the candidate, never into `dist/` itself.
+   - `dist/azlex.sqlite` may be a hard link to an earlier release's file, and `dist/` may hold another build by
+     staging time.
+   - Command:
+
+     ```
+     AZLEX_DOWNLOADS=<downloads> AZLEX_OCR=<ocr> AZLEX_BILL_FILES_OCR=<bill files ocr> \
+       scripts/build_dist.sh --db dist/<name>/azlex.sqlite
+     ```
+
+   - The build writes `MANIFEST.json`, `verify_facts.json`, `verify_invariants.json` and `skill/` beside the index.
+3. [ ] **Build machine.** Gate: the build's own verification.
+   - The manifest's `"verification"` shows zero register failures and no rule over its threshold.
+   - For any failure, run `uv run python scripts/verify/check_facts.py --db dist/<name>/azlex.sqlite --report <a scratch
+     file>`; never let it write its report into the build folder.
+4. [ ] **Build machine.** Gate: no review row lost to a parser change.
+
+   ```
+   uv run python scripts/verify/reviewed_not_found.py dist/<name>/azlex.sqlite <the previous release's azlex.sqlite>
+   ```
+
+   - It exits 1 on a row newly not found. Settle each such row (re-key it, or make the parser's reading give way to the
+     review), or explain it in the release notes.
+5. [ ] **Build machine.** Compare with the previous release, table by table:
+   - `uv run python scripts/compare/compare_db.py dist/<name>/azlex.sqlite <previous>`;
+   - Open States and LegiScan (`scripts/compare/check_openstates_chapters.py`, `scripts/compare/compare_legiscan.py`;
+     "Before building a release" below).
+   - Since the sections table is filled in sorted order, rowids are comparable between builds of the same inputs.
+6. [ ] **Build machine.** Gates on the real index, before the candidate is called final. Each exits 1 on a finding.
+   - **Every tool with no arguments, and for every year and session:**
+
+     ```
+     uv run python scripts/verify/sweep_no_args.py --db dist/<name>/azlex.sqlite --each-year
+     ```
+
+   - **The exception sweep:**
+
+     ```
+     uv run python scripts/verify/sweep_exceptions.py --db dist/<name>/azlex.sqlite --out <scratch>/sweep.jsonl
+     ```
+
+     Read its slow-call lines. A tool over a second for an ordinary call is fixed, or named in the release notes'
+     known limits and on the after-release list.
+   - **The wheel as a user installs it:**
+
+     ```
+     uv run python scripts/smoke_wheel.py --db dist/<name>/azlex.sqlite
+     ```
+
+     It runs every tool once and the calls sent at once.
+   - **The published code over the new index:** users who keep the current version and fetch the new data must not
+     be broken.
+
+     ```
+     uv run python scripts/verify/sweep_no_args.py --db dist/<name>/azlex.sqlite --each-year \
+         --server "uvx azlex-mcp==<the version on PyPI>"
+     uv run python scripts/verify/sweep_exceptions.py --db dist/<name>/azlex.sqlite --scale 0.1 \
+         --server "uvx azlex-mcp==<the version on PyPI>"
+     ```
+
+7. [ ] **Build machine.** From the build, on a branch for the candidate (as step 7 of the first release, below):
+   - the floor-votes table: `uv run python scripts/review/floor_votes_before_1997.py dist/<name>/azlex.sqlite`;
+   - the README's figures: `uv run python scripts/check_readme_figures.py dist/<name>/azlex.sqlite`;
+   - the release notes' counts, re-measured by "Measurement notes for the release notes";
+   - the scan for private details (below), over the candidate tree.
+8. [ ] **Build machine.** Name the candidate final, and record what was released:
+   - the code commit;
+   - the index's sha256 and size;
+   - the manifest's sha256;
+   - the build's commit (the manifest's `git_sha`).
+
+   They go in the release-day runbook. Keep the build folder until the release is out.
+
+### 2. The pull-request series (no public step)
+
+1. [ ] **Build machine.** Cut the candidate into a series of commits on the public main, one theme each.
+   - Each commit's message is its PR's title, with no session, machine or branch names and no trailers.
+   - The series' last tree is the candidate's:
+
+     ```
+     git diff --quiet <series tip> <candidate> && echo "series tip == candidate"
+     git log --format='%h %s%n%b' <public main>..<series tip> | grep -ci 'co-authored-by\|claude-session'   # expect 0
+     ```
+
+2. [ ] **Build machine.** Gate: every CI step at every commit of the series, each in a clean checkout with its own
+   real `.venv`.
+
+   ```
+   uv run python scripts/verify/check_series.py <public main> <series tip> --package --report <scratch>/series.json
+   ```
+
+   - It runs ruff, the format check, pytest on 3.13 and 3.11, basedpyright on the whole tree, and the package job's
+     build and entry points.
+   - It fails if basedpyright reports a path not found: without a real `.venv` it checks nothing and still says "0
+     errors".
+   - It prints one table, for the runbook.
+3. [ ] **Maintainer's machine.** Gate: the web job at every commit, with its browser step.
+
+   ```
+   uv run python scripts/verify/check_series.py <public main> <series tip> --web
+   ```
+
+   It runs lint, the format check, typecheck, vitest, the build, and Playwright's e2e at desktop and phone widths. The
+   web job runs on every PR whose paths it watches, which includes the server code.
+4. [ ] **Build machine.** The version commit, on the candidate, held until the maintainer names the version.
+   - The version goes in `pyproject.toml`, `uv.lock` (by `uv lock`), `server.json` (twice) and
+     `.claude-plugin/plugin.json`.
+   - The CHANGELOG's `[Unreleased]` entries move under the new version and its date.
+   - Run `check_series.py <series tip> <version commit> --package`: its manifests step must print the new version.
+5. [ ] **Build machine.** The release-day runbook: the frozen values (step 1.8), each PR's branch name, title and body,
+   the series table, and the release notes for the data release and for the package.
+
+### 3. Release day (each step public once done; the maintainer's go-ahead first)
+
+1. [ ] **Maintainer.** SSH to GitHub and `gh auth status` on the machine that publishes; the commit identity checked
+   (`git config user.name; git config user.email`, the address they publish under).
+   - The public main is what the series starts from: `git fetch public main && git rev-parse public/main`.
+   - If it moved, stop: the series must be re-cut.
+2. [ ] **The PRs, one at a time.** For each series commit `S`, with branch `B` and title `T`:
+
+   ```
+   git fetch public main
+   C=$(git commit-tree "$S^{tree}" -p public/main -m "$T")
+   git diff --stat public/main $C | tail -1                    # this PR's change and nothing else
+   git push public $C:refs/heads/$B
+   gh pr create --repo justinrainbow/azlex --base main --head $B --title "$T" --body-file <its body>
+   gh pr checks <number> --repo justinrainbow/azlex --watch    # test (3.11), test (3.13), typecheck, package, web
+   gh pr merge <number> --repo justinrainbow/azlex --squash --match-head-commit $C --delete-branch   # go-ahead
+   git fetch public main && git diff --quiet public/main $S && echo "public main == $S"
+   ```
+
+   A failed check: read it (`gh run view <id> --log-failed`) and do not merge. Only a flaky network step (the package
+   job's schema download) is re-run (`gh run rerun <id> --failed`); anything else is new information, since every step
+   passed at this tree in step 2.
+3. [ ] **The version PR,** the same way, once the maintainer has confirmed the version. The package job prints
+   `manifests ok, version <version>`.
+4. [ ] **The data release** (before the package, so its CHANGELOG names a release that exists).
+   1. Stage from the named build folder:
+
+      ```
+      scripts/stage_release.sh v<YYYY.MM.DD> dist/<name>
+      ```
+
+      - It refuses a build with failing facts or a rule over threshold, and a manifest fetch-data would refuse.
+      - It hard-links the index, copies the manifest and any licence file it names, and writes the skill zip by
+        `scripts/skill_zip.py`'s rule: files only, mode 0644, every entry dated the build's day. The same build
+        gives the same zip.
+      - If the skill's wording changes after staging, restage only the zip:
+        `uv run python scripts/restage_skill.py dist/release/v<YYYY.MM.DD>`.
+   2. The data repository's documents, from the candidate: `README.md`, `LICENSE`, `ACCURACY.md`,
+      `RELEASE_NOTES.md` and `floor-votes-before-1997.md`, committed together in its root.
+   3. Create the release, then check it:
+
+      ```
+      gh release create v<YYYY.MM.DD> --repo justinrainbow/azlex-data --title v<YYYY.MM.DD> \
+          --notes-file <its notes> dist/release/v<YYYY.MM.DD>/*
+      gh release view v<YYYY.MM.DD> --repo justinrainbow/azlex-data --json tagName,isLatest,assets
+      ```
+
+      Expect `isLatest` true, and each asset's size equal to the staged file's.
+   4. fetch-data from a clean folder, with the new version's wheel (built from the version commit):
+      - `azlex-mcp fetch-data --dir <empty folder>`;
+      - the sha256 of the fetched index;
+      - no `.part` file left.
+5. [ ] **The package.**
+   1. Publish a GitHub release of `justinrainbow/azlex` tagged `v<version>` at the public main:
+
+      ```
+      gh release create v<version> --repo justinrainbow/azlex --target <public main> --title "azlex-mcp <version>" \
+          --notes-file <its notes>
+      ```
+
+      `.github/workflows/publish.yml` builds, checks and uploads by trusted publishing. The `pypi` environment may wait
+      for the maintainer's approval.
+   2. A failed run before its publish step is re-run from its page. Never re-tag a version PyPI already has.
+   3. Check:
+      - the PyPI page exists, and its source holds `mcp-name: ai.azlex/azlex`;
+      - `uvx azlex-mcp==<version> --help` runs from a clean shell;
+      - step 4.4 again, with `uvx azlex-mcp==<version>`.
+6. [ ] **The MCP Registry**, after the PyPI page shows the mcp-name line. From a checkout of the tag, with the key
+   from the maintainer's password store:
+
+   ```
+   export MCP_PRIVATE_KEY=<64 hex characters>
+   mcp-publisher login dns --domain azlex.ai && mcp-publisher publish
+   unset MCP_PRIVATE_KEY
+   ```
+
+   The TXT record is already in place ("Before publishing the package", step 8, for a first-time setup).
+7. [ ] **Yank the previous version, if the maintainer decides to:**
+   - pypi.org → azlex-mcp → Manage → Releases → the version → Options → Yank;
+   - give a reason a user can act on, such as "Concurrent tool calls can fail or answer wrongly; use 0.2.0.";
+   - there is no command-line way to do it.
+
+   A yanked version still installs when pinned exactly.
+8. [ ] **Right after:**
+   - the person-key snapshot of the index released:
+     `uv run python scripts/people/person_keys_snapshot.py --db dist/release/v<YYYY.MM.DD>/azlex.sqlite --version
+     <version>`, committed on a branch;
+   - the writers' outputs installed on the maintainer's machine's live tree, if the build used ones made elsewhere;
+   - merged branches and worktrees cleaned up;
+   - the runbook's after-release items moved to "After the release" below.
+
+### Gates from the release of 2026-12-10
+
+What went wrong or nearly did, and the gate that now catches it:
+
+| what happened | the gate | command |
+|---|---|---|
+| basedpyright run without a `.venv` printed "0 errors" having checked nothing; the reruns were withdrawn | fail on "not found"; a real `.venv` in each checkout | `scripts/verify/check_series.py` |
+| 0.1.0's `get_ballot_measures()` stopped on an index holding a page as a bare number; the one smoke call per tool, with arguments, never reached it | every tool with no arguments, and for every year and session, on the real index | `scripts/verify/sweep_no_args.py --each-year` |
+| `get_bill_file` took 3 s for a bill of 1969-1996, and `get_act` 2 s for some acts, in 0.1.0 and the candidate alike | the exception sweep's slow-call list, read before the candidate is final | `scripts/verify/sweep_exceptions.py` |
+| the new index had to be checked against the code users already had | the sweeps with `--server "uvx azlex-mcp==<published>"` | step 1.6 |
+| `dist/` held other builds on both machines, so staging was done by hand | `stage_release.sh <tag> <build folder>` | step 3.4 |
+| the staged and restaged skill zips had two rules (folder entries or none), and the shipped zips neither script's | one writer, files only, reproducible; it gives v2026.12.10's zip byte for byte | `scripts/skill_zip.py` |
+| a trial build's parser change silently stopped 11 review rows applying; it failed the facts only because one register fact named a lost row | the not-found list against the previous release's | `scripts/verify/reviewed_not_found.py` |
+| branches that merged with no conflict gave a build that failed its facts | a build and its gates for every candidate, not only the last | steps 1.2-1.6 |
+| the browser tests ran on the maintainer's machine only | the web job at every commit | `check_series.py --web` |
+| two builds of the same inputs gave the sections table different rowids | the table filled in sorted order | (the index) |
+| writer steps merged but not re-run reach no index | the standing gate | "Before building a release" |
+
+## The first release (0.1.0 and data v2026.12.08): done
+
+Kept as the record of how the first release was made and decided: the fresh-history export, the first data release,
+the accounts set up once. A later release follows "Making a release" above. The open questions and known limits under
+"Decisions for the release of 2026-11-25", "Verification", "Measurement notes" and "After the release" still apply.
+
+### Blockers
 
 - [x] **Code licence.** MIT (2026-10-24): `LICENSE`, `pyproject.toml`,
       `.claude-plugin/plugin.json` and the README. The `pipeline` extra's
       PyMuPDF is AGPL-3.0; the README says so.
-- [ ] **Maintainer's step.** **Data terms.** Licence chosen: CC0 1.0 (2026-10-24), set in
+- [x] **Maintainer's step.** **Data terms** (done: v2026.12.08 published under them). Licence chosen: CC0 1.0 (2026-10-24), set in
       `scripts/build_dist.sh` and the README; the data repository's own
       `LICENSE` (the CC0 1.0 legal code, from creativecommons.org) and a
       README are drafted in `docs/data-release/`, its Arizona Memory credit
@@ -56,7 +304,7 @@ repository is otherwise ready: the package builds, the plugin and the
       Removing anything from history means `git filter-repo` (then a force
       push and fresh clones), or publishing a fresh repository with a
       squashed history.
-- [ ] **Maintainer's step.** **First data release** in `justinrainbow/azlex-data`:
+- [x] **Maintainer's step.** **First data release** in `justinrainbow/azlex-data` (done: v2026.12.08):
       `scripts/build_dist.sh` (with `AZLEX_DOWNLOADS` and `AZLEX_OCR` set to the
       downloads folder and its OCR, or `AZLEX_DRIVE` to the folder holding both;
       unset, it stops, since a build without them has no Arizona Memory AG
@@ -70,7 +318,7 @@ repository is otherwise ready: the package builds, the plugin and the
       the README links the others by relative path, so all five go in the same folder. The
       repository must be public for `azlex-mcp fetch-data` to download from
       it without credentials.
-- [ ] **Maintainer's step.** **Publish the code with a fresh history** (decided 2026-11-16: a new repository from one squashed
+- [x] **Maintainer's step.** **Publish the code with a fresh history** (done: `justinrainbow/azlex`; decided 2026-11-16: a new repository from one squashed
       commit, not a rewrite of this one, whose history still holds private details removed at HEAD):
 
       ```
@@ -89,7 +337,7 @@ repository is otherwise ready: the package builds, the plugin and the
       (37274d14), and two web design notes name a session (`web/.impeccable/critique/`). Then create the
       public repository, push, and check the CI run.
 
-## The release of 2026-12-08 (v2026.12.08)
+### The release of 2026-12-08 (v2026.12.08)
 
 Decided 2026-11-28: the first release waits about a week, to take in more features and a more complete index.
 - A build of 2026-11-27 (e4e66e86, staged as `dist/release/v2026.11.27`) stays as the fallback.
@@ -115,20 +363,20 @@ Decided 2026-11-28: the first release waits about a week, to take in more featur
     v2026.12.06ab (10 bills as of that build).
 - Then the final build, in this order. Owners: the maintainer's machine (the crawls, the data writers, main), the
   build machine (the build and everything run against it) and the maintainer (every publishing step).
-  1. [ ] **Maintainer's machine.** Swap in the last crawl's results, rerun the data writers that need it, have
+  1. [x] **Maintainer's machine.** Swap in the last crawl's results, rerun the data writers that need it, have
          azlex-web's support for each change merged, and merge every release branch onto main.
-  2. [ ] **Build machine.** Fetch that main and build: `scripts/build_dist.sh` with `AZLEX_DOWNLOADS` and `AZLEX_OCR`
+  2. [x] **Build machine.** Fetch that main and build: `scripts/build_dist.sh` with `AZLEX_DOWNLOADS` and `AZLEX_OCR`
          set (the release step above). First `rm dist/azlex.sqlite`: it may be a hard link to the last staged
          release's file (`stage_release.sh` links them, and links them again at step 8), and a build writing to the
          dist name would change that release.
-  3. [ ] **Build machine.** Gates: the build's own verification (`MANIFEST.json` `"verification"`: zero register
+  3. [x] **Build machine.** Gates: the build's own verification (`MANIFEST.json` `"verification"`: zero register
          failures, every rule at or under its threshold; see Verification below), and for any failure
          `uv run python scripts/verify/check_facts.py --report <a scratch file>`.
-  4. [ ] **Build machine.** Compare with the previous build, table by table:
+  4. [x] **Build machine.** Compare with the previous build, table by table:
          `uv run python scripts/compare/compare_db.py dist/azlex.sqlite <previous build>`; then Open States and
          LegiScan (`scripts/compare/check_openstates_chapters.py`, `scripts/compare/compare_legiscan.py`; below).
-  5. [ ] **Build machine.** Smoke test: `uv run python scripts/smoke_wheel.py` ("34 of 34 tools answered").
-  6. [ ] **Build machine.** The audits' errors this build fixes, on a branch for the maintainer's machine to merge
+  5. [x] **Build machine.** Smoke test: `uv run python scripts/smoke_wheel.py` ("34 of 34 tools answered").
+  6. [x] **Build machine.** The audits' errors this build fixes, on a branch for the maintainer's machine to merge
          (the after-build-marks branch, made on the rehearsal build v2026.12.07aj: rebase it onto the final main, rerun
          the commands below against the final build, and merge it only once that build holds the same two rows):
          `uv run python scripts/verify/import_audit.py --mark-fixed mc-2026-12-census-203-how` (Quelland's how, now
@@ -136,21 +384,21 @@ Decided 2026-11-28: the first release waits about a week, to take in more featur
          absence: never `--mark-fixed`, whose register fact would name no row and fail the gate); then
          `uv run python scripts/verify/check_facts.py --report <a scratch file>` (no failure) and
          `uv run python scripts/verify/accuracy_report.py`.
-  7. [ ] **Build machine.** From the build: the floor-votes table (`uv run python
+  7. [x] **Build machine.** From the build: the floor-votes table (`uv run python
          scripts/review/floor_votes_before_1997.py dist/azlex.sqlite`, as above), the README's figures and data release
          (`uv run python scripts/check_readme_figures.py dist/azlex.sqlite`, below) and the scan for private details
          (below), on the same branch. Then re-measure what no script checks, on the built index: the data README's
          count of election rows read by a looser check (152 on v2026.12.07am: `election_results.read` ending in
          `-slip`, `-slip-witnessed` or `-loose`; 138 of 1974-1996, 14 of 2012-2024), and each count the release notes
          give, by the rules under "Measurement notes for the release notes" below; correct any that moved.
-  8. [ ] **Build machine.** Stage: `scripts/stage_release.sh v2026.12.08`.
+  8. [x] **Build machine.** Stage: `scripts/stage_release.sh v2026.12.08`.
          If the skill's wording changes after staging (the index frozen), restage only its zip:
          `uv run python scripts/restage_skill.py dist/release/v2026.12.08`, from a checkout of the main that holds
          the change, never `stage_release.sh` (it stages the whole folder again from `dist/`). It keeps the staged
          zip's coverage block, refuses to run unless `azlex.sqlite` matches `MANIFEST.json`, puts the old zip back
          if either file's sum moves, and prints the zip's new sha256: copy the zip to every staged copy and check
          the sum there.
-  9. [ ] **Maintainer.** Once the package is on PyPI and the data release is public, in the code repository's README:
+  9. [x] **Maintainer.** Once the package is on PyPI and the data release is public, in the code repository's README:
          drop the "Status: pre-release" note and the section "From a checkout, before the first release" (both say
          the package and the data are not out yet). The other pre-release framings go at the same time: the
          CHANGELOG's "[Unreleased]" heading and its "Not yet released publicly" sentence become the 0.1.0 entry with
@@ -161,7 +409,7 @@ Decided 2026-11-28: the first release waits about a week, to take in more featur
          dist/release/v2026.12.08/*`), the fresh-history export of the code (above), the version bump and the
          changelog's move (below), PyPI and the MCP Registry.
 
-- [ ] **Build machine, step 7.** The scan for private details, over the tree to be published:
+- [x] **Build machine, step 7** (done for v2026.12.08; for every release since, step 1.7 above). The scan for private details, over the tree to be published:
 
       ```
       git grep -n -I -E '/Users/|/home/[a-z]|/Volumes/|/var/folders/|/private/tmp/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|net|org|edu|io)\b' -- . ':!uv.lock'
@@ -176,6 +424,8 @@ Decided 2026-11-28: the first release waits about a week, to take in more featur
       commit that file or write its patterns into a tracked file; expected hits: none.
 
 ## Decisions for the release of 2026-11-25
+
+The decisions were the first release's; the list under "Still open" is the standing list of open questions.
 
 Decided 2026-11-18:
 - Arizona Memory Project: a credit line, no letter before release.
@@ -266,6 +516,10 @@ Still open (the maintainer's, as of 2026-11-18):
   repeal of the article (review row 1370) does not reach it; find when it was enacted.
 ## Before publishing the package
 
+The first release's publishing steps. Those that recur (the version, the GitHub release that publishes to PyPI, the
+page check, the registry) are steps 2.4 and 3.3-3.7 of "Making a release"; the accounts and the environment are
+set up once.
+
 - [x] **Maintainer's step.** The first release is 0.1.0, already the version everywhere (decided 2026-12-07): no
       bump. For a later release: (the maintainer names the version; a machine can then make the change) Bump the version
       in every place together: `pyproject.toml`, `uv.lock` (by `uv lock`), `server.json` (top-level `version` and
@@ -273,8 +527,8 @@ Still open (the maintainer's, as of 2026-11-18):
       `uv.lock` (every CI job starts with `uv sync --locked`, which fails on a stale lock). `web/package.json` stays
       at `0.0.0` on purpose: the browser app is private and not published. Move the `Unreleased` changelog entries
       under the new version.
-- [ ] **Maintainer's steps: publishing, in this order** (after the version bump above; each needs the one before it).
-  1. [ ] **The two repositories.** Both created 2026-12-07, public and empty: what is left is to fill them. Create
+- [x] **Maintainer's steps: publishing, in this order** (done for 0.1.0, except as marked) (after the version bump above; each needs the one before it).
+  1. [x] **The two repositories** (done: both public and filled). Both created 2026-12-07, public and empty: what is left is to fill them. Create
          `justinrainbow/azlex` from the fresh-history export ("Publish the code with
          a fresh history" above; push, check the CI run) and `justinrainbow/azlex-data` (its five documents and the
          release, "First data release" above). `server.json`'s `repository` and the README's links name
@@ -288,10 +542,10 @@ Still open (the maintainer's, as of 2026-11-18):
          reserve a name, and nothing here uploads a package called `azlex`; claiming it needs a placeholder package
          and a workflow of its own (on the post-release list). `azlex` (claimed so nobody squats it) needs its own PyPI
          entry: the publisher above covers `azlex-mcp` only. Both names were unclaimed on 2026-12-07.
-  4. [ ] **The GitHub environment `pypi`.** In `justinrainbow/azlex`'s settings (Settings → Environments), create
+  4. [x] **The GitHub environment `pypi`** (done: 0.1.0 was published through it). In `justinrainbow/azlex`'s settings (Settings → Environments), create
          `pypi`, optionally with required reviewers so each publish waits for an approval. Protect `v*` tags if wanted
          (PyPI's security model advises it for tag-triggered publishing).
-  5. [ ] **Optional: a dry run on TestPyPI** before the first real release. It is the only way to see the token
+  5. [ ] **Optional, first release only: a dry run on TestPyPI** (whether it ran is not recorded here) before the first real release. It is the only way to see the token
          exchange and the upload work before the real name is used; skip it if a failed first release, re-run
          after a fix, is acceptable. TestPyPI is a separate site with its own account: add a pending publisher
          there for `azlex-mcp` (owner `justinrainbow`, repository `azlex`, workflow `publish-testpypi.yml`,
@@ -308,7 +562,7 @@ Still open (the maintainer's, as of 2026-11-18):
          again, so the branch sets a dev version (0.1.0.dev1 in `pyproject.toml`, `uv.lock`, `server.json` and
          `plugin.json`; .dev2 for a second run) and its workflow refuses any other: 0.1.0 is kept for the real
          release. Decided 2026-12-07: the dry run is wanted.
-  6. [ ] **Publish to PyPI by publishing a GitHub release** of `justinrainbow/azlex` tagged `v` and the version
+  6. [x] **Publish to PyPI by publishing a GitHub release** (done for 0.1.0; every release: step 3.5) of `justinrainbow/azlex` tagged `v` and the version
          (`v0.1.0`; data releases keep their date tags in `azlex-data`). `.github/workflows/publish.yml` refuses a date
          tag or a tag that is not `pyproject.toml`'s version, builds with `uv build`, checks the files' version and the
          README's `mcp-name` marker in the wheel's description, runs the wheel's `azlex-mcp --help`, and uploads by
@@ -316,10 +570,11 @@ Still open (the maintainer's, as of 2026-11-18):
          the three packages (`azlex`, `azlex_tools`, `azlex_mcp`), `README.md`, `LICENSE`, `LICENSES/`,
          `CHANGELOG.md` and `pyproject.toml` (`[tool.hatch.build.targets.sdist]`, about 2.1 MB); a wheel built from it
          is identical to the one built from the checkout, apart from `RECORD` (checked 2026-12-07 on a3210bd6).
-  7. [ ] **Check the PyPI page.** The registry checks the package against `server.json`: the published description
+  7. [ ] **Check the PyPI page** (every release: step 3.5). The registry checks the package against `server.json`: the published description
          must hold the README's `<!-- mcp-name: ai.azlex/azlex -->` line (the page's source, as the comment is hidden),
          before the next step.
-  8. [ ] **The MCP Registry, under the azlex.ai domain.** The TXT record is live at the apex of azlex.ai and the key
+  8. [ ] **The MCP Registry, under the azlex.ai domain** (whether 0.1.0 was published to it is not recorded here; every
+         release: step 3.6). The TXT record is live at the apex of azlex.ai and the key
          is in the maintainer's password store (2026-12-07): what is left is `login dns` and `publish` below, after
          step 7. The name `ai.azlex/azlex` is a domain namespace: the
          registry accepts it from whoever proves control of azlex.ai (`mcp-publisher login github` only grants
@@ -668,6 +923,16 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
 
 ## After the release
 
+- The text of two rejected referred measures holds three faults the act parser does not handle. They are moot while
+  the measures stay rejected, since a rejected measure's sections carry no date; they matter if such text is ever
+  read for another purpose:
+  - 1984 S.C.R. 1001 sec. 20 (Proposition 302 of 1984): subsection B's date is cut off by a page break ("are repealed
+    from and after December 31, The secretary of state ..."; the 1985 printing reads 1987). The parser gives B's
+    articles A's date, December 31, 1990, and emits each of the two article rows twice.
+  - The same section as printed with the 1985 volume (PROP-302): "and title 36. chapter 33, article 1" (a period for
+    a comma) is not read, nor is subsection B, which follows an "ELECTION RESULTS" heading.
+  - 2010 H.C.R. 2001 sec. 1 (Proposition 302 of 2010): "is repealed on June 1,2011", with no space after the comma, is
+    not dated; the 2011 printing (PROP-302), with the space, is.
 - On release day, write and commit the key snapshot of the index actually published:
   `uv run python scripts/people/person_keys_snapshot.py --db dist/release/<tag>/azlex.sqlite --version <version>`
   makes `data/person_keys/<version>.tsv`. A later build keeps or redirects every key in those files. (0.1.0.tsv came
@@ -851,8 +1116,8 @@ How a count in `docs/data-release/RELEASE_NOTES.md` was measured, so the next re
   delayed-repeal section that a later act amended (184 amendments to 119 acts on v2026.12.08; 31-291, 2021 ch. 403
   sec. 15 by 2025 ch. 229 sec. 3, June 30, 2026 to 2029), as `_effective_date_amended_by` does for effective-date
   sections without reading the date.
-- (After 0.1.0: the restaged skill zip writes the folder entries, 5 entries as staged; v2026.12.08's restaged zip,
-  b608c6b8…, lists 3.)
+- (Settled after 0.2.0: the staged and restaged skill zips follow one rule, `scripts/skill_zip.py`'s: files only, as
+  v2026.12.08's restaged zip, b608c6b8…, and v2026.12.10's, 4dedef96…, which it reproduces byte for byte.)
 - `get_act`'s not-found text for an act with more than 40 sections ends its list in " ...." (the ellipsis, then the
   sentence's full stop: 2016 ch. 372, section 21); end the list with the ellipsis alone, or say how many are left out.
 - A repeat of the honest-history checks on v2026.12.08, after the repeal caveat and the measure wording: of the three

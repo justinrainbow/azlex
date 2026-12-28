@@ -1181,7 +1181,9 @@ def index_sections_table(con: sqlite3.Connection, snapshot: dict[str, dict]) -> 
         "SELECT s.new_number, a.id, a.year, a.effective_date FROM act_sections s JOIN acts a ON a.id = s.act_id WHERE s.new_number IS NOT NULL"
     ):
         acts_by_section.setdefault(sec, []).append((year, eff or "", act_id))
-    for sec in set(snapshot) | set(acts_by_section):
+    # sorted, so a section's rowid is the same in every build of the same inputs (a set's order changes with the
+    # process's string hashing)
+    for sec in sorted(set(snapshot) | set(acts_by_section)):
         info = snapshot.get(sec, {})
         years = sorted(info.get("years", set()))
         title = info.get("title") or (int(sec.split("-")[0]) if sec.split("-")[0].isdigit() else None)

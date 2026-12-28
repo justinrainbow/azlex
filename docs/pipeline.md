@@ -308,8 +308,9 @@ the code, and its `inputs` give the sha256 of the four inputs read from outside 
 filings, the State Library's legislators and the reviewed corrections. The largest inputs, the Markdown archive
 `ars/`, the OCR cache and `data/research/`, are read but neither hashed nor checked: two builds from the same commit
 may differ there), and
-`scripts/stage_release.sh <tag>` collects the files a release of the data
-repository ships (ADR 0006; see `.claude/skills/azlex-release`).
+`scripts/stage_release.sh <tag> [build folder]` collects the files a release of the data
+repository ships from a named build (default `dist/`; ADR 0006; see `.claude/skills/azlex-release` and
+`docs/release-checklist.md`), its skill zip written by `scripts/skill_zip.py`.
 
 Two kinds of agent material live here (ADR 0011). Pipeline agents in
 `.claude/agents/` (`split-reviewer`, `split-fixer`, `act-parser-triage`,
