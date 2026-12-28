@@ -160,6 +160,9 @@ texts (`data/review/date_settlements.tsv`, ADR 0017).
   `sweep_exceptions.py` and `reviewed_not_found.py` sweep the tools over a real index and check that no review row is
   newly lost. The release checklist describes a release made by a tested pull-request series.
 
+- Publishing a GitHub release now also publishes `server.json` to the MCP Registry: `publish.yml` gains a `registry`
+  job that runs after PyPI has the files, with the azlex.ai key held as a secret of the `mcp-registry` environment.
+
 ## [0.2.0] - 2026-12-10
 
 Comes with the data release v2026.12.10: the corrections are in the index it reads, the fixes in the server

@@ -218,7 +218,23 @@ A peer session's message is never the maintainer's go-ahead.
       - the PyPI page exists, and its source holds `mcp-name: ai.azlex/azlex`;
       - `uvx azlex-mcp==<version> --help` runs from a clean shell;
       - step 4.4 again, with `uvx azlex-mcp==<version>`.
-6. [ ] **The MCP Registry**, after the PyPI page shows the mcp-name line. From a checkout of the tag, with the key
+6. [ ] **The MCP Registry.** The same run publishes `server.json` there: `publish.yml`'s `registry` job starts when the
+   PyPI job has finished, checks that `server.json` names the tag's version, waits until PyPI serves that version with
+   the mcp-name line, signs in as azlex.ai and publishes. The `mcp-registry` environment may wait for the maintainer's
+   approval. Check the listing:
+
+   ```
+   curl -s 'https://registry.modelcontextprotocol.io/v0.1/servers/ai.azlex%2Fazlex/versions/latest'
+   ```
+
+   It should show this version with `"status": "active"`. A failed job is re-run from the run's page with "Re-run
+   failed jobs", not "Re-run all jobs": PyPI refuses files it already has, so the PyPI job cannot run twice. If the
+   PyPI job itself failed after PyPI took one of the two files, a re-run fails the same way: upload the other from
+   the run's `dist` artifact by hand (`uv publish --check-url https://pypi.org/simple/ dist/*`), or take a new
+   version. A version
+   the registry already holds unchanged passes; one it holds with different contents, or marked deprecated, fails,
+   and the remedy is a new version, not a second publish of the same one. A release marked as a pre-release, or a
+   version that is not a plain x.y.z, is not sent to the registry. By hand, if the job cannot be used, from a checkout of the tag with the key
    from the maintainer's password store:
 
    ```
@@ -227,7 +243,8 @@ A peer session's message is never the maintainer's go-ahead.
    unset MCP_PRIVATE_KEY
    ```
 
-   The TXT record is already in place ("Before publishing the package", step 8, for a first-time setup).
+   The TXT record and the environment's secret are already in place ("Before publishing the package", step 8, for a
+   first-time setup).
 7. [ ] **Yank the previous version, if the maintainer decides to:**
    - pypi.org → azlex-mcp → Manage → Releases → the version → Options → Yank;
    - give a reason a user can act on, such as "Concurrent tool calls can fail or answer wrongly; use 0.2.0.";
@@ -613,6 +630,21 @@ set up once.
          as 64 hex characters, the record's form, and the key commands (OpenSSL 3.5). The well-known path and the
          PyPI description check are the registry's own rules: confirm them in its documentation
          (modelcontextprotocol/registry: authentication, package types) when publishing.
+  9. [ ] **The GitHub environment `mcp-registry`**, so the release run can publish to the registry by itself
+         (`publish.yml`, job `registry`). In `justinrainbow/azlex`'s settings (Settings → Environments):
+         - create `mcp-registry`;
+         - add an **environment secret** `MCP_PRIVATE_KEY` (not a repository secret: only a job that names the
+           environment can read it) holding the key's 64 hex characters from step 8, and nothing else: no PEM
+           lines, no spaces, no line break at the end;
+         - under "Deployment branches and tags" choose "Selected branches and tags", add a rule, set its ref type
+           to **Tag** (the default is Branch, which would block every release run) and its pattern to `v*`; give
+           the `pypi` environment the same rule;
+         - optionally add the maintainer as a required reviewer, so each publish waits for a click; leave "Prevent
+           self-review" off, or the maintainer cannot approve their own release.
+
+         Until the secret exists the job stops with a message naming this step, after PyPI has the release, and the
+         by-hand commands of step 3.6 still work. The key is never pasted into a workflow file, an issue or a log;
+         replacing it means a new key pair, a new TXT record and a new secret.
 - [ ] **Maintainer's step.** Optionally add an icon (`.claude-plugin/icon.png`, square PNG,
       512–2048 px) before submitting the plugin to the directory, and run
       `claude plugin validate --profile directory --strict .` on a fresh

@@ -10,7 +10,16 @@ name: publish
 # release run can be re-run from its page. Building and publishing are separate jobs, as PyPI's and uv's guides
 # advise: only the publish job can ask for the OIDC token, and it runs no project code.
 #
-# Actions are pinned by commit (the tag is in the comment); refresh them together.
+# After PyPI has the files, the `registry` job publishes `server.json` to the MCP Registry
+# (registry.modelcontextprotocol.io) under the azlex.ai domain. It signs in with the domain's Ed25519 key, held as the
+# secret `MCP_PRIVATE_KEY` of the GitHub environment `mcp-registry` and nowhere in the repository; the matching public
+# key is the TXT record at the apex of azlex.ai. The job runs no project code: it reads `server.json` from the tag and
+# runs the registry's own `mcp-publisher`, pinned by release and checked against its Sigstore bundle before use.
+#
+# The inline Python steps run with -I, so a file in the checkout named like a standard module is never imported.
+#
+# Actions are pinned by commit (the tag is in the comment); refresh them together. `MCP_PUBLISHER_VERSION` is raised
+# by hand, never to a moving `latest`.
 
 on:
   release:
@@ -34,7 +43,7 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          python3 - <<'PY'
+          python3 -I - <<'PY'
           import os, re, sys, tomllib
           tag = os.environ["TAG"]
           version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
@@ -52,7 +61,7 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          python3 - <<'PY'
+          python3 -I - <<'PY'
           import glob, os, sys, zipfile
           version = os.environ["TAG"][1:]
           wheels, sdists = glob.glob("dist/*.whl"), glob.glob("dist/*.tar.gz")
@@ -91,3 +100,90 @@ jobs:
           path: dist/
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv publish --trusted-publishing always
+
+  registry:
+    needs: publish
+    # a release marked as a pre-release (an rc tag) goes to PyPI only: the registry lists finished versions
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    environment:
+      name: mcp-registry
+      url: https://registry.modelcontextprotocol.io/v0.1/servers/ai.azlex%2Fazlex/versions/latest
+    permissions:
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.28
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name }}
+          persist-credentials: false
+      - name: Check server.json names the tag's version, and wait for PyPI to serve it
+        timeout-minutes: 10
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python3 -I - <<'PY'
+          import http.client, json, os, re, sys, time, urllib.error, urllib.request
+          # the build job has already refused any tag that is not v<pyproject's version>, and this job runs after it
+          version = os.environ["TAG"].removeprefix("v")
+          # the registry marks a version it cannot read as a plain x.y.z as the latest one: only those are sent
+          if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              sys.exit(f"{version!r} is not a plain x.y.z version: nothing sent to the registry")
+          server = json.load(open("server.json"))
+          package = server["packages"][0]
+          found = {"server.json version": server["version"], "server.json package version": package["version"]}
+          wrong = {k: v for k, v in found.items() if v != version}
+          if wrong:
+              sys.exit(f"the tag is {version!r} but {wrong}: nothing sent to the registry")
+          if server["name"] != "ai.azlex/azlex" or package["registryType"] != "pypi":
+              sys.exit(f"server.json is for {server['name']!r} on {package['registryType']!r}: nothing sent")
+          # the registry reads the package's description on PyPI for this marker; the upload can take a moment to show
+          url = f"https://pypi.org/pypi/{package['identifier']}/{version}/json"
+          marker = f"mcp-name: {server['name']}"
+          while True:
+              try:
+                  with urllib.request.urlopen(url, timeout=10) as r:
+                      info = json.load(r)["info"]
+                  if info["version"] == version and marker in (info.get("description") or ""):
+                      print("PyPI serves", package["identifier"], version, "with the mcp-name marker")
+                      break
+                  print("PyPI answered without the version or the marker yet")
+              except urllib.error.HTTPError as e:
+                  if e.code not in (404, 429) and e.code < 500:
+                      raise
+                  print("PyPI does not show", version, "yet: HTTP", e.code)
+              except (OSError, http.client.HTTPException, ValueError) as e:
+                  # no answer, a connection dropped part way, or a body that is not JSON: the step's time limit bounds it
+                  print("PyPI could not be read, trying again:", e)
+              time.sleep(15)
+          PY
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download mcp-publisher and check it against its Sigstore bundle
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      # Sign in last, so waiting does not use up the registry token's short life. The key reaches mcp-publisher through
+      # the environment, never a command line. --skip-existing lets a re-run pass when the registry already holds this
+      # same version; a version held with different contents still fails.
+      - name: Sign in to the registry as azlex.ai
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$MCP_PRIVATE_KEY" ]; then
+            echo "::error::the mcp-registry environment has no MCP_PRIVATE_KEY secret: see docs/release-checklist.md"
+            exit 1
+          fi
+          ./mcp-publisher login dns --domain azlex.ai
+      - name: Publish server.json
+        run: ./mcp-publisher publish --skip-existing
