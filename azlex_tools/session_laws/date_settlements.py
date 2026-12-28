@@ -3,7 +3,7 @@
 review, and each row says so and quotes the words it rests on.
 
 Each row names a change (the act, its section, the A.R.S. section and the action; ``*`` for every section the act section
-changes by the action, and, in an ``uncertain`` row only, the repeal of a title, chapter or article it makes) and settles it one of five ways:
+changes by the action, and, in an ``uncertain`` or a dated row only, the repeal of a title, chapter or article it makes) and settles it one of five ways:
 
 - ``never in force``: a later act repealed the version the change made, or the act section making it, before the day
   it was to take effect. The repealing act is the ``by`` column (``Laws 2004 regular ch 148 § 1``); its day in force is
@@ -126,9 +126,10 @@ def match(con: sqlite3.Connection, row: dict[str, str]) -> list[tuple[int, str]]
     if not aid:
         return []
     if row["section"] == "*":  # every change the act section makes by the action
-        # an "uncertain" row also reaches the act section's repeal of a title, chapter or article (the sections it
-        # reaches are the history's to find); no other form does, so a row cannot mark a repeal its author did not mean
-        scope = " OR scope_title IS NOT NULL" if row["settlement"] == "uncertain" else ""
+        # an "uncertain" or a dated row also reaches the act section's repeal of a title, chapter or article (the
+        # sections it reaches are the history's to find; Laws 1966, ch. 95, sec. 14's repeal of an article takes its own
+        # day); a never-in-force or note row does not, so it cannot mark a repeal its author did not mean
+        scope = " OR scope_title IS NOT NULL" if row["settlement"] == "uncertain" or row["settlement"].startswith("date ") else ""
         return con.execute(
             "SELECT id, section FROM act_sections WHERE act_id = ? AND act_section = ? AND action = ?"
             f" AND (section IS NOT NULL{scope})",

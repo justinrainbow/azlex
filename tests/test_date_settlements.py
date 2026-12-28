@@ -103,8 +103,17 @@ def test_a_star_reaches_the_repeal_of_an_article(tmp_path):
     stats = date_settlements.apply(con, lambda *_: None, _tsv(tmp_path, row))
     assert (stats["uncertain"], stats["unmatched"]) == (1, [])
     assert con.execute("SELECT eff_uncertain FROM act_sections WHERE id = 30").fetchone() == (1,)
-    # only an uncertain row reaches it: a never-in-force or dated row naming every section does not
-    for form, by in (("never in force", "Laws 2004 regular ch 148 § 1"), ("date 2009-01-01 stated", "")):
+    # a dated row reaches it too (Laws 1966, ch. 95, sec. 14's repeal of an article takes its own day)
+    row = _row("2003", "regular", "212", "15", "*", "repeal", "date 2009-01-01 stated", "", '"words"')
+    stats = date_settlements.apply(con, lambda *_: None, _tsv(tmp_path, row))
+    assert (stats["dated"], stats["unmatched"]) == (1, [])
+    assert con.execute("SELECT eff_date, eff_kind, eff_uncertain FROM act_sections WHERE id = 30").fetchone() == (
+        "2009-01-01",
+        "stated",
+        0,
+    )
+    # a never-in-force or note row naming every section does not
+    for form, by in (("never in force", "Laws 2004 regular ch 148 § 1"), ("note", "")):
         row = _row("2003", "regular", "212", "15", "*", "repeal", form, by, '"words"')
         assert date_settlements.match(con, date_settlements.load(_tsv(tmp_path, row))[0]) == []
 

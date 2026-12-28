@@ -151,6 +151,8 @@ def test_an_add_whose_act_section_a_later_law_repealed_ends_with_that_repeal():
     )
     _change(con, 1, "10", "add", "20-1725")
     _repeal(con, 2, "6", 1, 1979, "149", "10")
+    sentence = "Laws 1979, chapter 149, section 10 is repealed."  # the act's words, as the parser files them
+    con.execute("UPDATE act_sections SET basis = ? WHERE act_id = 2 AND act_section = '6'", (sentence,))
     _change(con, 3, "3", "add", "32-1501")
     _change(con, 4, "2", "add", "32-1501")
     _repeal(con, 4, "1", 3, 1982, "210", "3")
@@ -159,7 +161,15 @@ def test_an_add_whose_act_section_a_later_law_repealed_ends_with_that_repeal():
     _repeal(con, 2, "7", 5, 1981, "20", "1")
     events = store.get_section_history(con, "20-1725")["result"]["events"]
     assert [(e["year"], e["chapter"], e["action"]) for e in events] == [(1979, "149", "add"), (1990, "57", "repeal")]
-    assert events[1]["basis"] == "repealed with Laws 1979, ch. 149, sec. 10, which added it"
+    assert events[1]["basis"] == f"repealed with Laws 1979, ch. 149, sec. 10, which added it: {sentence}"
+    # the act names the session-law section, not 20-1725: the repeal is served on its act's day, marked uncertain, its
+    # clause the act's words and its note why
+    assert (events[1]["effective"], events[1]["uncertain"], events[1]["clause"]) == ("1990-09-27", 1, sentence)
+    assert events[1]["note"] == (
+        "Laws 1990, ch. 57, sec. 6 repeals Laws 1979, ch. 149, sec. 10, the session-law section that added this section,"
+        " and names no section of the statutes; whether this section was repealed with it, and from what day, the words"
+        " do not say."
+    )
     assert [e["action"] for e in store.get_section_history(con, "32-1501")["result"]["events"]] == ["add", "add"]
     assert [e["action"] for e in store.get_section_history(con, "20-1726")["result"]["events"]] == ["add", "amend"]
 

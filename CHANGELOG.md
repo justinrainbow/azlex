@@ -82,7 +82,9 @@ texts (`data/review/date_settlements.tsv`, ADR 0017).
   1997, ch. 222 ..."); the history serves `condition_met` and `effective_source` for such a change. A conditional
   clause naming some statutes makes only those wait, and a lettered clause settles part by part. Laws 1998, ch. 289,
   sec. 13 (13-3601) is in force 1998-08-21; Laws 2021, ch. 265, sec. 1 (36-2939) never took effect, as House Bill
-  2521 became law (Laws 2021, ch. 86).
+  2521 became law (Laws 2021, ch. 86). A clause that waits on something besides the bill (a site selection, an
+  approval, an appropriation, a vote) is not settled by the bill alone: Laws 1988, ch. 312, sec. 18 (42-1409) stays
+  conditional with no day.
 - **A statute number the scan misread in a conditional clause** no longer makes the whole act conditional where
   exactly one of the act's changes matches the number less one digit: Laws 1986, ch. 415 (24 rows) and Laws 1997,
   ch. 125 (6 rows) take their general dates, and only the sections the clause names wait.
@@ -118,6 +120,14 @@ texts (`data/review/date_settlements.tsv`, ADR 0017).
   ch. 250, sec. 4) is uncertain as the act's other changes on the same clause are; 28-6991 (Laws 2019, ch. 211, sec.
   6) waits on Laws 2018, ch. 298's condition, with no day. A settlement row can now leave a change conditional with
   no day, and a row for every section of an act section reaches its repeal of an article.
+- **A day stated in the operative sentence is kept where the act's condition is met** (2 more date settlement rows).
+  Laws 1966, ch. 95, sec. 14's repeal of title 41, chapter 3, article 5.1 (41-571 to 41-585) takes July 1, 1967, and
+  Laws 2000, ch. 375, sec. 3's amendment of 41-2306 takes July 1, 2001, the days their own words give; each was served
+  on the day its act's condition on another bill was met, and each still shows that condition met. A dated row for
+  every section of an act section now reaches its repeal of an article too.
+- **A repeal whose day the words do not settle is marked uncertain** (1 more date settlement row), the day kept: Laws
+  1986, ch. 415, sec. 22's repeal of 41-1651 as Laws 1986, ch. 211 amended it (sec. 28 A dates only the section as this
+  act amends it, from and after October 31, 1986; the repeal of the other version may take the general day).
 
 ### Session laws: what an act changes
 
@@ -135,6 +145,10 @@ texts (`data/review/date_settlements.tsv`, ADR 0017).
   adds, repeals and renumbering lists (Laws 1990, ch. 374's title 3 sections read as title 38, among others), printed
   renumbering tables, and trailing-letter misreads. A section number ending in a letter is read at low confidence. A
   review row now raises only its own act section's rows and writes its basis only there.
+- **Review row 1552**, settled by three readers that agree on the page: Laws 1986, ch. 330, sec. 54 repeals the headings
+  of title 32, chapter 10.1, articles 1 and 2, not the articles (the act's own sections transfer the articles' sections
+  to title 41, chapter 16, or repeal them). The two article repeals read from it are dropped, so 22 sections are not
+  served a repeal on 1986-08-13.
 
 ### Section histories
 
@@ -145,7 +159,8 @@ texts (`data/review/date_settlements.tsv`, ADR 0017).
   the sections another act added to it that day.
 - A conditional change a law repealed before its condition could be met never took effect (Laws 1979, ch. 203; 1987,
   2nd S.S., ch. 4; 1995, ch. 147, sec. 22; 2015, ch. 13, secs. 1 and 2). An add whose act section a later law
-  repealed ends with that repeal. A session law's repeal in force the day a change was to take effect, or made
+  repealed ends with that repeal, marked uncertain: the law names the session-law section, not the statute section
+  (20-1725, by Laws 1990, ch. 57, sec. 6). A session law's repeal in force the day a change was to take effect, or made
   retroactive to it, comes before the change.
 - A section renumbered into a number after its title's recodification keeps the section the recodification ended as
   an earlier use of the number. An amendment of the section an act brings into a number follows the add or

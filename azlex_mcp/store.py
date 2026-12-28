@@ -4180,8 +4180,12 @@ def _session_law_repeals(con: sqlite3.Connection, sec: str, events: list[dict]) 
                     "basis": f"repealed with {law}, which added it" + (f": {r['basis']}" if r["basis"] else ""),
                     "effective": r["effective"],
                     "effective_kind": r["effective_kind"],
-                    "uncertain": 0,
-                    "clause": None,
+                    # the repealing act names the session-law section, not this one: the words do not settle the repeal
+                    "uncertain": 1,
+                    "clause": r["basis"] or None,  # the act's sentence as the index holds it
+                    "note": f"Laws {r['year']}, ch. {r['chapter']}, sec. {r['act_section']} repeals {law}, the session-law"
+                    " section that added this section, and names no section of the statutes; whether this section was"
+                    " repealed with it, and from what day, the words do not say.",
                     "subject": act_subject(r["title_text"]),
                 }
             )
@@ -4189,11 +4193,34 @@ def _session_law_repeals(con: sqlite3.Connection, sec: str, events: list[dict]) 
     return out
 
 
+# a repeal held as released pending a decision, though the page shows it wrong: Laws 1972, ch. 87, sec. 72
+# repeals the old title 40, chapter 1 and sec. 73 adds a new chapter 1 in its place, both on the act's one condition, so
+# the repeal does not reach the sections sec. 73 adds (40-101 ...); the last release showed it on them, and this keeps it
+_SCOPE_REPEAL_HELD = frozenset({(1972, "30th-legislature-2nd-regular-session", "87", "72")})
+
+
 def _delayed_past_own(con: sqlite3.Connection, r: dict, sec: str) -> bool:
     """A scope repeal ``r`` takes effect after the act's own adds and amendments of ``sec`` (a delayed repeal, or one on
-    a condition), not with them (a repeal and re-enactment)."""
+    a condition), not with them (a repeal and re-enactment). A repeal on a condition is delayed only where it has a
+    dating of its own or comes after the act's sections that add or amend ``sec``: one that comes first and waits on
+    the act's one condition repeals the old chapter or article the act enacts again (Laws 1968, ch. 124, secs. 1 and 2:
+    article 3 of title 42, chapter 3, repealed and a new article 3 enacted, on a constitutional amendment)."""
     if r["effective_kind"] == "conditional":
-        return True
+        if (r["year"], r["session_slug"], str(r["chapter"]), str(r["act_section"])) in _SCOPE_REPEAL_HELD:
+            return True
+        own = con.execute(
+            "SELECT 1 FROM act_sections WHERE act_id = ? AND act_section = ? AND action = 'repeal' AND section IS NULL"
+            " AND eff_kind IS NOT NULL",
+            (r["act_id"], r["act_section"]),
+        ).fetchone()
+        adding = [
+            n
+            for (n,) in con.execute(
+                "SELECT act_section FROM act_sections WHERE act_id = ? AND section = ? AND action IN ('add', 'amend')",
+                (r["act_id"], sec),
+            )
+        ]
+        return bool(own) or not adding or all(_section_order(n) < _section_order(r["act_section"]) for n in adding)
     if not r["effective"]:
         return False
     starts = [
@@ -4205,6 +4232,12 @@ def _delayed_past_own(con: sqlite3.Connection, r: dict, sec: str) -> bool:
         )
     ]
     return bool(starts) and all(e and e < r["effective"] for e in starts)
+
+
+def _section_order(n) -> tuple[int, str]:
+    """An act section's place in its act ("12A" after "12", before "13")."""
+    m = re.match(r"(\d+)(.*)", str(n or ""))
+    return (int(m.group(1)), m.group(2)) if m else (0, str(n or ""))
 
 
 # conditional changes a later law repealed before their condition could be met, read act by act (the condition and the
@@ -5820,6 +5853,13 @@ _BILL_CONDITION = re.compile(
     r"\b(does not become law|do not become law|(?:is|are) not enacted(?: into law)?|becomes? law|is enacted|are enacted)",
     re.I,
 )
+# a condition beside a bill's becoming law (bill_conditions._OTHER's kinds, without a filing, which the bill's becoming
+# law answers)
+_FURTHER_CONDITION = re.compile(
+    r"following\s+conditions|federal|approv|appropriat|voter|vote\s+of|election|court|notif|receiv|monies|funding"
+    r"|selection|certif",
+    re.I,
+)
 _ORDINAL_WORDS = {
     w: n
     for n, w in enumerate(
@@ -5862,6 +5902,13 @@ def _bill_condition(con: sqlite3.Connection, e: dict) -> tuple[bool, str, str | 
     if len(found) != 1 or not e.get("session_slug"):
         return None
     m = found[0]
+    # the rest of the sentence after the bill: a further condition beside the bill's becoming law leaves the change
+    # unsettled ("unless both senate bill 1261 ... is enacted into law and the final site selection is made before
+    # January 1, 1990 to locate the proposed federal superconducting super collider in this state", 1988 ch. 312 sec. 20)
+    end = re.search(r"\.(?:\s+[A-Z]|\s*$)", clause[m.end() :])
+    rest = re.sub(r"\brelating\s+to\b[^,.]*", "", clause[m.end() : m.end() + end.start() if end else len(clause)])
+    if _FURTHER_CONDITION.search(rest):
+        return None
     if m[3]:  # the session named must be the act's own
         own = re.match(r"(\d+)\w*-legislature-(\d+)\w*-(regular|special)", e["session_slug"])
         if not own or (int(own[1]), int(own[2]), own[3]) != (_ordinal(m[3]), _ordinal(m[4]), m[5].lower()):
