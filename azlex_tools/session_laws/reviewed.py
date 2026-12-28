@@ -404,7 +404,8 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
     rows = load(path)
     by_n = {r["n"]: r for r in rows}
     acts_by = _acts_by_session_chapter(con)
-    # not_found: the row's reading is gone (the parser reads it now, mostly); no_act: no act could be told, a real miss
+    # not_found: the row's reading is gone (the parser reads it now, mostly), or a "missing" row's changes are not held
+    # after it is applied; no_act: no act could be told, a real miss
     # not_found_unsettled: of those, the rows whose changes the index does not hold at high confidence after this
     stats = {"rows": len(rows), "deleted": 0, "raised": 0, "added": 0, "not_found": [], "not_found_unsettled": [], "no_act": [],
              "machine_overruled": []}  # fmt: skip
@@ -418,8 +419,9 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
             stats["machine_overruled"].append(row["n"])  # the reading stands: the act's title or Council names it
             continue
         old = _as_read(con, aid, row, changes) if aid is not None else []
-        if not old and not by_n.get(row.get("see"), {}).get("only"):  # an "only:" list may have dropped it already
-            stats["not_found"].append(row["n"])
+        # a "missing" row has no reading to find: it is judged below by whether the index then holds its changes
+        if not old and row["action"] != "missing" and not by_n.get(row.get("see"), {}).get("only"):
+            stats["not_found"].append(row["n"])  # an "only:" list may have dropped it already
         if aid is not None:
             plan.append((row, aid, old[0] if old else None))
             if row["settled_by"].lower().startswith("item vetoed") and _has_table(con, "item_vetoes"):
@@ -538,7 +540,15 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
     # a row whose reading is gone is settled when every change it gives is held at high confidence (its "none" is
     # settled by the reading's being gone); otherwise its correction is lost, which is the one to look into
     for row, aid, _keep in plan:
-        if row["n"] not in stats["not_found"] or "see" in row:
+        if "see" in row:
+            continue
+        if row["action"] == "missing":
+            # applied when the index holds every change it gives; otherwise its correction is lost
+            if any(not _held(con, aid, c) for c in row["changes"]):
+                stats["not_found"].append(row["n"])
+                stats["not_found_unsettled"].append(row["n"])
+            continue
+        if row["n"] not in stats["not_found"]:
             continue
         if any(not _held(con, aid, c) for c in row["changes"]):
             stats["not_found_unsettled"].append(row["n"])

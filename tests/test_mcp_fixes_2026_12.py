@@ -922,3 +922,42 @@ def test_a_section_renumbered_in_before_its_title_s_recodification_is_parted_by_
     assert all(e["year"] >= 1995 for e in res["events"])
     assert (1996, "renumber_in") in [(e["year"], e["action"]) for e in res["events"]]
     assert "number_reused" in [c["code"] for c in got["caveats"]]
+
+
+def test_a_section_renumbered_in_after_its_title_s_recodification_keeps_the_section_the_recodification_ended():
+    # 28-2511: 1985 ch. 308 added it; 1995 ch. 132 repealed title 28 from 1997-01-01 and enacted a new one with its own
+    # 28-2511 (bicycles); 1996 ch. 76 sec. 7 renumbered the new title's 28-1211 to 28-2511 from 1997-10-01. Three
+    # sections: the 1985 one, ended by the repeal; the recodification's; the one renumbered in
+    con = _mem()
+    con.executemany(
+        "INSERT INTO sessions (slug, year, session) VALUES (?, ?, 'Regular')", [("37r1", 1985), ("42r1", 1995), ("42r2", 1996)]
+    )
+    con.executemany(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, title_text, effective_date) VALUES (?, ?, ?, 'act', ?, ?, ?, ?)",
+        [
+            (1, "37r1", 1985, "308", "a/308.md", "AN ACT relating to transportation", "1985-08-07"),
+            (2, "42r1", 1995, "132", "a/132.md", "AN ACT REPEALING TITLES 2, 18 AND 28, ARIZONA REVISED STATUTES; AMENDING "
+             "ARIZONA REVISED STATUTES BY ADDING A NEW TITLE 28", "1995-07-13"),
+            (3, "42r2", 1996, "76", "a/76.md", "AN ACT relating to transportation", "1996-07-20"),
+        ],
+    )  # fmt: skip
+    con.executemany(
+        "INSERT INTO act_sections (act_id, action, section, new_number, act_section, scope_title, target_kind, eff_date)"
+        " VALUES (?, ?, ?, ?, ?, ?, 'ars', ?)",
+        [
+            (1, "add", "28-2511", None, "22", None, None),
+            (2, "repeal", None, None, "1", "28", "1997-01-01"), (2, "add", "28-2511", None, "3", None, "1997-01-01"),
+            (2, "add", "28-1211", None, "3", None, "1997-01-01"),
+            (3, "renumber", "28-1211", "28-2511", "7", None, "1997-10-01"), (3, "amend", "28-2511", None, "122", None, "1997-10-01"),
+        ],
+    )  # fmt: skip
+    con.execute(
+        "UPDATE act_sections SET basis = 'Titles 2, 18 and 28, Arizona Revised Statutes, are repealed.' WHERE act_id = 2"
+        " AND action = 'repeal'"
+    )
+    con.execute("INSERT INTO compilations (year, section_files, titles) VALUES (2024, 1, 1)")
+    res = store.get_section_history(con, "28-2511")["result"]
+    [era] = res["reused_number_eras"]
+    assert [(e["year"], e["action"]) for e in era["events"]] == [(1985, "add"), (1995, "repeal")]
+    assert [(e["year"], e["action"]) for e in res["earlier_section_with_this_number"]["events"]] == [(1995, "add")]
+    assert [(e["year"], e["action"]) for e in res["events"]] == [(1996, "renumber_in"), (1996, "amend")]

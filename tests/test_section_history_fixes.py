@@ -1867,3 +1867,400 @@ def test_a_chapters_sunset_whose_section_a_later_act_repealed_never_took_effect(
     con = _sunset_db("Sec. 12. Repeal\n\nLaws 1990, chapter 13, section 5 is repealed.")
     con.execute("UPDATE act_sections SET action = 'repeal' WHERE act_id = 2")
     assert _sunset(con)["never_took_effect"]["struck"] is False
+
+
+def _titles_db() -> sqlite3.Connection:
+    """28-2522: added by Laws 1985, ch. 308, repealed by Laws 1990, ch. 380; Laws 1995, ch. 132 sec. 1, "Titles 2, 18
+    and 28, Arizona Revised Statutes, are repealed". 28-2504, also added in 1985, was only amended."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, 's85', 1985, 'act', '308', 'a', 'general', '1985-08-07'),"
+        " (2, 's90', 1990, 'act', '380', 'b', 'general', '1990-07-02'),"
+        " (3, 's95', 1995, 'act', '132', 'c', 'general', '1995-07-13')"
+    )
+    con.executemany(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence) VALUES (?, ?, ?, ?, 'ars', 'high')",
+        [(1, "22", "add", "28-2522"), (2, "2", "repeal", "28-2522"), (1, "22", "add", "28-2504"), (2, "3", "amend", "28-2504")],
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, scope_title, target_kind, confidence, basis) VALUES"
+        " (3, '1', 'repeal', '28', 'ars', 'high', 'Titles 2, 18 and 28, Arizona Revised Statutes, are repealed.')"
+    )
+    return con
+
+
+def test_a_whole_titles_repeal_does_not_reach_a_section_already_repealed():
+    con = _titles_db()
+
+    def repeals(sec: str) -> list:
+        return [e["chapter"] for e in store.get_section_history(con, sec)["result"]["events"] if e["action"] == "repeal"]
+
+    assert repeals("28-2522") == ["380"]
+    # a section still in force when the title was repealed is reached as before
+    assert repeals("28-2504") == ["132"]
+
+
+def test_a_whole_titles_repeal_ends_an_old_section_nothing_later_changes():
+    """Laws 1981, ch. 1 sec. 1 repeals title 15 "except chapter 9, article 4" (the act's title says so) and enacts a new
+    title 15. 15-778, added in 1966, is in no later compilation and changed by no later act: it ended with its title.
+    15-101 is printed as a heading of the new title, so the act enacted it again; 15-341 a later compilation holds."""
+    import zlib
+
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date, title_text) VALUES"
+        " (1, 's66', 1966, 'act', '110', 'a', 'general', '1966-06-01', NULL),"
+        " (2, 's81', 1981, 'act', '1', 'b', 'general', '1981-07-01',"
+        " 'relating to education; repealing title 15, Arizona Revised Statutes, except chapter 9, article 4')"
+    )
+    con.executemany(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence) VALUES (1, '1', ?, ?, 'ars', 'high')",
+        [("add", "15-778"), ("amend", "15-101"), ("amend", "15-341")],
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, scope_title, target_kind, confidence) VALUES"
+        " (2, '1', 'repeal', '15', 'ars', 'high')"
+    )
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (2, '2', ?)",
+        (zlib.compress("Sec. 2. The Arizona Revised Statutes are amended by adding a new title 15, to read:\n\n++TITLE 15++\n§ 15-101. Definitions\n++In this title++".encode()),),
+    )  # fmt: skip
+    con.execute(
+        "INSERT INTO section_versions (section, title, chapter, article, compilation_year, version, path)"
+        " VALUES ('15-341', 15, '3', '3', 1999, 1, 'p')"
+    )
+
+    def repeals(sec: str) -> list:
+        return [e["chapter"] for e in store.get_section_history(con, sec)["result"]["events"] if e["action"] == "repeal"]
+
+    assert repeals("15-778") == ["1"]
+    assert repeals("15-101") == []
+    assert repeals("15-341") == []
+
+
+def _same_day_db(action: str) -> sqlite3.Connection:
+    """Laws 1985, ch. 361, sec. 8 adds article 2 (36-1341.12) to title 36, chapter 11; ch. 190 sec. 15, in force the same
+    day, transfers chapter 11 to title 48 (``action`` "renumber"), or, for the test, repeals it ("repeal")."""
+    import zlib
+
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, 's85', 1985, 'act', '361', 'a', 'general', '1985-08-07'),"
+        " (2, 's85', 1985, 'act', '190', 'b', 'general', '1985-08-07')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence)"
+        " VALUES (1, '8', 'add', '36-1341.12', 'ars', 'high')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, scope_title, scope_chapter, target_kind, confidence, basis)"
+        " VALUES (2, '15', ?, '36', '11', 'ars', 'high', 'Title 36, chapter 11, Arizona Revised Statutes, is moved.')",
+        (action,),
+    )
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (1, '8', ?)",
+        (zlib.compress(b"Sec. 8. Title 36, chapter 11, Arizona Revised Statutes, is amended by adding article 2, to read:"
+                       b" ARTICLE 2. COLLECTOR SEWER CONSTRUCTION 36-1341.12. Assessment X."),),
+    )  # fmt: skip
+    return con
+
+
+def test_a_chapters_transfer_carries_the_section_another_act_added_to_it_that_day():
+    events = store.get_section_history(_same_day_db("renumber"), "36-1341.12")["result"]["events"]
+    assert [(e["chapter"], e["action"]) for e in events] == [("361", "add"), ("190", "renumber")]
+    assert "where Laws 1985, ch. 361, § 8 places 36-1341.12" in events[1]["basis"]
+    # a repeal of the chapter that day, against the add, is left as it was
+    events = store.get_section_history(_same_day_db("repeal"), "36-1341.12")["result"]["events"]
+    assert [(e["chapter"], e["action"]) for e in events] == [("361", "add")]
+
+
+def _transfer_db(adds: dict[str, str], compiled: list[tuple], printed: dict[str, str] | None = None) -> sqlite3.Connection:
+    """Laws 1985, ch. 361, sec. 8 adds ``adds`` (number: the heading it prints) to title 36, chapter 11; ch. 190 sec.
+    15, in force the same day, transfers the chapter to title 48 as chapter 14, renumbering ``printed`` itself; the
+    1999 compilation holds ``compiled`` (number, chapter, heading)."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, 's85', 1985, 'act', '361', 'a', 'general', '1985-08-07'),"
+        " (2, 's85', 1985, 'act', '190', 'b', 'general', '1985-08-07')"
+    )
+    for sec in adds:
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence)"
+            " VALUES (1, '8', 'add', ?, 'ars', 'high')",
+            (sec,),
+        )
+    for sec, new in (printed or {}).items():
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, section, new_number, target_kind, confidence)"
+            " VALUES (2, '15', 'renumber', ?, ?, 'ars', 'high')",
+            (sec, new),
+        )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, scope_title, scope_chapter, target_kind, confidence, basis)"
+        " VALUES (2, '15', 'renumber', '36', '11', 'ars', 'high', 'Title 36, chapter 11, Arizona Revised Statutes, is"
+        " transferred and renumbered for placement in title 48, Arizona Revised Statutes, as chapter 14, which is"
+        ' entitled "SANITARY DISTRICTS".\')'
+    )
+    text = "Sec. 8. Title 36, chapter 11, Arizona Revised Statutes, is amended by adding article 2, to read:\nARTICLE 2. X\n"
+    text += "".join(f"{sec}. {heading}\nText.\n" for sec, heading in adds.items())
+    con.execute("INSERT INTO act_units (act_id, number, body_z) VALUES (1, '8', ?)", (zlib.compress(text.encode()),))
+    for i, (sec, chapter, heading) in enumerate(compiled):
+        con.execute(
+            "INSERT INTO section_versions (section, title, chapter, heading, compilation_year, path)"
+            " VALUES (?, ?, ?, ?, 1999, ?)",
+            (sec, int(sec.split("-")[0]), chapter, heading, f"v{i}"),
+        )
+    return con
+
+
+_SANITARY = {
+    "36-1341": "Definitions",
+    "36-1341.12": "Option of sanitary district to reject bids;",
+    "36-1341.15": "Cost of publican",
+    "36-1341.16": "Diaarams of proverty affected; estimate",
+}
+_CHAPTER_14 = [
+    ("48-2041", "14", "Definitions"),
+    ("48-2053", "14", "Option of sanitary district to reject bids; sanitary district as contractor"),
+    ("48-2056", "14", "Costs"),
+    ("48-2057", "14", "Diagrams of property affected; estimate of benefits; assessment; warrant"),
+    ("48-901", "4", "Definitions"),  # another chapter's heading is no match
+]
+
+
+def _moved(con: sqlite3.Connection, sec: str) -> list[tuple]:
+    return [
+        (e["new_number"], (e["basis"] or "").split(":")[0])
+        for e in store.get_section_history(con, sec)["result"]["events"]
+        if e["action"] == "renumber"
+    ]
+
+
+def test_a_chapters_transfer_takes_the_new_number_from_the_compilations_headings():
+    """1985 ch. 190 sec. 15 moves title 36, chapter 11 to title 48 as chapter 14, printing no number for the article
+    ch. 361 added that day; the 1999 compilation holds its sections at 48-2041 on, one offset from 36-1341."""
+    con = _transfer_db(_SANITARY, _CHAPTER_14)
+    [(new, basis)] = _moved(con, "36-1341.12")
+    assert new == "48-2053"
+    assert "its new number, 48-2053, is taken from the compilation's headings, not read from the act" in basis
+    assert _moved(con, "36-1341")[0][0] == "48-2041"
+    # a heading the OCR misread, at the run's offset
+    assert _moved(con, "36-1341.16")[0][0] == "48-2057"
+    # a heading matching none ("Cost of publican" for "Costs"), between two that land at the run's offset: its place
+    [(new, basis)] = _moved(con, "36-1341.15")
+    assert new == "48-2056"
+    assert basis.endswith(
+        "its new number, 48-2056, is taken from its place in the run, the compilation's headings of the sections on both"
+        " sides agreeing, not read from the act"
+    )
+
+
+def test_a_transfers_number_by_place_needs_a_heading_and_matches_on_both_sides():
+    """No heading read for the section, no matched section above it, or the number its place gives not compiled in the
+    destination chapter: the new number is not given."""
+    con = _transfer_db(_SANITARY, _CHAPTER_14)
+    text = "Sec. 8. Title 36, chapter 11, Arizona Revised Statutes, is amended by adding article 2, to read:\n" + "".join(
+        f"{k}. {v}\nText.\n" for k, v in _SANITARY.items() if k != "36-1341.15"
+    )
+    con.execute("UPDATE act_units SET body_z = ? WHERE act_id = 1", (zlib.compress(text.encode()),))
+    assert _moved(con, "36-1341.15")[0][0] is None
+    con = _transfer_db({k: v for k, v in _SANITARY.items() if k != "36-1341.16"}, _CHAPTER_14)
+    assert _moved(con, "36-1341.15")[0][0] is None  # nothing matched above it
+    con = _transfer_db(_SANITARY, [x for x in _CHAPTER_14 if x[0] != "48-2056"])
+    assert _moved(con, "36-1341.15")[0][0] is None  # 48-2056 not compiled
+
+
+def test_a_transfers_new_number_needs_the_run_at_one_offset():
+    """A run whose matched headings land at two offsets settles none of its numbers."""
+    con = _transfer_db(_SANITARY, [*_CHAPTER_14[:2], ("48-2070", "14", "Diagrams of property affected; estimate")])
+    assert [m[0] for m in _moved(con, "36-1341.12")] == [None]
+    # a transfer within the title to a chapter that holds the section at its own number afterwards gives it none
+    # (2014 ch. 1 sec. 28 moves title 8, chapter 5, article 1 to chapter 4; the compilations keep 8-503)
+    con = _transfer_db(_SANITARY, [("36-1341.12", "14", "Option of sanitary district to reject bids")])
+    move = {"year": 1985, "act_id": 2, "basis": "Title 36, chapter 11 is transferred for placement in title 36, chapter 14."}
+    assert store._transfer_destination(con, "36-1341.12", move) is None
+
+
+def test_a_transfer_with_a_lettered_number_in_its_run_or_destination_places_no_lettered_number():
+    """A lettered number (47-4A101) is no number the run's offset can check: in the destination chapter it is given
+    to none, the rest of the run is still placed, and a lettered section transferred is given none."""
+    chapter = [x if x[0] != "48-2053" else ("48-20A53", *x[1:]) for x in _CHAPTER_14]
+    con = _transfer_db(_SANITARY, chapter)
+    assert _moved(con, "36-1341.12")[0][0] is None
+    assert _moved(con, "36-1341.16")[0][0] == "48-2057"
+    move = {"year": 1985, "act_id": 2, "act_section": "15", "basis": "Title 36, chapter 11 is transferred for placement in"
+            " title 48, chapter 14."}  # fmt: skip
+    assert store._transfer_destination(con, "36-13A41", move) is None
+
+
+def test_a_transfers_one_matched_section_places_only_on_the_same_heading():
+    """One section of the run matched gives no offset to check: an 85 per cent match places nothing, the same heading
+    does."""
+    con = _transfer_db({"36-1341.12": "Option of sanitary district to reiect bidz;"}, _CHAPTER_14)
+    assert _moved(con, "36-1341.12")[0][0] is None
+    con = _transfer_db({"36-1341.12": "Option of sanitary district to reject bids;"}, _CHAPTER_14)
+    assert _moved(con, "36-1341.12")[0][0] == "48-2053"
+
+
+def test_a_section_added_beside_the_acts_own_renumbering_takes_the_compilations_number():
+    """1996 ch. 192 sec. 2 renumbers 25-337 as 25-408 and 25-337.01 as 25-409 itself; 25-337.02, added that session,
+    is not in its list, and the compilation holds it at 25-414 (the run here: 36-1341 printed as 48-2001)."""
+    con = _transfer_db(
+        {"36-1341": "Definitions", "36-1341.02": "Violation of visitation rights; penalties"},
+        [("48-2001", "14", "Definitions"), ("48-2014", "14", "Violation of visitation rights; penalties")],
+        printed={"36-1341": "48-2001"},
+    )
+    assert _moved(con, "36-1341.02")[0][0] == "48-2014"
+
+
+def test_the_acts_own_new_number_comes_before_one_from_the_compilations_headings():
+    """1985 ch. 308 sec. 23 moves title 40, chapter 6, article 1 and prints "sections 40-1101 through 40-1103 ... are
+    renumbered as sections 28-2601 through 28-2603, respectively": the act's number stands, not a heading's match."""
+    con = _transfer_db(_SANITARY, _CHAPTER_14, printed={"36-1341.12": "48-2099"})
+    moved = _moved(con, "36-1341.12")
+    assert [m[0] for m in moved] == ["48-2099"]
+    assert "compilation's headings" not in moved[0][1]
+
+
+def _cancelled_repeal_db() -> sqlite3.Connection:
+    """Laws 1993, ch. 1, sec. 19 repeals 28-1251 from July 1, 1995; Laws 1995, 2nd S.S., ch. 1 repeals that section on
+    June 27, 1995, before the day; 28-1251 was amended in 1991. Laws 1995, ch. 132 repeals title 28 from 1997."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, 's91', 1991, 'act', '286', 'a', 'general', '1991-06-27'),"
+        " (2, 's93', 1993, 'act', '1', 'b', 'general', '1993-12-28'),"
+        " (3, 's95b', 1995, 'act', '1', 'c', 'general', '1995-06-27'),"
+        " (4, 's95', 1995, 'act', '132', 'd', 'general', '1997-01-01')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, eff_kind, eff_date)"
+        " VALUES (1, '2', 'amend', '28-1251', 'ars', 'high', NULL, NULL),"
+        " (2, '19', 'repeal', '28-1251', 'ars', 'high', 'stated', '1995-07-01')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, target_kind, confidence, target_year, target_session,"
+        " target_chapter, target_section) VALUES (3, '5', 'repeal', 'session_law', 'high', 1993, 'regular', '1', '19')"
+    )
+    return con
+
+
+def test_a_title_repeal_is_not_kept_from_a_section_by_a_repeal_that_never_took_effect():
+    """28-1251 (and 28-1875): the repeal cancelled before its day did not end the section, so 1995 ch. 132's repeal of
+    title 28 does; a scoped repeal of the article (1993 ch. 1 sec. 19 repeals article 8) is read the same way."""
+    con = _cancelled_repeal_db()
+    r = {"act_id": 4, "year": 1995, "effective": "1997-01-01"}
+    rows = store._title_repeal_rows(con, "28-1251", r, [])
+    assert [x[4] for x in rows] == ["amend"]
+    assert not store._gone_before(rows, r)
+    repeal = dict(con.execute("SELECT * FROM events WHERE section = '28-1251' AND action = 'repeal'").fetchone())
+    con.execute("DELETE FROM act_sections WHERE act_id = 2")
+    assert not store._gone_before(store._title_repeal_rows(con, "28-1251", r, [repeal]), r)
+
+
+def test_a_section_gone_before_a_title_repeal_is_read_by_date_and_skips_version_repeals():
+    r = {"act_id": 9, "year": 1995, "effective": "1997-01-01"}
+    # 28-692.03: renumbered away in 1992, renumbered into on 1995-07-13, before the repeal's day: it stood
+    assert not store._gone_before(
+        [(1992, "1992-09-30", 1, "24", "renumber", ""), (1995, "1995-07-13", 2, "7", "renumber_in", "")], r
+    )
+    # 28-1875: 1994 ch. 33 sec. 1 repeals one version ("as amended by ..."); the section stood in the other
+    assert not store._gone_before(
+        [
+            (1990, "1990-09-27", 1, "2", "amend", ""),
+            (1994, "1994-07-17", 2, "1", "repeal", "as amended by Laws 1990, chapter 284, section 2"),
+        ],
+        r,
+    )
+    # 28-231: repealed by 1968 ch. 3 sec. 1, it stays ended there
+    assert store._gone_before([(1960, "1960-01-01", 1, "2", "amend", ""), (1968, "1968-09-06", 2, "1", "repeal", "")], r)
+
+
+def _this_act_version_db(same_day: bool) -> sqlite3.Connection:
+    """Laws 1993, ch. 112 amends 18-217 by sec. 4 (in force 1993) and, from July 2, 1994, by sec. 5; sec. 20 repeals
+    "Section 18-217 ... as amended by section 4 of this act" from that day (``same_day``: else sec. 5 is not there)."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, 's93', 1993, 'act', '112', 'a', 'general', '1993-07-17')"
+    )
+    rows = [("4", "amend", None, None, None), ("20", "repeal", "stated", "1994-07-02", "as amended by section 4 of this act")]
+    if same_day:
+        rows.append(("5", "amend", "stated", "1994-07-02", None))
+    for sec, action, kind, date, basis in rows:
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, eff_kind, eff_date,"
+            " basis) VALUES (1, ?, ?, '18-217', 'ars', 'high', ?, ?, ?)",
+            (sec, action, kind, date, basis),
+        )
+    return con
+
+
+def test_a_repeal_of_this_acts_version_the_day_another_version_begins_is_a_version_repeal():
+    """18-217: the versions change places on July 2, 1994; the section goes on. With no amendment that day the repeal
+    ends the section (28-1009.01: 1983 ch. 265 sec. 8, "as added by section 5 of this act")."""
+    con = _this_act_version_db(same_day=True)
+    repeal = dict(con.execute("SELECT * FROM events WHERE section = '18-217' AND action = 'repeal'").fetchone())
+    assert store._this_act_version(con, "18-217", repeal) == "the version as amended by Laws 1993, chapter 112, section 4"
+    events = store.get_section_history(con, "18-217")["result"]["events"]
+    [r] = [e for e in events if e["action"] == "repeal"]
+    assert r["basis"].startswith("the version as amended by Laws 1993, chapter 112, section 4")
+    assert store._own_lives(con, "18-217")[-1][2] is True  # no end
+    con = _this_act_version_db(same_day=False)
+    repeal = dict(con.execute("SELECT * FROM events WHERE section = '18-217' AND action = 'repeal'").fetchone())
+    assert store._this_act_version(con, "18-217", repeal) is None
+    assert store._own_lives(con, "18-217")[-1][2] is False
+
+
+def test_a_heading_run_on_from_the_sentence_before_is_read():
+    """1985 ch. 361's OCR runs 36-1341.02's heading on from the end of 36-1341.01 ("... A PART OF THE SEWERAGE SYSTEM.
+    36-1341.02. Purposes for which ..."); the transfer then takes its number from it. A citation of the number is no
+    heading."""
+    con = _transfer_db(_SANITARY, _CHAPTER_14)
+    text = (
+        "Sec. 8. Title 36, chapter 11, Arizona Revised Statutes, is amended by adding article 2, to read:\n"
+        "36-1341. Definitions\nText.\nTHE SEWERAGE SYSTEM. 36-1341.12. Option of sanitary district to reject bids;\n"
+        "As provided in section 36-1341.16. The district shall act.\n"
+    )
+    con.execute("UPDATE act_units SET body_z = ? WHERE act_id = 1", (zlib.compress(text.encode()),))
+    add = {"act_id": 1, "act_section": "8"}
+    assert store._printed_heading(con, "36-1341.12", add, run_on=True) == "Option of sanitary district to reject bids;"
+    assert store._printed_heading(con, "36-1341.16", add, run_on=True) is None
+    # the reused-number eras read only a heading that starts its line
+    assert store._printed_heading(con, "36-1341.12", add) is None
+    assert _moved(con, "36-1341.12")[0][0] == "48-2053"
+
+
+def test_a_cancelled_repeal_of_an_article_leaves_the_placement_for_the_articles_later_repeal():
+    """41-995, in no compilation, placed in title 41, chapter 5, article 8 by 1990 ch. 265, which adds it: 1995 ch. 147,
+    a conditional act with no date, repeals the article; 1996 ch. 161 sec. 21 repeals that section and the article."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, 's90', 1990, 'act', '265', 'a', 'general', '1990-09-27'),"
+        " (2, '42nd-legislature-1st-regular-session', 1995, 'act', '147', 'b', 'conditional', NULL),"
+        " (3, 's96', 1996, 'act', '161', 'c', 'general', '1996-07-20')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, scope_title, scope_chapter, scope_article,"
+        " target_kind, confidence, eff_kind, eff_date) VALUES"
+        " (1, '2', 'add', '41-995', NULL, NULL, NULL, 'ars', 'high', NULL, NULL),"
+        " (2, '22', 'repeal', NULL, '41', '5', '8', 'ars', 'high', NULL, NULL),"
+        " (3, '21', 'repeal', NULL, '41', '5', '8', 'ars', 'high', NULL, NULL)"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, target_kind, confidence, target_year, target_session,"
+        " target_chapter, target_section, target_act_id) VALUES (3, '21', 'repeal', 'session_law', 'high', 1995,"
+        " 'regular', '147', '22', 2)"
+    )
+    text = "Sec. 2. Title 41, chapter 5, Arizona Revised Statutes, is amended by adding article 8, to read:\nARTICLE 8. X\n"
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (1, '2', ?)",
+        (zlib.compress((text + "41-995. Fund\nText.\n").encode()),),
+    )
+    events = store.get_section_history(con, "41-995")["result"]["events"]
+    repeals = [(e["year"], bool(e.get("never_took_effect"))) for e in events if e["action"] == "repeal"]
+    assert repeals == [(1995, True), (1996, False)]
