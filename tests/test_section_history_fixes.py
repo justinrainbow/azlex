@@ -92,6 +92,52 @@ def test_a_repeal_and_reenactment_on_one_day_is_not_the_sections_end():
     assert [e["action"] for e in events] == ["add"]
 
 
+def _conditional_article_act(con, year, session, chapter, repeal_n, add_n, sec):
+    """An act on one condition, no day: sec. ``repeal_n`` repeals title 42, chapter 3, article 3, and sec. ``add_n``
+    enacts a new article 3 holding ``sec``."""
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date, effective_clause)"
+        " VALUES (1, ?, ?, 'act', ?, 'p', 'conditional', NULL, 'not until such time as the constitution is amended')",
+        (session, year, chapter),
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, scope_title, scope_chapter, scope_article,"
+        " target_kind, confidence) VALUES"
+        " (1, ?, 'repeal', NULL, '42', '3', '3', 'ars', 'high'),"
+        " (1, ?, 'add_article', NULL, '42', '3', '3', 'ars', 'high'),"
+        " (1, ?, 'add', ?, '42', '3', '3', 'ars', 'high')",
+        (repeal_n, add_n, add_n, sec),
+    )
+
+
+def test_a_conditional_repeal_and_reenactment_of_an_article_is_not_the_sections_end():
+    """Laws 1968, ch. 124: sec. 1 repeals title 42, chapter 3, article 3; sec. 2 enacts a new article 3 (42-641 to
+    42-646); both wait on a constitutional amendment. The repeal is of the old article, not of the sections sec. 2 adds."""
+    con = _db()
+    _conditional_article_act(con, 1968, "28th-legislature-2nd-regular-session", "124", "1", "2", "42-641")
+    events = store.get_section_history(con, "42-641")["result"]["events"]
+    assert [e["action"] for e in events] == ["add"]
+
+
+def test_a_conditional_repeal_after_the_acts_add_is_the_sections_end():
+    """The same act with the repeal after the adding section: a repeal of what the act itself added, on its condition."""
+    con = _db()
+    _conditional_article_act(con, 1968, "28th-legislature-2nd-regular-session", "124", "3", "2", "42-641")
+    events = store.get_section_history(con, "42-641")["result"]["events"]
+    assert [e["action"] for e in events] == ["add", "repeal"]
+    assert "where the act itself places 42-641" in events[1]["basis"]
+
+
+def test_the_held_scope_repeal_is_laws_1972_ch_87_sec_72_alone():
+    """Laws 1972, ch. 87, sec. 72's repeal of title 40, chapter 1 is held as released (shown on the twelve sections
+    sec. 73 adds) pending a decision; nothing else is held."""
+    assert store._SCOPE_REPEAL_HELD == frozenset({(1972, "30th-legislature-2nd-regular-session", "87", "72")})
+    con = _db()
+    _conditional_article_act(con, 1972, "30th-legislature-2nd-regular-session", "87", "72", "73", "42-641")
+    events = store.get_section_history(con, "42-641")["result"]["events"]
+    assert [e["action"] for e in events] == ["add", "repeal"]
+
+
 def test_an_acts_delayed_repeal_of_the_chapter_holding_a_section_it_amends_is_the_sections_end():
     """Laws 2021, ch. 390: sec. 31 amends 31-501; sec. 33 repeals title 31, chapter 4 "from and after June 30, 2023". The
     compilations place 31-501 in chapter 4."""

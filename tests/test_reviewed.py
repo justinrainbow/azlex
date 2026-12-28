@@ -291,6 +291,28 @@ def test_a_misread_title_of_a_scope_repeal_is_replaced_on_two_agreeing_machine_r
     assert got == [("3", "1", "1", "stated", "2002-01-01", "high")]
 
 
+def test_row_1552_drops_the_article_repeals_read_from_a_heading_repeal(tmp_path):
+    """1986 ch. 330 sec. 54 repeals the headings of title 32, chapter 10.1, articles 1 and 2, not the articles: the act's
+    own sections move their sections to title 41, chapter 16. The two scope rows read from it go, and nothing else."""
+    con = _one_act_db(1986, "330", "37th-legislature-2nd-regular-session")
+    con.executemany(
+        "INSERT INTO act_sections (act_id, act_section, action, section, new_number, scope_title, scope_chapter,"
+        " scope_article, target_kind, confidence) VALUES (1, ?, ?, ?, ?, ?, ?, ?, 'ars', 'high')",
+        [("54", "repeal", None, None, "32", "10.1", "1"), ("54", "repeal", None, None, "32", "10.1", "2"),
+         ("11", "renumber", "32-1172", "41-2142", "41", "16", "1")],
+    )  # fmt: skip
+    rows = [r for r in reviewed.load(reviewed.PATH) if r["n"] == 1552]
+    assert len(rows) == 1 and rows[0]["replace_high"] and rows[0]["changes"] == []
+    assert reviewed.basis_of(rows[0]["settled_by"], 1552).startswith("read by machines, not checked by a person")
+    p = tmp_path / "reviewed.md"
+    p.write_text(HEAD + next(line for line in reviewed.PATH.read_text().splitlines() if line.startswith("| 1552 |")) + "\n")
+    stats = reviewed.apply(con, log=lambda *_: None, path=p)
+    assert (stats["deleted"], stats["added"], stats["not_found"]) == (2, 0, [])
+    assert con.execute("SELECT act_section, action, section, new_number FROM act_sections").fetchall() == [
+        ("11", "renumber", "32-1172", "41-2142")
+    ]
+
+
 def test_row_1368_replaces_the_repeal_as_read_before_the_impossible_number_repair(tmp_path):
     """1991 ch. 175 sec. 6 repeals 38-843.01 "as added by this act"; our OCR read 88-843.01. The review rows apply
     before repair_impossible_numbers makes that reading a mention, so the row names the repeal as read, at high

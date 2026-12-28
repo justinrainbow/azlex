@@ -38,7 +38,8 @@ Library, Archives and Public Records) publishes, which it marks "No Copyright â€
 Secretary of State's publicity pamphlets are marked in copyright: the index gives their facts and links and the
 measures' own text only (the law put to the voters), not Legislative Council's analysis or the arguments for and
 against. The Attorney General opinions on Arizona Memory are marked in copyright too, but their full text is
-included: an official's legal opinion is public domain under the government edicts doctrine (Georgia v.
+included wherever it is held (all but 12 opinions: 8 with no source text, which the coverage tool counts as "none (no
+text held)", and 4 azag.gov lists as pending): an official's legal opinion is public domain under the government edicts doctrine (Georgia v.
 Public.Resource.Org, Inc., 590 U.S. 255 (2020)), per the maintainer's reading; each row keeps the source's own label
 (`rights`) beside that basis (`rights_basis`).
 
@@ -90,7 +91,9 @@ a summing reading accepted where another model's reading has the same total and 
 by a digit (a third reading breaks a tie where both sum), or one reading's table whose figures another reading's
 text holds without their columns. Their totals are borne out by two readings, but a county's figure may be a
 digit off or under the wrong county. Such rows' `election_results.read` ends in `-slip`, `-slip-witnessed` or
-`-loose` (the server's `get_election_results` adds a `read_note` saying so): 152 rows in this release, 138 of them 1974-1996 and 14 from 2012-2024 canvasses read from scanned PDF pages.
+`-loose`: 152 rows in this release, 138 of them 1974-1996 and 14 from 2012-2024 canvasses read from scanned PDF pages.
+The server's `get_election_results` adds a `read_note` saying so to the 54 of them in races spanning counties; in a
+one-county race the county's figure is the total, which two readings bear out.
 
 ## Reading the index directly
 

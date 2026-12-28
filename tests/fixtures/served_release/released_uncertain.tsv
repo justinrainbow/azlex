@@ -1345,7 +1345,7 @@ year	session_slug	chapter	act_section	action	section	new_number	effective	kind	u
 1986	37th-legislature-2nd-regular-session	415	2	amend	12-1588			retroactive	1	0	day moved: its act is no longer marked uncertain as a whole (now general 1986-08-13)
 1986	37th-legislature-2nd-regular-session	415	20	repeal	38-849			conditional	1	0	day moved: its act is no longer marked uncertain as a whole (now general 1986-08-13)
 1986	37th-legislature-2nd-regular-session	415	21	amend	41-1651		1986-11-01	stated	1	0	same day: its act is no longer marked uncertain as a whole (now general 1986-08-13)
-1986	37th-legislature-2nd-regular-session	415	22	repeal	41-1651		1986-11-01	stated	1	0	same day: its act is no longer marked uncertain as a whole (now general 1986-08-13)
+1986	37th-legislature-2nd-regular-session	415	22	repeal	41-1651		1986-11-01	stated	1	0	
 1986	37th-legislature-2nd-regular-session	415	23	amend	41-2374			conditional	1	0	day moved: its act is no longer marked uncertain as a whole (now general 1986-08-13)
 1986	37th-legislature-2nd-regular-session	415	24	repeal	41-2374			conditional	1	0	day moved: its act is no longer marked uncertain as a whole (now general 1986-08-13)
 1986	37th-legislature-2nd-regular-session	415	25	amend	45-405		1986-08-13	general	1	0	same day: its act is no longer marked uncertain as a whole (now general 1986-08-13)
@@ -1401,7 +1401,7 @@ year	session_slug	chapter	act_section	action	section	new_number	effective	kind	u
 1988	38th-legislature-2nd-regular-session	276	30	amend	32-1022		1988-09-30	retroactive	1	0	
 1988	38th-legislature-2nd-regular-session	302	27	amend	36-2906		1988-09-30	stated	1	0	
 1988	38th-legislature-2nd-regular-session	302	56	amend	46-252		1988-09-30	stated	1	0	
-1988	38th-legislature-2nd-regular-session	312	18	amend	42-1409			conditional	1	0	day moved: the history no longer doubts it (a rule of the server)
+1988	38th-legislature-2nd-regular-session	312	18	amend	42-1409			conditional	1	0	
 1988	38th-legislature-2nd-regular-session	327	13	amend	6-943		1988-09-30	retroactive	1	0	
 1988	38th-legislature-2nd-regular-session	327	3	amend	6-903		1988-09-30	retroactive	1	0	
 1989	39th-legislature-1st-regular-session	121	4	repeal	46-139			stated	1	1	
