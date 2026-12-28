@@ -45,6 +45,12 @@ export const LABEL: Record<string, string> = {
   effective_uncertain: "Effective date uncertain",
   referendum_rejected: "Rejected by the voters",
   never_took_effect: "Never took effect",
+  // a change's date read by machine from the act's own words (added in 0.3.0)
+  date_settled: "Date read from the act's words",
+  // an amendment whose retroactive clause names only part of the section (42-1310.01; added in 0.3.0)
+  retroactive_in_part: "Retroactive in part",
+  // an act whose day a later act moved after that day had passed (Laws 1995, ch. 132; added in 0.3.0)
+  amended_late: "Date moved late",
   not_yet_effective: "Not yet in force",
   ocr_text: "Read from scans",
   parser_recall: "Incomplete reading",
