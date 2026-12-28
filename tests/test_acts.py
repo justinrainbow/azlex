@@ -1655,7 +1655,7 @@ def test_promoted_shapes():
         "CHAPTER 16\n\n32-1701. Definitions\n\nx\n\n32-1702. Board\n\ny\n\n32-1703. Fees\n\nz"
     )
     assert [c for c in got if c[0] == "add"] == [("add", s, "32", "high") for s in ("32-1701", "32-1702", "32-1703")]
-    # a whole chapter transferred is a scoped renumber; several articles stay a mention
+    # a whole chapter transferred is a scoped renumber; so is each of several articles
     got = _scoped_changes(
         "Sec. 5. Title 9, chapter 6, Arizona Revised Statutes, is transferred and renumbered for placement in "
         "title 48, Arizona Revised Statutes, as chapter 4."
@@ -1665,7 +1665,7 @@ def test_promoted_shapes():
         "Sec. 2. Title 41, chapter 4, articles 2, 2.1 and 3, Arizona Revised Statutes, are transferred for "
         "placement in title 38, chapter 4, Arizona Revised Statutes."
     )
-    assert [c[0] for c in got] == ["mention"]
+    assert got == [("renumber", None, "41", "high")] * 3
     # a quoted heading ending in a comma ("33-1413, Terms") is a heading, a citation is not
     assert acts._quoted_heading("33-1413", "33-1413, Terms of the lease") and not acts._quoted_heading(
         "33-1413", "Section 33-1413, Arizona Revised Statutes, is amended"
@@ -2133,3 +2133,141 @@ def test_a_section_label_whose_word_the_ocr_lost_is_printed_in_the_note():
     units[0].number, units[1].number = "2", "3"
     units[0].text = units[0].text.replace(".. 2. Section 41-2373", "38. Section 41-2373")
     assert all("printed as sec." not in (c.basis or "") for c in acts._embedded_changes(units))
+
+
+@pytest.mark.parametrize("word", ["articie", "articla", "articTe"])
+def test_an_article_word_the_ocr_garbled_still_scopes_a_repeal(word):
+    """Laws 1988, ch. 290, sec. 6: "Title 30, chapter 4, articie 5, Arizona Revised Statutes, is repealed." The article,
+    not the whole chapter."""
+    unit = acts.Unit(
+        number="6", text=f"Sec. 6. Repeal\n\nA. Title 30, chapter 4, {word} 5, Arizona Revised Statutes, is repealed."
+    )
+    (c,) = [c for c in acts.parse_act("", [unit], None).changes if c.action == "repeal"]
+    assert (c.scope_title, c.scope_chapter, c.scope_article) == ("30", "4", "5")
+
+
+def test_a_list_of_articles_the_ocr_garbled_is_left_as_it_was_read():
+    """Laws 1985, ch. 190, sec. 7: "Title 11, chapter 5, articTés 1, 1.1, 1.2 and 1.3 ... are transferred": a list the
+    parser does not read as one, left alone."""
+    text = (
+        "Sec. 7. Transfer and renumber\n\nTitle 11, chapter 5, articTés 1, 1.1, 1.2 and 1.3, Arizona Revised Statutes, are"
+        " transferred and renumbered for placement in title 48, Arizona Revised Statutes, as chapter 6."
+    )
+    assert "articTes 1, 1.1" in acts.repair_citation(text)  # accents stripped; the list left
+    assert "chapter 4, article 5," in acts.repair_citation("Title 30, chapter 4, articie 5, Arizona Revised Statutes")
+
+
+def _scope_rows(text: str) -> list[tuple]:
+    act = acts.parse_act("", [acts.Unit(number=text.split(".")[1].strip(), text=text)], None)
+    return sorted(
+        (c.action, c.scope_title, c.scope_chapter, c.scope_article)
+        for c in act.changes
+        if not c.section and c.action in ("repeal", "renumber", "add_chapter", "add_article", "mention")
+    )
+
+
+def test_a_list_of_articles_transferred_is_one_scope_row_each():
+    """Laws 1985, ch. 190, sec. 7 ("articTés" as the OCR read it): the four articles, not the whole of chapter 5
+    (article 2 went to chapter 7 by sec. 8)."""
+    rows = _scope_rows(
+        "Sec. 7. Transfer and renumber\n\nTitle 11, chapter 5, articTés 1, 1.1, 1.2 and 1.3, Arizona Revised Statutes, are"
+        " transferred and renumbered for placement in title 48, Arizona Revised Statutes, as chapter 6. The transferred"
+        " sections, previously included in title 11, chapter 5, articles 1, 1.1, 1.2 and 1.3, are renumbered for placement"
+        " in title 48, chapter 6, articles 1, 2, 3 and 4."
+    )
+    assert rows == [("renumber", "11", "5", a) for a in ("1", "1.1", "1.2", "1.3")]
+
+
+def test_a_list_restating_a_whole_chapter_another_clause_moves_keeps_the_chapter_row():
+    """Laws 2016, ch. 80, sec. 3: A moves title 41, chapter 32 whole; the articles listed after restate it."""
+    rows = _scope_rows(
+        "Sec. 3. Transfer and renumber\n\nA. Title 41, chapter 32, Arizona Revised Statutes, is transferred and renumbered"
+        " for placement in title 18, Arizona Revised Statutes, as chapter 1. Title 41, chapter 32, articles 1, 2 and 3,"
+        " Arizona Revised Statutes, are transferred and renumbered for placement in title 18, chapter 1, as articles 1, 2"
+        " and 3.\n\nB. Section 41-3501 is transferred and renumbered as section 18-101."
+    )
+    assert [r for r in rows if r[0] == "renumber"] == [("renumber", "41", "32", None)]
+
+
+def test_articles_renumbered_within_their_chapter_give_no_rows():
+    """Laws 2010, ch. 244, sec. 6: the sections keep their numbers."""
+    rows = _scope_rows(
+        "Sec. 6. Renumber\n\nTitle 11, chapter 6, articles 3 and 4, Arizona Revised Statutes, are renumbered as title 11,"
+        " chapter 6, articles 5 and 6, respectively."
+    )
+    assert [r for r in rows if r[0] == "renumber"] == []
+
+
+def test_lists_joined_in_one_repeal_are_each_read():
+    """Laws 1973, ch. 146, sec. 85."""
+    rows = _scope_rows(
+        "Sec. 85. Repeal\n\nTitle 2, chapters 1, 2 and 4 and title 18, chapters 1, 5, 6 and 7, Arizona Revised Statutes,"
+        " are repealed."
+    )
+    assert rows == [
+        ("repeal", t, c, None)
+        for t, c in (("18", "1"), ("18", "5"), ("18", "6"), ("18", "7"), ("2", "1"), ("2", "2"), ("2", "4"))
+    ]
+
+
+def test_chapters_added_by_a_range_are_each_read():
+    """Laws 1997, ch. 150, sec. 172: "adding new chapters 11 through 19"."""
+    rows = _scope_rows(
+        "Sec. 172. Title 42, Arizona Revised Statutes, is amended by adding new chapters 11 through 13, to read:\n\nCHAPTER 11"
+        "\n\nGENERAL\n\n42-11001. Definitions\n\nx"
+    )
+    assert [r for r in rows if r[0] == "add_chapter"] == [("add_chapter", "42", c, None) for c in ("11", "12", "13")]
+
+
+def test_a_list_row_takes_its_own_sentences_date():
+    """1984 Proposition 302, sec. 20, its subsections run together as printed: B's articles go after December 31, 1987,
+    not with A's chapter after December 31, 1990."""
+    unit = acts.Unit(
+        number="20",
+        text="Sec. 20. Delayed repeal\n\nA. Title 36, chapter 32, Arizona Revised Statutes, is repealed from and after"
+        " December 31, 1990. ELECTION RESULTS B. Title 36, chapter 33, articles 2 and 3. Arizona Revised Statutes, are"
+        " repealed from and after December 31, 1987.",
+    )
+    got = {
+        (c.scope_chapter, c.scope_article): c.eff_date for c in acts.parse_act("", [unit], None).changes if c.action == "repeal"
+    }
+    assert got == {("32", None): dt.date(1991, 1, 1), ("33", "2"): dt.date(1988, 1, 1), ("33", "3"): dt.date(1988, 1, 1)}
+
+
+def test_a_list_row_keeps_the_basis_of_the_row_it_replaces():
+    """A transfer of a chapter's articles keeps the sentence the chapter row quoted (where the sections went); a list
+    repeal that replaces no row has no basis; a list transfer that replaces none quotes its sentence to its end."""
+
+    def rows(text):
+        return [c for c in acts.parse_act("", [acts.Unit(number="7", text=text)], None).changes if c.listed]
+
+    moved = rows(
+        "Sec. 7. Title 11, chapter 5, articles 1, 1.1 and 1.2, Arizona Revised Statutes, are transferred and renumbered"
+        " for placement in title 48, Arizona Revised Statutes, as chapter 6. The transferred sections are renumbered."
+    )
+    assert len(moved) == 3 and len({c.basis for c in moved}) == 1
+    assert moved[0].basis and moved[0].basis.startswith("Title 11, chapter 5, articles") and "as chapter 6" in moved[0].basis
+    gone = rows("Sec. 7. Title 10, chapter 1, articles 1 through 3, Arizona Revised Statutes, are repealed.")
+    assert [c.scope_article for c in gone] == ["1", "2", "3"] and {c.basis for c in gone} == {None}
+
+
+def test_a_chapter_number_the_ocr_misread_is_read_where_the_act_section_prints_it_in_digits():
+    """1986 ch. 281, sec. 1 ("chapter ll") and 1985 ch. 190, sec. 24 ("chapter I3"): the chapter, not the whole title;
+    a garbled number the act section never prints in digits stays the title."""
+
+    def scopes(text):
+        return [
+            (c.scope_title, c.scope_chapter)
+            for c in acts.parse_act("", [acts.Unit(number="1", text=text)], None).changes
+            if not c.section
+        ]
+
+    moved = (
+        "Section 1. Transfer and renumber Title 9, chapter ll, Arizona Revised Statutes, is transferred and renumbered for"
+        " placement in title 35, Arizona Revised Statutes, as chapter 5. The transferred articles are renumbered with title"
+        " 9, chapter 11, articles 1 and 2 becoming, respectively, title 35, chapter 5, articles 1 and 2."
+    )
+    assert scopes(moved) == [("9", "11")]
+    assert scopes(moved.replace("title 9, chapter 11", "title 9, chapter 12")) == [("9", None)]
+    # a lower-case i is not taken for a 1 ("Title 45, chapter i, article 1", 2008 ch. 216, sec. 2, printed once)
+    assert scopes(moved.replace("chapter ll", "chapter i").replace("title 9, chapter 11", "title 9, chapter 1")) == [("9", None)]

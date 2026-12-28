@@ -1202,6 +1202,105 @@ def test_scoped_transfer_reaches_the_chapters_sections():
     assert [(e["year"], e["basis"][:26]) for e in ev] == [(1985, "transferred with Title 9, ")]
 
 
+def test_a_scoped_transfer_does_not_reach_a_number_whose_section_had_been_repealed():
+    """36-1703: added 1967, repealed 1970, added again 2010 in title 36, chapter 14, article 1. Laws 1986, ch. 368 moved
+    chapter 14's article 1; the number then held no section, so the transfer is not an event of either section."""
+    import sqlite3
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_date) VALUES"
+        " (1, 's67', 1967, 'act', '2', 'a', '1967-02-09'), (2, 's70', 1970, 'act', '164', 'b', '1970-05-18'),"
+        " (3, 's86', 1986, 'act', '368', 'c', '1986-08-13'), (4, 's10', 2010, 'act', '280', 'd', '2010-07-29')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, scope_title, scope_chapter,"
+        " scope_article, confidence) VALUES (1, '1', 'add', '36-1703', 'ars', NULL, NULL, NULL, 'high'),"
+        " (2, '1', 'repeal', '36-1703', 'ars', NULL, NULL, NULL, 'high'),"
+        " (3, '37', 'renumber', NULL, 'ars', '36', '14', '1', 'high'),"
+        " (4, '1', 'add', '36-1703', 'ars', NULL, NULL, NULL, 'high')"
+    )
+    con.execute(
+        "INSERT INTO section_versions (section, title, chapter, article, compilation_year, path)"
+        " VALUES ('36-1703', 36, '14', '1', 2024, 'x')"
+    )
+    h = store.get_section_history(con, "36-1703")["result"]
+    every = h["events"] + [e for era in h.get("reused_number_eras") or [] for e in era["events"]]
+    assert [(e["year"], e["action"]) for e in every if e["year"] == 1986] == []
+    # a compilation after the repeal and before the act holds the section: the repeal is not taken as its end
+    con.execute(
+        "INSERT INTO section_versions (section, title, chapter, article, compilation_year, path)"
+        " VALUES ('36-1703', 36, '14', '1', 1980, 'y')"
+    )
+    h = store.get_section_history(con, "36-1703")["result"]
+    every = h["events"] + [e for era in h.get("reused_number_eras") or [] for e in era["events"]]
+    assert [(e["year"], e["action"]) for e in every if e["year"] == 1986] == [(1986, "renumber")]
+    con.execute("DELETE FROM section_versions WHERE compilation_year = 1980")
+    # a repeal a later act cancelled, or repealed before its day, never took effect: no end either
+    real = store._repeal_date_moved
+    for gone in ({"by": None, "date": None, "cancelled": {"by": "Laws 1969, ch. 9", "effective": "1969-05-01"}}, None):
+        store._repeal_date_moved = lambda con, e, gone=gone: gone if e.get("year") == 1970 else real(con, e)
+        try:
+            h = store.get_section_history(con, "36-1703")["result"]
+        finally:
+            store._repeal_date_moved = real
+        every = h["events"] + [e for era in h.get("reused_number_eras") or [] for e in era["events"]]
+        assert [(e["year"], e["action"]) for e in every if e["year"] == 1986] == ([(1986, "renumber")] if gone else [])
+    # the act section names the section in its own text (a list or table): the transfer stands, end or not
+    import zlib
+
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (3, '37', ?)",
+        (zlib.compress(b"Sec. 37. Title 36, chapter 14, article 1 ... is transferred: 36-1701 as 49-401, 36-1703 as 49-403."),),
+    )
+    h = store.get_section_history(con, "36-1703")["result"]
+    every = h["events"] + [e for era in h.get("reused_number_eras") or [] for e in era["events"]]
+    assert [(e["year"], e["action"]) for e in every if e["year"] == 1986] == [(1986, "renumber")]
+    con.execute("UPDATE act_units SET body_z = ? WHERE act_id = 3", (zlib.compress(b"Sec. 37. ... 36-1703.01 as 49-404."),))
+    h = store.get_section_history(con, "36-1703")["result"]
+    every = h["events"] + [e for era in h.get("reused_number_eras") or [] for e in era["events"]]
+    assert [(e["year"], e["action"]) for e in every if e["year"] == 1986] == []  # another number, not this one
+    con.execute("DELETE FROM act_units")
+    con.execute("DELETE FROM act_sections WHERE act_id = 2")  # never repealed: the transfer reaches it
+    h = store.get_section_history(con, "36-1703")["result"]
+    every = h["events"] + [e for era in h.get("reused_number_eras") or [] for e in era["events"]]
+    assert [(e["year"], e["action"]) for e in every if e["year"] == 1986] == [(1986, "renumber")]
+
+
+def test_a_rejected_measures_repeal_after_only_its_own_add_ends_no_era():
+    """36-3203: 1984 Proposition 302 (S.C.R. 1001, rejected) added it and its text, printed in the 1985 volume, repeals
+    it; Laws 1992, ch. 193 added it. Nothing before 1992 took effect: one section, no earlier era. A repeal by such a
+    measure after a section that did take effect still parts the number (36-3206: Laws 1985, ch. 199's add)."""
+    import sqlite3
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, 's84', 1984, 'measure', 'PROP-302', 'a', 'rejected', NULL),"
+        " (2, 's85', 1985, 'measure', 'PROP-302', 'b', 'rejected', NULL),"
+        " (3, 's92', 1992, 'act', '193', 'c', 'general', '1992-09-30'),"
+        " (4, 's85', 1985, 'act', '199', 'd', 'general', '1985-08-07')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence) VALUES"
+        " (1, '15', 'add', '36-3203', 'ars', 'high'), (2, '20', 'repeal', '36-3203', 'ars', 'high'),"
+        " (3, '1', 'add', '36-3203', 'ars', 'high')"
+    )
+    h = store.get_section_history(con, "36-3203")["result"]
+    assert not h.get("reused_number_eras")
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence) VALUES (4, '1', 'add', '36-3203', 'ars', 'high')"
+    )
+    h = store.get_section_history(con, "36-3203")["result"]
+    assert [[(e["year"], e["action"]) for e in era["events"]] for era in h.get("reused_number_eras") or []] == [
+        [(1984, "add"), (1985, "add"), (1985, "repeal")]
+    ]
+
+
 def test_a_session_with_no_roster_is_kept_for_its_volume():
     import sqlite3
 

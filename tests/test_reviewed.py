@@ -1,3 +1,4 @@
+import re
 import sqlite3
 
 import pytest
@@ -310,3 +311,175 @@ def test_row_1368_replaces_the_repeal_as_read_before_the_impossible_number_repai
     assert stats["not_found"] == [] and stats["not_found_unsettled"] == []
     got = con.execute("SELECT action, section, eff_date, confidence FROM act_sections").fetchall()
     assert got == [("repeal", "38-843.01", "1992-12-31", "high")]
+
+
+def test_rows_1371_on_replace_the_misread_numbers_two_readers_agree_on():
+    """Rows 1371 to 1396, settled by GLM-OCR and DeepSeek-OCR-2 agreeing: each replaces a high-confidence reading
+    (a misread number, or a list or range the index holds in part), and the three ranges cover their decimal sections."""
+    rows = {r["n"]: r for r in reviewed.load() if 1371 <= r["n"] <= 1396}
+    assert len(rows) == 26
+    for r in rows.values():
+        assert r["replace_high"] and r["as_read"], r["n"]
+        assert reviewed.basis_of(r["settled_by"], r["n"]).startswith("read by machines, not checked by a person"), r["n"]
+    assert [c["section"] for c in rows[1386]["changes"]] == ["13-3601", "13-3602"]  # 1980 ch. 113 sec. 1
+    assert rows[1385]["as_read"] == "15-408" and [c["section"] for c in rows[1385]["changes"]] == [
+        "16-408"
+    ]  # the page's misprint
+    assert [r["ranges"] for n, r in rows.items() if r["ranges"]] == [
+        [("36-212", "36-216")],
+        [("32-1156", "32-1159")],
+        [("12-1584", "12-1587")],
+    ]
+
+
+def test_a_title_only_row_the_review_raises_takes_the_reviews_basis(tmp_path):
+    """2001 ch. 135, row 1384: the add the readers settle was already held as read from the act's title; its basis names
+    the readers, keeping what follows the title-only words."""
+    con = _db()
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence, basis) VALUES (1, '',"
+        " 'repeal', 'RS1913 Civil 3006', 'rs1913', 'high', 'cited in the act''s title only; read from a chaptered copy')"
+    )
+    p = tmp_path / "reviewed.md"
+    p.write_text(
+        HEAD + "| 9 | 1925 | 20 | 13 | repeal | RS1913 Civil 3005 | high-confidence reading out of the act's order |  | p |  |"
+        " read by machines (glm-ocr and deepseek-ocr-2 agree) | repeal RS1913 Civil 3006 |\n"
+    )
+    reviewed.apply(con, log=lambda *_: None, path=p)
+    (basis,) = con.execute("SELECT basis FROM act_sections WHERE section = 'RS1913 Civil 3006'").fetchone()
+    assert basis.startswith("read by machines") and "review row 9" in basis
+    assert basis.endswith("; read from a chaptered copy") and "title only" not in basis
+
+
+def test_a_change_a_missing_row_moves_to_its_own_act_section_takes_the_rows_basis_where_it_had_none(tmp_path):
+    """Row 602 (1977 ch. 142): our OCR ran sec. 12 into sec. 9; its article repeals, read there with no basis, move to
+    sec. 12 and say what settled them."""
+    import zlib
+
+    con = _db()
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (1, '12', ?)",
+        (zlib.compress(b"Sec. 12. Repeals Sections 3004, RS 1913, are repealed. Sec. 13. Repeals Section 3006 ..."),),
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence)"
+        " VALUES (1, '12', 'repeal', 'RS1913 Civil 3006', 'rs1913', 'high')"
+    )
+    p = tmp_path / "reviewed.md"
+    p.write_text(
+        HEAD + "| 9 | 1925 | 20 | 13 | missing |  | no unit of its own |  | p |  | read by machines (glm-ocr and"
+        " deepseek-ocr-2 agree) | repeal RS1913 Civil 3006 |\n"
+    )
+    reviewed.apply(con, log=lambda *_: None, path=p)
+    sec, basis = con.execute("SELECT act_section, basis FROM act_sections WHERE section = 'RS1913 Civil 3006'").fetchone()
+    assert sec == "13" and basis.startswith("read by machines") and "review row 9" in basis
+
+
+def _one_act_db(year: int, chapter: str, slug: str = "x-legislature-regular-session") -> sqlite3.Connection:
+    con = sqlite3.connect(":memory:")
+    con.executescript(SCHEMA)
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path) VALUES (1, ?, ?, 'act', ?, 'a')", (slug, year, chapter)
+    )
+    return con
+
+
+def _put(con: sqlite3.Connection, changes) -> None:
+    for c in changes:
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, section, new_number, scope_title, scope_chapter,"
+            " scope_article, basis, target_kind, confidence) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (c.act_section, c.action, c.section, c.new_number, c.scope_title, c.scope_chapter, c.scope_article, c.basis,
+             c.target_kind, c.confidence),
+        )  # fmt: skip
+
+
+def _unit(con: sqlite3.Connection, number: str, text: str) -> None:
+    import zlib
+
+    con.execute("INSERT INTO act_units (act_id, number, body_z) VALUES (1, ?, ?)", (number, zlib.compress(text.encode())))
+
+
+def test_a_review_of_a_sentences_mention_replaces_the_list_rows_read_from_it(tmp_path):
+    """1984 ch. 77, sec. 29 (row 483): the parser reads "articles 10 and 11 ... are transferred" as one scope row each,
+    where it read a mention the reviewer settled as the nine section renumberings; the review's reading stands, each
+    renumbering under the sentence's chapter, not the first row's article."""
+    from azlex_tools.session_laws import acts
+
+    con = _one_act_db(1984, "77")
+    text = (
+        "Sec. 29. Transfer and renumber Title 44, chapter 14, articles 10 and 11, Arizona Revised Statutes, are transferred"
+        " for placement in title 47, Arizona Revised Statutes, as chapter 10, with"
+    )
+    got = acts.parse_act("", [acts.Unit(number="29", text=text)], None).changes
+    assert {(c.scope_chapter, c.scope_article) for c in got if c.listed} == {("14", "10"), ("14", "11")}
+    _put(con, got)
+    _unit(con, "29", text)
+    p = tmp_path / "reviewed.md"
+    p.write_text(
+        HEAD + f"| 483 | 1984 | 77 | 29 | mention |  | {text[9:120]} |  | [p. 1](x) |  | your reading of the page |"
+        " renumber 44-3201 > 47-10101; renumber 44-3301 > 47-11101 |\n"
+    )
+    stats = reviewed.apply(con, log=lambda *_: None, path=p)
+    assert stats["not_found"] == []
+    held = con.execute("SELECT action, section, scope_chapter, scope_article FROM act_sections ORDER BY section").fetchall()
+    assert held == [("renumber", "44-3201", "14", None), ("renumber", "44-3301", "14", None)]
+
+
+def test_a_missing_sections_change_moves_to_it_where_the_neighbours_text_keeps_only_its_catchline(tmp_path):
+    """1977 ch. 142 (row 602): our OCR ran sec. 12 into sec. 9 with its "Sec." lost (". 12. Repeals Title 13, ...")."""
+    import zlib
+
+    con = _one_act_db(1977, "142")
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (1, '9', ?), (1, '13', ?)",
+        (zlib.compress(b"Sec. 9. Repeals Sections 13-312, ARS, are repealed. . 12. Repeals Title 13, chapter 2, articles"
+                       b" 15 and 16, Arizona Revised Statutes, are repealed."), zlib.compress(b"Sec. 13. Repeals")),
+    )  # fmt: skip
+    for art in ("15", "16"):
+        con.execute(
+            "INSERT INTO act_sections (act_id, act_section, action, scope_title, scope_chapter, scope_article, target_kind,"
+            " confidence) VALUES (1, '9', 'repeal', '13', '2', ?, 'ars', 'high')", (art,)
+        )  # fmt: skip
+    p = tmp_path / "reviewed.md"
+    p.write_text(
+        HEAD + "| 602 | 1977 | 142 | 12 | missing |  | no unit of its own |  | [p. 729](x) |  | your reading of the page |"
+        " repeal title 13 chapter 2 article 15; repeal title 13 chapter 2 article 16 |\n"
+    )
+    reviewed.apply(con, log=lambda *_: None, path=p)
+    assert {s for (s,) in con.execute("SELECT act_section FROM act_sections")} == {"12"}
+
+
+def test_every_reviewed_mention_still_applies_to_what_the_parser_reads_from_its_sentence(tmp_path):
+    """Each reviewed row that settles an act section's mention, applied to the parse of the sentence it quotes: where the
+    parser reads that sentence as a mention or as list rows, the row finds it, and none of the list rows outlive it
+    (a parser change that re-reads such a sentence must not leave a review row behind: rows 382, 483, 557)."""
+    from azlex_tools.session_laws import acts
+
+    lines = [line for line in reviewed.PATH.read_text().splitlines() if re.match(r"^\| \d+ \|", line)]
+    checked = 0
+    for line in lines:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[4] != "mention" or cells[5] or not cells[3] or not re.search(r"\b(?:Title|Sections?)\s+\d", cells[6]):
+            continue
+        row = next(r for r in reviewed.load_lines([line]))
+        if "see" in row or row.get("session"):
+            continue
+        unit = acts.Unit(number=cells[3], text=f"Sec. {cells[3]}. {cells[6]}")
+        got = acts.parse_act("", [unit], None).changes
+        if not any(c.action == "mention" or c.listed for c in got):
+            continue
+        con = _one_act_db(row["year"], row["chapter"])
+        _put(con, got)
+        _unit(con, cells[3], unit.text)
+        p = tmp_path / "reviewed.md"
+        p.write_text(HEAD + line + "\n")
+        stats = reviewed.apply(con, log=lambda *_: None, path=p)
+        assert row["n"] not in stats["not_found"], (row["n"], cells[6])
+        scopes = acts.list_scopes(acts.Unit(number=cells[3], text=unit.text))
+        left = [
+            r for r in con.execute("SELECT action, scope_title, scope_chapter, scope_article FROM act_sections") if r in scopes
+        ]
+        assert not left, (row["n"], left)
+        checked += 1
+    assert checked >= 9  # rows 382, 383, 431, 432, 452-454, 460, 461, 483, 557 among them

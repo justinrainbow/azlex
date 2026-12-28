@@ -62,7 +62,16 @@ def _absorbed(con: sqlite3.Connection, aid: int, held: str | None, row: dict) ->
     b = con.execute("SELECT body_z FROM act_units WHERE act_id = ? AND number = ?", (aid, held)).fetchone()
     if not b or b[0] is None:
         return False
-    return bool(re.search(rf"\bSec\.?\s*{re.escape(n)}\s*\.", zlib.decompress(b[0]).decode(errors="replace")))
+    text = zlib.decompress(b[0]).decode(errors="replace")
+    # the heading's "Sec." lost too, its catchline kept (". 12. Repeals Title 13, chapter 2, articles 15 ... are
+    # repealed", 1977 ch. 142's sec. 9 unit, row 602)
+    return bool(
+        re.search(rf"\bSec\.?\s*{re.escape(n)}\s*\.", text)
+        or re.search(rf"[.:]\s+{re.escape(n)}\.\s+(?:Repeals?|Transfer\s+and\s+renumber)\b", text)
+    )
+
+
+TITLE_ONLY = "cited in the act's title only"  # the parser's basis for a number read from the act's title alone
 
 
 def basis_of(settled_by: str, n: int) -> str:
@@ -115,8 +124,13 @@ def load(path: Path = PATH) -> list[dict]:
     """The reviewed rows: {n, year, chapter, act_section, action, as_read, settled_by, changes: [dict] | see: int}."""
     if not path.exists():
         return []
+    return load_lines(path.read_text().splitlines())
+
+
+def load_lines(lines: list[str]) -> list[dict]:
+    """``load`` of the table rows among ``lines``."""
     out = []
-    for line in path.read_text().splitlines():
+    for line in lines:
         if not _ROW.match(line):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -261,7 +275,42 @@ def _as_read(con: sqlite3.Connection, aid: int, row: dict, changes: list[dict]) 
     if row["as_read"]:
         return [r for r in rows if r["section"] == row["as_read"]]
     if row["action"] == "mention":  # the act section's unreadable mentions, whatever number they hold
-        return [r for r in rows if r["target_kind"] != "session_law"]
+        mentions = [r for r in rows if r["target_kind"] != "session_law"]
+        if mentions:
+            return mentions
+        # the parser now reads the sentence's list of articles or chapters (one scope row each) where it read a mention:
+        # the review settled that sentence, and its reading replaces the list's rows (rows 483 and 557: the section
+        # renumberings and the chapter the reviewer read; rows 382, 383 and others: none, the section renumberings carry
+        # the transfer)
+        import zlib
+
+        from azlex_tools.session_laws.acts import Unit, list_scopes
+
+        body = con.execute(
+            "SELECT body_z FROM act_units WHERE act_id = ? AND number = ? ORDER BY id LIMIT 1", (aid, row["act_section"])
+        ).fetchone()
+        if not body or not body[0]:
+            return []
+        scopes = list_scopes(Unit(number=row["act_section"], text=zlib.decompress(body[0]).decode(errors="replace")))
+        listed = con.execute(
+            "SELECT * FROM act_sections WHERE act_id = ? AND NULLIF(act_section, '') IS ? AND section IS NULL"
+            " AND target_kind = 'ars' AND confidence = 'high'",
+            (aid, row["act_section"]),
+        ).fetchall()
+        found = [
+            r
+            for r in (dict(zip(cols, x)) for x in listed)
+            if (r["action"], r["scope_title"], r["scope_chapter"], r["scope_article"]) in scopes
+        ]
+        # what the sentence's mention held: the scope its list rows share (the chapter of "articles 10 and 11"), not the
+        # first row's article, for the review's changes that take it
+        keys = ("scope_title", "scope_chapter", "scope_article")
+        for i, key in enumerate(keys):
+            if len({r[key] for r in found}) > 1:
+                for r in found:
+                    r.update(dict.fromkeys(keys[i:]))
+                break
+        return found
     laws = [c for c in changes if c["kind"] == "session_law"]
     if laws:  # a session law read with the year wrong: the same chapter and section
         same = [r for r in rows if r["target_kind"] == "session_law" and any(
@@ -433,7 +482,11 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                     " eff_date = COALESCE(?, eff_date), eff_kind = CASE WHEN ? IS NULL THEN eff_kind ELSE 'stated' END,"
                     # a date the page gives is certain, where the parser could not read it ("Janvary 1, 1999")
                     " eff_uncertain = CASE WHEN ? IS NULL THEN eff_uncertain ELSE 0 END,"
-                    " eff_clause = COALESCE(?, eff_clause) WHERE id = ?",
+                    " eff_clause = COALESCE(?, eff_clause),"
+                    # a row read from the act's title only takes the review's basis: what settled it is the page; so
+                    # does one with none that the review moves to its own act section (row 602)
+                    " basis = CASE WHEN basis = ? OR basis LIKE ? THEN ? || SUBSTR(basis, ?)"
+                    " WHEN ? AND basis IS NULL THEN ? ELSE basis END WHERE id = ?",
                     [
                         (
                             _absorbed(con, aid, h[1], row) if row["action"] == "missing" else False,
@@ -449,6 +502,12 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                             f"{c.get('clause') or 'from and after ' + c.get('printed', c['eff_date'])} (review row {row['n']})"
                             if c.get("eff_date")
                             else None,
+                            TITLE_ONLY,
+                            f"{TITLE_ONLY};%",
+                            basis,
+                            len(TITLE_ONLY) + 1,
+                            _absorbed(con, aid, h[1], row) if row["action"] == "missing" else False,
+                            basis,
                             h[0],
                         )
                         for h in have

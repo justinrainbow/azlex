@@ -434,6 +434,8 @@ class Change:
     target_session: str | None = None  # "regular" | "special-N" (the Nth special session)
     target_chapter: str | None = None
     target_section: str | None = None
+    # read from a list of articles or chapters (``_scope_lists``), while the act is parsed; not stored
+    listed: bool = field(default=False, compare=False, repr=False)
 
 
 @dataclass
@@ -631,6 +633,9 @@ def repair_citation(text: str) -> str:
     t = re.sub(r"\bamend-\s+ed\b", "amended", t)
     t = re.sub(r"(?i)\b(sections?\s+)(\d)\s(\d-\d{2,5})", r"\1\2\3", t)
     t = re.sub(r"(?<=\d)\.(?=\s+(?:article|chapter)\s+\d)", ",", t)
+    # "Title 30, chapter 4, articie 5" (1988 ch. 290 sec. 6), "articla 1", "articTe 2": one article after a chapter's
+    # number. Not a list ("articTés 1, 1.1, 1.2 and 1.3", 1985 ch. 190 sec. 7), which the parser does not read as one
+    t = re.sub(r"(?i)(\bchapter\s+[\d.]+,\s*)artic(?:ie|la|te)(?=\s+[\d.]+\b)", r"\1article", t)
     t = re.sub(r"\b(Sections?)(?=\d)", r"\1 ", t)
     t = re.sub(r"\bArizona(?=Revised)", "Arizona ", t)
     t = re.sub(r"\b(amended\s+)b[sy]?[.\s]+(?=add)", r"\1by ", t)
@@ -1036,28 +1041,127 @@ def parse_unit_changes(unit: Unit) -> list[Change]:
             replace(bare, scope_title=t, scope_chapter=None, scope_article=None, confidence="high", basis=titles.group(0))
             for t in _numbers(titles.group(1))
         ]
-    if not any(c.action == "repeal" and not c.section and c.scope_title for c in out):
-        return out
+    return _scope_lists(unit, out)
+
+
+# a list of a chapter's articles or a title's chapters that the sentence repeals or moves: "Title 11, chapter 5, articles
+# 1, 1.1, 1.2 and 1.3, Arizona Revised Statutes, are transferred" (1985 ch. 190, sec. 7, its "articTes" as the OCR read
+# it); "Title 42, chapters 2 through 7 and 10 ... are repealed" (1997 ch. 150). A restatement ("The transferred sections,
+# previously included in title 9, chapter 6, articles 1 ... 5, are renumbered") or a heading ("the headings of former
+# title 45, chapter 3, articles 1 ...") is marked by ``pre``
+_NUM = r"\d+(?:\.\d+)?"  # "2.1", not "4." ending a sentence
+_LISTED = rf"{_NUM}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+through\s+){_NUM})+"
+_SCOPE_LIST = re.compile(
+    r"(?P<pre>previously\s+included\s+in\s+|headings?\s+of\s+(?:former\s+)?)?\bTitle\s+(?P<t>\d{1,2}),\s*"
+    rf"(?:chapter\s+(?P<c>{_NUM}),\s*artic(?:le|te|ie)s|chapters)\s+(?P<list>{_LISTED})"
+    r"(?P<tail>(?:(?!previously\s+included|becoming)[^.]){0,220}?)\b(?:is|are)\s+(?P<verb>repealed|transferred|renumbered)\b",
+    re.I,
+)
+# a list joined to the first by "and" in the same sentence ("Title 2, chapters 1, 2 and 4 and title 18, chapters 1, 5, 6
+# and 7, Arizona Revised Statutes, are repealed", 1973 ch. 146, sec. 85)
+_JOINED_LIST = re.compile(
+    rf"\btitle\s+(?P<t>\d{{1,2}}),\s*(?:chapter\s+(?P<c>{_NUM}),\s*artic(?:le|te|ie)s|chapters)\s+(?P<list>{_LISTED})", re.I
+)
+
+
+def _whole_chapter_stated(text: str, t: str, c: str) -> bool:
+    """Whether ``text`` moves or repeals the whole of title ``t``, chapter ``c`` in a sentence of its own."""
+    return bool(
+        re.search(
+            rf"\bTitle\s+{t},\s*chapter\s+{re.escape(c)},\s*Arizona\s+Revised\s+Statutes,[^.]{{0,200}}?\b(?:is|are)\s+"
+            r"(?:transferred|repealed|renumbered)\b",
+            text,
+            re.I,
+        )
+    )
+
+
+def list_scopes(unit: Unit) -> set[tuple]:
+    """(action, title, chapter, article) of each scope row ``_scope_lists`` reads from the unit's lists, its clauses'
+    too: the reading that takes the place of a sentence's low mention, which a review row settling that mention
+    replaces in turn."""
+    classify_unit(unit)
+    return {
+        (c.action, c.scope_title, c.scope_chapter, c.scope_article) for u in [unit, *_clauses(unit)] for c in _scope_lists(u, [])
+    }
+
+
+def _scope_lists(unit: Unit, out: list[Change]) -> list[Change]:
+    """``out`` with one scope row for each article or chapter a list names (``_SCOPE_LIST``), in place of the row for the
+    whole chapter or title the parser fell back to. Left as read: a chapter row another sentence of the unit states
+    ("A. Title 41, chapter 32 ... is transferred ... Title 41, chapter 32, articles 1, 2 and 3 ... are transferred",
+    2016 ch. 80, sec. 3); articles renumbered within their chapter, whose sections keep their numbers ("articles 3 and 4
+    ... are renumbered as title 11, chapter 6, articles 5 and 6", 2010 ch. 244, sec. 6), which give no row."""
     text = re.sub(r"\s+", " ", _operative(unit))
-    chapters = re.search(
-        r"Title\s+(\d{1,2}),\s*chapters\s+([\d.,\s]+(?:(?:and|through)\s+[\d.]+\s*)+),?\s*(?:Arizona|and\s)", text, re.I
-    )
-    articles = re.search(
-        r"Title\s+(\d{1,2}),\s*chapter\s+([\d.]+),\s*articles\s+([\d.,\s]+(?:(?:and|through)\s+[\d.]+\s*)+),?\s*Arizona",
-        text,
-        re.I,
-    )
-    if not (chapters or articles):
+    if not re.search(r"\b(?:artic(?:le|te|ie)s|chapters)\b", text, re.I) or re.search(
+        r"\bdesignations?\s+of\s+(?:the\s+)?(?:titles?|chapters?|articles?)\b", text, re.I
+    ):
         return out
-    new = []
-    for c in out:
-        if c.action == "repeal" and not c.section and c.scope_title and articles and c.scope_chapter == articles.group(2):
-            new += [replace(c, scope_title=articles.group(1), scope_article=ar) for ar in _numbers(articles.group(3))]
-        elif c.action == "repeal" and not c.section and c.scope_title and chapters and not c.scope_chapter:
-            new += [replace(c, scope_title=chapters.group(1), scope_chapter=ch) for ch in _numbers(chapters.group(2))]
-        else:
-            new.append(c)
-    return [c for i, c in enumerate(new) if c not in new[:i]]
+    for m in _SCOPE_LIST.finditer(text):
+        if m["pre"]:
+            continue
+        action = "repeal" if m["verb"].lower() == "repealed" else "renumber"
+        after = text[m.end() : m.end() + 160]
+        lists = [(m["t"], m["c"], m["list"])] + [(j["t"], j["c"], j["list"]) for j in _JOINED_LIST.finditer(m["tail"])]
+        for t, c, listed in lists:
+            if (
+                action == "renumber"
+                and c
+                and re.match(
+                    rf"(?:\s+and\s+renumbered)?\s+(?:within\s+chapter|(?:for\s+placement\s+)?as\s+(?:title\s+{t},\s*"
+                    rf"chapter\s+{re.escape(c)},\s*)?articles?\b)",
+                    after,
+                    re.I,
+                )
+            ):
+                continue  # renumbered within the chapter: the sections keep their numbers
+            if c and _whole_chapter_stated(text, t, c):
+                continue  # the whole chapter goes by another sentence; the list restates it
+            want = [(t, c, u) if c else (t, u, None) for u in _numbers(listed.lower())]
+            rows = [x for x in out if x.action == action and not x.section and x.target_kind == "ars"]
+            broad = [
+                x
+                for x in rows
+                if x.scope_title in (t, None)
+                and (x.scope_chapter is None or bool(c and x.scope_chapter == c and not x.scope_article))
+            ]
+            held = {(x.scope_title, x.scope_chapter, x.scope_article) for x in rows if x not in broad}
+            like = broad or rows or [x for x in out if x.action == action] or [x for x in out if x.action != "mention"]
+            base = like[0] if like else Change(unit.number, action)
+            if not broad:
+                # a row of another sentence: the list's own date, else none ("B. Title 36, chapter 33, articles 2 and 3
+                # ... are repealed from and after December 31, 1987", where A's chapter 32 goes after December 31, 1990:
+                # 1984 Proposition 302, sec. 20)
+                stated = re.match(
+                    r"\s*(?:(?:effective\s+)?from\s+and\s+after|on|effective)\s+[A-Za-z]+\.?\s+\d{1,2},?\s*\d{4}", after, re.I
+                )
+                day = effective_day(stated.group(0)) if stated else None
+                base = replace(
+                    base,
+                    eff_kind="stated" if stated else None,
+                    eff_date=day,
+                    eff_clause=stated.group(0).strip() if stated else None,
+                    eff_uncertain=bool(stated) and day is None,
+                )
+            # the basis of the row the list replaces (a transfer's sentence, which says where the sections went; most
+            # repeals have none); a transfer that replaces none quotes its sentence to its end
+            if broad:
+                basis = base.basis
+            elif action == "renumber":
+                end = re.search(r"(?<!\d)\.(?:\s+(?=[A-Z(])|\s*$)", text[m.start() : m.start() + 400])
+                basis = text[m.start() : m.start() + (end.end() if end else 300)].strip()
+            else:
+                basis = None
+            add = [
+                replace(base, action=action, section=None, new_number=None, scope_title=w[0], scope_chapter=w[1],
+                        scope_article=w[2], basis=basis, confidence="high", target_kind="ars", listed=True)
+                for w in want
+                if w not in held
+            ]  # fmt: skip
+            # the low mention the sentence fell back to (no scope read) goes with the rows that read it
+            fell = [x for x in out if x.action == "mention" and not x.section and x.scope_title in (t, None)] if add else []
+            out = [x for x in out if x not in broad and x not in fell] + add
+    return [c for i, c in enumerate(out) if c not in out[:i]]
 
 
 # in a restated session-law section, a sentence that repeals ("C. Sections 28-231 to 28-234, inclusive, ... and 41-196,
@@ -1406,6 +1510,22 @@ def _unit_changes(unit: Unit) -> list[Change]:
         subject = tail[: extra[-1].start()]
     subjects = sections_in(subject, ranges=True) or sections_in(subject, loose=True)
     title, chapter, article = _scope(scope_first or subject)
+    if (
+        title
+        and not chapter
+        and (
+            garbled := re.search(
+                rf"\b(?i:title)\s+{title},\s*(?i:chapter)\s+([\dIl|]{{1,3}}),(?:\s*(?i:article)\s+(\d+(?:\.\d+)?)\b)?",
+                scope_first or subject,
+            )
+        )
+        and re.search(rf"\btitle\s+{title},\s*chapter\s+{_digits(garbled.group(1))},", unit.text, re.I)
+    ):
+        # "Title 45, chapter I3, ..." (1985 ch. 190, sec. 24), "Title 9, chapter ll, ..." (1986 ch. 281, sec. 1) and
+        # "Title 44, chapter Il, article 15" (1987 ch. 317, sec. 43): a 1 the OCR read as I or l, read as the chapter
+        # where the act section prints it in digits too ("previously included in title 45, chapter 13"), not the whole
+        # title
+        chapter, article = _digits(garbled.group(1)), garbled.group(2)
     scope_also = False  # "Title 23 ... is repealed, and sections 36-661 through 36-675, ... are repealed": the scope stays
     if verb.startswith("repealed"):
         # "Sections 46-273 to 46-277, inclusive, ARS, and sections 46-279 to 46-281, inclusive, ARS, are repealed"
@@ -1562,9 +1682,13 @@ def _unit_changes(unit: Unit) -> list[Change]:
             # the scope (the title, or the title and chapter it is added to) does not carry
             nums = []
             if cm := re.match(
-                r"\W*(?:a\s+)?(?:new\s+)?(?:chapter|article)s?\s+([\d.]+(?:(?:\s*,\s*|\s+and\s+)[\d.]+)*)", added, re.I
+                r"\W*(?:a\s+)?(?:new\s+)?(?:chapter|article)s?\s+([\d.]+(?:(?:\s*,\s*|\s+and\s+|\s+through\s+)[\d.]+)*)",
+                added,
+                re.I,
             ):
-                nums = [x.rstrip(".") for x in re.findall(r"\d+(?:\.\d+)?", cm.group(1))]
+                nums = [
+                    x.rstrip(".") for x in _numbers(cm.group(1).lower())
+                ]  # "adding new chapters 11 through 19" (1997 ch. 150)
             for num in nums or [None]:
                 out.append(
                     Change(
@@ -3185,6 +3309,16 @@ def parse_act(
         unit_changes = parse_unit_changes(u) + [
             c for sub in _clauses(u) for c in parse_unit_changes(sub) if c.action != "mention"
         ]
+        if any(c.scope_article and c.listed for c in unit_changes):
+            # a list read in one clause, where another clause moves or repeals the whole chapter ("A. Title 36, chapter
+            # 14 ... is transferred ... B. ... Title 36, chapter 14, articles 1, 2 and 3 ... are transferred", 1986 ch.
+            # 368, sec. 37): the list restates it
+            whole = re.sub(r"\s+", " ", _operative(u))
+            unit_changes = [
+                c
+                for c in unit_changes
+                if not (c.scope_article and c.listed and _whole_chapter_stated(whole, str(c.scope_title), str(c.scope_chapter)))
+            ]
         have = {c.section for c in unit_changes if c.action == "renumber" and c.new_number}
         # a unit amending an earlier session law's transfer section restates that law's renumberings ("Laws 1997,
         # chapter 220, section 56 is amended to read: Sec. 56. Transfer and renumber A. Sections 8-250 and 8-251 ... are

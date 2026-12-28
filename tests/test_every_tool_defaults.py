@@ -82,3 +82,23 @@ def test_a_page_citation_leaves_out_an_entry_that_is_not_a_string():
     con.execute("CREATE TABLE volumes (session_slug, dir, node_id)")
     assert store._page_citations(con, "s", [1040, None, 1067]) == []
     assert store._page_citations(con, "s", None) == []
+
+
+def test_a_page_folder_that_is_not_a_volume_of_the_rows_session_fails_the_build(tmp_path):
+    head = "# note\nsession\tyear\tnumber\telection\tyes\tno\tkind\tsubject\tpages\tsource\n"
+    row = "30th-legislature-1st-regular-session\t1971\t102\t1970\t211592\t120016\tk\ts\t{}\tsrc\n"
+    con = sqlite3.connect(":memory:")
+    con.executescript(index.SCHEMA)
+    con.execute(
+        "INSERT INTO volumes (session_slug, dir, year) VALUES ('30th-legislature-1st-regular-session', 'session-laws', 1971)"
+    )
+    con.execute(
+        "INSERT INTO volumes (session_slug, dir, year) VALUES ('29th-legislature-2nd-regular-session', 'session-laws-2', 1970)"
+    )
+    p = tmp_path / "m.tsv"
+    p.write_text(head + row.format('["session-laws-2/p1040"]'), encoding="utf-8")  # another session's volume
+    with pytest.raises(ValueError, match="not a volume of 30th-legislature-1st-regular-session"):
+        index._index_reviewed_measures(con, p)
+    p.write_text(head + row.format('["session-laws/p1040", "session-laws/p1067"]'), encoding="utf-8")
+    assert index._index_reviewed_measures(con, p) == 1
+    assert index._index_reviewed_measures(con, p) == 0  # the row is held now
