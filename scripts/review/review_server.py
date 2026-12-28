@@ -37,6 +37,24 @@ from typing import cast
 
 from azlex_tools import downloads
 
+
+def _sibling(name: str):
+    """A module beside this script, loaded by its path (this script is run as a file, not imported from a package)."""
+    import importlib.util
+    import sys
+
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+audit_pages = _sibling("audit_pages")
+
 QUEUE = Path("data/review/low-confidence.md")
 PAGES = Path("data/review/pages")
 PDF = Path("data/azmemory/pdf")
@@ -390,7 +408,17 @@ def index_html(q: dict) -> str:
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Review queue</title><style>{STYLE}</style>
 <header><strong>Review queue</strong><span class="note">{sum(len(v) for v in q.values())} rows on {len(q)} pages,
 the pages covering the most rows first</span></header><main><table><tr><th>page</th><th>rows</th><th>acts</th></tr>
-{"".join(body)}</table>{queue2_html()}{opinions_queue_html()}{saved_html()}</main></html>"""
+{"".join(body)}</table>{queue2_html()}{opinions_queue_html()}{_audit_link()}{saved_html()}</main></html>"""
+
+
+def _audit_link() -> str:
+    """A line on the front page for the sampled audit's human items, where the packet has them."""
+    its = audit_pages.items()
+    if not its:
+        return ""
+    its = [d for d in its if d["item"] not in audit_pages.OPTIONAL]
+    left = sum(audit_pages.saved(d["item"]).get("stage") != "verdicts" for d in its)
+    return f'<h2>Audit</h2><p><a href="/audit">The audit\'s human items</a>: {left} of {len(its)} left.</p>'
 
 
 def _tsv(path: Path) -> list[dict]:
@@ -840,19 +868,94 @@ class Handler(BaseHTTPRequestHandler):
             items = opinion_items()
             if (i := _opinion_at(items, m.group(1), int(m.group(2)))) is not None:
                 return self._send(200, opinion_html(items, i).encode())
+        if self.path == "/audit/practice":
+            return self._send(200, audit_pages.practice_front_html(TOKEN, STYLE).encode())
+        if (m := re.fullmatch(r"/audit/practice/(P\d{2})", self.path)) and (d := audit_pages.item(m.group(1), True)):
+            nxt = audit_pages.next_open(d["item"], True)
+            return self._send(200, audit_pages.page_html(d, TOKEN, nxt, STYLE, practice=True).encode())
+        if (m := re.fullmatch(r"/audit/practice/(P\d{2})/unit/(\d+)", self.path)) and (d := audit_pages.item(m.group(1), True)):
+            if (u := audit_pages.unit_html(d, int(m.group(2)))) is not None:
+                return self._send(200, u.encode())
+        if self.path == "/audit":
+            return self._send(200, audit_pages.front_html(STYLE).encode())
+        if self.path == "/audit/disagreements":
+            return self._send(200, audit_pages.disagreements_front_html(STYLE).encode())
+        if (m := re.fullmatch(r"/audit/disagreements/([0-9a-f]+)(/open)?", self.path)) and (
+            d := audit_pages.disagreement(m.group(1))
+        ):
+            # an entry on a human item not yet judged: held back (a required item), or opened only once confirmed
+            if (state := audit_pages.blind(d)) == "held":
+                return self._send(403, audit_pages.held_html(d).encode())
+            if state == "optional" and not m.group(2):
+                return self._send(200, audit_pages.confirm_html(d, STYLE).encode())
+            nxt = audit_pages.next_unpicked(d["id"])
+            return self._send(200, audit_pages.disagreement_html(d, TOKEN, nxt, STYLE).encode())
+        if (m := re.fullmatch(r"/audit/disagreements/([0-9a-f]+)/unit/(\d+)", self.path)) and (
+            d := audit_pages.disagreement(m.group(1))
+        ):
+            if audit_pages.blind(d) == "held":
+                return self._send(403, audit_pages.held_html(d).encode())
+            if (u := audit_pages.disagreement_unit_html(d, int(m.group(2)))) is not None:
+                return self._send(200, u.encode())
+        if (m := re.fullmatch(r"/audit/([AB]\d{3})", self.path)) and (d := audit_pages.item(m.group(1))):
+            return self._send(200, audit_pages.page_html(d, TOKEN, audit_pages.next_open(d["item"]), STYLE).encode())
+        if (m := re.fullmatch(r"/audit/([AB]\d{3})/unit/(\d+)", self.path)) and (d := audit_pages.item(m.group(1))):
+            if (u := audit_pages.unit_html(d, int(m.group(2)))) is not None:
+                return self._send(200, u.encode())
         if (m := re.fullmatch(r"/bill/(B\d+)(?:\?p=(\d+))?", self.path)) and (r := bill_items().get(m.group(1))):
             nxt = _next(list(bill_items()), m.group(1), bill_answer)
             return self._send(200, bill_html(m.group(1), r, int(m.group(2) or r["page"]), nxt).encode())
         self._send(404, b"not found")
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:  # noqa: N802 - http.server's name
+        """The audit's practice forms here (saved apart, never counted); every other form in ``_post_forms``."""
+        practice = re.fullmatch(r"/audit/practice/(?:(P\d{2})/(reading|verdict)|clear)", self.path)
+        if not practice:
+            return self._post_forms()
+        if not self._local():
+            return self._send(403, b"forbidden")
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if not 0 <= n <= 2_000_000:
+            return self._send(400, b"bad length")
+        form = urllib.parse.parse_qs(self.rfile.read(n).decode())
+        if not secrets.compare_digest(form.get("token", [""])[0], TOKEN):
+            return self._send(403, b"not saved: this page was opened before the review server restarted; reload it")
+        if practice.group(1) is None:
+            audit_pages.clear_practice()
+            to = "/audit/practice"
+        elif (d := audit_pages.item(practice.group(1), True)) is None:
+            return self._send(404, b"not a practice item")
+        elif practice.group(2) == "reading":
+            if audit_pages.saved(d["item"], True).get("reading"):
+                return self._send(409, b"a reading is already saved for this item; clear the practice answers to start over")
+            audit_pages.save_reading(d, form, practice=True)
+            to = f"/audit/practice/{d['item']}"
+        else:
+            try:
+                audit_pages.save_verdicts(d, form, practice=True)
+            except audit_pages.AlreadySaved:
+                return self._send(409, b"verdicts are already saved; clear the practice answers to start over")
+            except ValueError:
+                return self._send(409, b"save your own reading of the item first")
+            to = f"/audit/practice/{d['item']}"  # the model answer, on the item's own page
+        self.send_response(303)
+        self.send_header("Location", to)
+        self.end_headers()
+        return None
+
+    def _post_forms(self) -> None:
         if not self._local():
             return self._send(403, b"forbidden")
         p = self._page()
         name = re.fullmatch(r"/name/(N\d+)", self.path)
         bill = re.fullmatch(r"/bill/(B\d+)\?p=(\d+)", self.path)
         opinion = re.fullmatch(r"/opinion/(\d+)/(\d+)", self.path)
-        if not (p or name or bill or opinion):
+        audit = re.fullmatch(r"/audit/([AB]\d{3})/(reading|verdict)", self.path)
+        pick = re.fullmatch(r"/audit/disagreements/([0-9a-f]+)", self.path)
+        if not (p or name or bill or opinion or audit or pick):
             return self._send(404, b"not found")
         n = int(self.headers.get("Content-Length") or 0)
         form = urllib.parse.parse_qs(self.rfile.read(n).decode())
@@ -869,6 +972,43 @@ class Handler(BaseHTTPRequestHandler):
                 f"restarted. <a href='{html.escape(self.path)}'>Reload the page</a>, then paste what you typed:</p>"
                 f"<textarea rows='30' cols='100'>{typed}</textarea>".encode(),
             )
+        if pick:
+            if (d := audit_pages.disagreement(pick.group(1))) is None:
+                return self._send(404, b"not among the disagreements")
+            if audit_pages.blind(d) == "held":
+                return self._send(409, audit_pages.held_html(d).encode())
+            try:
+                audit_pages.save_pick(d, form)
+            except audit_pages.AlreadySaved:
+                return self._send(409, b"a pick is already saved for this entry; it is not replaced")
+            except ValueError:
+                return self._send(400, b"not saved: pick one of the answers")
+            nxt = audit_pages.next_unpicked(d["id"])
+            self.send_response(303)
+            self.send_header("Location", f"/audit/disagreements/{nxt}" if nxt else "/audit/disagreements")
+            self.end_headers()
+            return None
+        if audit:
+            if (d := audit_pages.item(audit.group(1))) is None:
+                return self._send(404, b"not in the audit")
+            if audit.group(2) == "reading":
+                if audit_pages.saved(d["item"]).get("reading"):
+                    return self._send(409, b"a reading is already saved for this item; it is not replaced")
+                audit_pages.save_reading(d, form)
+                to = f"/audit/{d['item']}"
+            else:
+                try:
+                    audit_pages.save_verdicts(d, form)
+                except audit_pages.AlreadySaved:
+                    return self._send(409, b"verdicts are already saved for this item; they are not replaced")
+                except ValueError:
+                    return self._send(409, b"save your own reading of the item first")
+                nxt = audit_pages.next_open(d["item"])
+                to = f"/audit/{nxt}" if nxt else "/audit"
+            self.send_response(303)
+            self.send_header("Location", to)
+            self.end_headers()
+            return None
         if opinion:
             items = opinion_items()
             if (i := _opinion_at(items, opinion.group(1), int(opinion.group(2)))) is None:
