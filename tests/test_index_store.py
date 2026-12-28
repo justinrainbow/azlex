@@ -3056,6 +3056,64 @@ def test_a_section_an_act_adds_with_its_chapter_is_placed_by_the_headings_printe
     assert (store._ADDING_LEAD.search(one) or [None] * 9)[5] is None
 
 
+def test_an_adding_acts_lead_in_is_read_in_the_forms_the_volumes_print():
+    """Lead-ins the placement missed: "is amended, by adding" (1960 ch. 126), "is amended. by adding" (1961 ch. 62), the
+    chapter before the title (1956 ch. 6), "adding a new chapter" (1956 ch. 123) and a whole new title (1978 ch. 213)."""
+
+    def lead(text: str) -> tuple:
+        m = store._adding_lead(text)
+        assert m is not None
+        return m.groups()
+
+    g = lead("Section 1. Title 44, chapter 12, Arizona Revised Statutes, is amended, by adding article 17, sections 44-2041 to"
+             " 44-2065, inclusive, to read:")  # fmt: skip
+    assert (g[0], g[1], g[4]) == ("44", "12", "17")
+    g = lead("Section 1. Title 14, chapter 1, Arizona Revised Statutes, is amended. by adding article 4, sections 14-141 to"
+             " 14-148, inclusive, to read:")  # fmt: skip
+    assert (g[0], g[1], g[4]) == ("14", "1", "4")
+    g = lead("Section 1. Chapter 3, title 41, Arizona Revised Statutes, is amended by adding article 5.2 to read: ARTICLE 5.2.")
+    assert (g[0], g[1], g[4]) == ("41", "3", "5.2")
+    g = lead("Sec. 2. Title 6, Arizona Revised Statutes, is amended by adding a new chapter 5, to read: CHAPTER 5 SMALL LOANS")
+    assert (g[6], g[7]) == ("6", "5")
+    g = lead("Sec. 2. Arizona Revised Statutes is amended by adding a new title 43, to read: ++TITLE 43++")
+    assert g[8] == "43"
+
+
+def test_an_article_numbered_with_a_decimal_is_not_read_back_into_its_whole_number():
+    """ "adding article 8.1 to read" is article 8.1 (1974 ch. 198 sec. 1, title 41, chapter 7; 1974 ch. 199 sec. 4, title
+    38, chapter 3), not article 8 read as the start of a range "article 8 to ..."; a range stays unread."""
+    for text, want in (
+        ("Section 1. Title 41, chapter 7, Arizona Revised Statutes, is amended by adding article 8.1 to read: CH—198 1101"
+         " LAWS OF ARIZONA ARTICLE 8.1 REGISTRATION AND REGULATION OF LOBBYISTS 41-1231. Definitions", ("41", "7", "8.1")),
+        ("Sec. 4. Title 38, chapter 3, Arizona Revised Statutes, is amended by adding article 8.1 to read: ARTICLE 8.1"
+         " STANDARDS OF CONDUCT 38-520. Standards of conduct", ("38", "3", "8.1")),
+    ):  # fmt: skip
+        m = store._adding_lead(text)
+        assert m is not None and (m[1], m[2], m[5]) == want
+    rng = "Title 44, chapter 14, Arizona Revised Statutes, is amended by adding article 3 to 5, to read:"
+    assert (store._adding_lead(rng) or [None] * 10)[5] is None
+
+
+def test_the_acts_own_chapter_in_a_running_page_header_is_not_a_chapter_of_the_title():
+    """1975 ch. 69 sec. 2 adds title 10, chapter 1, articles 1 to 12; each page's header prints "CHAPTER 69", which placed
+    10-082 in chapter 69, so 1994 ch. 223's repeal of chapter 1, articles 1 to 12 never reached it."""
+    import sqlite3
+
+    con = sqlite3.connect(":memory:")
+    con.executescript(index.SCHEMA)
+    body = (
+        "Sec. 2. Title 10, chapter 1, Arizona Revised Statutes, is amended by adding new articles 1 through 12, to read:"
+        " ARTICLE 1. SUBSTANTIVE PROVISIONS 10-001. Short title ... ARTICLE 7. VOLUNTARY DISSOLUTION AND LIQUIDATION"
+        " 10-080. Dissolution ... THE CORPORATION SHALL CHAPTER 69 INTENT TO DISSOLVE ... 10-082. Revocation ..."
+    )
+    place = store._adding_place(con, body, "10-082", "10", "69")
+    assert place is not None and place[:2] == ("1", "7")
+    # an act whose own chapter is the one its lead-in adds keeps that chapter's heading
+    own = "Sec. 2. Title 6, Arizona Revised Statutes, is amended by adding chapter 5, to read: CHAPTER 5 SMALL LOANS ARTICLE 2. FEES 6-621. Fee"
+    place = store._adding_place(con, own, "6-621", "6", "5")
+    assert place is not None and place[:2] == ("5", "2")
+
+
 def test_a_heading_read_over_an_added_section_is_a_heading_not_a_cross_reference_or_a_misread():
     lead = "Sec. 2. Title 6, Arizona Revised Statutes, is amended by adding chapter 2, to read: CHAPTER 2 BANKS "
     # a cross-reference in all-caps added text is not a heading (1973 ch. 116 sec. 2, 2025 ch. 207 sec. 2)

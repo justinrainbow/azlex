@@ -802,6 +802,44 @@ def test_renumbering_sentences_and_a_target_whose_last_digit_was_read_as_a_brack
     assert "as section 56-1002," in acts.repair_citation("as section 56-1002, Arizona")
 
 
+def test_renumbering_sentences_in_the_other_word_orders_and_past_the_units_6000th_character():
+    """1973 ch. 75: "as respectively sections"; 1982 ch. 168: the article's own move first in the sentence; 1996 ch. 76
+    sec. 7: a renumbering after the unit's 6,000th character."""
+    u = acts.Unit(
+        number="18",
+        text="Sec. 18. Transfer and renumbering\n\nSections 14-597 and 14-598, Arizona Revised Statutes, are transferred "
+        "for placement in the new Title 14, chapter 3, article 5, Arizona Revised Statutes, as respectively sections "
+        "14-3506 and 14-3507.",
+    )
+    assert [(c.section, c.new_number) for c in acts.renumber_sentences(u)] == [("14-597", "14-3506"), ("14-598", "14-3507")]
+    u = acts.Unit(
+        number="5",
+        text="Sec. 5. Transfer and renumber\n\nTitle 11, chapter 3, article 8, Arizona Revised Statutes, is transferred "
+        "for placement in title 12, chapter 2, Arizona Revised Statutes, as article 8, and existing §§ 11-551 through "
+        "11-553 are renumbered, respectively, as §§ 12-281 through 12-283, Arizona Revised Statutes.",
+    )
+    assert [(c.section, c.new_number) for c in acts.renumber_sentences(u)] == [
+        ("11-551", "12-281"),
+        ("11-552", "12-282"),
+        ("11-553", "12-283"),
+    ]
+    filler = "The transferred sections 28-701 and 28-702, Arizona Revised Statutes, are renumbered as sections 28-2001 and 28-2002, respectively. "
+    u = acts.Unit(
+        number="7",
+        text="Sec. 7. Transfer and renumber\n\n" + filler * 50 + "The transferred sections 28-1211, 28-1212 and "
+        "28-1213, Arizona Revised Statutes, as added by Laws 1995, chapter 132, section 3, previously included in title "
+        "28, chapter 3, article 15, Arizona Revised Statutes, as added by Laws 1995, chapter 132, section 3, are renumbered "
+        "for placement in title 28, chapter 7, article 15, Arizona Revised Statutes, as sections 28-2511, 28-2512 and "
+        "28-2513, respectively.",
+    )
+    assert len(u.text) > 6000
+    assert [(c.section, c.new_number) for c in acts.renumber_sentences(u)][-3:] == [
+        ("28-1211", "28-2511"),
+        ("28-1212", "28-2512"),
+        ("28-1213", "28-2513"),
+    ]
+
+
 def test_a_section_number_alone_on_its_line_is_a_citation_not_an_added_heading():
     """1997 ch. 257: "...ESTABLISHED PURSUANT TO SECTION\n\n42-1241.\n\nB. BEGINNING ..." adds 36-797 only."""
     text = (
@@ -1994,6 +2032,70 @@ def test_added_chapter_and_articles_carry_their_numbers():
     assert got == [("add_article", "4", "1"), ("add_article", "4", "1.1")]
 
 
+def test_a_heading_after_a_line_number_an_article_caption_or_a_page_header_is_an_added_section():
+    """Headings the reader missed because the line holds something before them: the OCR's line number (1977 ch. 142
+    sec. 39, "27 13-107. Time limitations"), the article's caption in capitals (1965 ch. 27 sec. 3, "ARTICLE 2. VOTING
+    RIGHTS 41-1421. VOTING RIGHTS") and the running page header (1974 ch. 200 sec. 4, "1126 CH—200 LAWS OF ARIZONA
+    41-2062. Standard weights and measures"). Each only adds a section: the headings read before stay."""
+
+    def added(text: str) -> list[str]:
+        u = acts.classify_unit(acts.Unit(number="1", text=text))
+        return [c.section for c in acts.parse_unit_changes(u) if c.action == "add" and c.section]
+
+    assert added(
+        "Sec. 39. Title 13, Arizona Revised Statutes, is amended by adding a new chapter 1, to read:\n\nCHAPTER 1\nGENERAL"
+        " PROVISIONS\n13-106. Classes A. X.\n\n26 TO BE PAID BY THE STATE.\n\n27 13-107. Time limitations 28 A. Y.\n"
+        "13-109. Venue Z."
+    ) == ["13-106", "13-109", "13-107"]
+    assert "41-1421" in added(
+        "Sec. 3. Title 41, chapter 9, Arizona Revised Statutes, is amended by adding articles 1 and 2, to read:\n\nARTICLE 1."
+        " GENERAL\n41-1401. Definitions X.\n\nARTICLE 2. VOTING RIGHTS 41-1421. VOTING RIGHTS\n\nA citizen Y."
+    )
+    assert "41-2062" in added(
+        "Sec. 4. Title 41, Arizona Revised Statutes, is amended by adding chapter 15, to read:\n\nCHAPTER 15\nWEIGHTS\n"
+        "41-2061. Definitions X.\n\nCHAPTER. 1126 CH—200 LAWS OF ARIZONA 41-2062. Standard weights and measures Y."
+    )
+    # a citation that ends a sentence is no heading ("... PURSUANT TO SECTION 41-1279. THE REPORT")
+    assert "41-1279" not in added(
+        "Sec. 1. Title 41, chapter 7, Arizona Revised Statutes, is amended by adding article 10, to read:\n\nARTICLE 10."
+        " AUDITS\n41-1351. Audit X ESTABLISHED PURSUANT TO SECTION 41-1279. THE REPORT SHALL Y."
+    )
+
+
+def test_a_heading_read_after_a_line_number_stays_out_of_the_titles_pairing():
+    """1977 ch. 142: the title cites 13-1003, 13-1863 and 13-293. Sec. 59's 13-1003, read after the OCR's line number,
+    is the act's; it does not take 13-1003 from sec. 72's body number 13-1803 (which then paired with 13-1863), and sec.
+    91's 13-2903 is no second candidate beside sec. 118's 13-1293 for 13-293: the review rows of those pairings apply."""
+    chapter = (
+        "CHAPTER 142\nAN ACT\nRELATING TO CRIMES; AMENDING SECTIONS 13-1003, 13-1863 AND 13-293, ARIZONA REVISED STATUTES."
+        "\nBe it enacted:"
+    )
+    units = [
+        acts.Unit(
+            number="59",
+            text="Sec. 59. Title 13, Arizona Revised Statutes, is amended by adding chapter 10, to read:\n\nCHAPTER 10\n"
+            "PREPARATORY OFFENSES\n13-1001. Attempt X.\n\n27 13-1003. Conspiracy Y.",
+        ),
+        acts.Unit(
+            number="72",
+            text="Sec. 72. Title 13, Arizona Revised Statutes, is amended by adding chapter 18, to read:\n\nCHAPTER 18\n"
+            "GAMBLING\n13-1803. Unlawful use of means Z.",
+        ),
+        acts.Unit(
+            number="91",
+            text="Sec. 91. Title 13, Arizona Revised Statutes, is amended by adding chapter 29, to read:\n\nCHAPTER 29\n"
+            "OFFENSES AGAINST PUBLIC ORDER\n13-2901. Definitions X.\n\n12 13-2903. Riot Y.",
+        ),
+        acts.Unit(
+            number="118",
+            text="Sec. 118. Section 13-1293, Arizona Revised Statutes, is amended to read:\n\n13-1293. Search W.",
+        ),
+    ]
+    got = {(c.act_section, c.action, c.section, c.confidence) for c in acts.parse_act(chapter, units).changes}
+    assert {("59", "add", "13-1003", "high"), ("72", "add", "13-1003", "low"), ("118", "amend", "13-293", "low")} <= got
+    assert ("", "mention", "13-1863", "low") in got and ("91", "add", "13-2903", "high") in got
+
+
 def test_paired_renumbers_keep_their_placement():
     # 1977 ch. 142 sec. 158: the pairs "13-1671 as 13-4011, ..." placed in title 13, chapter 38, article 16
     text = (
@@ -2271,3 +2373,55 @@ def test_a_chapter_number_the_ocr_misread_is_read_where_the_act_section_prints_i
     assert scopes(moved.replace("title 9, chapter 11", "title 9, chapter 12")) == [("9", None)]
     # a lower-case i is not taken for a 1 ("Title 45, chapter i, article 1", 2008 ch. 216, sec. 2, printed once)
     assert scopes(moved.replace("chapter ll", "chapter i").replace("title 9, chapter 11", "title 9, chapter 1")) == [("9", None)]
+
+
+@pytest.mark.parametrize(
+    "line, expected",
+    [
+        # each section its own version (1993 ch. 112 sec. 20; ch. 131 sec. 5, the phrases set off by commas)
+        (
+            "Section 18-217, Arizona Revised Statutes, as amended by section 4 of this act and section 34-201, Arizona Revised"
+            " Statutes, as amended by section 10 of this act are repealed from and after July 1, 1994.",
+            [("18-217", "as amended by section 4 of this act"), ("34-201", "as amended by section 10 of this act")],
+        ),
+        (
+            "Section 18-217, Arizona Revised Statutes, as amended by section 1 of this act, and section 34-201, Arizona"
+            " Revised Statutes, as amended by section 3 of this act, are repealed from and after July 1, 1994.",
+            [("18-217", "as amended by section 1 of this act"), ("34-201", "as amended by section 3 of this act")],
+        ),
+        # one phrase a list shares (1982 ch. 2 sec. 7)
+        (
+            "Sections 48-1031, 43-1074, Arizona Revised Statutes, and section 43-1078, Arizona Revised Statutes, as added by"
+            " section 4 of this act, are repealed from and after December 31, 1987.",
+            [(s, "as added by section 4 of this act") for s in ("48-1031", "43-1074", "43-1078")],
+        ),
+    ],
+)
+def test_a_repeal_gives_each_section_the_version_phrase_after_it(line, expected):
+    u = acts.Unit(number="20", text="Sec. 20. Delayed repeal\n" + line)
+    acts.classify_unit(u)
+    got = [(c.section, c.basis) for c in acts.parse_unit_changes(u) if c.action == "repeal"]
+    assert sorted(got) == sorted(expected)
+
+
+def test_a_numbered_repeal_list_reads_its_chapters_articles_and_session_laws():
+    # 1998 ch. 178 sec. 18: the list's lead-in dates it
+    u = acts.Unit(
+        number="18",
+        text="Sec. 18. Delayed repeal\n\nThe following are repealed from and after October 31, 1998:\n\n1. Title 36, chapter 4,"
+        " article 8, Arizona Revised Statutes.\n\n2. Title 36, chapter 10, Arizona Revised Statutes.",
+    )
+    acts.classify_unit(u)
+    got = [(c.scope_title, c.scope_chapter, c.scope_article, c.eff_date) for c in acts.parse_unit_changes(u)]
+    assert got == [("36", "4", "8", dt.date(1998, 11, 1)), ("36", "10", None, dt.date(1998, 11, 1))]
+    # 2000 ch. 99 sec. 8: an article and a session law
+    u = acts.Unit(
+        number="8",
+        text="Sec. 8. Repeal The following are repealed:\n\n1. Title 28, chapter 25, article 9, Arizona Revised Statutes.\n\n"
+        "2. Laws 1999, chapter 213, section 10.",
+    )
+    acts.classify_unit(u)
+    got = [
+        (c.target_kind, c.scope_article, c.target_year, c.target_chapter, c.target_section) for c in acts.parse_unit_changes(u)
+    ]
+    assert got == [("ars", "9", None, None, None), ("session_law", None, 1999, "213", "10")]

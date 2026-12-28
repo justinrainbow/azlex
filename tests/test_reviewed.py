@@ -483,3 +483,27 @@ def test_every_reviewed_mention_still_applies_to_what_the_parser_reads_from_its_
         assert not left, (row["n"], left)
         checked += 1
     assert checked >= 9  # rows 382, 383, 431, 432, 452-454, 460, 461, 483, 557 among them
+
+
+def test_a_missing_row_whose_changes_are_held_is_applied_not_lost(tmp_path):
+    # a "missing" row has no reading to replace (1962 ch. 101 sec. 5's expiry): it is applied, not "not found"
+    p = tmp_path / "reviewed.md"
+    p.write_text(HEAD
+        + "| 578 | 1925 | 20 | 14 | missing |  | x |  | p |  | your reading of the page | repeal RS1913 Civil 3010; expire 13-101 on 1926-01-01 |\n"
+        + "| 579 | 1925 | 20 | 13 | repeal | RS1913 Civil 3099 | x |  | p |  | you | repeal RS1913 Civil 3011 |\n")  # fmt: skip
+    con = _db()
+    stats = reviewed.apply(con, log=lambda *_: None, path=p)
+    # 578 is applied; 579's reading is gone and its change is not held, so it is the one left to look into
+    assert stats["not_found"] == [579] and stats["not_found_unsettled"] == [579]
+    assert con.execute("SELECT eff_date FROM act_sections WHERE action = 'expire' AND section = '13-101'").fetchone() == (
+        "1926-01-01",
+    )
+
+
+def test_a_missing_row_whose_changes_are_not_held_is_lost(tmp_path, monkeypatch):
+    p = tmp_path / "reviewed.md"
+    p.write_text(HEAD + "| 578 | 1925 | 20 | 14 | missing |  | x |  | p |  | your reading of the page | repeal RS1913 Civil 3010 |\n")  # fmt: skip
+    con = _db()
+    monkeypatch.setattr(reviewed, "_held", lambda *_: False)  # as if a later step had dropped what the row adds
+    stats = reviewed.apply(con, log=lambda *_: None, path=p)
+    assert stats["not_found"] == [578] and stats["not_found_unsettled"] == [578]

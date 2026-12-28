@@ -76,6 +76,28 @@ _BASIS = re.compile(
     re.I,
 )
 
+# a version phrase that ends where its section's part of the sentence ends (_own_basis)
+_BASIS_IN_PART = re.compile(_BASIS.pattern.replace(r"(?=,|;|\s(?:is|are)\b)", r"(?=,|;|\s(?:is|are)\b|\s*$)"), re.I)
+
+
+def _own_basis(text: str, sec: str, subjects: list[str], basis: str | None) -> str | None:
+    """The version phrase that follows ``sec`` itself where a sentence names two sections, each with its own ("Section
+    18-217 ... as amended by section 4 of this act and section 34-201 ... as amended by section 10 of this act are
+    repealed", 1993 ch. 112 sec. 20): read from ``sec`` to the next section the sentence names. ``basis`` (the
+    sentence's one phrase) where the sentence holds fewer than two, or none follows ``sec`` before the next section."""
+    flat = re.sub(r"\s+", " ", text)
+    if len(subjects) < 2 or len(re.findall(r"\bas\s+(?:amended|added)\s+by\b", flat, re.I)) < 2:
+        return basis
+    at = {x: m.start() for x in subjects if (m := re.search(rf"(?<![\d.-]){re.escape(x)}(?![\d.])", flat))}
+    if sec not in at:
+        return basis
+    end = min((v for v in at.values() if v > at[sec]), default=len(flat))
+    part = re.sub(r"[\s,]*(?:and\s+)?(?:sections?\s+)?$", "", flat[at[sec] : end], flags=re.I)
+    m = _BASIS_IN_PART.search(part)
+    # none of its own: the sentence's, which a list shares ("Sections 48-1031, 43-1074 ... and § 43-1078, Arizona
+    # Revised Statutes, as added by § 4 of this act, are repealed", 1982 ch. 2 sec. 7)
+    return _basis_digits(m.group(0).strip(" ,")) if m else basis
+
 
 def _basis_digits(basis: str) -> str:
     """A basis as printed, the OCR's letters in its section numbers read as the 1 they are ("section I" -> "section 1")
@@ -240,6 +262,18 @@ def _comma_heading_fits(h: str, at: int, body: str) -> str | None:
     return h
 
 
+# a heading on its line after what the volume or the OCR prints before it there: the OCR's line number ("27 13-107. Time
+# limitations", 1977 ch. 142 sec. 39), an article's caption in capitals ("ARTICLE 2. VOTING RIGHTS 41-1421. VOTING
+# RIGHTS", 1965 ch. 27 sec. 3), or the running page header ("1126 CH—200 LAWS OF ARIZONA 41-2062. Standard weights",
+# 1974 ch. 200 sec. 4)
+_ADDED_HEADING_PREFIXED = re.compile(
+    r"(?:^\d{1,2}[ \t]+"
+    r"|^(?:\+\+)?ARTICLE[ \t]+\d+(?:\.\d+)?\.?\"?[ \t]+[A-Z][A-Z ,;'&-]{2,80}?(?:\+\+)?[ \t]+"
+    r"|\b\d{1,4}[ \t]+CH[ \t]*[-—–]+[ \t]*\d+[ \t]+LAWS[ \t]+OF[ \t]+ARIZONA[ \t]+"
+    r"|\bCH[ \t]*[-—–]+[ \t]*\d+[ \t]+\d{1,4}[ \t]+LAWS[ \t]+OF[ \t]+ARIZONA[ \t]+)"
+    r"(?:§[ \t]*)?(\d{1,2}-\d{1,5}[A-Za-z]?\d*(?:\.\d{1,3})*)\.[ \t]+[A-Z]",
+    re.M,
+)
 _ADDED_HEADING_CAPTION = re.compile(
     r"(?:ARTICLE|CHAPTER)\s+[\d.]+[.,]?\s+[A-Z][A-Z ,;'/&()-]*?\s+(\d{1,2}-\d{1,5}[A-Za-z]?\d*(?:\.\d{1,3})*)[.,]\s+[A-Z][a-z]"
 )
@@ -436,6 +470,8 @@ class Change:
     target_section: str | None = None
     # read from a list of articles or chapters (``_scope_lists``), while the act is parsed; not stored
     listed: bool = field(default=False, compare=False, repr=False)
+    # a heading only _ADDED_HEADING_PREFIXED reads: taken at its printed number, kept out of the title pairing; not stored
+    printed: bool = field(default=False, compare=False, repr=False)
 
 
 @dataclass
@@ -939,9 +975,25 @@ def _operative_clean(unit: Unit) -> str:
     if cut >= 0:
         return repair_citation(head[: cut + 1])
     paras = [p for p in body.split("\n\n") if p.strip()]
-    if len(paras) > 1 and not _VERB.search(paras[0]):
-        return repair_citation(paras[0] + " " + paras[1])  # the sentence ran across a paragraph break
+    if len(paras) > 1 and (
+        not _VERB.search(paras[0]) or (_DANGLING.search(paras[0]) and not _CLOSING.match(paras[1].lstrip(" -.,")))
+    ):
+        # the sentence ran across a paragraph break: no verb yet, or a verb whose date is in the next paragraph ("is
+        # repealed on\n\nJanuary 1, 1994.", 1988 ch. 237 sec. 21)
+        return repair_citation(paras[0] + " " + paras[1])
     return repair_citation(paras[0] if paras else "")
+
+
+# a first paragraph that ends on a date's lead-in or inside the date ("from and after December 31,\n\n2007.", 2001
+# ch. 267 sec. 3), the rest in the next. Not on any comma: a renumbering sentence broken after one (2011 ch. 1 sec. 56)
+# is read whole by renumber_sentences, under its own basis
+_DANGLING = re.compile(
+    r"(?:\b(?:on|from\s+and\s+after|effective|after)|\b(?:January|February|March|April|May|June|July|August|September"
+    r"|October|November|December)\s+\d{1,2},?)\s*$",
+    re.I,
+)
+# the act's closing lines, which no sentence runs into ("Approved by the Governor, June 21, 1988.")
+_CLOSING = re.compile(r"(?:Approved|Filed|Passed)\b", re.I)
 
 
 def _operative(unit: Unit) -> str:
@@ -1402,7 +1454,12 @@ def _unit_changes(unit: Unit) -> list[Change]:
         return []
     text = re.sub(r"\s+", " ", _operative(unit)).strip()
     n = unit.number
-    if re.match(r"^\W*(?:\w+\s+){0,2}the\s+following(?:\s+sections?)?\s+(?:is|are)\s+repealed\W*$", text, re.I):
+    if lead := re.match(
+        r"^\W*(?:\w+\s+){0,2}the\s+following(?:\s+sections?)?\s+(?:is|are)\s+repealed"
+        r"(\s+(?:(?:effective\s+)?from\s+and\s+after|on|effective)\s+[A-Z][a-z]+\.?\s+\d{1,2},?\s*\d{4})?\W*$",
+        text,
+        re.I,
+    ):
         # "The following sections are repealed: 1. Section 43-102.02, Arizona Revised Statutes, ..." (1979 on)
         body, _ = strip_unit_prefix(unit.text)
         flat = re.sub(r"\s+", " ", repair_citation(body[:6000]))
@@ -1427,6 +1484,41 @@ def _unit_changes(unit: Unit) -> list[Change]:
             )
             for sec in sections_in(m.group(1), ranges=True)
         ]
+        # the list's other items: a title's chapter or article ("1. Title 36, chapter 4, article 8, Arizona Revised
+        # Statutes. 2. Title 36, chapter 10, Arizona Revised Statutes", 1998 ch. 178 sec. 18), or a session law ("2. Laws
+        # 1999, chapter 213, section 10", 2000 ch. 99 sec. 8)
+        items = re.split(r"(?:^|\s)\d{1,2}\.\s+(?=[A-Z])", flat.split(":", 1)[1] if ":" in flat else "")[1:]
+        for item in items:
+            if sc := re.match(
+                r"Title\s+(\d{1,2}),\s*chapter\s+(\d{1,2}(?:\.\d)?)(?:,\s*article\s+(\d{1,2}(?:\.\d)?))?,?\s*Arizona\s+Revised"
+                r"\s+Statutes",
+                item,
+                re.I,
+            ):
+                version = _VERSION.match(item[sc.end() :])
+                listed.append(
+                    Change(
+                        n,
+                        "repeal",
+                        scope_title=sc.group(1),
+                        scope_chapter=sc.group(2),
+                        scope_article=sc.group(3),
+                        basis=re.sub(r"[.\s]+$", "", item[: sc.end() + (version.end() if version else 0)]).strip(),
+                    )
+                )
+            elif re.match(r"Laws\s+\d{4}", item):
+                # the list's verb, which the item does not repeat
+                said = re.sub(r"[.\s]+$", "", item) + " is repealed."
+                listed += [c for c in session_law_changes(n, said) if c.action == "repeal"]
+        if lead.group(1) and listed:
+            day = effective_day(lead.group(1).strip())
+            for c in listed:
+                c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = (
+                    "stated",
+                    day,
+                    re.sub(r"\s+", " ", text)[:300],
+                    day is None,
+                )
         if listed:
             return listed
     ars = _ARS.search(text)
@@ -1604,6 +1696,9 @@ def _unit_changes(unit: Unit) -> list[Change]:
             kind = "add_article" if re.search(r"\barticles?\b", added, re.I) else "add_chapter"
             body, _ = strip_unit_prefix(unit.text)
             heads = [h for h in _ADDED_HEADING.findall(body) if _SECTION_FULL.match(h)]
+            base = list(heads)
+            prefixed = [h for h in _ADDED_HEADING_PREFIXED.findall(body) if _SECTION_FULL.match(h) and h not in heads]
+            heads += prefixed
             heads += [h for h in _ADDED_HEADING_RUN_ON.findall(body) if heads and _SECTION_FULL.match(h)]
             commas: dict[str, str] = {}  # the number taken: the basis note
             for m in _ADDED_HEADING_COMMA.finditer(body):
@@ -1663,6 +1758,18 @@ def _unit_changes(unit: Unit) -> list[Change]:
                 title is not None
                 and re.match(r"\W*(?:a\s+new\s+)?(?:chapter|article)\s+[\d.]+\s*,?\s*which\s+is\s+entitled\b", added, re.I)
             )
+            # a heading only the prefixed form reads (the older forms, the run-on and inline headings and the captions
+            # not reading it) is taken at its printed number and kept out of the act title's pairing (parse_act)
+            older = set(base) | set(captions)
+            if base:
+                older |= set(_ADDED_HEADING_RUN_ON.findall(body)) | set(commas)
+            else:
+                older |= {  # the inline form, which reads only where no other form does
+                    m.group(1)
+                    for m in _ADDED_HEADING_INLINE.finditer(body)
+                    if _SECTION_FULL.match(m.group(1)) and re.fullmatch(r"[A-Z,;'-]+", body[m.end(1) + 1 :].split()[0])
+                }
+            printed = set(prefixed) - older
             for s in dict.fromkeys(heads):
                 # a section heading inside the added article whose title matches the scope is the act's own addition
                 sure = witnessed is not None and s.split("-")[0] == witnessed
@@ -1676,6 +1783,7 @@ def _unit_changes(unit: Unit) -> list[Change]:
                         scope_title=title,
                         scope_chapter=chapter,
                         scope_article=article,
+                        printed=s in printed,
                     )
                 )
             # the number added ("adding a new chapter 5", "adding articles 2 and 3"): the chapter's or article's own, which
@@ -1740,7 +1848,16 @@ def _unit_changes(unit: Unit) -> list[Change]:
                 after = next((d for d in dated if d[0] > at), None)
                 if after and (day := effective_day(re.sub(r"^repealed\s+", "", after[1]))) and day != rdate:
                     own = {**eff, "eff_date": day, "eff_clause": after[1]}
-            out.append(Change(n, "repeal", section=s, basis=basis, confidence="low" if s in loose else "high", **own))
+            out.append(
+                Change(
+                    n,
+                    "repeal",
+                    section=s,
+                    basis=_own_basis(text, s, subjects, basis),
+                    confidence="low" if s in loose else "high",
+                    **own,
+                )
+            )
         if scope_first and subjects:
             out.append(
                 Change(
@@ -1822,7 +1939,7 @@ def _unit_changes(unit: Unit) -> list[Change]:
                 out.append(Change(n, "renumber", section=s, basis=basis, confidence="low"))
     if verb.startswith("amended") and (dm := _AMENDED_FROM.match(tail, vm.start("verb"), vm.start("verb") + 120)):
         # "Section 35-902, ..., is amended effective from and after December 31, 2016, to read:" (2016 ch. 372)
-        d = effective_day(dm.group(0))
+        d = effective_day(re.sub(r"\s+", " ", dm.group(0)))
         for c in out:
             if c.action in ("amend", "add", "add_article", "add_chapter") and not c.eff_kind:
                 c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = "stated", d, re.sub(r"\s+", " ", dm.group(0)), d is None
@@ -1880,7 +1997,7 @@ def renumber_pairs(unit: Unit) -> list[Change]:
 
 _RENUMBERED_AS = re.compile(
     r"(?:is|are)\s+(?:hereby\s+)?(?:transferred(?:\s+and\s+renumbered)?|renumbered)\b(?:[^.:;]|\.(?=\d))*?\bas\s+"
-    r"(?:a\s+)?(?:new\s+)?(?:sections?|§§?)\s+(?P<new>\d[^:;]*)",
+    r"(?:respectively,?\s+)?(?:a\s+)?(?:new\s+)?(?:sections?|§§?)\s+(?P<new>\d[^:;]*)",
     re.I,
 )
 
@@ -1889,18 +2006,28 @@ def renumber_sentences(unit: Unit) -> list[Change]:
     """Each sentence of a unit that transfers or renumbers sections, whatever comes between the verb and "as":
     "Section 42-139.21, Arizona Revised Statutes, is transferred and renumbered for placement in ... as section
     42-2101" (a unit's second sentence, 1997 ch. 150), "sections 10-201 through 10-218 ... as sections 10-1801 through
-    10-1818, respectively" (1996 ch. 76), "is renumbered from and after December 31, 1998 ... as section" (1998 ch. 1)."""
+    10-1818, respectively" (1996 ch. 76), "is renumbered from and after December 31, 1998 ... as section" (1998 ch. 1),
+    "are transferred ... as respectively sections 14-3506 and 14-3507" (1973 ch. 75). Where the sentence first moves the
+    article ("Title 11, chapter 3, article 8 ... is transferred ... as article 8, and existing §§ 11-551 through 11-555
+    are renumbered, respectively, as §§ 12-281 through 12-285", 1982 ch. 168), the sections' own verb is the one read.
+    The whole unit is read: 1996 ch. 76 sec. 7 lists its last renumberings past its 6,000th character."""
     body, _ = strip_unit_prefix(unit.text)
     if not re.search(r"transferred|renumbered", body[:3000], re.I):
         return []
-    flat = re.sub(r"\s+", " ", repair_citation(body[:6000]))
+    flat = re.sub(r"\s+", " ", repair_citation(body))
     out = []
     for sentence in re.split(r"(?<=[a-z)\d])\.\s+(?=[A-Z])", flat):
-        m = _RENUMBERED_AS.search(sentence)
-        old = m and re.search(r"(?:Sections?|§§?)\s+(\d{1,2}-[^:;]*?)(?:,?\s*Arizona\s+Revised|$)", sentence[: m.start()], re.I)
-        if not old:
+        m = old = None
+        for verb in re.finditer(r"\b(?:is|are)\s", sentence):
+            m = _RENUMBERED_AS.match(sentence, verb.start())
+            if m is None:
+                continue
+            # the last list before the verb: "... as article 8, and existing §§ 11-551 ..."
+            old = re.search(r".*(?:Sections?|§§?)\s+(\d{1,2}-[^:;]*?)(?:,?\s*Arizona\s+Revised|$)", sentence[: m.start()], re.I)
+            if old:
+                break
+        if not old or m is None:
             continue
-        assert m is not None  # old is only set when m is
         olds = sections_in(old.group(1), ranges=True)
         news = sections_in(re.split(r",?\s*Arizona\s+Revised|\s+and,\s+as\s+so", m.group("new"))[0], ranges=True)
         if olds and len(olds) == len(news):
@@ -2193,7 +2320,10 @@ _BY_THIS_ACT = re.compile(
     re.I,
 )
 _AMENDED_FROM = re.compile(
-    r"[ae][mn]e[nmr][a-z]{1,2}ed[.,]?\s+(?:effective\s+)?from\s+and\s+after\s+([A-Z][a-z]+\.?\s+[\dIl|]{1,2},?\s*\d{4})", re.I
+    # a dash the OCR read before the month: "from and after\n\n- December 31, 1997" (1997 ch. 79 sec. 11)
+    r"[ae][mn]e[nmr][a-z]{1,2}ed[.,]?\s+(?:effective\s+)?from\s+and\s+after\s+(?:[-\u2013\u2014]\s*)?"
+    r"([A-Z][a-z]+\.?\s+[\dIl|]{1,2},?\s*\d{4})",
+    re.I,
 )
 _NOT_EFFECTIVE = re.compile(
     r"\b(?:do|does|is|are)\s+not\s+(?:become\s+effective|effective|take\s+effect)\b|\bbecomes?\s+effective\s+(?:on\s+the\s+date\s+prescribed|only)\b"
@@ -3356,9 +3486,10 @@ def parse_act(
                 c for c in unit_changes if not (c.action == "renumber" and not c.new_number and c.confidence == "low")
             ]
         changes.extend(unit_changes)
-    cited = {c.section for c in changes if c.section} | {
-        c.new_number for c in changes if c.new_number
-    }  # a title also cites the number a section was renumbered to
+    # a title also cites the number a section was renumbered to; a heading only the prefixed form reads does not take a
+    # title number from the pairing below (1977 ch. 142: sec. 59's 13-1003 left sec. 72's 13-1803 to pair with 13-1863)
+    cited = {c.section for c in changes if c.section and not c.printed} | {c.new_number for c in changes if c.new_number}
+    printed = {c.section for c in changes if c.section and c.printed}
     unmatched = [s for s in title_citations(heading) if s not in cited]
     title_set = set(title_citations(heading))
     by_unit = {u.number: u for u in units}
@@ -3398,6 +3529,7 @@ def parse_act(
             and c.section not in title_set
             and c.action in ("amend", "repeal", "add")
             and COMMA_HEADING not in (c.basis or "")
+            and not c.printed
             and (
                 _ocr_near(c.section, s)
                 or (not _SECTION_FULL.match(c.section) and re.sub(r"\D", "", c.section) == re.sub(r"\D", "", s))
@@ -3410,6 +3542,8 @@ def parse_act(
             c.basis = f"{c.basis + '; ' if c.basis else ''}number read as {c.section} in the body, {s} in the title"
             c.section, c.confidence = s, "low"
             cited.add(s)
+        elif s in printed:
+            cited.add(s)  # no body number pairs with it: the heading that prints it is the title's
         elif wit := _spaced_witness(units, s):
             changes.append(wit)
             cited.add(s)
