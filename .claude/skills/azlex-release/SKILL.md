@@ -45,12 +45,17 @@ assets of a GitHub release; `azlex-mcp fetch-data` downloads them.
    the probe totals (chapters found, gaps, dups, units), validation counts
    and artifact size. Commits are not signed (signing is off in this
    repository); commit as configured.
-7. Stage the release files: `scripts/stage_release.sh <tag>` (tags look like
-   `v2026.10.23`) refuses a build with a failing register fact or a
+7. Stage the release files from the build's own folder:
+   `scripts/stage_release.sh <tag> dist/<name>` (tags look like
+   `v2026.10.23`; the folder defaults to `dist/`, which may hold another
+   build by then) refuses a build with a failing register fact or a
    consistency rule over its threshold (`--allow-invariants` for a dry run),
    then puts `azlex.sqlite`, `MANIFEST.json` and
-   `azlex-statutes-skill.zip` in `dist/release/<tag>/` and checks the
-   checksum. Never upload `dist/` itself: it holds build logs and probes.
+   `azlex-statutes-skill.zip` (written by `scripts/skill_zip.py`: files
+   only, reproducible) in `dist/release/<tag>/` and checks the checksum.
+   Never upload `dist/` itself: it holds build logs and probes. Before this,
+   the gates of `docs/release-checklist.md` ("Making a release", step 1.6:
+   the sweeps under `scripts/verify/`).
 8. Only with the user's explicit go-ahead, and only after the open items in
    `docs/release-checklist.md` are settled:
    `gh release create <tag> --repo justinrainbow/azlex-data dist/release/<tag>/*`.

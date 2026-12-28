@@ -7,12 +7,13 @@ zip is this checkout's ``skills/azlex-statutes`` with the coverage block (``<!--
 ``<!-- coverage:end -->``) of the staged zip's own SKILL.md: the figures and the "Built ... from commit ..." line
 describe the index's build, which has not changed.
 
-Do not use ``scripts/stage_release.sh`` for this: it deletes the release folder and stages it again from ``dist/``,
-re-linking ``dist/azlex.sqlite`` and copying ``dist/MANIFEST.json``, which by then may be another build's (or gone),
-and ``build_dist.sh`` would rebuild the index itself. This script touches only ``azlex-statutes-skill.zip``: it
+Do not use ``scripts/stage_release.sh`` for this: it deletes the release folder and stages it again from a build
+folder, re-linking its ``azlex.sqlite`` and copying its ``MANIFEST.json``, which by then may be another build's (or
+gone), and ``build_dist.sh`` would rebuild the index itself. This script touches only ``azlex-statutes-skill.zip``: it
 refuses to start unless the folder's ``azlex.sqlite`` matches the sha256 its ``MANIFEST.json`` records, and refuses to
 finish (restoring the old zip) if the sum of ``azlex.sqlite`` or ``MANIFEST.json`` changed while it ran. It prints the
-new zip's sha256: the zip stores file times, so the sum is known only once the zip is made.
+new zip's sha256. The zip follows ``scripts/skill_zip.py``'s rule (files only, 0644, dated by the build's day), so
+the same skill source restaged over the same build gives the same bytes.
 """
 
 from __future__ import annotations
@@ -20,7 +21,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
 import shutil
 import sys
 import tempfile
@@ -28,9 +28,12 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import skill_zip  # noqa: E402  (scripts/skill_zip.py: the one rule for the zip, shared with stage_release.sh)
+
 ZIP = "azlex-statutes-skill.zip"
-FOLDER = "azlex-statutes"
-BLOCK = re.compile(r"<!-- coverage:start -->.*?<!-- coverage:end -->", re.S)
+FOLDER = skill_zip.FOLDER
+BLOCK = skill_zip.BLOCK
 
 
 def sha256(path: Path) -> str:
@@ -41,37 +44,13 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def build_zip(staged_zip: Path, skill: Path, out: Path) -> None:
-    """Write ``out``: ``skill``'s files under ``azlex-statutes/``, SKILL.md carrying the staged zip's coverage block."""
+def build_zip(staged_zip: Path, skill: Path, manifest: dict, out: Path) -> None:
+    """Write ``out`` by the shipped zip's rule (``scripts/skill_zip.py``): ``skill``'s files under ``azlex-statutes/``,
+    SKILL.md carrying the staged zip's coverage block, dated by the build's day."""
     old = zipfile.ZipFile(staged_zip).read(f"{FOLDER}/SKILL.md").decode()
-    m = BLOCK.search(old)
-    if not m:
+    if not BLOCK.search(old):
         raise SystemExit(f"{staged_zip}: its SKILL.md has no coverage block")
-    text = (skill / "SKILL.md").read_text()
-    new, n = BLOCK.subn(lambda _: m.group(0), text)
-    if n != 1:
-        raise SystemExit(f"{skill}/SKILL.md: want exactly one coverage block, found {n}")
-    # the layout stage_release.sh's `zip -r` writes: each folder's entry (azlex-statutes/, azlex-statutes/references/)
-    # before what it holds, files 0644 and folders 0755, so a restaged zip lists what the staged one did
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-
-        def add(folder: Path) -> None:
-            rel = folder.relative_to(skill).as_posix()
-            d = zipfile.ZipInfo(f"{FOLDER}/" if rel == "." else f"{FOLDER}/{rel}/")
-            d.external_attr = (0o40755 << 16) | 0x10  # a directory, as zip -r marks it
-            z.writestr(d, b"")
-            for p in sorted(folder.iterdir()):
-                if p.is_dir():
-                    add(p)
-            for p in sorted(folder.iterdir()):
-                if p.is_file() and p.name != ".DS_Store":
-                    name = f"{FOLDER}/{p.relative_to(skill).as_posix()}"
-                    info = zipfile.ZipInfo.from_file(p, name)
-                    info.external_attr = 0o100644 << 16
-                    info.compress_type = zipfile.ZIP_DEFLATED
-                    z.writestr(info, new.encode() if name == f"{FOLDER}/SKILL.md" else p.read_bytes())
-
-        add(skill)
+    skill_zip.write_skill_zip(skill, skill_zip.coverage_block(old), skill_zip.build_day(manifest), out)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -83,14 +62,15 @@ def main(argv: list[str] | None = None) -> int:
     for p in (index, manifest, zpath):
         if not p.is_file():
             raise SystemExit(f"missing {p}")
-    want = json.loads(manifest.read_text())["sha256"]
+    meta = json.loads(manifest.read_text())
+    want = meta["sha256"]
     before = {index: sha256(index), manifest: sha256(manifest)}
     if before[index] != want:
         raise SystemExit(f"{index} is {before[index][:12]}…, but MANIFEST.json records {want[:12]}…: not restaging")
     old_sum = sha256(zpath)
     with tempfile.TemporaryDirectory(dir=rel) as tmp:
         new_zip, backup = Path(tmp) / ZIP, Path(tmp) / f"{ZIP}.old"
-        build_zip(zpath, a.skill, new_zip)
+        build_zip(zpath, a.skill, meta, new_zip)
         shutil.copy2(zpath, backup)
         new_zip.replace(zpath)
         after = {p: sha256(p) for p in before}

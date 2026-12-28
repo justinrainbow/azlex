@@ -25,7 +25,8 @@ def _release(tmp_path: Path) -> tuple[Path, Path]:
     rel.mkdir()
     (rel / "azlex.sqlite").write_bytes(b"the index")
     sha = hashlib.sha256(b"the index").hexdigest()
-    (rel / "MANIFEST.json").write_text(json.dumps({"artifact": "azlex.sqlite", "sha256": sha}))
+    manifest = {"artifact": "azlex.sqlite", "sha256": sha, "stats": {"built_at": "2026-12-08T09:00:00+00:00"}}
+    (rel / "MANIFEST.json").write_text(json.dumps(manifest))
     with zipfile.ZipFile(rel / "azlex-statutes-skill.zip", "w") as z:
         z.writestr("azlex-statutes/SKILL.md", f"old wording\n{BUILT}\n")
         z.writestr("azlex-statutes/references/caveats.md", "old caveats\n")
@@ -41,16 +42,10 @@ def test_the_skill_zip_takes_the_new_source_and_keeps_the_built_coverage_block(t
     before = {p: p.read_bytes() for p in (rel / "azlex.sqlite", rel / "MANIFEST.json")}
     assert _mod().main([str(rel), "--skill", str(skill)]) == 0
     z = zipfile.ZipFile(rel / "azlex-statutes-skill.zip")
-    # the staged zip's layout (stage_release.sh's zip -r): each folder's entry before what it holds
-    assert z.namelist() == [
-        "azlex-statutes/",
-        "azlex-statutes/references/",
-        "azlex-statutes/references/caveats.md",
-        "azlex-statutes/SKILL.md",
-    ]
-    modes = {i.filename: i.external_attr >> 16 for i in z.infolist()}
-    assert modes["azlex-statutes/"] == modes["azlex-statutes/references/"] == 0o40755
-    assert modes["azlex-statutes/SKILL.md"] == modes["azlex-statutes/references/caveats.md"] == 0o100644
+    # the shipped rule (scripts/skill_zip.py): files only, no folder entries, 0644, dated by the build's day
+    assert z.namelist() == ["azlex-statutes/SKILL.md", "azlex-statutes/references/caveats.md"]
+    assert {i.external_attr >> 16 for i in z.infolist()} == {0o100644}
+    assert {i.date_time for i in z.infolist()} == {(2026, 12, 8, 0, 0, 0)}
     assert z.read("azlex-statutes/SKILL.md").decode() == f"new wording\n{BUILT}\n"
     assert z.read("azlex-statutes/references/caveats.md") == b"new caveats\n"
     assert {p: p.read_bytes() for p in before} == before
@@ -80,3 +75,13 @@ def test_a_change_to_the_index_while_restaging_puts_the_old_zip_back(tmp_path, m
     with pytest.raises(SystemExit, match="MANIFEST.json changed"):
         mod.main([str(rel), "--skill", str(skill)])
     assert (rel / "azlex-statutes-skill.zip").read_bytes() == old
+
+
+def test_restaging_the_same_source_over_the_same_build_gives_the_same_bytes(tmp_path):
+    rel, skill = _release(tmp_path)
+    mod = _mod()
+    assert mod.main([str(rel), "--skill", str(skill)]) == 0
+    first = (rel / "azlex-statutes-skill.zip").read_bytes()
+    (skill / "references" / "caveats.md").touch()  # a newer file time changes nothing
+    assert mod.main([str(rel), "--skill", str(skill)]) == 0
+    assert (rel / "azlex-statutes-skill.zip").read_bytes() == first
