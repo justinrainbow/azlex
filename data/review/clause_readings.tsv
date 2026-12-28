@@ -1,0 +1,12 @@
+# Dating clauses the OCR misreads, as both vision readers (glm-ocr and deepseek-ocr-2, data/azmemory/vlm/<node>/pNNNN)
+# print them: the sentence as they print it, the unit of the act it is in, and the page they read. The date pass reads it
+# in place of the unit's OCR (azlex_tools/session_laws/clause_readings.py), only where both readings hold it, the OCR
+# matches it closely and the words that differ are section numbers; the act's text as served stays the OCR. One
+# TAB-separated row a sentence.
+year	session_slug	chapter	unit	text	node	page
+1979	34th-legislature-1st-regular-session	195	28	Sections 12, 13 and 14 of this act shall become effective from and after December 31, 1979.	20937	793
+1992	40th-legislature-2nd-regular-session	308	15	Sections 13 and 14 of this act are effective retroactively to July 1, 1992.	20973	574
+1994	41st-legislature-2nd-regular-session	324	15	Arizona Revised Statutes, as amended by section 13 of this	20961	583
+2010	49th-legislature-2nd-regular-session	7	4	Sections 1 and 2 of this act are effective retroactively to July 1, 2010.	21013	57
+1990	39th-legislature-2nd-regular-session	239	7	The provisions of section 42-1310.01, subsection A, paragraph 30, section 42-1310.09, subsection C, paragraph 8, section 42-1310.13, subsection A, paragraph 3 and section 42-1310.14, subsection B, paragraph 4, Arizona Revised Statutes, as amended by this act, apply retroactively to tax reporting periods beginning from and after December 31, 1985.	20914	949
+1990	39th-legislature-2nd-regular-session	239	7	The provisions of section 42-1310.01, subsection A, paragraph 31, section 42-1310.09, subsection C, paragraph 9, section 42-1310.13, subsection A, paragraph 4, section 42-1310.14, subsection B, paragraph 5, Arizona Revised Statutes, as amended by this act, apply retroactively to tax reporting periods beginning from and after July 1, 1984.	20914	949

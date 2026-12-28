@@ -507,3 +507,112 @@ def test_a_missing_row_whose_changes_are_not_held_is_lost(tmp_path, monkeypatch)
     monkeypatch.setattr(reviewed, "_held", lambda *_: False)  # as if a later step had dropped what the row adds
     stats = reviewed.apply(con, log=lambda *_: None, path=p)
     assert stats["not_found"] == [578] and stats["not_found_unsettled"] == [578]
+
+
+def test_a_letter_inside_the_number():
+    # "47-4A503": UCC article 4A (review row 1484); a trailing letter stays unreadable
+    assert reviewed.parse_change("add 47-4A503 in title 47")["section"] == "47-4A503"
+    with pytest.raises(ValueError):
+        reviewed.parse_change("add 47-4501A")
+
+
+def test_a_session_laws_mention_with_no_target_read_is_the_reviewed_reading(tmp_path):
+    # row 1486 (1994 ch. 294 sec. 10): "Laws 1992, chapter 208. section 20." read as a mention with no target
+    con = _db()
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, target_kind, confidence) VALUES (1, '10', 'mention', 'session_law', 'low')"
+    )
+    con.execute("INSERT INTO act_sections (act_id, act_section, action, target_kind, target_year, confidence)"
+                " VALUES (1, '10', 'mention', 'session_law', 1921, 'low')")  # fmt: skip
+    row = {"act_section": "10", "action": "mention", "as_read": None}
+    got = reviewed._as_read(con, 1, row, [])
+    assert [r["target_year"] for r in got] == [None]  # the mention naming its target stays
+
+
+def test_a_change_the_review_raises_carries_its_basis(tmp_path):
+    # row 1469: nineteen of its twenty adds were held already; each corrected row says which review settled it
+    p = tmp_path / "reviewed.md"
+    p.write_text(HEAD + "| 346 | 1925 | 20 | 13 | repeal | RS1913 Civil 3008 | x |  | p |  | you | repeal RS1913 Civil 3005 |\n")
+    con = _db()
+    reviewed.apply(con, log=lambda *_: None, path=p)
+    (basis,) = con.execute("SELECT basis FROM act_sections WHERE section = 'RS1913 Civil 3005'").fetchone()
+    assert basis.endswith("review row 346")
+    reviewed.apply(con, log=lambda *_: None, path=p)  # applied again, it is not said twice
+    (again,) = con.execute("SELECT basis FROM act_sections WHERE section = 'RS1913 Civil 3005'").fetchone()
+    assert again == basis
+
+
+def test_the_review_basis_follows_a_date_note_already_on_the_row(tmp_path):
+    # council_version_dates runs before reviewed.apply in the build: its note stays where it is, the review's after it
+    from azlex_tools.index import _COUNCIL_VERSION_BASIS
+
+    p = tmp_path / "reviewed.md"
+    p.write_text(HEAD + "| 346 | 1925 | 20 | 13 | repeal | RS1913 Civil 3008 | x |  | p |  | you | repeal RS1913 Civil 3005 |\n")
+    con = _db()
+    con.execute(
+        "UPDATE act_sections SET basis = ? WHERE section = 'RS1913 Civil 3005'", (f"Civil Code; {_COUNCIL_VERSION_BASIS}",)
+    )
+    reviewed.apply(con, log=lambda *_: None, path=p)
+    (basis,) = con.execute("SELECT basis FROM act_sections WHERE section = 'RS1913 Civil 3005'").fetchone()
+    assert (
+        basis
+        == f"Civil Code; {_COUNCIL_VERSION_BASIS}; reviewed against the page by a human reviewer (the reviewer); review row 346"
+    )
+
+
+def test_an_article_the_review_corrects_carries_the_act_sections_adds(tmp_path):
+    # row 1470: 1981 ch. 320 sec. 3 adds title 36, chapter 4, article 7, read as article 1
+    con = _db()
+    con.execute("INSERT INTO acts (id, session_slug, year, kind, chapter, path) VALUES (3, '35th-legislature-1st-regular-session', 1981, 'act', 320, 'c')")  # fmt: skip
+    con.execute("INSERT INTO act_sections (act_id, act_section, action, scope_title, scope_chapter, scope_article, target_kind,"
+                " confidence) VALUES (3, '3', 'add_article', '36', '4', '1', 'ars', 'high')")  # fmt: skip
+    for sec, art in (("36-447", None), ("36-447.01", "1"), ("36-1001", None)):
+        con.execute("INSERT INTO act_sections (act_id, act_section, action, section, scope_title, scope_chapter, scope_article,"
+                    " target_kind, confidence) VALUES (3, '3', 'add', ?, ?, ?, ?, 'ars', 'high')",
+                    (sec, sec.split("-")[0] if sec != "36-1001" else "36", "4" if sec != "36-1001" else "9", art))  # fmt: skip
+    path = tmp_path / "reviewed.md"
+    path.write_text(HEAD + "| 1470 | 1981 | 320 | 3 | add_article |  | high-confidence reading of article 1 | x | p |  | you |"
+                    " add_article title 36 chapter 4 article 7 |\n")  # fmt: skip
+    reviewed.apply(con, log=lambda *_: None, path=path)
+    got = dict(con.execute("SELECT section, scope_article FROM act_sections WHERE act_id = 3 AND action = 'add'").fetchall())
+    assert got == {"36-447": "7", "36-447.01": "7", "36-1001": None}
+    assert con.execute("SELECT scope_article FROM act_sections WHERE act_id = 3 AND action = 'add_article'").fetchall() == [
+        ("7",)
+    ]
+
+
+def test_a_row_raised_in_another_act_section_keeps_its_own_basis(tmp_path):
+    # row 747 (1977 ch. 142 sec. 68, run into its neighbour) settles "renumber 13-652 > 13-1412; amend 13-1412"; sec. 135's
+    # "as so renumbered" amendment of 13-1412, which the index moves to 13-3892 by its basis, keeps that basis
+    con = _db()
+    con.execute("INSERT INTO acts (id, session_slug, year, kind, chapter, path) VALUES (4, '33rd-legislature-1st-regular-session', 1977, 'act', 142, 'c')")  # fmt: skip
+    con.execute("INSERT INTO act_units (act_id, number, body_z) VALUES (4, '67', NULL), (4, '135', NULL)")
+    so = "section 13-1412 is renumbered as section 13-3892, and as so renumbered, is amended"
+    con.execute("INSERT INTO act_sections (act_id, act_section, action, section, basis, target_kind, confidence) VALUES"
+                " (4, '135', 'amend', '13-1412', ?, 'ars', 'high'), (4, '67', 'amend', '13-1412', NULL, 'ars', 'low')", (so,))  # fmt: skip
+    path = tmp_path / "reviewed.md"
+    path.write_text(HEAD + "| 747 | 1977 | 142 | 68 | missing |  | run into a neighbour |  | p |  | you |"
+                    " renumber 13-652 > 13-1412; amend 13-1412 |\n")  # fmt: skip
+    reviewed.apply(con, log=lambda *_: None, path=path)
+    (basis,) = con.execute(
+        "SELECT basis FROM act_sections WHERE act_id = 4 AND act_section = '135' AND action = 'amend'"
+    ).fetchone()
+    assert basis == so
+
+
+def test_a_review_adds_its_own_sections_version_beside_a_neighbours(tmp_path):
+    # row 1195 (1992 ch. 205): sec. 1 amends 32-723 (read 32-728), sec. 2 amends it "as amended by section 1 of this act";
+    # the review adds sec. 1's amendment, and sec. 2's row stays as it was
+    con = _db()
+    con.execute("INSERT INTO acts (id, session_slug, year, kind, chapter, path) VALUES (5, '40th-legislature-2nd-regular-session', 1992, 'act', 205, 'c')")  # fmt: skip
+    con.execute("INSERT INTO act_sections (act_id, act_section, action, section, basis, target_kind, confidence) VALUES"
+                " (5, '1', 'amend', '32-728', NULL, 'ars', 'high'),"
+                " (5, '2', 'amend', '32-723', 'as amended by section 1 of this act', 'ars', 'medium')")  # fmt: skip
+    path = tmp_path / "reviewed.md"
+    path.write_text(HEAD + "| 1195 | 1992 | 205 | 1 | amend | 32-728 | high-confidence reading; two readers | x | p |  | you |"
+                    " amend 32-723 |\n")  # fmt: skip
+    reviewed.apply(con, log=lambda *_: None, path=path)
+    got = con.execute("SELECT act_section, confidence, basis FROM act_sections WHERE act_id = 5 AND section = '32-723'"
+                      " ORDER BY act_section").fetchall()  # fmt: skip
+    assert [g[0] for g in got] == ["1", "2"]
+    assert got[1][1:] == ("medium", "as amended by section 1 of this act")

@@ -81,6 +81,8 @@ CAVEAT_CODES = (
     "repealed_but_compiled",
     "argument_ignored",
     "condition_settled",
+    "retroactive_in_part",
+    "amended_late",
 )
 DEFAULT_MAX_CHARS = 60_000
 MAX_LISTED = 200  # units or changes of one act listed in full; the rest by act_section=
@@ -344,6 +346,59 @@ def ignored_arguments(takes: list[str] | dict, given: list[str] | dict, failed: 
     takes_words = _and([_words(t) for t in takes]) if takes else "nothing"
     text = f"This tool does not take {_and([_words(a) for a in ignored])}{left_out}{give}. It takes {takes_words}."
     return caveat("argument_ignored", text, ignored=ignored)
+
+
+# the note the build adds to a row whose retroactive day reaches only the part of the section its clause names
+# (azlex_tools.session_laws.retro_part): served as a caveat, since a history shows an event's basis only for a repeal
+_RETRO_PART_NOTE = re.compile(
+    r'the retroactive day reaches only the part of \S+ the clause names \([^)]*\), not the whole amendment: "[^"]*"'
+    # the act names two or more parts of the section, each with its day (retro_part.note_many)
+    r'|the retroactive days reach only the parts of \S+ the clauses name, each from its own day: [^"]*?The clauses: '
+    r'"[^"]*"(?: / "[^"]*")*'
+)
+
+
+# the note the build adds to an act whose day a later act moved, in force only after the day it moved, applied by a
+# ruling (azlex_tools.session_laws.amended_dates.late_note)
+_LATE_NOTE = re.compile(
+    r"Laws \d{4}, ch\. \w+, sec\. \w+ moved this act's day from [^.]*\. [^;]*? The index serves the moved day\."
+)
+
+
+def _amended_late(note: str | None, **extra) -> list[dict]:
+    """The ``amended_late`` caveat, in the act's note's words, where the act carries one."""
+    return [caveat("amended_late", m.group(0), **extra) for m in _LATE_NOTE.finditer(note or "")]
+
+
+def _amended_late_events(con: sqlite3.Connection, events: list[dict]) -> list[dict]:
+    """One ``amended_late`` caveat for each act of a history's events whose note carries it."""
+    out: list[dict] = []
+    seen: set = set()
+    for e in events:
+        aid = e.get("act_id") if isinstance(e, dict) else None
+        if aid is None or aid in seen:
+            continue
+        seen.add(aid)
+        row = con.execute("SELECT effective_note FROM acts WHERE id = ?", (aid,)).fetchone()
+        out += _amended_late(row[0] if row else None, act={"year": e.get("year"), "chapter": e.get("chapter")})
+    return out
+
+
+def _retroactive_in_part(events: list[dict]) -> list[dict]:
+    """One ``retroactive_in_part`` caveat for each event whose basis carries the build's part note, in the note's words."""
+    out: list[dict] = []
+    for e in events:
+        if not isinstance(e, dict) or not (m := _RETRO_PART_NOTE.search(e.get("basis") or "")):
+            continue
+        text = m.group(0)
+        out.append(
+            caveat(
+                "retroactive_in_part",
+                text[0].upper() + text[1:],
+                act={"year": e.get("year"), "chapter": e.get("chapter"), "act_section": e.get("act_section")},
+            )
+        )
+    return out
 
 
 def caveat(code: str, text: str, **extra) -> dict:
@@ -1420,11 +1475,29 @@ def _measure_join(con: sqlite3.Connection) -> str:
 
 def _settled_condition(con: sqlite3.Connection, e: dict) -> dict | None:
     """Whether the ballot measure change ``e``'s act waited on passed, where a settled row names it
-    (``act_conditions``, from data/review/conditions.md): {passed, why}; None where no row covers the change."""
+    (``act_conditions``, from data/review/conditions.md): {passed, why}; or the bill it waited on became law, where the
+    build found it a chapter of the act's session (``condition_act_id``, bill_conditions): {passed, why, source} in the
+    words the history gives a bill condition it settles itself ("House Bill 2255 became law as Laws 1997, ch. 222").
+    None where no row covers the change."""
     try:
+        # bill rows (bill_conditions) where the table has them; else the ballot measures alone, as before
+        bill_col = (
+            any(r[1] == "condition_act_id" for r in con.execute("PRAGMA table_info(act_conditions)"))
+            and con.execute(
+                "SELECT 1 FROM act_conditions WHERE act_id = ? AND condition_act_id IS NOT NULL", (e.get("act_id"),)
+            ).fetchone()
+            is not None
+        )
         cur = con.execute(
-            "SELECT c.*, b.number, b.election FROM act_conditions c"
-            " JOIN ballot_measures b ON b.id = c.measure_id WHERE c.act_id = ?",
+            "SELECT c.*, b.number, b.election"
+            + (
+                ", n.bill AS named_bill, n.year AS named_year, n.chapter AS named_chapter, n.session_slug AS named_slug"
+                " FROM act_conditions c LEFT JOIN acts n ON n.id = c.condition_act_id"
+                if bill_col
+                else ", NULL AS named_bill FROM act_conditions c"
+            )
+            + " LEFT JOIN ballot_measures b ON b.id = c.measure_id WHERE c.act_id = ?"
+            " AND (c.measure_id IS NULL OR b.id IS NOT NULL)",
             (e.get("act_id"),),
         )
         names = [d[0] for d in cur.description]
@@ -1437,6 +1510,30 @@ def _settled_condition(con: sqlite3.Connection, e: dict) -> dict | None:
         sections, excepted, passed = c["sections"], c["except_sections"], c["passed"]
         waits = n in json.loads(sections) if sections else n not in json.loads(excepted or "[]")
         if not waits:
+            continue
+        if c.get("named_bill"):
+            m = re.fullmatch(r"([HS])B(\d+)", re.sub(r"[\s.]", "", c["named_bill"]).upper())
+            ss = re.search(r"(\d+\w\w)-special", c["named_slug"] or "")
+            laws = (
+                f"Laws {c['named_year']}, {ss[1]} S.S., ch. {c['named_chapter']}"
+                if ss
+                else (f"Laws {c['named_year']}, ch. {c['named_chapter']}")
+            )
+            bill = f"{'House' if m and m[1] == 'H' else 'Senate'} Bill {m[2] if m else c['named_bill']}"
+            # a condition on sections of the bill (bill_conditions: "its section 24 is in that chapter ...")
+            part = re.search(r"its section ([\w.]+(?:, [\w.]+)*) is in that chapter", c.get("basis") or "")
+            why = f"{bill} section {part[1]} became law in {laws}" if part else f"{bill} became law as {laws}"
+            # a row that prints its own date, in an act that waited on the bill as a whole, takes its own date
+            own = sections is None and bool(e.get("effective")) and e.get("effective") != c.get("in_force")
+            printed = own or c.get("in_force_note") in ("the date the act prints", "the date the clause prints")
+            return {
+                "passed": True,
+                "why": why,
+                "dated": bool(c.get("in_force")) and (own or e.get("effective") == c.get("in_force")),
+                "source": "the act's own effective-date clause, whose condition was met" if printed else why,
+                "whole": sections is None,  # the act waited as a whole: every row of it, whatever its own kind
+            }
+        if c.get("measure_id") is None:
             continue
         vote = f"{c['election']} Proposition {c['number']}"
         # the day in force the row gives (data/review/conditions.md): the day the condition was met, said as such
@@ -4796,9 +4893,17 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
             e["referred_as"] = ref
             if ref["passed"] is False:  # an act referred, or a resolution's own change of a statute (1984 H.C.R. 2001)
                 rejected.append(e)
-        if e["action"] != "mention" and e.get("effective_kind") == "conditional" and (cond := _settled_condition(con, e)):
+        if (
+            e["action"] != "mention"
+            and (cond := _settled_condition(con, e))
+            # a bill condition the build settled on a whole act covers every row of it, whatever the row's own kind; one
+            # on named sections, only the rows that wait (2007 ch. 252 sec. 3 adds 48-6401 to 48-6415; two wait)
+            and (e.get("effective_kind") == "conditional" or cond.get("whole"))
+        ):
             if cond["passed"]:
                 e["condition_met"] = cond["why"]
+                if cond.get("source") and cond["dated"]:
+                    e["effective_source"] = cond["source"]  # a bill condition the build settled, as _conditional_dates words it
                 if cond["dated"]:
                     e["uncertain"] = 0  # settled: the day the condition was met, said as such
             else:
@@ -4857,6 +4962,8 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
         )
     if versions:
         caveats.append(caveat("multiple_versions", _versions_text(con, versions, [])))
+    caveats += _retroactive_in_part(events)
+    caveats += _amended_late_events(con, events)
     measures = _rejected_measures(events)
     if rejected or measures:
         caveats.append(_rejected_caveat(con, rejected, measures))
@@ -6079,6 +6186,7 @@ def get_act(
         and act["effective_date"]
         and (act["effective_note"] or "").startswith("In force ")  # conditions.py's note: the day the condition was met
     )
+    caveats += _amended_late(act.get("effective_note"))
     if settled:
         # a condition settled by the measure it waited on (data/review/conditions.md): the date is the day it was met
         caveats.append(caveat("condition_settled", f"The act waited on a condition, now met. {act['effective_note']}"))

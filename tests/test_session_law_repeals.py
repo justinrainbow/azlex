@@ -127,6 +127,11 @@ def test_a_conditional_change_with_no_date_repealed_by_a_law_in_force_never_took
     _repeal(con, 5, "3", 4, 2015, "13", "2")
     (e,) = store.get_section_history(con, "37-527")["result"]["events"]
     assert e["never_took_effect"] == {"by": "Laws 2016, ch. 120", "effective": "2016-08-06"}
+    # the act's other sections took effect on its date: a repeal after that date ends them, it does not cancel them
+    _change(con, 4, "11", "amend", "37-528")
+    _repeal(con, 5, "4", 4, 2015, "13", "11")
+    (e,) = store.get_section_history(con, "37-528")["result"]["events"]
+    assert "never_took_effect" not in e
 
 
 def test_an_add_whose_act_section_a_later_law_repealed_ends_with_that_repeal():

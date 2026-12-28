@@ -220,7 +220,7 @@ def _parse_change(text: str) -> dict:
         return {"action": action, "kind": "code1939", "section": rest, "new_number": new}
     if re.fullmatch(r"RC1928 \d+[a-z]?", rest):
         return {"action": action, "kind": "rc1928", "section": rest, "new_number": new}
-    if re.fullmatch(r"\d+[A-Z]?-\d+(?:\.\d+)?", rest):
+    if re.fullmatch(r"\d+[A-Z]?-\d+(?:[A-Z]\d+)?(?:\.\d+)?", rest):  # "47-4A503": UCC article 4A
         return {"action": action, "kind": "ars", "section": rest, "new_number": new, **scope}
     raise ValueError(f"cannot read the correction {text!r}")
 
@@ -275,7 +275,9 @@ def _as_read(con: sqlite3.Connection, aid: int, row: dict, changes: list[dict]) 
     if row["as_read"]:
         return [r for r in rows if r["section"] == row["as_read"]]
     if row["action"] == "mention":  # the act section's unreadable mentions, whatever number they hold
-        mentions = [r for r in rows if r["target_kind"] != "session_law"]
+        # a session law's mention with no target read is an unread citation too ("Laws 1992, chapter 208. section 20.",
+        # row 1486); one naming its target stays
+        mentions = [r for r in rows if r["target_kind"] != "session_law" or r["target_year"] is None]
         if mentions:
             return mentions
         # the parser now reads the sentence's list of articles or chapters (one scope row each) where it read a mention:
@@ -394,6 +396,63 @@ def _machine_overruled(con: sqlite3.Connection, aid: int, row: dict, changes: li
     )
 
 
+_DATING_UNITS = ("effective_date", "conditional", "retroactivity", "emergency")
+
+
+def _clause_date(
+    con: sqlite3.Connection,
+    aid: int,
+    act_section: str,
+    action: str,
+    section: str | None,
+    new_number: str | None = None,
+    row_id: int | None = None,
+) -> dict | None:
+    """The date the act's own clauses give a change a review adds where the parser read none in that act section: its
+    effective-date, conditional and retroactivity units, as the index holds them, read by the parser's date code for
+    that change together with the act's other rows ("B. The remainder of this act is effective from and after December
+    31, 1990", 1990 ch. 374, for a section the parser could not read). Read alone, a change can take a subsection that
+    names only another statute of its act section: 1991 ch. 229 sec. 17 C dates "Sections 13-4401 through 13-4435"
+    from December 31, 1991 and D "Section 13-4436" from June 30, 1992; 13-4413 alone took D's date. ``row_id`` is the
+    change's own row, left out of the others. None where no clause dates it: it takes the act's date."""
+    import zlib
+
+    from azlex_tools.session_laws import acts
+
+    got = con.execute(
+        "SELECT a.signed_date, s.general_effective_date FROM acts a LEFT JOIN sessions s ON s.slug = a.session_slug"
+        " WHERE a.id = ?",
+        (aid,),
+    ).fetchone()
+    if not got:
+        return None
+    day = lambda v: dt.date.fromisoformat(v) if v else None  # noqa: E731
+    units = [
+        acts.Unit(number=n, kind=k, heading=h, text=zlib.decompress(b).decode("utf-8", "replace"))
+        for n, k, h, b in con.execute(
+            "SELECT number, kind, heading, body_z FROM act_units WHERE act_id = ? AND body_z IS NOT NULL ORDER BY id", (aid,)
+        )
+        if k in _DATING_UNITS
+    ]
+    if not units:
+        return None
+    others = [
+        acts.Change(u, a, section=x, new_number=n)
+        for i, u, a, x, n in con.execute(
+            "SELECT id, COALESCE(act_section, ''), action, section, new_number FROM act_sections"
+            " WHERE act_id = ? AND target_kind = 'ars' AND action <> 'mention' ORDER BY id",
+            (aid,),
+        )
+        if i != row_id
+    ]
+    c = acts.Change(act_section, action, section=section, new_number=new_number)
+    acts.parse_effective(units, day(got[1]), day(got[0]), [*others, c])
+    if not c.eff_kind:
+        return None
+    return {"eff_kind": c.eff_kind, "eff_date": c.eff_date.isoformat() if c.eff_date else None, "eff_clause": c.eff_clause,
+            "eff_uncertain": int(c.eff_uncertain), "note": c.basis}  # fmt: skip
+
+
 def _has_table(con: sqlite3.Connection, name: str) -> bool:
     return con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,)).fetchone() is not None
 
@@ -456,9 +515,16 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
         # the row as read is gone (the parser reads it now): raise a matching change, add none beside the parser's
         # (a row opened for a section the parser read nothing from, action "missing", adds what the page prints)
         only_raise = keep is None and row["action"] != "missing"
+        read_as = bool(keep)  # a row as read the review replaces, whose date the parser worked out
         keep = keep or {}
         basis = basis_of(row["settled_by"], row["n"])
+        # the note on where the row's date came from stays with the date the row keeps (the review checked the number,
+        # not the date): "...; review row 726; effective date from sec. 449 B of this act (the remainder of the act)"
+        date_notes = [n for n in (keep.get("basis") or "").split("; ") if n.startswith("effective date ")]
+        kept_basis = "; ".join([basis, *date_notes])
         for c in changes:
+            if row["action"] == "add_article" and c["action"] == "add_article" and c.get("section") is None:
+                _follow_article(con, aid, row, keep, c)
             if c["kind"] == "session_law":
                 where = ("target_kind = 'session_law' AND target_year = ? AND target_session = ? AND target_chapter = ?"
                          " AND target_section IS ?")  # fmt: skip
@@ -472,6 +538,20 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                 f"SELECT id, act_section FROM act_sections WHERE act_id = ? AND action = ? AND {where}",
                 (aid, c["action"], *args),
             ).fetchall()
+            # only the review's own act section's rows, or one a "missing" row takes in from the unit its act section was
+            # run into: another act section's like change is that section's own (an act amending one section twice, in
+            # neighbouring act sections, "as amended by section 1 of this act": 1992 ch. 205, row 1195); where its own
+            # section holds none, the review adds its change there
+            elsewhere = bool(have) and bool(row["act_section"])
+            have = [
+                h
+                for h in have
+                if not row["act_section"]
+                or not h[1]
+                or h[1] == row["act_section"]
+                or (row["action"] == "missing" and _absorbed(con, aid, h[1], row))
+            ]
+            elsewhere = elsewhere and not have
             if have:
                 con.executemany(
                     # the page's new number and placement win over the reading's
@@ -485,10 +565,14 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                     # a date the page gives is certain, where the parser could not read it ("Janvary 1, 1999")
                     " eff_uncertain = CASE WHEN ? IS NULL THEN eff_uncertain ELSE 0 END,"
                     " eff_clause = COALESCE(?, eff_clause),"
-                    # a row read from the act's title only takes the review's basis: what settled it is the page; so
-                    # does one with none that the review moves to its own act section (row 602)
+                    # in this order: a basis read from the act's title only takes the review's (what settled it is the
+                    # page; row 602); a row raised in another act section, not absorbed, keeps its own basis, which later
+                    # index steps read (1977 ch. 142 sec. 135's "as so renumbered" amendment, raised by row 747 of sec. 68);
+                    # a basis already naming a review row is kept; an empty one takes the review's; any other is followed by
+                    # the review's (row 1469's twenty adds)
                     " basis = CASE WHEN basis = ? OR basis LIKE ? THEN ? || SUBSTR(basis, ?)"
-                    " WHEN ? AND basis IS NULL THEN ? ELSE basis END WHERE id = ?",
+                    " WHEN NOT ? OR basis LIKE '%review row %' THEN basis"
+                    " WHEN NULLIF(basis, '') IS NULL THEN ? ELSE basis || '; ' || ? END WHERE id = ?",
                     [
                         (
                             _absorbed(con, aid, h[1], row) if row["action"] == "missing" else False,
@@ -508,7 +592,9 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                             f"{TITLE_ONLY};%",
                             basis,
                             len(TITLE_ONLY) + 1,
-                            _absorbed(con, aid, h[1], row) if row["action"] == "missing" else False,
+                            (h[1] or "") == (row["act_section"] or "")
+                            or (row["action"] == "missing" and _absorbed(con, aid, h[1], row)),
+                            basis,
                             basis,
                             h[0],
                         )
@@ -517,8 +603,18 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                 )
                 stats["raised"] += 1
                 continue
-            if only_raise:
+            if only_raise and not elsewhere:
                 continue
+            # a change the parser read nothing of: the act's clauses date it, as they date the changes the parser read
+            dated = keep
+            note = kept_basis if not c.get("eff_date") else basis
+            if (
+                not read_as
+                and not c.get("eff_date")
+                and (cd := _clause_date(con, aid, row["act_section"], c["action"], c.get("section")))
+            ):
+                dated = cd
+                note = "; ".join([basis, *[n for n in (cd["note"] or "").split("; ") if n.startswith("effective date ")]])
             target_act = None
             if c["kind"] == "session_law":
                 target_act = acts_by.get((c["target_year"], c["target_session"], c["target_chapter"].lstrip("0")))
@@ -529,10 +625,10 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                 " VALUES (?,?,?,?,?,?,?,?,?,?,'high',?,?,?,?,?,?,?,?,?)",
                 (aid, row["act_section"], c["action"], c.get("section"), c.get("new_number"),
                  *((c["scope_title"], c["scope_chapter"], c["scope_article"]) if "scope_title" in c
-                   else (keep.get("scope_title"), keep.get("scope_chapter"), keep.get("scope_article"))), basis, c["kind"],
-                 "stated" if c.get("eff_date") else keep.get("eff_kind"), c.get("eff_date") or keep.get("eff_date"),
-                 f"{c.get('clause') or 'from and after ' + c.get('printed', c['eff_date'])} (review row {row['n']})" if c.get("eff_date") else keep.get("eff_clause"),
-                 keep.get("eff_uncertain") or 0,
+                   else (keep.get("scope_title"), keep.get("scope_chapter"), keep.get("scope_article"))), note, c["kind"],
+                 "stated" if c.get("eff_date") else dated.get("eff_kind"), c.get("eff_date") or dated.get("eff_date"),
+                 f"{c.get('clause') or 'from and after ' + c.get('printed', c['eff_date'])} (review row {row['n']})" if c.get("eff_date") else dated.get("eff_clause"),
+                 dated.get("eff_uncertain") or 0,
                  c.get("target_year"), c.get("target_session"), c.get("target_chapter"), c.get("target_section"),
                  target_act),
             )  # fmt: skip
@@ -554,6 +650,24 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
             stats["not_found_unsettled"].append(row["n"])
     log(f"reviewed corrections: {stats}")
     return stats
+
+
+def _follow_article(con: sqlite3.Connection, aid: int, row: dict, keep: dict, c: dict) -> None:
+    """An article the review corrects (row 1470: 1981 ch. 320 sec. 3 adds article 7, read as article 1) is where the act
+    section's added sections of that chapter go: those placed in the article as read, or in the chapter with no article,
+    follow it, where the act section adds that one article of the chapter."""
+    others = con.execute(
+        "SELECT COUNT(*) FROM act_sections WHERE act_id = ? AND NULLIF(act_section, '') IS ? AND action = 'add_article'"
+        " AND scope_title IS ? AND scope_chapter IS ? AND scope_article IS NOT ? AND scope_article IS NOT ?",
+        (aid, row["act_section"], c["scope_title"], c["scope_chapter"], c["scope_article"], keep.get("scope_article")),
+    ).fetchone()[0]
+    if others:
+        return
+    con.execute(
+        "UPDATE act_sections SET scope_article = ? WHERE act_id = ? AND NULLIF(act_section, '') IS ? AND action = 'add'"
+        " AND scope_title IS ? AND scope_chapter IS ? AND (scope_article IS NULL OR scope_article IS ?)",
+        (c["scope_article"], aid, row["act_section"], c["scope_title"], c["scope_chapter"], keep.get("scope_article")),
+    )
 
 
 def _held(con: sqlite3.Connection, aid: int, c: dict) -> bool:
