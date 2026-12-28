@@ -239,7 +239,7 @@ def get_section_history(
     repeal whose session-law section a later act amended before its date gives the date as amended in `effective` and
     the date first enacted in `effective_as_enacted`, with `amended_by` and `effective_as_amended` as above (where the
     amendment's text states no date that is read: its date and `effective` null, the event `uncertain`, and
-    `effective_last_read` the date before that amendment); one a later act repealed or struck before its date carries `never_took_effect`. A number
+    `effective_last_read` the date before that amendment); one a later act repealed or struck before its date carries `never_took_effect`, as does a chapter's or article's delayed repeal so cancelled. A number
     repealed or renumbered away and later added again: the earlier sections' events and snapshots are under
     `reused_number_eras` (each with `until`, `note` and `reuse_shown_by`, how the split is known; "event order only"
     rests on the order of events alone, no heading to compare, so it may be wrong), and the history's own events and
@@ -364,7 +364,7 @@ def get_legislature(
     and `governor_note` says where the officials list or the letters name another (2009: Napolitano gave the message,
     Brewer signed the vetoes). include_officials=False
     returns the members only, without the officials, the volumes, the page citations and the governor's message
-    heading."""
+    heading. A session not yet adjourned carries `sine_die_note` in its session row."""
     return store.get_legislature(_con(), year_or_slug, chamber, district, party, include_officials)
 
 
@@ -988,6 +988,8 @@ def coverage(
     settlements, the phases' timings).
     `recesses=True` adds to each full session row its long recesses (`began`, `ended`, `note`): an empty list where
     none is recorded, with a caveat that none recorded is not none held.
+    A session that has convened and not adjourned has no `sine_die` or `general_effective_date` and carries
+    `sine_die_note`: its acts' general effective date is not known yet.
     `timeline=True` (with `session`) adds `timeline`: per session, each date's floor roll calls by chamber, vetoes and
     acts signed, with `held` saying which of the three the index holds for that session at all. `summary=False` (with
     `session`) returns only the session rows (and their timeline), without the index-wide summary."""

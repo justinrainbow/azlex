@@ -879,7 +879,7 @@ def index_acts(
                 s.legislature,
                 s.session,
                 s.convened.isoformat(),
-                s.sine_die.isoformat(),
+                s.sine_die.isoformat() if s.sine_die else None,  # NULL: the session has not adjourned
                 s.general_effective_date.isoformat() if s.general_effective_date else None,
                 s.general_effective_date_source,
                 s.source_note,
@@ -2468,6 +2468,7 @@ def date_unsigned_emergencies_by_council(con: sqlite3.Connection, log) -> int:
         " FROM acts a JOIN sessions s ON s.slug = a.session_slug WHERE a.kind = 'act' AND a.effective_kind = 'emergency'"
         " AND a.effective_date IS NULL AND a.signed_date IS NULL AND COALESCE(a.without_signature, 0) = 0"
         " AND COALESCE(a.over_veto, 0) = 0 AND a.reprint_of IS NULL AND s.council_effective_date IS NOT NULL"
+        " AND s.sine_die IS NOT NULL"  # no Governor's deadline before the session adjourns
         " AND s.session NOT LIKE '%Regular%'"
     ).fetchall():
         last = signed_dates.governor_deadline(dt.date.fromisoformat(sine_die))
@@ -7634,16 +7635,16 @@ def _serving_in_session(con: sqlite3.Connection, slug: str, ids: set[int]) -> se
     (Alice Crandell, seated 2014-09-24, after the 51st Legislature's 2nd Regular Session's sine die of 2014-04-24), nor
     one who left before it convened. A member no change dates stays; where the dates leave none, all stay."""
     row = con.execute("SELECT convened, sine_die FROM sessions WHERE slug = ?", (slug,)).fetchone()
-    if not row or not row[0] or not row[1]:
+    if not row or not row[0]:
         return set(ids)
-    convened, sine_die = row
+    convened, sine_die = row  # sine_die NULL: the session has not adjourned, and no seating is after its end
     marks = ",".join("?" * len(ids))
     out = set(ids)
     for mid, day in con.execute(
         f"SELECT successor_member_id, COALESCE(seated_date, appointed_date) FROM member_changes WHERE successor_member_id IN ({marks})",
         tuple(ids),
     ):
-        if day and day > sine_die:
+        if day and sine_die and day > sine_die:
             out.discard(mid)
     for mid, day in con.execute(
         f"SELECT left_member_id, left_date FROM member_changes WHERE left_member_id IN ({marks})", tuple(ids)

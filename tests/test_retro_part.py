@@ -106,7 +106,11 @@ def test_the_history_serves_the_note_as_a_caveat_in_its_words():
         "The retroactive day reaches only the part of 42-1310.01 the clause names (subsection A, paragraph 42), not the "
         f'whole amendment: "{CLAUSE_1995}"'
     )
-    assert cav[0]["act"] == {"year": 1995, "chapter": "200", "act_section": "2"}
+    assert cav[0]["act"] == {"year": 1995, "chapter": "200", "session_slug": None, "act_section": "2"}
+    # the session names a special session's act (Laws 1990, 3rd S.S., ch. 9, sec. 20)
+    slug = "39th-legislature-3rd-special-session"
+    special = store._retroactive_in_part([{**events[0], "year": 1990, "chapter": "9", "session_slug": slug}])
+    assert special[0]["act"]["session_slug"] == slug
     assert "retroactive_in_part" in store.CAVEAT_CODES
 
 
@@ -343,6 +347,13 @@ def test_a_clause_the_ocr_misreads_is_read_as_both_vision_readers_print_it_and_t
     assert "subsection A, paragraph 4 from July 2, 1984; subsection A, paragraph 3 from January 1, 1986" in basis
     assert "paragraph 8" not in basis and "42-1810.18" not in basis
     assert basis.endswith("; clause read: A; clause read: B")
+    # the caveat served carries the readings, since it quotes their words, not the OCR's; a basis note after them is not
+    tail = "clause read by machines, not checked by a person: both vision readers print '{}' (p. 949) where our OCR reads '{}'"
+    real = basis.replace("clause read: A", tail.format("paragraph 3", "paragraph 8")).replace(
+        "clause read: B", tail.format("42-1310.13", "42-1810.18")
+    )
+    cav = store._retroactive_in_part([{"year": 1990, "chapter": "239", "basis": f"{real}; another note"}])
+    assert cav[0]["text"].endswith(tail.format("paragraph 3", "paragraph 8") + "; " + tail.format("42-1310.13", "42-1810.18"))
     # the act's text is not touched
     (body,) = con.execute("SELECT body_z FROM act_units").fetchone()
     assert "42-1810.18" in zlib.decompress(body).decode()

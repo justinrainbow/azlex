@@ -99,6 +99,12 @@ Every result is `{result, coverage, caveats}`. Read `caveats` before
    An event with `effective_kind` "rejected" is a change the voters rejected (a referred act
    or a ballot measure, initiatives included): it never took effect, and the
    `referendum_rejected` caveat names it.
+   A session that has not adjourned has no general effective date yet (`sine_die_note` on its
+   session row). Asked when an act or bill of that session takes effect, say: on the general
+   effective date, the 91st day after the session adjourns, unless the act has an emergency clause
+   (in force when the Governor signs it, or when it otherwise becomes law) or states its own date;
+   the session has not adjourned, so that day is not known yet. Never give a day from an earlier
+   session's calendar.
 4. **Act text is OCR.** Quote it sparingly, cite the chapter and page, and
    check digits in dollar amounts and section numbers against the page files
    when they matter.

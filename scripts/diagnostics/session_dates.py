@@ -233,11 +233,11 @@ def main(argv: list[str] | None = None) -> int:
             score["not found"] += 1
         elif got is None:
             score["unsettled"] += 1
-        elif (str(got[0]), str(got[1])) == (str(s["convened"]), str(s["sine_die"])):
+        elif (str(got[0]), str(got[1])) == (str(s["convened"]), str(s.get("sine_die"))):
             score["match"] += 1
         else:
             score["differ"] += 1
-            print(f"differs: {slug} yaml {s['convened']}..{s['sine_die']} read {got[0]}..{got[1]}")
+            print(f"differs: {slug} yaml {s['convened']}..{s.get('sine_die')} read {got[0]}..{got[1]}")
     print(f"against {args.sessions.name}: {dict(score)}")
     new, unsettled = [], []
     for slug, rs in sorted(found.items(), key=lambda kv: min(r["convened"] or dt.date.max for r in kv[1])):

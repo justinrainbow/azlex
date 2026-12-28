@@ -70,7 +70,8 @@ def node_url(node: str) -> str:
 
 
 def _years(session: sessions_data.Session) -> tuple[int, ...]:
-    return forms.Years(range(session.convened.year, session.sine_die.year + 2), session.convened)
+    # a session not adjourned: the year it convened and the next, as for one that ends in its own year
+    return forms.Years(range(session.convened.year, (session.sine_die or session.convened).year + 2), session.convened)
 
 
 def read_file(row: dict, session: sessions_data.Session, ocr: Path, vision: dict | None = None) -> dict:
@@ -167,7 +168,7 @@ def _vision(form: dict, node: str, span: list[int], years, vision: dict, session
             out[k] = forms.cover_memo(rows)
         elif form["form"] == "house form":
             # the hand on the House's status form: the House record's reader (1971-75), settled below
-            window = (session.convened, session.sine_die)
+            window = (session.convened, session.last_day)
             out[k] = house_record.parse("\n".join(rows), session.convened.year, window)
     if form["form"] == "house form":
         rec = house_record.settle_record(out.get("glm"), out.get("deepseek"), "", None)
@@ -214,7 +215,10 @@ def _src(form: dict, f: dict, reading: str = "Tesseract") -> str:
 
 
 def _window(session: sessions_data.Session) -> tuple[dt.date, dt.date]:
-    return session.convened - dt.timedelta(days=3), session.sine_die + dt.timedelta(days=15)
+    # a session not adjourned has no upper bound (``Session.last_day``)
+    return session.convened - dt.timedelta(days=3), (
+        session.sine_die + dt.timedelta(days=15) if session.sine_die else session.last_day
+    )
 
 
 def _in_window(date: str | None, session: sessions_data.Session) -> bool:

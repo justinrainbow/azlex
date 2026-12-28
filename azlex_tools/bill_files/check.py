@@ -217,7 +217,7 @@ def build(
     w("")
     w(
         "A fact is clean when it passes a stated test: the chamber and number equal the item's title; the introduced date "
-        f"parses, falls within the session ({session.convened} to {session.sine_die}) and is in order with the dates of "
+        f"parses, falls within the session ({session.met}) and is in order with the dates of "
         "the measures numbered around it (a chamber numbers its bills as they are introduced); a sponsor's surname is on "
         "the chamber's roster (members.md) once, or once in the district the jacket gives. Everything else is uncertain."
     )

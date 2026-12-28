@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from dataclasses import dataclass, field
@@ -289,6 +290,19 @@ RULES: list[Rule] = [
         tables=("acts", "floor_votes", "sessions"),
     ),
     Rule(
+        "conditional_misread_is_no_statute",
+        "acts",
+        "a change made conditional through a misread number (its clause names the section with one digit too many) is"
+        " read so only where that number is no statute: no act row and no compilation holds it (1986 ch. 415: 35-4650)",
+        """WITH m AS (SELECT s.id, s.act_id, s.act_section, s.section, misread_of(s.eff_clause, s.section) AS named
+                      FROM act_sections s WHERE s.eff_kind = 'conditional' AND s.eff_clause IS NOT NULL)
+           SELECT m.id, m.act_id, m.act_section, m.section, m.named FROM m
+           WHERE m.named IS NOT NULL
+             AND (m.named IN (SELECT section FROM act_sections WHERE section IS NOT NULL)
+                  OR m.named IN (SELECT section FROM section_versions))""",
+        tables=("act_sections", "section_versions"),
+    ),
+    Rule(
         "session_dates_order",
         "sessions",
         "a session convenes on or before its sine die",
@@ -302,8 +316,8 @@ RULES: list[Rule] = [
         "a roll call's date falls between its session's convening and sine die",
         f"""SELECT f.id, f.session_slug, f.chamber, f.date, f.measure, s.convened, s.sine_die FROM floor_votes f
             JOIN sessions s ON s.slug = f.session_slug
-            WHERE f.date GLOB {DATE} AND s.convened GLOB {DATE} AND s.sine_die GLOB {DATE}
-              AND (f.date < s.convened OR f.date > s.sine_die)""",
+            WHERE f.date GLOB {DATE} AND s.convened GLOB {DATE} AND (s.sine_die GLOB {DATE} OR s.sine_die IS NULL)
+              AND (f.date < s.convened OR f.date > COALESCE(s.sine_die, '9999-12-31'))""",
         tables=("floor_votes", "sessions"),
     ),
 ]
@@ -349,6 +363,20 @@ def page_list_rules() -> list[Rule]:
     ]
 
 
+def misread_of(clause: str | None, section: str | None) -> str | None:
+    """The number a row's conditional clause names for it with one digit too many (acts._misread_change's reading):
+    "35-4650" for a row of 35-460 whose clause names no 35-460. None where the clause names the section itself."""
+    if not clause or not section or section in clause:
+        return None
+    title, _, num = section.partition("-")
+    for named in re.findall(r"\b(\d{1,2})-(\d{3,6}(?:\.\d{1,2})?)\b", clause):
+        if named[0] == title and any(
+            named[1][i].isdigit() and named[1][:i] + named[1][i + 1 :] == num for i in range(len(named[1]))
+        ):
+            return f"{named[0]}-{named[1]}"
+    return None
+
+
 def connect(db: Path) -> sqlite3.Connection:
     """The index read-only, with the rules' helper functions."""
     from azlex_tools.journals.journal_votes import seats
@@ -358,6 +386,7 @@ def connect(db: Path) -> sqlite3.Connection:
                         deterministic=True)  # fmt: skip
     con.create_function("known_gap", 2, lambda s, n: (s, int(n)) in KNOWN_GAPS, deterministic=True)
     con.create_function("known_double", 2, lambda s, b: (s, b) in KNOWN_DOUBLES, deterministic=True)
+    con.create_function("misread_of", 2, misread_of, deterministic=True)
     return con
 
 
