@@ -56,8 +56,22 @@ import { BillVotes, billHref, billLabel, subjectQuery } from "../components/Vote
 
 /** Whether every letter held for a bill is an item veto: the Governor signed the bill and struck parts of it, so the
  *  bill is law, unlike a bill vetoed whole. */
-export function itemVetoOnly(vetoes: { line_item?: boolean | null }[]): boolean {
-  return vetoes.length > 0 && vetoes.every((v) => v.line_item === true);
+export function itemVetoOnly(vetoes: { line_item?: boolean | null; kind?: string | null }[]): boolean {
+  const letters = vetoes.filter((v) => !isPrintedBill(v));
+  return letters.length > 0 && letters.every((v) => v.line_item === true);
+}
+
+/** A vetoed bill the session laws print in full (to 1971) comes as a row of its own, with no letter, date or text. */
+export const isPrintedBill = (v: { kind?: string | null } | undefined) => v?.kind === "bill_printed";
+
+/** The rows a list of vetoes shows: a printed bill's row only where no letter or journal entry of the bill is held,
+ *  so a bill vetoed by letter and printed too is listed once. */
+export function vetoRows<V extends { kind?: string | null; bill?: string | null; session_slug?: string | null }>(
+  vetoes: V[],
+): V[] {
+  const key = (v: V) => `${v.session_slug ?? ""}|${v.bill ?? ""}`;
+  const held = new Set(vetoes.filter((v) => !isPrintedBill(v) && v.bill).map(key));
+  return vetoes.filter((v) => !isPrintedBill(v) || !held.has(key(v)));
 }
 
 /** The index's note on veto letters ends by saying a vetoed bill is law only if passed over the veto. That is about a
@@ -143,6 +157,7 @@ export function vetoFinding(
   const what = items ? "The governor struck items of it and signed the rest" : "The governor vetoed it";
   const to = addressedTo(v.addressee);
   if (v.kind === "journal") return `${what}${day ? ` on ${day}` : ""}; only the journal's history of bills records it.`;
+  if (isPrintedBill(v)) return `${what}; no letter of it is held, but the session laws print the bill in full.`;
   return `${what}${day ? ` on ${day}` : ""}${to ? `, in a letter ${to}` : ""}.`;
 }
 
@@ -155,6 +170,10 @@ export function Veto() {
   if (res.error) return <Failed what={`the veto of ${label}`} error={res.error} retry={() => res.refetch()} />;
   const vetoes = res.data.result?.vetoes ?? [];
   const items = itemVetoOnly(vetoes);
+  // the letter (or the journal's entry) leads; a bill printed in full has no date, addressee or text of its own
+  const letters = vetoes.filter((v: any) => !isPrintedBill(v));
+  const printed = vetoes.find(isPrintedBill);
+  const lead = letters[0] ?? printed;
   const title = vetoes.flatMap((v: any) => v.summaries ?? [])[0]?.title;
   // a not-found caveat only says the tool had nothing; the page says that in its own words below
   const env = !vetoes.length
@@ -175,28 +194,34 @@ export function Veto() {
         title={`${items ? "Item veto" : "Veto"} of ${label}`}
         titleKey={vetoes[0]?.year}
         subject={title ? title.charAt(0).toUpperCase() + title.slice(1) : null}
-        finding={vetoFinding(vetoes[0], !!items)}
+        finding={vetoFinding(lead, !!items)}
         vitals={
-          vetoes[0]
+          lead
             ? [
-                dayVital("Dated", printedDay(vetoes[0].date) ?? vetoes[0].date),
+                dayVital("Dated", printedDay(lead.date) ?? lead.date),
                 {
                   label: "Addressed to",
-                  value: addressedTo(vetoes[0].addressee)?.replace(/^to /, "") ?? null,
+                  value: addressedTo(lead.addressee)?.replace(/^to /, "") ?? null,
                 },
                 // the governor who signed the letter, as read under it (builds from 2026-12-05)
                 {
                   label: "Signed by",
-                  value: vetoes[0].signer ?? null,
-                  note: vetoes[0].signer ? "as read under the letter" : undefined,
+                  value: lead.signer ?? null,
+                  note: lead.signer ? "as read under the letter" : undefined,
                 },
                 {
                   label: "Kind",
-                  value: vetoes[0].kind === "journal" ? "Journal" : "Letter",
-                  note: vetoes[0].kind === "journal" ? "no letter held" : undefined,
+                  value: lead.kind === "journal" ? "Journal" : isPrintedBill(lead) ? "Bill printed" : "Letter",
+                  note:
+                    lead.kind === "journal" || isPrintedBill(lead)
+                      ? "no letter held"
+                      : printed
+                        ? "the bill printed too"
+                        : undefined,
                 },
                 { label: "Items", value: items ? "Struck" : "Whole bill" },
-                { label: "Pages", value: vetoes[0].pages?.length ? num(vetoes[0].pages.length) : null },
+                // a printed bill's row names the bill's place in the volume, not pages of a letter
+                { label: "Pages", value: !isPrintedBill(lead) && lead.pages?.length ? num(lead.pages.length) : null },
               ]
             : undefined
         }
@@ -222,7 +247,7 @@ export function Veto() {
             it.
           </p>
         )}
-        {vetoes.map((v: any, i: number) => (
+        {letters.map((v: any, i: number) => (
           <div key={i}>
             {/* the governor's letter is what a reader opens a veto for; the staff's summary of the bill follows it */}
             <section className="card">
@@ -258,6 +283,16 @@ export function Veto() {
             )}
           </div>
         ))}
+        {printed && (
+          <section className="card">
+            <h2>The bill as printed</h2>
+            <p>
+              The session laws of {printed.year} print the vetoed bill in full
+              {letters.length ? " after the governor's letter" : ""}
+              {printed.subject ? `, an act relating to ${printed.subject}` : ""}.
+            </p>
+          </section>
+        )}
         {vetoes.length > 0 && <BillVotes session={session} bill={bill} />}
         <Coverage coverage={env.coverage} />
       </>

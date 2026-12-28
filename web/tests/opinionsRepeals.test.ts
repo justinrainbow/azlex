@@ -69,6 +69,10 @@ describe("scheduled repeals", () => {
     expect(sessionLawHref("L98, 4SS, Ch. 4, sec. 16", 2026)).toBeNull();
     expect(sessionLawHref("L12, Ch. 213, sec. 2, as amended by L15, Ch. 39, sec. 3", 2026)).toBeNull();
     expect(lawsHref("Laws 2026, ch. 18")).toBe("/acts/2026/18");
+    // written out (builds after the 2026-12-13 candidate)
+    expect(sessionLawHref("Laws 2019, ch. 1, sec. 8", 2026)).toBe("/acts/2019/1");
+    expect(sessionLawHref("Laws 2009, 1st S.S., ch. 4, sec. 2", 2026)).toBeNull();
+    expect(sessionLawHref("Laws 2012, ch. 213, sec. 2, as amended by Laws 2015, ch. 39, sec. 3", 2026)).toBeNull();
   });
   it("keeps only what a condition adds", () => {
     expect(conditionWords("Conditionally Repealed (no date specified)")).toBeNull();
@@ -173,21 +177,31 @@ describe("highway counsel letters", () => {
 describe("a scheduled repeal's date cell", () => {
   it("marks Council's date doubtful where a later act changed the section that sets it", () => {
     expect(
-      dateNote(row({ date: "2027-01-01", changed_since: ["Laws 2026, ch. 134"], printed_date: "2032-01-01" })),
+      dateNote(
+        row({
+          date: "2027-01-01",
+          changed_since: ["Laws 2026, ch. 134"],
+          printed_date: "2032-01-01",
+          compilation_year: 2026,
+        }),
+      ),
     ).toEqual({
       doubtful: true,
-      words: "Council's date; may have moved, compilation prints Jan 1, 2032",
+      words: [
+        "Council's date, from before Laws 2026, ch. 134; it may have moved",
+        "The 2026 compilation prints Jan 1, 2032",
+      ],
     });
-    expect(dateNote(row({ date: "2028-04-01", changed_since: ["Laws 2026, ch. 131"] }))?.words).toBe(
-      "Council's date; may have moved",
-    );
+    expect(dateNote(row({ date: "2028-04-01", changed_since: ["Laws 2026, ch. 131"] }))?.words).toEqual([
+      "Council's date, from before Laws 2026, ch. 131; it may have moved",
+    ]);
   });
   it("marks a cancelled repeal's date, and leaves a date an act states alone", () => {
     expect(
       dateNote(row({ date: "2027-01-01", undone_by: ["Laws 2026, ch. 18"], changed_since: ["Laws 2026, ch. 18"] })),
     ).toEqual({
       doubtful: false,
-      words: "Cancelled",
+      words: ["Cancelled"],
     });
     expect(
       dateNote(row({ date: "2031-04-01", council_date: "2027-04-01", changed_since: ["Laws 2026, ch. 131"] })),

@@ -275,3 +275,27 @@ export function printedDay(s: string | null | undefined): string | null {
   const iso = `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
   return realDay(iso) ? iso : s;
 }
+
+/** A served citation's special session written out, as the history's rows name it: "Laws 1984, 3rd S.S., ch. 1" →
+ * "Laws 1984, 3rd Special Session, ch. 1", and the spelled "Laws 1981, 2nd S.S., chapter 2" likewise. */
+export const specialSessionWords = (text: string) =>
+  text.replace(
+    /\bLaws (\d{4}), (?:(\d+(?:st|nd|rd|th)) )?S\.S\., (?=ch\. |chapter )/g,
+    // the three special sessions whose volumes print no ordinal (1912, 1920, 1922): "Laws 1912, S.S., ch. 5"
+    (_, year: string, nth?: string) => `Laws ${year}, ${nth ? `${nth} ` : ""}Special Session, `,
+  );
+
+/** A session's slug as the special session it names, or null for a regular one: "3rd Special Session" from
+ * "39th-legislature-3rd-special-session", and "Special Session" from "1st-legislature-special-session" (1912, 1920 and
+ * 1922 had one each, printed with no ordinal; in 1912 chapters 1 to 84 are each two acts, one of each session). */
+/** A basis note's column names in words (the build writes "applies_from from the act's own clause, sec. 2: …" and a
+ * review's "new_number read as 73-7409; …"); the server's later wording passes through unchanged. */
+export const basisFieldWords = (text: string) =>
+  text
+    .replace(/\bapplies_from from the act's own clause\b/g, "the day it applies from, from the act's own clause")
+    .replace(/\bnew_number read as\b/g, "the new number read as");
+
+export function specialSessionOf(slug: string | null | undefined): string | null {
+  const m = /-legislature-(?:(\d+(?:st|nd|rd|th))-)?special-session$/.exec(slug ?? "");
+  return m ? `${m[1] ? `${m[1]} ` : ""}Special Session` : null;
+}

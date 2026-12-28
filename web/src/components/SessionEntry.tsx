@@ -175,6 +175,8 @@ export function Vitals({
     sine_die?: string | null;
     convened_source?: string | null;
     sine_die_source?: string | null;
+    /** present only while the session has not adjourned */
+    sine_die_note?: string | null;
     general_effective_date?: string | null;
   };
   chambers: ChamberCell[];
@@ -197,6 +199,14 @@ export function Vitals({
     cells.push(["Convened", <Dated iso={row.convened} how={dateSourceWords(row.convened_source)} key="c" />]);
   if (row.sine_die)
     cells.push(["Sine die", <Dated iso={row.sine_die} how={dateSourceWords(row.sine_die_source)} key="s" />]);
+  else if (row.sine_die_note)
+    cells.push([
+      "Sine die",
+      <Fragment key="s">
+        Not yet
+        <small>the session has not adjourned</small>
+      </Fragment>,
+    ]);
   if (days != null)
     cells.push([
       "Days to sine die",

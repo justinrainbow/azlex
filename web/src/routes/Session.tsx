@@ -34,7 +34,7 @@ import { noteWords } from "./Sessions.tsx";
 import { readerText, rosterGaps } from "../caveats.ts";
 import { TabPanel, Tabs, useTabsId } from "../components/Tabs.tsx";
 import { districtHref, electionYear, legislatureOf, mapOf } from "../components/District.tsx";
-import { addressedTo } from "./Documents.tsx";
+import { addressedTo, isPrintedBill, vetoRows } from "./Documents.tsx";
 import { SessionBills } from "../components/Bills.tsx";
 import { SessionTimeline } from "../components/SessionTimeline.tsx";
 import {
@@ -126,14 +126,18 @@ export function Session() {
   const tabsId = useTabsId();
   const leg = useTool("get_legislature", { year_or_slug: slug });
   const s = leg.data?.result?.sessions?.[0];
-  // a session the index holds no row for (one not yet convened) keeps the year its slug gives
-  const row = s?.session ?? { slug, year: regularYear(slug) };
+  // a session with no roster yet (the 58th before it sits) still has its row in the sessions summary, the one cached
+  // call the pager reads: its convening day, and that it has not adjourned
+  const cov = useTool("coverage", { detail: true });
+  const covRow = s ? undefined : cov.data?.result?.sessions?.rows?.find((r: { slug: string }) => r.slug === slug);
+  // a session the index holds no row for at all keeps the year its slug gives
+  const row = s?.session ?? covRow ?? { slug, year: regularYear(slug) };
 
   // the session's own slug: an address may name a year ("/sessions/1990"), and a year's calls take in its special
   // sessions too, under this one session's title
-  const own: string = s?.session?.slug ?? slug;
+  const own: string = s?.session?.slug ?? covRow?.slug ?? slug;
   const current = sitsNow(own);
-  const counts = useSessionCounts(s?.session?.slug);
+  const counts = useSessionCounts(s?.session?.slug ?? covRow?.slug);
   const facts = s ? chamberFacts(s.members ?? [], own, s.seats).filter((f) => f.seats.length) : [];
   // the diagram's parties are the roster's; a roster that names none gives no chamber cells (the table says so)
   const chambers: ChamberCell[] = facts.some((f) => f.seats.some((x) => x.party))
@@ -265,11 +269,12 @@ export function Session() {
               )}
               <Recesses slug={own} />
               {/* the date and how it is known are in the vitals; here only what a cell cannot hold */}
-              {(noGeneralDate(row) || councilNote(row)) && (
+              {/* an open session has no general date yet, which its sine die cell says; Council has not withheld one */}
+              {((noGeneralDate(row) && !row.sine_die_note) || councilNote(row)) && (
                 <>
                   <dt>General effective date</dt>
                   <dd>
-                    {noGeneralDate(row) ? (
+                    {noGeneralDate(row) && !row.sine_die_note ? (
                       <span className="muted">
                         None: Legislative Council gives no general effective date for this special session, so an act
                         without a date of its own takes effect on a date that is uncertain.
@@ -1206,7 +1211,7 @@ function Vetoes({ slug }: { slug: string }) {
               </tr>
             </thead>
             <tbody>
-              {r.vetoes.map((v: any, i: number) => (
+              {vetoRows(r.vetoes as any[]).map((v: any, i: number) => (
                 <tr key={i}>
                   <td className="nowrap stack-head">
                     {v.bill ? (
@@ -1220,7 +1225,9 @@ function Vetoes({ slug }: { slug: string }) {
                     {v.line_item && <span className="flag">item veto, signed</span>}
                   </td>
                   <td className="nowrap" data-label="Date">
-                    {voteDate(v.date ?? null) ?? <span className="muted">no date</span>}
+                    {voteDate(v.date ?? null) ?? (
+                      <span className="muted">{isPrintedBill(v) ? "no letter held; the bill printed" : "no date"}</span>
+                    )}
                   </td>
                   <td className="stack-wide" data-label="Subject">
                     {v.summaries?.[0]?.title ?? v.subject ?? <span className="muted">not read</span>}
