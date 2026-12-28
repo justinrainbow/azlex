@@ -656,10 +656,14 @@ def cross_act(con: sqlite3.Connection) -> list[str]:
                         )
                     else:
                         text = f"effective date from {where}, which dates these sections of this act"
+                        # words that date these sections by name settle them: the note that the act's own dating
+                        # section was amended in words not read in full goes (Laws 1995, ch. 1, sec. 11 on 1994, 9th
+                        # S.S., ch. 2, secs. 11 and 12)
+                        kept = "; ".join(n for n in (basis or "").split("; ") if n and not UNREAD_NOTE.fullmatch(n))
                         con.execute(
                             "UPDATE act_sections SET eff_kind = 'stated', eff_date = ?, eff_clause = ?, eff_uncertain = 0,"
                             " basis = ? WHERE id = ?",
-                            (day.isoformat(), sentence[:300], with_note(basis, text), rid),
+                            (day.isoformat(), sentence[:300], with_note(kept, text), rid),
                         )
                     moved.append(unit)
                 if not moved:

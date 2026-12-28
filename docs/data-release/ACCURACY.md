@@ -19,6 +19,12 @@ script, and the files under `data/verify/`) are in the code repository, not the 
 - `audit-2026-12-known-facts` (targeted, not a rate): 1 error in 3 facts checked; 1 missing of 4 looked for.
 - `audit-2026-12-validator-r94` (fixed-number, not a rate): 0 errors in 4 facts checked; 5 missing of 9 looked for.
 
+Effective dates settled from the acts' words are not measured here: 99 rows of
+`data/review/date_settlements.tsv` (25 never in force, 46 dated, 5 marked uncertain, 23 noted) set or mark the dates of the changes
+they name (ADR 0017; the build's manifest counts the change rows, `validation.date_settlements`). Each is a
+machine reading with the act's words quoted, not checked by a person and not part of any audit above; the
+change's `basis` says so.
+
 Several facts are often checked on one row (a candidate's votes and winner mark), and they are not
 independent, so an interval over facts is narrower than one over rows. Each audit's caveats give the
 row-level figures where they differ.

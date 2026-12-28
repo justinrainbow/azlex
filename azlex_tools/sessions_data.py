@@ -89,7 +89,12 @@ def load(path: Path = DEFAULT_PATH, today: dt.date | None = None) -> dict[str, S
             raise ValueError(f"{row['slug']}: sine die {sine_die} has not come; leave it out until the session adjourns")
         printed = row.get("general_effective_date_printed")
         council = _date(row["council_effective_date"]) if row.get("council_effective_date") else None
-        if int(row["year"]) >= COUNCIL_FROM and "Regular" not in row["session"]:
+        corrected = row.get("council_date_corrected")
+        if corrected and sine_die:
+            # Council's printed date corrected to the constitution's day (1993's sixth special session, the user's
+            # ruling of 2026-12-13): sine die + 91 days, the reason joining the session's source note
+            ged, source = sine_die + dt.timedelta(days=GENERAL_EFFECTIVE_DAYS), "computed"
+        elif int(row["year"]) >= COUNCIL_FROM and "Regular" not in row["session"]:
             # a special session from 1989 on: Legislative Council's date as its page prints it (decided 2026-11-06), the
             # signing day where every measure took effect on it; none where the page gives none ("No Legislation", a
             # measure referred to the ballot, or a blank)
@@ -111,7 +116,7 @@ def load(path: Path = DEFAULT_PATH, today: dt.date | None = None) -> dict[str, S
             general_effective_date=ged,
             general_effective_date_source=source,
             volumes=tuple(str(v) for v in row.get("volumes", [])),
-            source_note=row.get("source_note"),
+            source_note="; ".join(n for n in (row.get("source_note"), corrected) if n) or None,
             convened_source=row.get("convened_source") or "volume",
             sine_die_source=row.get("sine_die_source") or ("volume" if sine_die else None),
             council_effective_date=council,

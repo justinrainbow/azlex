@@ -92,6 +92,35 @@ def test_a_star_covers_every_change_of_the_act_section(tmp_path):
     assert got == [("14-10101",), ("14-10102",)]
 
 
+def test_a_star_reaches_the_repeal_of_an_article(tmp_path):
+    con = _db()
+    con.execute(
+        "INSERT INTO act_sections (id, act_id, act_section, action, section, target_kind, scope_title, scope_chapter,"
+        " scope_article, eff_kind, eff_date, eff_uncertain) VALUES (30, 1, '15', 'repeal', NULL, 'ars', '14', '10', '1',"
+        " 'stated', '2008-07-01', 0)"
+    )
+    row = _row("2003", "regular", "212", "15", "*", "repeal", "uncertain", "", '"the delayed repeal was itself repealed"')
+    stats = date_settlements.apply(con, lambda *_: None, _tsv(tmp_path, row))
+    assert (stats["uncertain"], stats["unmatched"]) == (1, [])
+    assert con.execute("SELECT eff_uncertain FROM act_sections WHERE id = 30").fetchone() == (1,)
+    # only an uncertain row reaches it: a never-in-force or dated row naming every section does not
+    for form, by in (("never in force", "Laws 2004 regular ch 148 § 1"), ("date 2009-01-01 stated", "")):
+        row = _row("2003", "regular", "212", "15", "*", "repeal", form, by, '"words"')
+        assert date_settlements.match(con, date_settlements.load(_tsv(tmp_path, row))[0]) == []
+
+
+def test_a_never_in_force_row_reaching_a_change_with_no_section_is_refused(tmp_path, monkeypatch):
+    con = _db()
+    con.execute(
+        "INSERT INTO act_sections (id, act_id, act_section, action, section, target_kind, scope_title) VALUES (31, 1,"
+        " '16', 'repeal', NULL, 'ars', '14')"
+    )
+    monkeypatch.setattr(date_settlements, "match", lambda con, row: [(31, None)])
+    row = _row("2003", "regular", "212", "16", "*", "repeal", "never in force", "Laws 2004 regular ch 148 § 1", '"w"')
+    with pytest.raises(ValueError, match="no section"):
+        date_settlements.apply(con, lambda *_: None, _tsv(tmp_path, row))
+
+
 def test_a_date_and_an_uncertain_mark_are_set(tmp_path):
     con = _db()
     path = _tsv(
@@ -106,6 +135,17 @@ def test_a_date_and_an_uncertain_mark_are_set(tmp_path):
         "conditional",
         1,
     )
+
+
+def test_a_change_waiting_on_a_condition_with_no_day_loses_its_day(tmp_path):
+    con = _db()
+    con.execute("UPDATE act_sections SET eff_uncertain = 0 WHERE id = 13")
+    row = _row("2003", "regular", "212", "3", "14-1201", "amend", "conditional uncertain", "", '"only on the occurrence"')
+    stats = date_settlements.apply(con, lambda *_: None, _tsv(tmp_path, row))
+    assert (stats["uncertain"], stats["already"]) == (1, [])
+    got = con.execute("SELECT eff_date, eff_kind, eff_uncertain FROM act_sections WHERE id = 13").fetchone()
+    assert got == (None, "conditional", 1)
+    assert date_settlements.apply(con, lambda *_: None, _tsv(tmp_path, row))["already"]
 
 
 def test_not_retroactive_drops_the_day_the_change_was_read_to_apply_from(tmp_path):
@@ -131,11 +171,71 @@ def test_an_unmatched_row_is_reported_not_applied(tmp_path):
         _row("2003", "regular", "212", "1", "6-246", "amend", "date soon", "", '"words"'),  # no reading of the date
         "\t".join(["2003", "regular", "212", "1", "6-246", "amend", "note", "", '"words"', "a human reviewer"]),
         _row("2003", "regular", "212", "1", "6-246", "amend", "note", "", " "),  # no words quoted
+        _row("2003", "regular", "212", "1", "6-246", "amend", "date 2004-13-45 stated", "", '"words"'),  # no such day
+        _row("2003", "regular", "212", "1", "6-246", "amend", "date 2004-01-01 soonish", "", '"words"'),  # no such kind
     ],
 )
 def test_a_row_out_of_form_is_refused(tmp_path, row):
     with pytest.raises(ValueError):
         date_settlements.load(_tsv(tmp_path, row))
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        _row("2003", "regular", "212", "13", "14-10101", "add", "note", "", '"other words"'),  # the same change again
+        _row("2003", "regular", "212", "13", "*", "add", "note", "", '"other words"'),  # every change of its act section
+    ],
+)
+def test_two_rows_on_one_change_are_refused(tmp_path, second):
+    first = _row("2003", "regular", "212", "13", "14-10101", "add", "date 2004-01-01 stated", "", '"words"')
+    with pytest.raises(ValueError, match="a second row"):
+        date_settlements.load(_tsv(tmp_path, first, second))
+
+
+def test_a_change_a_person_reviewed_is_left_as_they_read_it(tmp_path):
+    con = _db()
+    con.execute("UPDATE act_sections SET basis = 'reviewed against the page: p. 12', eff_date = '2003-09-18' WHERE id = 13")
+    row = _row("2003", "regular", "212", "3", "14-1201", "amend", "date 2004-01-01 stated", "", '"words"')
+    stats = date_settlements.apply(con, lambda *_: None, _tsv(tmp_path, row))
+    assert len(stats["reviewed"]) == 1 and stats["dated"] == 0
+    assert con.execute("SELECT eff_date, basis FROM act_sections WHERE id = 13").fetchone() == (
+        "2003-09-18",
+        "reviewed against the page: p. 12",
+    )
+
+
+def test_a_row_the_rules_already_give_is_reported(tmp_path):
+    con = _db()
+    con.execute("UPDATE act_sections SET eff_date = '2004-01-01', eff_kind = 'stated', eff_uncertain = 0 WHERE id = 13")
+    row = _row("2003", "regular", "212", "3", "14-1201", "amend", "date 2004-01-01 stated", "", '"words"')
+    stats = date_settlements.apply(con, lambda *_: None, _tsv(tmp_path, row))
+    assert len(stats["already"]) == 1 and stats["dated"] == 1  # still applied, and named so the row can leave the file
+
+
+def test_the_file_is_applied_after_every_rule_that_dates_a_row():
+    """The order index.build applies the dating steps in: the reviewed rows first, the settlements after the rules."""
+    import inspect
+
+    src = inspect.getsource(index.build)
+    steps = [
+        'validation["reviewed"] =',
+        'validation["council_event_days"] =',
+        'validation["bill_conditions"] =',
+        'validation["amended_dates"] =',
+        'validation["retroactive_in_part"] =',
+        'validation["date_settlements"] =',
+        'people["conditions"] =',  # the ballot-measure conditions, after: they mark a change, not its day
+    ]
+    assert all(src.count(s) == 1 for s in steps)
+    at = [src.index(s) for s in steps]
+    assert at == sorted(at)
+
+
+def test_the_held_file_has_the_same_form_and_is_not_applied():
+    held = date_settlements.load(date_settlements.PATH.with_name("date_settlements_held.tsv"))
+    applied = {tuple(r[k] for k in date_settlements.COLUMNS[:6]) for r in date_settlements.load()}
+    assert held and not applied & {tuple(r[k] for k in date_settlements.COLUMNS[:6]) for r in held}
 
 
 def test_the_file_loads_and_every_row_quotes_its_words():

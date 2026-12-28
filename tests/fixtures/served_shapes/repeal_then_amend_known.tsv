@@ -1,0 +1,257 @@
+# Whole-section repeals the index serves before an amendment of a later day, with no add or renumbering into the
+# section between (tests/test_served_history_shapes_dist.py). Every one is served as the last release served it,
+# under the same or another amending act. The class fixes of the next release remove the chapter-repeal ones; remove
+# a row when the index no longer serves it.
+# 31-281 is the one pair new in this release: 1983 1st S.S. ch. 9 sec. 4's sunset of its own article from July 1, 1986 is
+# right; the 1993 amendment is of another section, Laws 1989, ch. 200, sec. 1's DNA section, enacted as 31-271 and
+# codified at 31-281, whose era the history does not split (released; the next release's ledger).
+# section	repeal year	chapter	act section	amendment year	chapter	act section	class
+11-251	1977	110	2	1978	62	2	section repeal
+11-251	1997	101	2	2000	170	1	section repeal
+11-293.02	1988	302	61	1990	333	3	section repeal
+11-808	1993	6	1	2010	319	3	section repeal
+12-114	2019	279	5	2026	130	1	section repeal
+12-292	1983	11	10	1988	324	1	chapter or article repeal
+12-293	1983	11	10	1988	324	2	chapter or article repeal
+12-294	1983	11	10	1988	324	3	chapter or article repeal
+12-295	1983	11	10	1988	324	4	chapter or article repeal
+12-348	1984	6	7	1984	359	1	section repeal
+13-103	1977	142	1	1997	136	3	section repeal
+13-105	1982	292	5	1985	329	1	section repeal
+13-1509	1977	142	34	2010	211	4	section repeal
+13-3102	1992	319	3	1993	228	1	section repeal
+13-3405	1990	366	29	1994	236	9	section repeal
+13-3406	1990	366	29	2001	334	13	section repeal
+13-3407	1992	319	5	1993	255	41	section repeal
+13-3612	1995	241	6	2007	97	6	section repeal
+13-502	1977	142	17	1983	198	1	section repeal
+13-504	1977	142	17	2011	206	1	section repeal
+13-603	1987	307	2	1983	11	3	section repeal
+15-1015	1977	20	12	1977	89	5	section repeal
+15-1018	1973	181	9	1976	165	5	section repeal
+15-1124	1970	169	2	1979	68	2	chapter repeal by an act adding the chapter anew
+15-1202	1978	62	11	1979	183	1	section repeal
+15-1221	1970	169	2	1971	177	6	chapter repeal by an act adding the chapter anew
+15-1224	1970	169	2	1991	257	14	chapter repeal by an act adding the chapter anew
+15-1327	1993	204	7	2004	243	2	section repeal
+15-1646	1995	268	52	2010	167	1	section repeal
+15-185	2011	29	2	2012	300	1	section repeal
+15-2011	2018	285	15	2019	265	14	section repeal
+15-203	1985	350	5	1986	250	2	section repeal
+15-203	1991	298	7	1992	314	1	section repeal
+15-203	1992	319	7	1993	202	1	section repeal
+15-213.01	1996	212	4	1999	62	1	section repeal
+15-342	2010	332	11	2011	344	12	section repeal
+15-711	1995	268	34	2021	415	3	section repeal
+15-743	1992	319	12	1994	2	6	section repeal
+15-755	2001	PROP-203	2	2006	265	2	chapter repeal by an act adding the chapter anew
+15-790	1982	332	10	1989	72	2	section repeal
+16-173	1972	218	54	1972	146	26	section repeal
+16-174	1972	218	54	1972	146	27	section repeal
+2-123	1963	101	4	1970	148	3	section repeal
+20-1003	1976	150	4	1986	307	2	chapter or article repeal
+20-1004	1976	150	4	1986	307	3	chapter or article repeal
+20-1004	2003	188	11	2022	59	37	section repeal
+20-1057	1988	312	10	1991	1	2	section repeal
+20-2537	2013	215	None	2020	61	28	other
+20-671	1977	130	1	2020	37	65	chapter repeal by an act adding the chapter anew
+20-671	1977	136	3	2020	37	65	chapter or article repeal
+20-672	1977	130	1	1993	17	8	chapter repeal by an act adding the chapter anew
+20-672	1977	136	3	1993	17	8	chapter or article repeal
+20-673	1977	130	1	1998	94	5	chapter repeal by an act adding the chapter anew
+20-673	1977	136	3	1998	94	5	chapter or article repeal
+22-426	1978	62	14	1991	268	30	section repeal
+23-236	1972	146	87	1981	238	2	section repeal
+23-355	1975	104	11	1980	202	6	section repeal
+26-334	1986	330	53	1986	232	36	section repeal
+26-340	1986	330	53	1986	232	37	section repeal
+26-343	1988	292	6	2000	193	159	chapter repeal by an act adding the chapter anew
+26-348	1988	292	6	2011	36	1	chapter repeal by an act adding the chapter anew
+26-350	1988	292	6	2002	138	1	chapter repeal by an act adding the chapter anew
+28-101	1981	36	5	1983	58	1	section repeal
+28-108	1975	104	13	1980	199	1	section repeal
+28-1304	1991	298	31	1992	1	3	section repeal
+28-1383	1998	302	42	1998	302	24	section repeal
+28-1502	1975	104	18	1979	123	1	section repeal
+28-1599.13	1983	138	2	1987	149	1	section repeal
+28-205	1973	148	26	1973	124	1	section repeal
+28-206	1984	6	14	1986	72	1	section repeal
+28-208	1975	104	14	1981	277	2	section repeal
+28-221	1975	104	15	1977	66	1	section repeal
+28-3001	1995	132	1	1999	11	13	title repeal
+28-3002	1995	132	1	1999	100	3	title repeal
+28-3004	1995	132	1	1999	97	7	title repeal
+28-3005	1995	132	1	2001	377	3	title repeal
+28-308	1973	146	10	1975	135	2	section repeal
+28-326	1974	136	13	1975	135	4	section repeal
+28-421.01	1986	350	3	1989	282	7	section repeal
+28-446	1984	6	16	1984	167	1	section repeal
+28-692.01	1988	246	6	1990	375	9	section repeal
+28-924	1995	132	1	2009	187	18	title repeal
+31-281	1983	9	4	1993	235	2	chapter or article repeal
+32-1152	1987	348	5	1986	318	17	section repeal
+32-2124	1973	94	1	1973	157	39	section repeal
+32-2132	1984	6	30	1984	90	1	section repeal
+32-2306	1998	142	6	2003	115	6	section repeal
+32-2306	1998	242	18	2003	115	6	section repeal
+32-2502	1988	113	15	1993	197	8	chapter or article repeal
+32-2503	1988	113	15	1998	205	3	chapter or article repeal
+32-2505	1988	113	15	1998	205	5	chapter or article repeal
+32-2506	1988	113	15	2000	193	310	chapter or article repeal
+32-2522	1988	113	15	1998	205	8	chapter or article repeal
+32-2523	1988	113	15	1993	197	11	chapter or article repeal
+32-2524	1988	113	15	1993	197	12	chapter or article repeal
+32-2525	1988	113	15	1993	197	13	chapter or article repeal
+32-2527	1988	113	15	1993	197	15	chapter or article repeal
+32-2551	1988	113	15	1993	197	20	chapter or article repeal
+32-2552	1988	113	15	1993	197	21	chapter or article repeal
+32-2553	1988	113	15	2000	113	133	chapter or article repeal
+32-2554	1988	113	15	1993	197	22	chapter or article repeal
+32-502	1984	280	2	1987	276	2	chapter repeal by an act adding the chapter anew
+32-826	1962	115	11	1964	106	10	section repeal
+33-1370	1987	263	5	1995	219	14	section repeal
+33-1801	1990	64	4	2002	184	1	chapter or article repeal
+33-1803	1990	64	4	1996	236	4	chapter or article repeal
+33-1804	1990	64	4	1996	236	5	chapter or article repeal
+33-1805	1990	64	4	1996	236	6	chapter or article repeal
+33-1806	1990	64	4	1996	147	8	chapter or article repeal
+34-321	1985	PROP-300	2	2011	23	1	section repeal
+35-142	1984	61	19	1994	336	1	section repeal
+35-173	1973	157	40	1976	163	23	section repeal
+35-193.01	1977	143	21	1977	121	4	section repeal
+36-132	1983	147	2	1986	229	1	section repeal
+36-1712.02	1974	35	1	1975	144	3	section repeal
+36-202.01	1999	255	8	2002	161	5	section repeal
+36-2282	1985	350	14	2014	1	108	section repeal
+36-275	2001	PROP-200	2	2001	165	1	section repeal
+36-2904	1994	189	10	1995	5	4	section repeal
+36-2905.03	1990	333	14	1991	213	8	section repeal
+36-2907.07	2001	PROP-200	18	2003	265	23	section repeal
+36-2921	2001	PROP-200	12	2001	365	1	section repeal
+36-341.01	2004	117	13	2006	331	5	section repeal
+36-441	1971	196	1	1977	171	14	chapter repeal by an act adding the chapter anew
+36-445	1971	196	1	1976	1	15	chapter repeal by an act adding the chapter anew
+36-448.07	1990	292	16	1995	67	3	section repeal
+36-503.03	2001	244	8	2002	161	8	section repeal
+36-504	1974	185	1	1979	64	4	chapter repeal by an act adding the chapter anew
+36-505	1974	185	1	1979	64	5	chapter repeal by an act adding the chapter anew
+36-508	1974	185	1	1979	64	8	chapter repeal by an act adding the chapter anew
+36-526	1974	185	1	1979	64	24	chapter repeal by an act adding the chapter anew
+36-527	1974	185	1	1979	64	25	chapter repeal by an act adding the chapter anew
+36-528	1974	185	1	1979	64	26	chapter repeal by an act adding the chapter anew
+36-556	1978	198	17	1981	195	8	section repeal
+36-773	2001	PROP-200	4	2001	165	2	section repeal
+36-851	1996	333	3	1998	62	30	chapter repeal by an act adding the chapter anew
+37-604	1987	368	2	1988	87	1	section repeal
+38-651	1984	61	28	1984	246	1	section repeal
+38-652	1983	224	19	1984	61	29	section repeal
+38-848	1984	6	37	1985	250	1	section repeal
+38-848.02	2008	201	1	2017	163	2	section repeal
+38-871	1975	104	35	1983	98	114	section repeal
+38-921	1975	104	37	1995	32	19	section repeal
+4-112	1985	350	3	1986	332	3	section repeal
+4-112	1985	357	4	1986	332	3	section repeal
+4-203.03	1988	294	8	1994	373	5	section repeal
+4-244.04	1988	294	8	2014	253	31	section repeal
+4-261	1989	234	21	1992	174	1	chapter or article repeal
+41-1005	2013	231	3	2014	1	127	section repeal
+41-1279.07	1986	112	2	1987	357	13	section repeal
+41-1505	2001	22	10	1999	262	24	section repeal
+41-1518	2001	22	10	2011	1	43	section repeal
+41-1519	2011	1	44	2010	244	31	section repeal
+41-1524	1996	344	12	2001	370	2	chapter or article repeal
+41-1525	1996	344	12	2001	370	3	chapter or article repeal
+41-1525.01	1996	344	12	2001	370	4	chapter or article repeal
+41-2145	1989	303	6	1989	250	7	section repeal
+41-2173	1990	363	22	2006	169	8	section repeal
+41-2195	1987	126	10	1989	164	24	section repeal
+41-2368	1985	20	4	1986	330	57	section repeal
+41-2368.02	1986	113	9	1986	232	110	section repeal
+41-2368.02	1986	147	10	1986	232	110	section repeal
+41-2376	1985	334	17	1986	330	63	section repeal
+41-2376.02	1986	138	6	1986	232	112	section repeal
+41-2376.02	1986	330	65	1986	232	112	section repeal
+41-2501	1988	14	5	1989	5	12	section repeal
+41-3004.05	2004	33	1	2004	188	39	section repeal
+41-3801	2018	270	11	2022	159	1	section repeal
+41-4301	2012	302	None	2012	321	157	other
+41-511.16	1998	20	5	2012	303	3	section repeal
+41-726	1986	85	5	1986	120	1	section repeal
+41-732	1973	157	60	1977	143	20	chapter or article repeal
+41-733	1973	157	60	1983	98	141	chapter or article repeal
+41-734	1973	157	60	1983	98	142	chapter or article repeal
+41-735	1973	157	60	1978	201	720	chapter or article repeal
+41-736	1973	157	60	1983	98	144	chapter or article repeal
+41-742	1973	157	60	1974	186	2	chapter or article repeal
+41-744	1973	157	60	1974	51	1	chapter or article repeal
+41-752	1973	157	60	1974	42	1	chapter or article repeal
+41-754	1973	157	60	1974	42	2	chapter or article repeal
+41-771	1973	157	60	1975	104	36	chapter or article repeal
+41-772	1973	157	60	1991	216	2	chapter or article repeal
+41-773	1973	157	60	1979	100	1	chapter or article repeal
+41-774	1973	157	60	1983	98	160	chapter or article repeal
+41-775	1973	157	60	1978	201	723	chapter or article repeal
+42-108	1987	134	1	1988	108	11	section repeal
+42-11127	2003	105	11	2011	1	76	section repeal
+42-1310.01	1982	230	3	1989	132	17	section repeal
+42-1310.02	1985	298	11	1989	132	18	section repeal
+42-1321	1983	42	6	1984	315	1	section repeal
+42-1371	1980	240	18	1982	186	3	section repeal
+42-1371	1981	67	13	1982	186	3	section repeal
+42-1409	1987	134	1	1987	34	3	section repeal
+42-223	1995	241	33	1997	274	28	section repeal
+42-236	1995	241	37	1994	323	33	section repeal
+42-5015	2005	317	4	2014	263	11	section repeal
+42-5032.01	2002	288	52	2013	255	10	section repeal
+43-1026	1990	3	1	1993	1	18	section repeal
+43-1026	1999	168	18	1999	295	20	section repeal
+43-1042	1993	9	12	1993	111	6	section repeal
+43-1074	1982	2	7	1989	194	8	section repeal
+43-1074	1987	327	16	1989	194	8	section repeal
+43-1074	1996	344	12	2001	370	6	section repeal
+43-1078	1987	327	16	1993	106	3	section repeal
+43-1086	2008	243	6	2018	199	2	section repeal
+43-1122	1985	350	19	1988	271	34	section repeal
+43-1128.01	1999	168	21	1999	295	23	section repeal
+43-1161	1987	327	16	1989	194	9	section repeal
+43-1161	1996	344	12	2001	370	7	section repeal
+43-123.03	1975	104	43	1975	169	3	section repeal
+43-209	2002	288	57	2025	251	18	section repeal
+44-1208	1980	200	1	1997	248	15	section repeal
+44-1844	1984	6	43	1984	309	2	section repeal
+44-3102	1974	200	2	1975	65	8	chapter or article repeal
+44-3132	1974	200	2	1976	28	4	chapter or article repeal
+44-3133	1974	200	2	1975	65	26	chapter or article repeal
+44-3134	1974	200	2	1975	65	27	chapter or article repeal
+44-3151	1974	200	2	1975	65	40	chapter or article repeal
+45-407	1980	231	79	1984	148	4	section repeal
+45-809	1994	291	60	1992	270	11	section repeal
+46-139	1998	276	49	2000	293	1	section repeal
+46-261.09	1973	142	6	1973	158	311	section repeal
+46-261.11	1973	142	6	1973	158	312	section repeal
+46-261.12	1973	142	6	1973	158	313	section repeal
+46-732	1989	308	8	1992	261	1	chapter repeal by an act adding the chapter anew
+49-241	1997	233	42	1998	54	1	section repeal
+49-282	1993	77	23	1994	8	7	section repeal
+49-282.01	1995	202	9	1996	259	4	section repeal
+49-761.01	1994	273	26	1995	261	6	section repeal
+5-113	1999	111	3	2000	193	53	section repeal
+5-115	1984	6	3	1987	255	16	section repeal
+5-323	1972	166	1	1981	269	4	chapter repeal by an act adding the chapter anew
+5-522	1997	214	9	1997	1	6	section repeal
+5-522	2003	263	4	2007	260	1	section repeal
+6-132	1990	210	2	2021	356	12	section repeal
+6-837	1977	91	25	1988	203	12	section repeal
+8-230	1997	222	9	1998	289	1	section repeal
+8-232.01	1997	220	27	1997	1	8	section repeal
+8-517	1992	354	1	2003	6	6	section repeal
+8-802	2014	1	57	2024	127	1	section repeal
+9-1151	1984	6	5	1984	109	1	section repeal
+9-499.07	1988	338	1	1987	148	2	section repeal
+AC1939 12-708a	1944	31	6	1951	52	2	section repeal
+AC1939 59-308	1945	10	9	1952	22	1	section repeal
+AC1939 68-107	1951	13	33	1954	140	1	section repeal
+AC1939 68-114	1951	13	33	1954	140	9	section repeal
+AC1939 68-115a	1951	13	33	1954	140	10	section repeal
+AC1939 68-116	1951	13	33	1954	140	11	section repeal
+AC1939 68-119	1951	13	33	1954	140	12	section repeal
