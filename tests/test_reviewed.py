@@ -638,3 +638,16 @@ def test_a_review_adds_its_own_sections_version_beside_a_neighbours(tmp_path):
                       " ORDER BY act_section").fetchall()  # fmt: skip
     assert [g[0] for g in got] == ["1", "2"]
     assert got[1][1:] == ("medium", "as amended by section 1 of this act")
+
+
+def test_a_row_settled_again_by_a_later_row_stands_aside(tmp_path):
+    # review row 105 (a machine's) and row 1621 (the reviewer's) are of one reading: the later row alone applies
+    p = tmp_path / "reviewed.md"
+    p.write_text(HEAD
+        + "| 5 | 1925 | 20 | 13 | repeal | RS1913 Civil 3008 | x |  | p |  | read by machines (a and b agree) | see #9 |\n"
+        + "| 9 | 1925 | 20 | 13 | repeal | RS1913 Civil 3008 | x |  | p |  | your reading of the page | repeal RS1913 Civil 3008 |\n")  # fmt: skip
+    con = _db()
+    stats = reviewed.apply(con, log=lambda *_: None, path=p)
+    assert stats["not_found"] == []
+    got = con.execute("SELECT confidence, basis FROM act_sections WHERE section = 'RS1913 Civil 3008'").fetchall()
+    assert len(got) == 1 and got[0][0] == "high" and "human reviewer" in got[0][1]

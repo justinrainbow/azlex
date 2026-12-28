@@ -195,7 +195,7 @@ year	session_slug	chapter	act_section	action	section	new_number	effective	kind	u
 1966	27th-legislature-2nd-regular-session	95	8	add	35-131.01		1967-07-01	stated	1	0	same day: its act is no longer marked uncertain as a whole (now conditional 1966-07-23)
 1966	27th-legislature-2nd-regular-session	95	8	add	35-131.02		1967-07-01	stated	1	0	same day: its act is no longer marked uncertain as a whole (now conditional 1966-07-23)
 1966	27th-legislature-2nd-regular-session	95	8	add	35-131.04		1967-07-01	stated	1	0	same day: its act is no longer marked uncertain as a whole (now conditional 1966-07-23)
-1966	27th-legislature-2nd-regular-session	95	8	add	35-131.08		1967-07-01	stated	1	0	same day: its act is no longer marked uncertain as a whole (now conditional 1966-07-23)
+1966	27th-legislature-2nd-regular-session	95	8	add	35-131.08		1967-07-01	stated	1	0	under a new key: 35-131.03, the number the page prints (35-131.08 was a misread of it), served as before; its act is no longer marked uncertain as a whole (now conditional 1966-07-23)
 1966	27th-legislature-2nd-regular-session	95	9	amend	41-561			conditional	1	0	day moved: its act is no longer marked uncertain as a whole (now conditional 1966-07-23)
 1966	27th-legislature-2nd-regular-session	96	1	add	41-1271			conditional	1	0	day moved: its act is no longer marked uncertain as a whole (now conditional 1966-07-23)
 1966	27th-legislature-2nd-regular-session	96	1	add	41-1272			conditional	1	0	day moved: its act is no longer marked uncertain as a whole (now conditional 1966-07-23)
@@ -507,7 +507,7 @@ year	session_slug	chapter	act_section	action	section	new_number	effective	kind	u
 1976	32nd-legislature-2nd-regular-session	170	20	repeal	33-1122			stated	1	0	
 1976	32nd-legislature-2nd-regular-session	170	20	repeal	33-1123			stated	1	0	
 1976	32nd-legislature-2nd-regular-session	170	20	repeal	33-1124			stated	1	0	
-1976	32nd-legislature-2nd-regular-session	170	21	add	33-112			stated	1	0	
+1976	32nd-legislature-2nd-regular-session	170	21	add	33-112			stated	1	0	under a new key: 33-1121, the number the page prints (33-112 was a misread of it), still marked uncertain
 1976	32nd-legislature-2nd-regular-session	170	21	add	33-1124			stated	1	0	
 1976	32nd-legislature-2nd-regular-session	170	22	amend	33-1125			stated	1	0	
 1976	32nd-legislature-2nd-regular-session	170	23	amend	33-1126			stated	1	0	
