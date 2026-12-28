@@ -30,8 +30,16 @@ def test_a_special_session_from_1989_on_takes_councils_date_or_none():
     got = lambda slug: (sessions[slug].general_effective_date, sessions[slug].general_effective_date_source)
     # every measure effective on signing: Council gives the signing day, not sine die + 91
     assert got("44th-legislature-7th-special-session") == (dt.date(2000, 12, 14), "council")
-    # Council as printed where it disagrees with the volumes
-    assert got("41st-legislature-6th-special-session") == (dt.date(1994, 12, 10), "council")
+    # Council as printed where it disagrees with the volumes, unless corrected by a ruling: the 1993 sixth special
+    # session takes the ninety-first day after its sine die, the reason joining its source note
+    s = sessions["41st-legislature-6th-special-session"]
+    assert got(s.slug) == (dt.date(1994, 2, 10), "computed")
+    assert s.council_effective_date == dt.date(1994, 12, 10)
+    assert s.source_note and s.source_note.endswith(
+        "; General effective date February 10, 1994, the ninety-first day after the session adjourned on November 11,"
+        " 1993; Legislative Council's General Effective Dates page prints 12-10-1994, a date every other 1993-94"
+        " special session's arithmetic contradicts."
+    )
     assert got("50th-legislature-2nd-special-session") == (dt.date(2011, 5, 17), "council")
     # no date on Council's page ("No Legislation"): none
     assert got("44th-legislature-3rd-special-session") == (None, "none")

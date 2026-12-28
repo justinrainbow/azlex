@@ -112,6 +112,10 @@ may change between releases, and a full data dictionary is not in this release. 
   one in force on the governor's proclamation of the vote. `action` "mention" is a citation only, and `confidence`
   "low" a row the parser could not classify; `basis` says how a row was read. Two acts effective the same day have
   no order the index knows: the query below orders them by chapter.
+- Some changes' dates are settled from the acts' words, not by a rule (ADR 0017; `data/review/date_settlements.tsv`
+  in the code repository): their `basis` ends "effective date settled by reading the act's words, read by machine,
+  not checked by a person", with the words quoted. A change settled as never in force is in `never_in_force` (the
+  repealing act and its day); the server marks it `never_took_effect`. These are machine readings, not a person's.
 - A reused number: the rows for a section number include every section that held it. A number repealed (or
   renumbered away) and later added again carried a different section before the add. The server works out that
   split into earlier sections when asked; the index does not store it. RELEASE_NOTES.md's item on titles repealed

@@ -184,8 +184,8 @@ def render(facts: list[dict], known: list[dict], unsettled: list[dict], meta: di
         if tot["missing"]:
             line += f"; {tot['missing']} missing of {held + tot['missing']} looked for"
         lines.append(line + ".")
+    lines += ["", *settled_dates()]
     lines += [
-        "",
         "Several facts are often checked on one row (a candidate's votes and winner mark), and they are not",
         "independent, so an interval over facts is narrower than one over rows. Each audit's caveats give the",
         "row-level figures where they differ.",
@@ -284,6 +284,29 @@ def _row(s: str, n: int, e: int, amb: int, unv: int, missing: int = 0, held: int
         clo, chi = register.wilson(held, held + missing)
         comp = f"{held} of {held + missing}" + (f" ({clo:.0%} to {chi:.0%})" if rate else "")
     return f"| {s} | {n} | {e} | {r} | {ci} | {amb} | {unv} | {missing} | {comp} |"
+
+
+SETTLEMENTS = register.ROOT / "data" / "review" / "date_settlements.tsv"
+
+
+def settled_dates(path: Path = SETTLEMENTS) -> list[str]:
+    """The paragraph on effective dates settled from the acts' words (ADR 0017): not measured by any audit here."""
+    if not path.exists():
+        return []
+    rows = [r for r in csv.reader((x for x in path.read_text().splitlines() if x and not x.startswith("#")), delimiter="\t")]
+    kinds = defaultdict(int)
+    for r in rows[1:]:
+        kinds["dated" if r[6].startswith("date ") else r[6]] += 1
+    names = {"never in force": "never in force", "dated": "dated", "uncertain": "marked uncertain", "note": "noted"}
+    split = ", ".join(f"{kinds[k]} {v}" for k, v in names.items() if kinds[k])
+    return [
+        f"Effective dates settled from the acts' words are not measured here: {len(rows) - 1} rows of",
+        f"`data/review/date_settlements.tsv` ({split}) set or mark the dates of the changes",
+        "they name (ADR 0017; the build's manifest counts the change rows, `validation.date_settlements`). Each is a",
+        "machine reading with the act's words quoted, not checked by a person and not part of any audit above; the",
+        "change's `basis` says so.",
+        "",
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:

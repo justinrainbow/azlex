@@ -20,9 +20,11 @@
 # session whose measures all took effect on signing it gives that date, not sine die + 91 days.
 # A special session from 1989 on takes Council's date as its general effective date, as printed (decided
 # 2026-11-06; ADR 0007), and none where Council gives none.
-# Two disagree with the volumes and are kept as Council prints them: 2011 2nd special 05-17-2011 (the
-# Senate journal has sine die Wednesday, February 16, 2011, so the 91st day is May 18), and 1993 6th special
-# 12-10-1994 (sine die November 11, 1993: the 91st day is February 10, 1994).
+# Two disagree with the volumes. 2011 2nd special is kept as Council prints it, 05-17-2011 (the Senate journal has
+# sine die Wednesday, February 16, 2011, so the 91st day is May 18). 1993 6th special's 12-10-1994 is corrected
+# (`council_date_corrected`, the user's ruling of 2026-12-13): sine die November 11, 1993, so the 91st day is
+# February 10, 1994, the day every other 1993-94 special session in Council's table follows; the session takes the
+# computed day, and the note joins its source note.
 #
 sessions:
   - {slug: 43rd-legislature-1st-regular-session, year: 1997, legislature: 43, session: 1st Regular Session, convened: 1997-01-13, sine_die: 1997-04-21, council_effective_date: 1997-07-21, volumes: ["20950", "20947", "20948"]}
@@ -256,7 +258,7 @@ sessions:
   - {slug: 38th-legislature-1st-regular-session, year: 1987, legislature: 38, session: 1st Regular Session, convened: 1987-01-12, sine_die: 1987-05-19, source_note: "read from the volume: deepseek-ocr-2, glm-ocr, ocr readings, two or more agreeing on each date", volumes: ["20910"]}
   - {slug: 38th-legislature-1st-special-session, year: 1987, legislature: 38, session: 1st Special Session, convened: 1987-01-21, sine_die: 1987-01-25, source_note: "read from the volume: deepseek-ocr-2, glm-ocr readings, two or more agreeing on each date", volumes: ["20910"]}
   - {slug: 41st-legislature-2nd-special-session, year: 1993, legislature: 41, session: 2nd Special Session, convened: 1993-03-11, sine_die: 1993-03-16, source_note: "read from the volume: deepseek-ocr-2, glm-ocr, ocr readings, two or more agreeing on each date", council_effective_date: 1993-06-15, volumes: ["252989"]}
-  - {slug: 41st-legislature-6th-special-session, year: 1993, legislature: 41, session: 6th Special Session, convened: 1993-11-05, sine_die: 1993-11-11, source_note: "read from the volume: deepseek-ocr-2, glm-ocr, ocr readings, two or more agreeing on each date", council_effective_date: 1994-12-10, volumes: ["252993"]}
+  - {slug: 41st-legislature-6th-special-session, year: 1993, legislature: 41, session: 6th Special Session, convened: 1993-11-05, sine_die: 1993-11-11, source_note: "read from the volume: deepseek-ocr-2, glm-ocr, ocr readings, two or more agreeing on each date", council_effective_date: 1994-12-10, council_date_corrected: "General effective date February 10, 1994, the ninety-first day after the session adjourned on November 11, 1993; Legislative Council's General Effective Dates page prints 12-10-1994, a date every other 1993-94 special session's arithmetic contradicts.", volumes: ["252993"]}
   - {slug: 1st-legislature-2nd-special-session, year: 1913, legislature: 1, session: 2nd Special Session, convened: 1913-02-03, sine_die: 1913-04-07, source_note: "read from the volume (6 readings, OCR)", volumes: ["20954"]}
   - {slug: 1st-legislature-3rd-special-session, year: 1913, legislature: 1, session: 3rd Special Session, convened: 1913-04-14, sine_die: 1913-05-17, source_note: "read from the volume (1 reading, OCR)", volumes: ["252872"]}
   - {slug: 8th-legislature-3rd-special-session, year: 1927, legislature: 8, session: 3rd Special Session, convened: 1927-07-25, sine_die: 1927-08-11, source_note: "read from the volume: deepseek-ocr-2, glm-ocr, ocr readings, two or more agreeing on each date", volumes: ["20972"]}

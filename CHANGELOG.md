@@ -10,13 +10,33 @@ build date and listed there.
 
 The next data release after v2026.12.10, with the server changes it needs. Against v2026.12.10's index, counting
 change rows by act, act section, action, section and new number: 2,411 rows gained in 478 acts, 289 removed in 90 acts,
-and 1,726 rows whose own day, kind, applies-from day or uncertainty differs. Rows that only gain the chapter or article
+and 1,789 rows whose own day, kind, applies-from day or uncertainty differs. Rows that only gain the chapter or article
 they sit in are not counted. No human reviewer has checked these figures; rows marked "read by machines" were read by
-two vision models that agree.
+two vision models that agree, and dates "settled by reading the act's words" were read by machine from the index's
+texts (`data/review/date_settlements.tsv`, ADR 0017).
 
 ### The server
 
-- Two new caveat codes:
+- Three new caveat codes:
+  - `date_settled`: in `get_section_history`, a change whose date a row of `data/review/date_settlements.tsv` gives or
+    notes, in the row's own words: the act's words the date rests on and who read them. A row that leaves the date
+    unsure comes as `effective_uncertain` in the same form, and the general "no firm effective date" caveat is left out
+    where every unsure change has its own. A change served as never taken effect no longer also carries the caveat that
+    a later act moved its date, and neither does a change whose day a later act gives by name (Laws 1995, ch. 1, sec.
+    11 on 15-824 and 15-825); changes that waited on one failed condition are named in one sentence; a scheduled
+    repeal names its act as "Laws 2019, ch. 1, sec. 8", not as Council's list abbreviates it. A repeal a review row of
+    this release repairs keeps the version its sentence names (28-304: "as amended by Laws 1978, chapter 56, section
+    2"), so it is not served as the end of the whole section, unless the row stands for more than one item of a list
+    (row 1453: 43-128.02's two 1978 versions) or the index holds no change by the act the version names (row 1471:
+    43-123.47 as added by Laws 1978, ch. 198, whose add the index does not hold), where it ends the section; Laws 1974, ch. 185's repeal of title 36, chapter 5 does not
+    reach five sections it newly reached in this release and that no act in the index brings onto those numbers again
+    (36-506, 36-507, 36-509, 36-510, 36-525); a caveat is given once. 44-293.01, which a review row adds by an emergency
+    act of a session filed under the next year, goes at that act's own day (added December 14, 1979 and repealed April
+    23, 1980, not the other way); an act that takes a section out of a number and brings one into it, and dates the move
+    in earlier, keeps the number going (Laws 2016, ch. 232 on 3-3498; Laws 1978, ch. 198 on 36-564), the two days as the
+    act prints them, with a note in words that the old and new sections overlap until the later one; an article repeal in
+    a measure the voters rejected does not reach a section placed in that article only by a later compilation (1985's
+    Proposition 302 on 36-3311 and 36-3312).
   - `retroactive_in_part`: a change dated retroactively by a clause that names only part of the section (a subsection
     or paragraph). The day stays on the change, and the caveat quotes the clause and says which part it reaches; where
     the act dates several parts with several days, it lists each part with its day and says which day the change
@@ -78,6 +98,26 @@ two vision models that agree.
 - The 2026 acts are read again from regenerated text: Laws 2026, ch. 209 takes the general effective date,
   2026-09-12, and five scheduled repeals carry the days the 2026 acts set (45-118 in 2031; 41-608.04, 43-1086 and
   42-1009 in 2032; 45-615.01 in 2033).
+- **The 1993 sixth special session's general effective date is February 10, 1994**, the ninety-first day after it
+  adjourned on November 11, 1993, in place of the December 10, 1994 that Legislative Council's General Effective
+  Dates page prints and that the last release served marked uncertain (`data/sessions.yaml`,
+  `council_date_corrected`; the session's source note gives the reason). Every other 1993-94 special session in
+  that table has the ninety-first day. Laws 1993, 6th s.s., ch. 1's changes take February 10, 1994; its secs. 2, 9 and
+  10, which waited on H.B. 2003 (ch. 3, in force that day), take their own July 1, 1994 (sec. 53 A), the later day, by
+  three date settlement rows; its amendment of 49-542 and its add of 49-542.03 take January 1, 1995 (sec. 53 B and
+  C), by two more; ch. 3's two take February 10, 1994. The acts are no longer marked uncertain.
+- **Doubts the last release showed are kept, and changes this release would have served sure are dated by their
+  acts' words** (13 more date settlement rows, reaching 19 changes). Where this release's rules stopped a whole act
+  waiting, some of its changes lost an uncertain mark though a later act repealed their version, or the clause that
+  dated them, before their day: 46-441 (Laws 1997, ch. 219, sec. 55), 49-455 and 49-480 (Laws 1992, ch. 299, secs. 32
+  and 37), 13-603 and 31-417 (the 1983-84 first special session's ch. 11, secs. 3 and 5) and that act's delayed repeal
+  of 12-291 to 12-297 (sec. 10, itself repealed by Laws 1987, ch. 307, sec. 62) are served uncertain as before, each
+  with the words the doubt rests on. Laws 1991, chs. 254 and 318's amendments of 5-113 and Laws 1998, ch. 270, sec.
+  14's of 41-1750 never took effect (each version repealed before its day); 38-912 and 38-921 (Laws 1968, ch. 200,
+  sec. 1) take July 1, 1968, uncertain (sec. 10 B gives January 1, 1969 for the state service); 13-4518 (Laws 1995,
+  ch. 250, sec. 4) is uncertain as the act's other changes on the same clause are; 28-6991 (Laws 2019, ch. 211, sec.
+  6) waits on Laws 2018, ch. 298's condition, with no day. A settlement row can now leave a change conditional with
+  no day, and a row for every section of an act section reaches its repeal of an article.
 
 ### Session laws: what an act changes
 

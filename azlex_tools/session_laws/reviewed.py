@@ -149,6 +149,8 @@ def load_lines(lines: list[str]) -> list[dict]:
                and (basis.startswith(BASIS) or _readers(settled_by) >= 2 or settled_by.lower().startswith("item vetoed")),
                "act_section": sec or None, "action": action, "as_read": as_read or None,
                "settled_by": settled_by,
+               # what the row quotes of the page (hint, page says): the version a repeal names is read from it
+               "text": " ".join(cells[6:-2]).replace("\\n", " "),
                # the volume the row's page is in: it tells two sessions' acts of one chapter apart
                "node": (m.group(1) if (m := re.search(r"nodes/view/(\d+)", line)) else None),
                "page": (int(m.group(1)) if (m := re.search(r"\[p\. (\d+)\]", line)) else None)}  # fmt: skip
@@ -168,6 +170,66 @@ def load_lines(lines: list[str]) -> list[dict]:
             row["ranges"] = [(c["lo"], c["hi"]) for c in parsed if c["action"] == "range"]
         out.append(row)
     return out
+
+
+_VERSION_NAMED = (
+    r"Sections?\s+{sec},\s+Arizona\s+Revised\s+Statutes,\s+(as\s+(?:amended|added)\s+by\s+"
+    r"(?:Laws\s+\d{{4}}(?:,\s+(?:chapter|section)\s+\d+(?:\.\d+)?)+|section\s+\d+\s+of\s+this\s+act))"
+)
+# a row's own note naming the version where the quoted sentence is cut short (row 1482: "sec. 22 repeals the version as
+# amended by Laws 1983, ch. 271")
+_VERSION_IN_NOTE = re.compile(
+    r"repeals the version (as (?:amended|added) by Laws \d{4}, )ch\. (\d+)(?:, sec\. (\d+))?(?=[);,]|$)"
+)
+
+
+_KEPT_VERSION = re.compile(r"(?:^|; )(as (?:amended|added) by (?:Laws \d{4}[^;]*|section \d+ of this act))")
+
+
+# review rows whose repeal lost the version its sentence names in the last release too: their basis is written as it
+# was then, until the next release restores the version for every row (the history served from them would change)
+_VERSION_AS_RELEASED = frozenset(
+    {71, 99, 100, 113, 130, 131, 136, 179, 181, 217, 219, 741, 742, 764, 790, 928, 933, 1009, 1036, 1038, 1103, 1148, 1175,
+     1185, 1209, 1210, 1211, 1213, 1233, 1255, 1307, 1321}
+)  # fmt: skip
+
+
+def _version_named(text: str, section: str) -> str | None:
+    """The version of ``section`` a row's quoted sentence names ("Section 13-105, Arizona Revised Statutes, as amended
+    by Laws 1981, chapter 264, section 1, is repealed"), in the parser's basis form, or None. None where the quote names
+    the section in more than one item: one row then stands for several versions, and naming one would leave the others
+    standing (row 1453: items 10 and 11 of Laws 1979, ch. 145, sec. 38 repeal 43-128.02 as amended by Laws 1978, ch. 158
+    and as amended by ch. 211)."""
+    sec = re.escape(section).replace("\\-", "[-–]")
+    if len(re.findall(rf"Sections?\s+{sec},\s+Arizona\s+Revised\s+Statutes", text)) > 1:
+        return None
+    m = re.search(_VERSION_NAMED.format(sec=sec), text)
+    if m:
+        return " ".join(m.group(1).split())
+    if n := _VERSION_IN_NOTE.search(text):
+        return f"{n[1]}chapter {n[2]}" + (f", section {n[3]}" if n[3] else "")
+    return None
+
+
+_VERSION_ACT = re.compile(r"as (?:amended|added) by Laws (\d{4}), chapter (\d+)")
+
+
+def _version_held(con: sqlite3.Connection, version: str, section: str) -> bool:
+    """Whether the index holds the change that made ``version`` of ``section``: an add, amendment or renumbering of the
+    section by the act it names ("as added by Laws 1978, chapter 198, section 39"). A version the index cannot place is
+    not stamped: the repeal would end nothing the history holds, and the section would be served with no end (row 1471,
+    43-123.47). A version "of this act" is the repealing act's own, and is kept."""
+    m = _VERSION_ACT.match(version)
+    if not m:
+        return True
+    return (
+        con.execute(
+            "SELECT 1 FROM act_sections s JOIN acts a ON a.id = s.act_id WHERE a.year = ? AND a.chapter = ?"
+            " AND s.section = ? AND s.action IN ('add', 'amend', 'renumber') LIMIT 1",
+            (int(m[1]), m[2], section),
+        ).fetchone()
+        is not None
+    )
 
 
 def parse_change(text: str) -> dict:
@@ -601,6 +663,19 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
                         for h in have
                     ],  # fmt: skip
                 )
+                # a raised repeal keeps the version the page's sentence names, where its basis has none (row 742)
+                if (
+                    c["action"] == "repeal"
+                    and c.get("section")
+                    and int(row["n"]) not in _VERSION_AS_RELEASED
+                    and (v := _version_named(f"{row.get('text') or ''} {basis or ''}", c["section"]))
+                    and _version_held(con, v, c["section"])
+                ):
+                    con.executemany(
+                        "UPDATE act_sections SET basis = ? || '; ' || basis WHERE id = ? AND basis NOT LIKE ?"
+                        " AND basis NOT LIKE ?",
+                        [(v, h[0], "%as amended by%", "%as added by%") for h in have],
+                    )
                 stats["raised"] += 1
                 continue
             if only_raise and not elsewhere:
@@ -615,6 +690,26 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
             ):
                 dated = cd
                 note = "; ".join([basis, *[n for n in (cd["note"] or "").split("; ") if n.startswith("effective date ")]])
+            # the version the page's sentence repeals stays on the change, as the parser writes it ("as amended by Laws
+            # 1981, chapter 264, section 1"): without it the history reads a repeal of the whole section (row 1148); a
+            # row that settles another matter of the same change (its date, row 1488) keeps the version the replaced
+            # reading had
+            if (
+                c["action"] == "repeal"
+                and c.get("section")
+                and int(row["n"]) not in _VERSION_AS_RELEASED
+                and (
+                    version := _version_named(f"{row.get('text') or ''} {basis or ''}", c["section"])
+                    or (
+                        (m := _KEPT_VERSION.search(keep.get("basis") or ""))
+                        and keep.get("section") == c["section"]
+                        and keep.get("action") == c["action"]
+                        and m.group(1)
+                    )
+                )
+                and _version_held(con, version, c["section"])
+            ):
+                note = f"{version}; {note}" if note else version
             target_act = None
             if c["kind"] == "session_law":
                 target_act = acts_by.get((c["target_year"], c["target_session"], c["target_chapter"].lstrip("0")))

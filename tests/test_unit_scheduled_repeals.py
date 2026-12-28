@@ -34,12 +34,12 @@ def _with_laws_2025_239(con):
 def test_a_member_of_a_listed_chapter_gets_the_chapters_repeal():
     con = _with_laws_2025_239(_db())
     assert _texts(con, "36-1802") == [
-        "Title 36, Ch. 16, which holds 36-1802, is set to be repealed effective 2027-07-01 by L22, Ch. 330, sec. 3. Laws"
+        "Title 36, Ch. 16, which holds 36-1802, is set to be repealed effective 2027-07-01 by Laws 2022, ch. 330, sec. 3. Laws"
         " 2025, ch. 239, sec. 8 moved it there from 2027-01-01, the date Council's list still gives; check the act."
     ]
     # a later act that states Council's own date confirms it, not "may no longer hold"
     assert _texts(con, "36-1803") == [
-        "Title 36, Ch. 16, which holds 36-1803, is set to be repealed effective 2027-01-01 by L22, Ch. 330, sec. 3. Laws"
+        "Title 36, Ch. 16, which holds 36-1803, is set to be repealed effective 2027-01-01 by Laws 2022, ch. 330, sec. 3. Laws"
         " 2025, ch. 239, sec. 8, a later act that changed the session-law section that sets it, states the same date. " + SOURCE
     ]
     # the numbered section is given its row once, not again as a member
@@ -54,7 +54,7 @@ def test_a_conditional_repeal_of_a_chapter_reaches_its_other_sections():
     )
     assert _texts(con, "5-1102") == [
         "Title 5, Ch. 9, which holds 5-1102, is to be repealed on a condition (Conditionally Repealed (no date specified))"
-        " by L10, Ch. 117, sec. 18. " + SOURCE
+        " by Laws 2010, ch. 117, sec. 18. " + SOURCE
     ]
 
 

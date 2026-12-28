@@ -19,3 +19,4 @@
 | [0014](0014-executive-budget-beside-the-afr.md) | The Executive Budget's agency tables beside the AFR: the Governor's recommendation, and actuals for the AFR's missing years | accepted |
 | [0015](0015-azlex-tools-subpackages.md) | azlex_tools grouped into subpackages by source | accepted |
 | [0016](0016-verifying-the-index.md) | Verifying the index: a register of verified facts checked on every build, consistency rules, sampled audits with published error rates | accepted |
+| [0017](0017-dates-settled-from-the-acts-words.md) | Effective dates no rule reads are settled row by row from the acts' words, as machine readings, in a review file | accepted |

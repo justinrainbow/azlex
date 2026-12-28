@@ -327,6 +327,23 @@ def test_a_later_act_dating_an_earlier_acts_sections_by_its_own_words_moves_them
     assert listed[0].startswith("sec. 7 A of Laws 1990, 5th S.S., ch. 1 dates Laws 1990, ch. 321 sec. 1: in force 1990-11-19")
 
 
+def test_a_later_act_dating_sections_by_name_replaces_the_unread_amendment_note():
+    # Laws 1995, ch. 1, sec. 11 dates 1994, 9th S.S., ch. 2, secs. 11 and 12, whose dating section its sec. 10 amends
+    # in words not read in full: the named day settles them, and the note and the uncertain mark go
+    note = (
+        "Laws 1995, ch. 1, sec. 10 amended the section that dates this change (Laws 1994, 9th S.S., ch. 2, sec. 35), but"
+        " the amendment could not be read in full: it leaves another change of the act with no date that can be read."
+        " The date shown is the one that section gave before the amendment, and may not be the date this change took"
+        " effect."
+    )
+    con = _cross("Laws 1990, chapter 321, sections 1 through 12, 14 and 15 are effective on the effective date of this act.")
+    con.execute("UPDATE act_sections SET basis = ?, eff_uncertain = 1 WHERE id = 10", (note,))
+    amended_dates.cross_act(con)
+    assert con.execute("SELECT eff_date, eff_uncertain, basis FROM act_sections WHERE id = 10").fetchone() == (
+        "1990-11-19", 0, "effective date from sec. 7 A of Laws 1990, 5th S.S., ch. 1, which dates these sections of this act",
+    )  # fmt: skip
+
+
 def test_a_later_act_making_an_earlier_acts_section_retroactive_gives_it_applies_from():
     con = _cross("Laws 1990, chapter 321, section 1, is effective retroactively to May 1, 1990.")
     amended_dates.cross_act(con)

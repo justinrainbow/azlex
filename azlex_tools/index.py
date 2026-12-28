@@ -2246,8 +2246,8 @@ def file_under_printed_section(con: sqlite3.Connection, log) -> int:
 
 def note_unconfirmed_general_dates(con: sqlite3.Connection, log) -> int:
     """An act taking a general effective date Legislative Council lists more than ninety days after its session
-    adjourned (1993's sixth special session: adjourned November 11, 1993, Council's date December 10, 1994, where the
-    ninety-first day was February 10, 1994): the date is kept, as no other source held gives another, and marked
+    adjourned (as 1993's sixth special session was until its date was corrected, data/sessions.yaml: adjourned November
+    11, 1993, Council's date December 10, 1994, where the ninety-first day was February 10, 1994): the date is kept, as no other source held gives another, and marked
     uncertain, ``effective_note`` saying why (the user's ruling, 2026-12-06)."""
     n = 0
     for aid, general, sine_die in con.execute(
