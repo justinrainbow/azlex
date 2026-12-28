@@ -355,6 +355,10 @@ _RETRO_PART_NOTE = re.compile(
     # the act names two or more parts of the section, each with its day (retro_part.note_many)
     r'|the retroactive days reach only the parts of \S+ the clauses name, each from its own day: [^"]*?The clauses: '
     r'"[^"]*"(?: / "[^"]*")*'
+    # a clause the OCR misreads, read as both vision readers print it (clause_readings): the caveat quotes the readers'
+    # words, so it says so (1990 ch. 239 sec. 7, p. 949)
+    r"(?:; clause read by machines, not checked by a person: both vision readers print '[^']*' \(p\. \d+\) where our OCR"
+    r" reads '[^']*')*"
 )
 
 
@@ -380,7 +384,11 @@ def _amended_late_events(con: sqlite3.Connection, events: list[dict]) -> list[di
             continue
         seen.add(aid)
         row = con.execute("SELECT effective_note FROM acts WHERE id = ?", (aid,)).fetchone()
-        out += _amended_late(row[0] if row else None, act={"year": e.get("year"), "chapter": e.get("chapter")})
+        # the session too: a special session's act is named by it ("Laws 1990, 3rd S.S., ch. 9")
+        out += _amended_late(
+            row[0] if row else None,
+            act={"year": e.get("year"), "chapter": e.get("chapter"), "session_slug": e.get("session_slug")},
+        )
     return out
 
 
@@ -395,7 +403,12 @@ def _retroactive_in_part(events: list[dict]) -> list[dict]:
             caveat(
                 "retroactive_in_part",
                 text[0].upper() + text[1:],
-                act={"year": e.get("year"), "chapter": e.get("chapter"), "act_section": e.get("act_section")},
+                act={
+                    "year": e.get("year"),
+                    "chapter": e.get("chapter"),
+                    "session_slug": e.get("session_slug"),
+                    "act_section": e.get("act_section"),
+                },
             )
         )
     return out
@@ -2635,6 +2648,18 @@ def _sine_die_said(con: sqlite3.Connection, e: dict) -> str:
         return ""
     named = " ".join(m[0].lower().split())
     return f' (the act names "{named}" in place of a day: {day}, as the index gives it)'
+
+
+OPEN_SESSION_NOTE = "The session has not adjourned; no sine die or general effective date yet."
+
+
+def _session_row(sess: sqlite3.Row) -> dict:
+    """A sessions row as served: one that has convened and has no sine die has not adjourned, and says so
+    (``sine_die_note``), so that its null sine die and general effective date are not taken for gaps in the index."""
+    out = dict(sess)
+    if out.get("convened") and not out.get("sine_die"):
+        out["sine_die_note"] = OPEN_SESSION_NOTE
+    return out
 
 
 def _sine_die_dated(con: sqlite3.Connection, text: str) -> str:
@@ -6395,7 +6420,7 @@ def get_act(
         result["text"] = None
         result["text_total_chars"] = total_chars
     sess = con.execute("SELECT * FROM sessions WHERE slug = ?", (act["session_slug"],)).fetchone()
-    coverage = {"session": dict(sess) if sess else {"slug": act["session_slug"]}, "acts_indexed": _acts_indexed(con)}
+    coverage = {"session": _session_row(sess) if sess else {"slug": act["session_slug"]}, "acts_indexed": _acts_indexed(con)}
     if not lists:  # the header facts and counts only
         result["changes_by_action"] = changes_by_action
         del result["units"], result["changes"]  # units_count and changes_count are already given
@@ -7668,7 +7693,8 @@ def _seat_changes(
             ok = (convened[c["session_slug"]] or "") <= (here["convened"] or "")
         else:
             day = c["seated_date"] or c["left_date"]
-            ok = bool(day and here["sine_die"] and day <= here["sine_die"])
+            # a session not adjourned (sine_die NULL) is open-ended
+            ok = bool(day and day <= (here["sine_die"] or "9999-12-31"))
         if ok:
             applied.append(c)
 
@@ -7837,7 +7863,8 @@ def _from_sibling(con: sqlite3.Connection, slug: str, members: list[dict], cols:
     own = con.execute("SELECT year, convened, sine_die FROM sessions WHERE slug = ?", (slug,)).fetchone()
     if not own:
         return []
-    start, end = when(own), own["sine_die"] or own["convened"] or f"{own['year']}-12-31"
+    # a session not adjourned (convened, no sine die) is open-ended
+    start, end = when(own), own["sine_die"] or ("9999-12-31" if own["convened"] else f"{own['year']}-12-31")
     sibs = sorted(
         con.execute(
             "SELECT slug, year, convened FROM sessions WHERE slug LIKE ? AND slug != ?"
@@ -8125,7 +8152,7 @@ def get_legislature(
         out.append(
             {
                 "session_slug": slug,
-                "session": dict(sess) if sess else None,
+                "session": _session_row(sess) if sess else None,
                 "governor": governor,
                 "governor_from": governor_from,
                 "governor_person_id": _governor_person(con, governor, sess["year"] if sess else None),
@@ -12379,6 +12406,9 @@ def _coverage(
         "SELECT s.*, (SELECT ROUND(1.0 * SUM(units_classified) / NULLIF(SUM(units_total), 0), 3) FROM acts a"
         " WHERE a.session_slug = s.slug) AS parser_recall FROM sessions s ORDER BY year, slug",
     )
+    for r in rows:  # a session not adjourned says so (``_session_row``)
+        if r.get("convened") and not r.get("sine_die"):
+            r["sine_die_note"] = OPEN_SESSION_NOTE
     exceptions = [
         {
             k: _cut(r.get(k), _NOTE_CUT) if k == "source_note" else r.get(k)

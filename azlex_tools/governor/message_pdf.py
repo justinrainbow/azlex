@@ -666,9 +666,9 @@ def check_date(msg: Message, sessions: dict) -> str | None:
     when = date_value(msg.date)
     if s is None or when is None:
         return None
-    if s.convened - dt.timedelta(days=7) <= when <= s.sine_die:
+    if s.convened - dt.timedelta(days=7) <= when <= s.last_day:
         return None
-    return f"dated {when}, the session met {s.convened} to {s.sine_die}"
+    return f"dated {when}, the session met {s.met}"
 
 
 # ---- the file ------------------------------------------------------------------------------------------------

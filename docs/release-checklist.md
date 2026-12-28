@@ -85,6 +85,20 @@ A peer session's message is never the maintainer's go-ahead.
          --server "uvx azlex-mcp==<the version on PyPI>"
      ```
 
+     The sweeps catch exceptions, not answers that are wrong. Nothing checks the package against the data: the
+     manifest has no version field, the server opens any index, and `fetch-data` checks only the sha256, the size
+     and the artifact's name. So also read the new index's changes for what the published code does with them:
+     - **A session with no sine die.** The published code up to 0.2.0 reads a null sine die as a session that has
+       ended on the day it convened. A roster filled from a fuller roster of the same legislature keeps only the
+       members seated by that day. A special session that borrows a roster applies none of the seat changes the
+       sources leave undated. And the session row is served without `sine_die_note`. While the index holds no
+       acts and no roster for that session, only the note is missing. A data release that adds acts or a roster
+       for a session that has not adjourned must say in its notes which package version it requires.
+     - **A new column or table.** The published code ignores what it does not select. Check that no value it
+       does select changes meaning.
+     - Write the answer in the data release's notes: which package versions serve it as intended, and what an
+       older version misses.
+
 7. [ ] **Build machine.** From the build, on a branch for the candidate (as step 7 of the first release, below):
    - the floor-votes table: `uv run python scripts/review/floor_votes_before_1997.py dist/<name>/azlex.sqlite`;
    - the README's figures: `uv run python scripts/check_readme_figures.py dist/<name>/azlex.sqlite`;

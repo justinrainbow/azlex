@@ -9,6 +9,7 @@ def test_sessions_load_and_general_effective_dates():
     assert s.sine_die == dt.date(2023, 7, 31)
     assert (s.general_effective_date, s.general_effective_date_source) == (dt.date(2023, 10, 30), "printed")
     # printed date agrees with the 91-day rule
+    assert s.sine_die is not None
     assert s.sine_die + dt.timedelta(days=91) == s.general_effective_date
     r = sessions["43rd-legislature-1st-regular-session"]
     assert (r.general_effective_date, r.general_effective_date_source) == (dt.date(1997, 7, 21), "computed")
@@ -21,7 +22,7 @@ def test_sessions_load_and_general_effective_dates():
     # the 1st Legislature first met in 1912, at statehood (the year rule gives 0)
     first = sessions_data.regular_session_for_year(sessions, 1912)
     assert first is not None and first.slug == "1st-legislature-regular-session"
-    assert all(x.convened <= x.sine_die for x in sessions.values())
+    assert all(x.convened <= x.sine_die for x in sessions.values() if x.sine_die)
 
 
 def test_a_special_session_from_1989_on_takes_councils_date_or_none():
@@ -75,7 +76,7 @@ def test_1959_regular_session_adjourned_march_21_as_both_journals_say():
     assert s.general_effective_date == dt.date(1959, 6, 20)
     # the House journal supplement (p. 704): "On April 2, 1959, the Governor approved the following: HOUSE BILL NO. 311"
     # is the last day he could act, ten days after March 21, Sundays excepted
-    assert governor_deadline(s.sine_die) == dt.date(1959, 4, 2)
+    assert s.sine_die is not None and governor_deadline(s.sine_die) == dt.date(1959, 4, 2)
     assert s.source_note and "MARCH 31, 1959" in s.source_note  # the volume's printed date kept in the note
 
 
@@ -110,18 +111,22 @@ def test_convened_dates_as_the_title_pages_and_journals_print_them():
     # 1967 3rd special: title page "Convened November 27, 1967 at 10:00 A.M."; the Governor's proclamation was of the 17th
     assert got("28th-legislature-3rd-special-session") == (dt.date(1967, 11, 27), "journal")
     # the 2nd special session it followed adjourned on November 17
-    assert sessions["28th-legislature-2nd-special-session"].sine_die < sessions["28th-legislature-3rd-special-session"].convened
+    assert sessions["28th-legislature-2nd-special-session"].last_day < sessions["28th-legislature-3rd-special-session"].convened
 
 
-def test_a_placeholder_sine_die_gives_no_general_effective_date():
+def test_a_session_not_adjourned_has_no_sine_die_and_no_general_effective_date():
     sessions = sessions_data.load()
-    s = sessions["58th-legislature-1st-regular-session"]  # 2027: not yet held
-    assert s.sine_die_source == "unverified"
+    s = sessions["58th-legislature-1st-regular-session"]  # 2027: not yet held, or under way
+    assert s.sine_die is None and not s.adjourned
     assert (s.general_effective_date, s.general_effective_date_source) == (None, "none")
-    assert s.source_note and "not known yet" in s.source_note
+    assert s.convened == dt.date(2027, 1, 11) and s.convened_source == "unverified"
+    assert s.source_note and "no sine die" in s.source_note
+    assert s.met == "from 2027-01-11, not adjourned"
+    assert s.last_day > dt.date(2027, 7, 15)  # a day after the old placeholder (2027-06-30) is inside it
     # 2025's sine die is unverified too, but Council's date (09-26-2025) agrees with the 91st day: kept
     r = sessions["57th-legislature-1st-regular-session"]
     assert (r.general_effective_date, r.general_effective_date_source) == (dt.date(2025, 9, 26), "computed")
+    assert r.met == "2025-01-13 to 2025-06-27"
 
 
 def test_sessions_adjourned_after_midnight_keep_the_volumes_date_with_a_note():
@@ -155,3 +160,53 @@ def test_special_sessions_that_enacted_nothing_dated_from_their_journals():
         assert (s.convened_source, s.sine_die_source) == ("journal", "journal")
         assert (s.source_note or "").startswith("no legislation enacted")
     assert sessions["40th-legislature-6th-special-session"].council_note == "No Legislation"
+
+
+_ROW = (
+    "sessions:\n  - {slug: 58th-legislature-1st-regular-session, year: 2027, legislature: 58, session: 1st Regular"
+    " Session, convened: 2027-01-11%s, volumes: []}\n"
+)
+
+
+def test_an_open_session_is_open_ended_and_a_closed_one_still_checked(tmp_path):
+    import pytest
+
+    p = tmp_path / "s.yaml"
+    # no sine die: loads, and a recess late in the year is inside it
+    p.write_text(_ROW % ", recesses: [{from: 2027-07-01, to: 2027-07-20}]")
+    s = sessions_data.load(p, today=dt.date(2027, 8, 1))["58th-legislature-1st-regular-session"]
+    assert s.sine_die is None and s.recesses[0][1] == dt.date(2027, 7, 20)
+    # a recess before it convened is still refused
+    p.write_text(_ROW % ", recesses: [{from: 2026-12-01, to: 2026-12-20}]")
+    with pytest.raises(ValueError, match="recess"):
+        sessions_data.load(p, today=dt.date(2027, 8, 1))
+    # an adjourned session that convened after its sine die is still refused
+    p.write_text(_ROW % ", sine_die: 2027-01-05")
+    with pytest.raises(ValueError, match="convened after sine die"):
+        sessions_data.load(p, today=dt.date(2027, 8, 1))
+
+
+def test_a_sine_die_not_yet_come_is_refused_unless_scheduled(tmp_path):
+    import pytest
+
+    p = tmp_path / "s.yaml"
+    p.write_text(_ROW % ", sine_die: 2027-06-30")
+    with pytest.raises(ValueError, match="has not come"):
+        sessions_data.load(p, today=dt.date(2027, 3, 1))
+    assert sessions_data.load(p, today=dt.date(2027, 7, 1))["58th-legislature-1st-regular-session"].adjourned
+    # a set day to adjourn, marked so: kept, with no general effective date from it
+    p.write_text(_ROW % ", sine_die: 2027-06-30, sine_die_source: scheduled")
+    s = sessions_data.load(p, today=dt.date(2027, 3, 1))["58th-legislature-1st-regular-session"]
+    assert s.sine_die == dt.date(2027, 6, 30) and s.general_effective_date is None
+
+
+def test_no_session_in_the_yaml_has_a_sine_die_after_today_unless_scheduled():
+    # the guard against a placeholder's return (2027's 2027-06-30 until 2026-12-12): checked on each load, so a build
+    # in 2028 with a 2028 session's invented day fails, as this does
+    import yaml
+
+    today = dt.date.today()
+    rows = yaml.safe_load(sessions_data.DEFAULT_PATH.read_text(encoding="utf-8"))["sessions"]
+    late = [r["slug"] for r in rows if r.get("sine_die") and r["sine_die"] > today and r.get("sine_die_source") != "scheduled"]
+    assert late == []
+    sessions_data.load(today=today)

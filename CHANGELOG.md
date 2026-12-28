@@ -6,6 +6,120 @@ All notable changes to this project are recorded here. The format follows
 [azlex-data](https://github.com/justinrainbow/azlex-data) are tagged by
 build date and listed there.
 
+## [Unreleased]
+
+The next data release after v2026.12.10, with the server changes it needs. Against v2026.12.10's index, counting
+change rows by act, act section, action, section and new number: 2,411 rows gained in 478 acts, 289 removed in 90 acts,
+and 1,726 rows whose own day, kind, applies-from day or uncertainty differs. Rows that only gain the chapter or article
+they sit in are not counted. No human reviewer has checked these figures; rows marked "read by machines" were read by
+two vision models that agree.
+
+### The server
+
+- Two new caveat codes:
+  - `retroactive_in_part`: a change dated retroactively by a clause that names only part of the section (a subsection
+    or paragraph). The day stays on the change, and the caveat quotes the clause and says which part it reaches; where
+    the act dates several parts with several days, it lists each part with its day and says which day the change
+    carries (`get_section_history`). 93 changes carry the note. Where our OCR misreads the clause and both vision readers print it, the caveat
+    quotes their reading and says so (Laws 1990, ch. 239, secs. 2-5).
+  - `amended_late`: the act's day is the day a later act moved it to, though that act itself took effect only on the
+    new day (Laws 1995, chs. 132 and 147, moved by Laws 1996, ch. 76 from 1997-01-01 to 1997-10-01). Given by
+    `get_act` for the act and by `get_section_history` for every section the acts touch.
+  - In a section history each names its act in `act` (`year`, `chapter` and `session_slug`, and for
+    `retroactive_in_part` the `act_section`), so a special session's act is told from the regular session's chapter
+    of the same number.
+- `sine_die_note`: a session that has convened and not adjourned has no `sine_die` and no `general_effective_date`,
+  and says so in `sine_die_note` ("The session has not adjourned; no sine die or general effective date yet."), in
+  `coverage`'s session rows, `get_legislature`'s session and `get_act`'s `coverage.session`. The 2027 session carried
+  an invented sine die, 2027-06-30; it now has none until it adjourns.
+- A chapter's or article's delayed repeal that a later act cancelled, or repealed before its day, carries
+  `never_took_effect` and its caveat, as a section's own delayed repeal does (on v2026.12.08's index, 312 events
+  gain the mark and 344 histories change).
+- `get_act` and the section histories answer an act with a long applicability clause quickly (the slowest `get_act`,
+  Laws 2020, ch. 37, from 2.1 s to 0.04 s), and the bill-file tools count their coverage in one pass (about 3 s to
+  0.04 s for `get_bill_file`). Answers are unchanged.
+
+### Effective dates
+
+- **A day a later act moved.** Laws 1995, ch. 132 (the title 28 recodification, 1,414 rows) and Laws 1995, ch. 147
+  (23 rows) take effect 1997-10-01: Laws 1996, ch. 76, secs. 306 and 307 moved their day from 1997-01-01. Such a move
+  comes late (the moving act took effect on the new day), and this release serves it for these two provisions only,
+  with the `amended_late` caveat; every other late move is held and listed in the build's validation. A later act
+  that amends an earlier act's dating provision now moves the rows that provision dates, its amendments applied in
+  order; a moved row's basis names the amendment ("as amended by Laws 2001, ch. 185, sec. 2, the last of 7
+  amendments").
+- **Repeals and retroactive days.** 31 repeal rows in 15 acts no longer carry a retroactive day their act's clause
+  gives only to the sections "as amended by this act" or "as added by this act"; each takes the act's own day (for
+  example Laws 1987, ch. 357, sec. 10's repeal of 32-1122: 1987-08-18, general).
+- **Dating clauses read in more forms:** sections named with "§" or "§§", a "1" the scan reads as "|", "The remainder
+  of this act", "except sections 2 and 8 thereof", lists that name "sections" again, statutes "as renumbered and
+  amended by this act", "Sections 1 to 9, inclusive", a clause under any retroactivity heading, and a date broken
+  over a paragraph. "After December 31, 1994" alone means the day after, as "from and after" does. A tax year
+  "beginning after" a day keeps that day as printed. A transfer dated "from and after" in its own sentence takes that
+  day (four renumber rows of 1998 move to 1999-01-01).
+- **Conditions on other bills.** An act, or the statutes its clause names, that waits on another bill of the same
+  session is dated where that bill became law, with a note naming it ("condition met: H.B. 2255 became law as Laws
+  1997, ch. 222 ..."); the history serves `condition_met` and `effective_source` for such a change. A conditional
+  clause naming some statutes makes only those wait, and a lettered clause settles part by part. Laws 1998, ch. 289,
+  sec. 13 (13-3601) is in force 1998-08-21; Laws 2021, ch. 265, sec. 1 (36-2939) never took effect, as House Bill
+  2521 became law (Laws 2021, ch. 86).
+- **A statute number the scan misread in a conditional clause** no longer makes the whole act conditional where
+  exactly one of the act's changes matches the number less one digit: Laws 1986, ch. 415 (24 rows) and Laws 1997,
+  ch. 125 (6 rows) take their general dates, and only the sections the clause names wait.
+- **Clauses read by two vision readers.** A dating clause our OCR misreads is read, for its dates only, as both vision
+  readers print it, where the two readings agree, the OCR's sentence matches it closely and only section numbers
+  differ (`data/review/clause_readings.tsv`). A row so dated says so at the end of its basis: "clause read by
+  machines, not checked by a person: both vision readers print '...' (p. N) where our OCR reads '...'". The act's
+  text as served stays the OCR's, and a reviewer's row is never moved.
+- An act section "retroactive" to a day after its act took effect takes that day as a plain later date, with no
+  applies-from day; the acts already served so are kept and listed for a reading. A change Council's table adds
+  takes the act's clause date where the act already gives that date to the same statute; a change dated by an event
+  with no calendar day takes the day Council's table gives.
+- The 2026 acts are read again from regenerated text: Laws 2026, ch. 209 takes the general effective date,
+  2026-09-12, and five scheduled repeals carry the days the 2026 acts set (45-118 in 2031; 41-608.04, 43-1086 and
+  42-1009 in 2032; 45-615.01 in 2033).
+
+### Session laws: what an act changes
+
+- **Added sections read where the OCR damaged them:** headings after a line number, an article caption or a page
+  header; headings with a doubled period, a dash or a stray mark; headings printed without their period; a range whose
+  end was misread, read from the unit's own headings; and units cut inside an added title at a quoted compact's
+  "Section N.", folded back into the act section that adds it (1,280 adds gained, 1,273 of them in Laws 1981, ch. 1
+  and Laws 1995, ch. 132).
+- **Chapters and articles.** A lead-in that adds an article or chapter with its sections gives them that scope and an
+  add row; a list of articles or chapters a sentence repeals or moves gives one row each; a numbered repeal list reads
+  its chapters, articles and session laws, and a dated lead-in dates every item; a garbled "articie" or a chapter
+  number printed with "I" or "l" is read.
+- **Renumbering sentences** in three more word orders, and past a long unit's 6,000th character.
+- **Review rows 1371-1514**, most settled by two vision readers that agree on the page: section numbers misread in
+  adds, repeals and renumbering lists (Laws 1990, ch. 374's title 3 sections read as title 38, among others), printed
+  renumbering tables, and trailing-letter misreads. A section number ending in a letter is read at low confidence. A
+  review row now raises only its own act section's rows and writes its basis only there.
+
+### Section histories
+
+- A whole title's repeal ends an old section nothing later changes, and does not reach a section already repealed
+  or renumbered away; a repeal that never took effect is no end.
+- A chapter's repeal or transfer does not reach a number whose section had already ended, unless the act section
+  names it; a chapter's transfer gives a section's new number where the compilations' headings settle it, and carries
+  the sections another act added to it that day.
+- A conditional change a law repealed before its condition could be met never took effect (Laws 1979, ch. 203; 1987,
+  2nd S.S., ch. 4; 1995, ch. 147, sec. 22; 2015, ch. 13, secs. 1 and 2). An add whose act section a later law
+  repealed ends with that repeal. A session law's repeal in force the day a change was to take effect, or made
+  retroactive to it, comes before the change.
+- A section renumbered into a number after its title's recodification keeps the section the recodification ended as
+  an earlier use of the number. An amendment of the section an act brings into a number follows the add or
+  renumbering. A repeal of "the version as amended by section N of this act", the day another version begins, is a
+  version repeal.
+
+### Checks
+
+- A new invariant: no change is made conditional through a misread number that some source (an act row or a
+  compilation) holds as a statute. The build checks 44 invariants.
+- `scripts/verify/check_series.py` runs CI's steps at every commit of a pull-request series; `sweep_no_args.py`,
+  `sweep_exceptions.py` and `reviewed_not_found.py` sweep the tools over a real index and check that no review row is
+  newly lost. The release checklist describes a release made by a tested pull-request series.
+
 ## [0.2.0] - 2026-12-10
 
 Comes with the data release v2026.12.10: the corrections are in the index it reads, the fixes in the server

@@ -497,3 +497,33 @@ def test_a_page_list_entry_that_is_not_a_string_is_a_violation(tmp_path):
     assert len(con.execute(rules["page_refs_ballot_measures"].sql).fetchall()) == 3
     con.close()
     assert rules["page_refs_vetoes"].tables == ("vetoes",)  # skipped where the table is missing
+
+
+def test_a_change_made_conditional_through_a_misread_number_is_flagged_where_that_number_is_a_statute(tmp_path):
+    # 1986 ch. 415 sec. 30 names "35-4650" (the act amends 35-460): read so only while no source knows 35-4650
+    assert invariants.misread_of("Section 35-4650, Arizona Revised Statutes, as amended by this act, ...", "35-460") == "35-4650"
+    assert invariants.misread_of("Section 35-460, ... and section 35-4650 ...", "35-460") is None  # names it itself
+    assert invariants.misread_of("Section 35-4a60 ...", "35-460") is None and invariants.misread_of(None, "35-460") is None
+    db = tmp_path / "m.sqlite"
+    c = sqlite3.connect(db)
+    c.executescript(
+        """CREATE TABLE act_sections (id INTEGER PRIMARY KEY, act_id INTEGER, act_section TEXT, section TEXT,
+                                     eff_kind TEXT, eff_clause TEXT);
+           CREATE TABLE section_versions (section TEXT);
+           INSERT INTO act_sections VALUES (1, 7, '13', '35-460', 'conditional',
+             'Section 35-4650, Arizona Revised Statutes, as amended by this act, becomes effective ...');
+           INSERT INTO act_sections VALUES (2, 7, '14', '35-461', 'conditional', 'Section 35-461 ... becomes effective');"""
+    )
+    c.commit()
+    c.close()
+    (rule,) = [r for r in invariants.RULES if r.name == "conditional_misread_is_no_statute"]
+    con = invariants.connect(db)
+    assert con.execute(rule.sql).fetchall() == []  # no source knows 35-4650
+    con.close()
+    c = sqlite3.connect(db)
+    c.execute("INSERT INTO section_versions VALUES ('35-4650')")  # a compilation holds it: the reading was wrong
+    c.commit()
+    c.close()
+    con = invariants.connect(db)
+    assert con.execute(rule.sql).fetchall() == [(1, 7, "13", "35-460", "35-4650")]
+    con.close()

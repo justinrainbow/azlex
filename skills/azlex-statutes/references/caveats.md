@@ -69,9 +69,18 @@ fixed set shared by the server (`azlex_mcp/store.py`) and this skill.
 - `acts_indexed`: `{sessions, year_from, year_to}`, how many sessions have acts in the index and their span; `coverage()` lists them.
 - `sessions_without_acts`: the sessions since 1997 with no acts indexed. Changes made in them are invisible to the history and citation tools.
 
+A session row (`coverage(session=...)`, `get_legislature`'s session, `get_act`'s `coverage.session`) of a session that
+has convened and not adjourned has `sine_die` and `general_effective_date` null and carries `sine_die_note`: "The
+session has not adjourned; no sine die or general effective date yet." The nulls are not gaps in the index.
+
 Every effective date is the first day in force. Where the act says "from and after December 31, 2008", the date given
 is the next day, 2009-01-01, as Legislative Council lists it (`clause` "Legislative Council's Table of Sections
 Affected: 1/1/09", and the Statutory Delayed Repeals); the event's `clause` keeps the act's words as printed. The same
 holds for a retroactive date ("retroactively to from and after May 1, 2006": `applies_from` 2006-05-02) and a delayed
 repeal ("repealed from and after"). A date after "on and after" is the day itself, as is one after "after" alone (two
 acts, 1955 and 1994), which is shown as printed.
+
+A change whose `basis` ends "clause read by machines, not checked by a person: both vision readers print '...' (p. N)
+where our OCR reads '...'" took its date from the clause as two vision models read the page, where our OCR misreads a
+section number in it; the act's text served stays the OCR's. Quote the clause as the readers print it, cite the page,
+and say it was read by machines.

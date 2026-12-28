@@ -113,7 +113,7 @@ def test_the_note_is_served_as_a_caveat_on_the_act_and_the_history(tmp_path):
     h = store.get_section_history(db, "28-101")
     late = [c for c in h["caveats"] if c["code"] == "amended_late"]
     assert [c["text"] for c in late] == [LATE_132]
-    assert late[0]["act"] == {"year": 1995, "chapter": "132"}
+    assert late[0]["act"] == {"year": 1995, "chapter": "132", "session_slug": S95}  # a special session's act is named by it
     assert [e["effective"] for e in h["result"]["events"]] == ["1997-10-01"]
     assert [
         c["text"] for c in store._amended_late(con.execute("SELECT effective_note FROM acts WHERE id = 2").fetchone()[0])

@@ -653,7 +653,7 @@ def jacket_facts(page: Page, expect_bill: str, expect_chamber: str, session: ses
         d, raw = date
         try:
             when = dt.date(int(d.group(3)), MONTHS[d.group(1)[:3].lower()], int(d.group(2)))
-            ok = session.convened <= when <= session.sine_die
+            ok = session.convened <= when <= session.last_day
             out["introduced"] = fact(when.isoformat(), "clean" if ok else "uncertain", raw, None if ok else "outside the session")
         except ValueError:
             out["introduced"] = fact(None, "uncertain", raw, "does not parse")
@@ -671,7 +671,7 @@ def jacket_facts(page: Page, expect_bill: str, expect_chamber: str, session: ses
             except ValueError:
                 out[key] = fact(None, "uncertain", m.group(0), "does not parse")
                 continue
-            ok = session.convened <= when <= session.sine_die
+            ok = session.convened <= when <= session.last_day
             out[key] = fact(when.isoformat(), "clean" if ok else "uncertain", m.group(0), None if ok else "outside the session")
     out["sponsors"] = sponsors(
         lines, roster.get(expect_chamber, []), roster.get("house" if expect_chamber == "senate" else "senate", [])
@@ -1147,7 +1147,7 @@ def read_item(
                             "committee reports, readings, third reading tally, Senate action, Governor's action, chapter"
                         )
                         if vlm_dir is not None:
-                            window = (session.convened, session.sine_die)
+                            window = (session.convened, session.last_day)
                             got = house_record.read_record(vlm_dir, row["node_id"], first.number, session.year, window)
                             if got:
                                 index = (indexes or {}).get(session.slug)
