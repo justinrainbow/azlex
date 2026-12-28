@@ -396,6 +396,7 @@ CREATE TABLE bill_file_sponsors (
     confidence TEXT, source TEXT);
 CREATE INDEX ix_bill_file_sponsors ON bill_file_sponsors(session_slug, bill);
 CREATE INDEX ix_bill_file_sponsors_member ON bill_file_sponsors(member_id);
+CREATE INDEX ix_bill_file_sponsors_file ON bill_file_sponsors(bill_file_id);
 CREATE TABLE bill_file_events (  -- a file's history of the measure (referred, committee reports, floor votes, ...)
     id INTEGER PRIMARY KEY, bill_file_id INTEGER NOT NULL, session_slug TEXT NOT NULL, year INTEGER NOT NULL,
     bill TEXT NOT NULL, date TEXT, chamber TEXT, event TEXT NOT NULL, committee TEXT, action TEXT,
@@ -4688,9 +4689,11 @@ REVIEWED_MEASURES = Path(__file__).resolve().parent.parent / "data" / "review" /
 _PAGE_REF = re.compile(r"[a-z0-9-]+/p\d{4}")
 
 
-def _check_page_refs(pages: str, where: str) -> None:
+def _check_page_refs(pages: str, where: str, con: sqlite3.Connection | None = None, slug: str | None = None) -> None:
     """Fails the build on a pages cell that is not a JSON list of "<volume folder>/pNNNN" strings: 1970's Proposition
-    102 once held [1040, 1049, 1067], and the server's citations of a measure's pages stopped on it."""
+    102 once held [1040, 1049, 1067], and the server's citations of a measure's pages stopped on it. Given the index
+    and the row's session, each folder must also be a volume of that session where the index holds the session's
+    volumes (the store cites a page by its session's volume; a build of other sessions cannot check it)."""
     try:
         refs = json.loads(pages)
     except json.JSONDecodeError as e:
@@ -4698,6 +4701,13 @@ def _check_page_refs(pages: str, where: str) -> None:
     bad = [r for r in refs if not isinstance(r, str) or not _PAGE_REF.fullmatch(r)] if isinstance(refs, list) else [refs]
     if bad:
         raise ValueError(f'{where}: pages must be "<volume folder>/pNNNN" strings, not {bad!r}')
+    if con is None or slug is None:
+        return
+    if not con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'volumes'").fetchone():
+        return
+    dirs = {d for (d,) in con.execute("SELECT dir FROM volumes WHERE session_slug = ?", (slug,))}
+    if dirs and (stray := sorted({r.rpartition("/")[0] for r in refs} - dirs)):
+        raise ValueError(f"{where}: pages name {stray!r}, not a volume of {slug} ({sorted(dirs)})")
 
 
 def _index_reviewed_measures(con: sqlite3.Connection, path: Path | None = None) -> int:
@@ -4711,7 +4721,7 @@ def _index_reviewed_measures(con: sqlite3.Connection, path: Path | None = None) 
     n = 0
     for line in lines[1:]:
         slug, year, num, election, yes, no, kind, subject, pages, source = line.split("\t")
-        _check_page_refs(pages, f"{path.name}: {slug} Proposition {num} ({election})")
+        _check_page_refs(pages, f"{path.name}: {slug} Proposition {num} ({election})", con, slug)
         if con.execute(
             "SELECT 1 FROM ballot_measures WHERE session_slug = ? AND number = ? AND election = ?", (slug, int(num), election)
         ).fetchone():

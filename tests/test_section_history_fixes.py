@@ -1692,3 +1692,178 @@ def test_a_measure_printing_a_referred_act_with_its_vote_is_not_named_twice():
     (only,) = [c["text"] for c in out["caveats"] if c["code"] == "referendum_rejected"]
     assert only.startswith("Laws 1997, ch. 104 was referred to the voters and rejected at the 1998 General election")
     assert "measure 1" not in only
+
+
+def test_articles_repealed_as_composed_of_listed_sections_take_only_those():
+    """Laws 1973, ch. 157, sec. 60 repeals title 41, chapter 4, article 3 "as composed of the following listed
+    sections" and lists 41-733; 41-739, which Laws 1972, ch. 141 added to the article, is not listed and stayed."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, '31st-legislature-1st-regular-session', 1973, 'act', '157', 'a', 'general', '1973-05-08'),"
+        " (2, '30th-legislature-2nd-regular-session', 1972, 'act', '141', 'b', 'general', '1972-08-13')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, scope_title, scope_chapter, scope_article,"
+        " target_kind, confidence) VALUES (2, '4', 'add', '41-733', NULL, NULL, NULL, 'ars', 'high'),"
+        " (2, '4', 'add', '41-739', NULL, NULL, NULL, 'ars', 'high'), (1, '60', 'repeal', NULL, '41', '4', '3', 'ars', 'high')"
+    )
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (1, '60', ?)",
+        (
+            zlib.compress(b"Sec. 60. Repeal Title 41, chapter 4, article 3, Arizona Revised Statutes, as composed of the"
+                          b" following listed sections, is repealed. The article repealed by this section consists of the"
+                          b" following sections: 1. Section 41-733 as amended by section 2, chapter 46, Laws 1971."),
+        ),
+    )  # fmt: skip
+    con.execute(
+        "INSERT INTO section_versions (section, title, chapter, article, compilation_year, version, path) VALUES"
+        " ('41-733', '41', '4', '3', 1999, 1, 'p'), ('41-739', '41', '4', '3', 1999, 1, 'q')"
+    )
+
+    def repeals(sec: str) -> list:
+        return [e["chapter"] for e in store.get_section_history(con, sec)["result"]["events"] if e["action"] == "repeal"]
+
+    assert repeals("41-733") == ["157"]
+    assert repeals("41-739") == []
+    # a list that gives a range does not print the sections between its ends: the whole article's repeal stands
+    con.execute(
+        "UPDATE act_units SET body_z = ? WHERE act_id = 1",
+        (zlib.compress(b"Sec. 60. Repeal Title 41, chapter 4, article 3, Arizona Revised Statutes, as composed of the"
+                       b" following listed sections, is repealed: sections 41-731 through 41-737."),),
+    )  # fmt: skip
+    assert repeals("41-733") == ["157"]
+    assert repeals("41-739") == ["157"]
+
+
+def test_a_chapters_delayed_repeal_is_read_where_its_act_names_it_in_a_list():
+    """Laws 1990, ch. 13, sec. 5: "Title 45, chapter 1, article 1 and chapter 2 ... are repealed on January 1, 2001";
+    "Title 37, chapters 1 and 2 ... are repealed on January 1, 1999" (Laws 1988, ch. 239, sec. 4, its month OCR'd "Janvary")."""
+    con = _db()
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (1, '5', ?), (2, '4', ?)",
+        (
+            zlib.compress(b"Sec. 5. Repeal A. Title 45, chapter 1, article 1 and chapter 2, Arizona Revised Statutes, are"
+                          b" repealed on January 1, 2001."),
+            zlib.compress(b"Sec. 4. Delayed repeal Title 37, chapters 1 and 2, Arizona Revised Statutes, are repealed on"
+                          b" Janvary 1, 1999."),
+        ),
+    )  # fmt: skip
+    read = [
+        store._scope_unit_reading(con, {"act_id": a, "act_section": u, "scope_chapter": c}, t)[1]
+        for a, u, t, c in ((1, "5", "45", "1"), (1, "5", "45", "2"), (2, "4", "37", "1"), (2, "4", "37", "2"))
+    ]
+    assert read == ["2001-01-01", "2001-01-01", "1999-01-01", "1999-01-01"]
+    assert store._scope_unit_reading(con, {"act_id": 2, "act_section": "4", "scope_chapter": "3"}, "37")[1] is None
+
+
+def _order(events: list[dict]) -> list[tuple]:
+    return [(e["act_section"], e["action"]) for e in _sorted_history(events)]
+
+
+def test_an_amendment_of_the_section_an_act_renumbers_in_follows_the_renumbering():
+    # 32-701: Laws 2003, ch. 82, sec. 1 repeals 32-701; sec. 2 renumbers 32-701.01 as 32-701 "and, as so renumbered,
+    # is amended to read"
+    day = "2003-09-18"
+    rep = _ev(2003, "82", 1, "repeal", day, "1")
+    amend = _ev(2003, "82", 1, "amend", day, "2", basis="as so renumbered, is amended")
+    into = _ev(2003, "82", 1, "renumber_in", day, "2", new_number="32-701.01")
+    assert _order([amend, into, rep]) == [("1", "repeal"), ("2", "renumber_in"), ("2", "amend")]
+
+
+def test_an_amendment_as_transferred_and_renumbered_by_another_section_follows_it_with_no_basis_read():
+    # 13-701: Laws 1978, ch. 201, sec. 98 renumbers 13-701 to 13-601, sec. 104 renumbers 13-901 to 13-701, and sec. 105
+    # amends "13-701, as transferred and renumbered by section 104 of this act" (no basis stored)
+    day = "1978-10-01"
+    away = _ev(1978, "201", 1, "renumber", day, "98", new_number="13-601")
+    into = _ev(1978, "201", 1, "renumber_in", day, "104", new_number="13-901")
+    amend = _ev(1978, "201", 1, "amend", day, "105")
+    assert _order([into, amend, away]) == [("98", "renumber"), ("104", "renumber_in"), ("105", "amend")]
+
+
+def test_an_amendment_as_added_by_another_section_of_its_act_follows_the_add():
+    # 8-208: Laws 1997, ch. 220, sec. 10 repeals it, sec. 11 adds it anew, sec. 12 amends it "as added by section 11 of
+    # this act"
+    day = "1997-07-21"
+    rep = _ev(1997, "220", 1, "repeal", day, "10")
+    add = _ev(1997, "220", 1, "add", day, "11")
+    amend = _ev(1997, "220", 1, "amend", day, "12", basis="as added by section 11 of this act")
+    assert _order([amend, add, rep]) == [("10", "repeal"), ("11", "add"), ("12", "amend")]
+
+
+def test_an_amendment_in_an_earlier_act_section_than_the_renumbering_in_stays_before_it():
+    # the act amends the section going out (sec. 3), moves it away (sec. 5) and moves another in (sec. 6): the
+    # amendment is of the old section and keeps its place
+    day = "1994-07-17"
+    amend = _ev(1994, "380", 1, "amend", day, "3")
+    away = _ev(1994, "380", 1, "renumber", day, "5", new_number="41-1232.06")
+    into = _ev(1994, "380", 1, "renumber_in", day, "6", new_number="41-1232.02")
+    assert _order([into, away, amend]) == [("3", "amend"), ("5", "renumber"), ("6", "renumber_in")]
+
+
+def _sunset_db(cancel: str) -> sqlite3.Connection:
+    """Laws 1990, ch. 13, sec. 5 A: "Title 45, chapter 1, article 1 ... are repealed on January 1, 2001"; 45-101 is in
+    that article (the 1999 compilation) and was added by Laws 1980, ch. 1. ``cancel``: the text of Laws 1991, ch. 8,
+    sec. 12, which amends sec. 5."""
+    con = _db()
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, chapter, path, effective_kind, effective_date) VALUES"
+        " (1, '39th-legislature-2nd-regular-session', 1990, 'act', '13', 'a', 'general', '1990-09-27'),"
+        " (2, '40th-legislature-1st-regular-session', 1991, 'act', '8', 'b', 'general', '1991-09-21'),"
+        " (3, '34th-legislature-4th-special-session', 1980, 'act', '1', 'c', 'general', '1980-06-12')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, scope_title, scope_chapter, scope_article,"
+        " target_kind, confidence, target_year, target_session, target_chapter, target_section) VALUES"
+        " (3, '38', 'add', '45-101', NULL, NULL, NULL, 'ars', 'high', NULL, NULL, NULL, NULL),"
+        " (1, '5', 'repeal', NULL, '45', '1', '1', 'ars', 'high', NULL, NULL, NULL, NULL),"
+        " (2, '12', 'amend', NULL, NULL, NULL, NULL, 'session_law', 'high', 1990, 'regular', '13', '5')"
+    )
+    con.execute(
+        "INSERT INTO act_units (act_id, number, body_z) VALUES (1, '5', ?), (2, '12', ?)",
+        (
+            zlib.compress(b"Sec. 5. Repeal\n\nA. Title 45, chapter 1, article 1 and chapter 2, Arizona Revised Statutes, "
+                          b"are repealed on January 1, 2001.\n\nB. Section 41-2368.06 is repealed."),
+            zlib.compress(cancel.encode()),
+        ),
+    )  # fmt: skip
+    con.execute(
+        "INSERT INTO section_versions (section, title, chapter, article, compilation_year, version, path) VALUES"
+        " ('45-101', '45', '1', '1', 1999, 1, 'p')"
+    )
+    return con
+
+
+def _sunset(con: sqlite3.Connection) -> dict:
+    (e,) = [e for e in store.get_section_history(con, "45-101")["result"]["events"] if e["action"] == "repeal"]
+    return e
+
+
+def test_a_chapters_sunset_a_later_act_struck_never_took_effect():
+    """Laws 1991, ch. 8, sec. 12 restates Laws 1990, ch. 13, sec. 5 with subsection A struck whole, its title garbled
+    by the OCR: the article's repeal on January 1, 2001 never took effect. The date shown stays the act's."""
+    con = _sunset_db(
+        "Sec. 12. Laws 1990, chapter 13, section 5 is amended to read:\n\nSec. 5. Repeal A [Y 45 ++h++ ~~1, article 1 "
+        "and chapter 2, Arizona Revised Statutes, are repealed on January 1, 2001,~~\n\nB. Section 41-2368.06, Arizona "
+        "Revised Statutes, as amended by Laws 1989, chapter 266, section 18, is repealed."
+    )
+    e = _sunset(con)
+    assert e["never_took_effect"]["struck"] is True and e["effective"] == "1990-09-27"
+    assert "never_took_effect" in {c["code"] for c in store.get_section_history(con, "45-101")["caveats"]}
+
+
+def test_a_chapters_sunset_kept_by_the_later_act_stands():
+    con = _sunset_db(
+        "Sec. 12. Laws 1990, chapter 13, section 5 is amended to read:\n\nSec. 5. Repeal A. Title 45, chapter 1, article"
+        " 1 and chapter 2, Arizona Revised Statutes, are repealed on January 1, ~~2001~~ ++2011++.\n\nB. Section"
+        " 41-2368.06 is repealed."
+    )
+    assert "never_took_effect" not in _sunset(con)
+
+
+def test_a_chapters_sunset_whose_section_a_later_act_repealed_never_took_effect():
+    """The continuation acts repealed the session-law section setting the sunset (Laws 1991, ch. 8 repealing Laws 1990,
+    ch. 218, sec. 19): the article's repeal never took effect."""
+    con = _sunset_db("Sec. 12. Repeal\n\nLaws 1990, chapter 13, section 5 is repealed.")
+    con.execute("UPDATE act_sections SET action = 'repeal' WHERE act_id = 2")
+    assert _sunset(con)["never_took_effect"]["struck"] is False

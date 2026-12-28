@@ -369,3 +369,49 @@ def test_a_special_sessions_message_runs_past_its_title_page(tmp_path):
     d = gm.describe(msgs[0])
     assert (d["governor"], d["date"]) == ("JACK WILLIAMS", "MAY 31 1967")
     assert gm.DATE.search("SPECIAL SESSION / NOVEMBER, 27, 1967")
+
+
+def test_a_message_page_list_with_an_entry_that_is_not_text_is_still_cited(tmp_path):
+    """A page entry that is not a string (1970's Proposition 102's pages were once bare numbers) is left out of the
+    message's items and citations, as _page_citations leaves it out, rather than stopping the tool."""
+    import json
+    import sqlite3
+
+    from azlex_mcp import store
+    from azlex_tools import index
+
+    m = _msg(title="MESSAGE", governor="GEO. W. P. HUNT", governor_from="signature", date="March 18 1912")
+    sdir = tmp_path / "1912" / "1st-legislature-regular-session"
+    sdir.mkdir(parents=True)
+    (sdir / gm.OUT_NAME).write_text(mp.render(sdir.name, 1912, [m]), encoding="utf-8")
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    index.index_people(con, tmp_path, lambda *_: None)
+    con.execute("UPDATE governor_messages SET source_pages = ?", (json.dumps([1040, "129755 p1", None, "129755 p3"]),))
+    assert set(store._message_items(con, [1040, "129755 p1", None])) == {"129755"}
+    got = store.get_governor_message(con, "1st-legislature-regular-session")
+    assert got["result"]["citations"] == [
+        "Governor of Arizona, 1912 SOTS Msg to the First Leg, PDF pp. 1, 3. Arizona Memory Project, "
+        "https://azmemory.azlibrary.gov/nodes/view/129755"
+    ]
+    con.execute("DELETE FROM message_items")  # read from the Session Laws: the other path
+    got = store.get_governor_message(con, "1st-legislature-regular-session")
+    assert "citations" in got["result"]
+
+
+def test_a_signature_page_list_with_an_entry_that_is_not_text_still_names_the_governor():
+    import sqlite3
+
+    from azlex_mcp import store
+    from azlex_tools import index
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.executescript(index.SCHEMA)
+    con.execute(
+        "INSERT INTO governor_signatures (year, session_slug, name, pages, proclaims) VALUES"
+        " (1937, 's', 'R. C. Stanford', '[1040, \"session-laws/p0012\"]', 1)"
+    )
+    name, how, note = store._governor_from_signatures(con, "s", [])
+    assert (name, how) == ("R. C. Stanford", "signatures") and note and "(session-laws/p0012)" in note

@@ -624,6 +624,24 @@ _CLAUSE_DATE = re.compile(rf"({'|'.join(_CLAUSE_MONTHS)})\s+(\d{{1,2}}),?\s+(\d{
 _APPLIES_SENTENCE = re.compile(
     r"[^.;]*?\b(?:retroactiv\w*|appl(?:y|ies) to (?:taxable|tax) (?:years|periods)|applies? (?:from|to)\b)[^.]*\.", re.I
 )
+_APPLIES_WORDS = re.compile(
+    r"\b(?:retroactiv\w*|appl(?:y|ies) to (?:taxable|tax) (?:years|periods)|applies? (?:from|to)\b)", re.I
+)
+
+
+def _applies_sentences(text: str):
+    """The sentences _APPLIES_SENTENCE finds, as its finditer finds them, found from the words instead: its leading
+    ``[^.;]*?`` is retried from every position of a long unit with few stops (2020 ch. 37's 177 sections took 2 s).
+    A match runs from the last period or semicolon before the words (or where the search resumes) to the first period
+    after them."""
+    pos = 0
+    while m := _APPLIES_WORDS.search(text, pos):
+        end = text.find(".", m.end())
+        if end < 0:
+            return
+        start = max(text.rfind(".", pos, m.start()), text.rfind(";", pos, m.start())) + 1 or pos
+        yield text[max(start, pos) : end + 1]
+        pos = end + 1
 
 
 _CLAUSE_HEADING = re.compile(
@@ -649,12 +667,12 @@ def _act_applies_clause(con: sqlite3.Connection, act_id: int, applies_from: str)
         # read can run on into the sentence, so only its usual words are taken off
         text = re.sub(r"\A\s*Sec\.\s*\w+\.\s*", "", re.sub(r"\s+", " ", unz(body)))
         text = _CLAUSE_HEADING.sub("", text)
-        for m in _APPLIES_SENTENCE.finditer(text):
+        for found in _applies_sentences(text):
             # the act's own sentence, from its subject ("This act", "The provisions of this act", "Sections 1 and 2 of
             # this act"): not a definition or a transition rule naming a date (a "financing statement ... before")
-            if not (subject := _ACT_SUBJECT.search(m[0])):
+            if not (subject := _ACT_SUBJECT.search(found)):
                 continue
-            sentence = m[0][subject.start() :]
+            sentence = found[subject.start() :]
             for d in _CLAUSE_DATE.finditer(sentence):
                 try:
                     got = dt.date(int(d[3]), _CLAUSE_MONTHS.index(d[1]) + 1, int(d[2]))
@@ -2226,10 +2244,16 @@ def _reuse_eras(
         # is still the last thing done to the number; nor does what did not happen: a change that never took effect (1988
         # ch. 5's repeal of 41-1401, repealed before its day) or a referred act's the voters rejected (1984 H.C.R. 2001's
         # add and repeal of 36-437)
+        # a measure printed as rejected or not on the ballot (1984 Proposition 302's text in the 1985 volume) ends nothing
+        # where nothing before it took effect either: its repeal of 36-3203 follows only the measure's own add
+        happened = [x for x in rest if not _did_not_happen(x) and x.get("effective_kind") not in ("rejected", "not_on_ballot")]
         last = [
             x
             for x in rest
-            if (x["year"], x["chapter"]) != (e["year"], e["chapter"]) and id(x) not in swaps and not _did_not_happen(x)
+            if (x["year"], x["chapter"]) != (e["year"], e["chapter"])
+            and id(x) not in swaps
+            and not _did_not_happen(x)
+            and (happened or x.get("effective_kind") not in ("rejected", "not_on_ballot"))
         ][-1:]
         if e["action"] == "add":
             own = [x for x in recod if (x["year"], x["chapter"]) == (e["year"], e["chapter"]) and id(x) not in done]
@@ -3018,7 +3042,14 @@ def _scope_unit_reading(con: sqlite3.Connection, r: dict, title: str) -> tuple[b
         "SELECT body_z FROM act_units WHERE act_id = ? AND number = ? ORDER BY id LIMIT 1", (r["act_id"], str(r["act_section"]))
     ).fetchone()
     text = re.sub(r"\s+", " ", unz(body[0]) if body and body[0] else "")
-    for m in re.finditer(rf"\btitle\s+{title},\s+chapters?\s+{re.escape(str(r['scope_chapter']))}\b", text, re.I):
+    text = re.sub(r"\bJanvary\b", "January", text)  # the OCR's month in Laws 1988, ch. 239, sec. 4
+    # the chapter alone, in a list ("Title 37, chapters 1 and 2 ... are repealed", Laws 1988, ch. 239, sec. 4), or after
+    # another chapter's article ("Title 45, chapter 1, article 1 and chapter 2 ... are repealed on January 1, 2001",
+    # Laws 1990, ch. 13, sec. 5)
+    chapter = re.escape(str(r["scope_chapter"]))
+    listed = r"(?:[\w.]+(?:\s*,\s*(?:and\s+)?|\s+and\s+))*"
+    after = rf"chapter\s+[\w.]+,\s+articles?\s+{listed}[\w.]+\s+and\s+chapter\s+"
+    for m in re.finditer(rf"\btitle\s+{title},\s+(?:chapters?\s+{listed}|{after}){chapter}\b", text, re.I):
         end = re.search(
             r"\b(?:is|are)\s+(?:repealed|transferred)\b(?:\s+(on|from\s+and\s+after)\s+" + _CLAUSE_DATE.pattern + ")?",
             text[m.end() :],
@@ -3036,6 +3067,25 @@ def _scope_unit_reading(con: sqlite3.Connection, r: dict, title: str) -> tuple[b
         added = re.search(r"\bas\s+added\s+by\s+Laws\s+(\d{4})", text[m.end() : m.end() + end.start()], re.I)
         return heading, when, int(added[1]) if added else None
     return False, None, None
+
+
+def _scope_listed_sections(con: sqlite3.Connection, r: dict) -> set[str] | None:
+    """The sections a scope repeal names as the whole of what it repeals: Laws 1973, ch. 157, sec. 60 repeals "Title
+    41, chapter 4, articles 2, 2.1, 3, 4 and 5, Arizona Revised Statutes, as composed of the following listed sections"
+    and lists them (41-731 to 41-797); the sections Laws 1972, ch. 141 had added to those articles (41-739, 41-761) are
+    not among them and stayed. None where the unit gives no such list, or where the list holds a range ("41-731
+    through 41-737"), whose sections between its ends the list does not print: the whole articles' repeal stands."""
+    body = con.execute(
+        "SELECT body_z FROM act_units WHERE act_id = ? AND number = ? ORDER BY id LIMIT 1", (r["act_id"], str(r["act_section"]))
+    ).fetchone()
+    text = re.sub(r"\s+", " ", unz(body[0]) if body and body[0] else "")
+    m = re.search(r"\bas\s+composed\s+of\s+the\s+following\s+listed\s+sections\b", text, re.I)
+    if not m:
+        return None
+    listed = text[m.end() :]
+    if re.search(rf"{_SECTION_NUMBER.pattern}\s*(?:,\s*)?(?:through|to|thru|[-–—])\s*(?:sections?\s+)?\d", listed, re.I):
+        return None
+    return set(_SECTION_NUMBER.findall(listed))
 
 
 def _scope_repeals(
@@ -3078,6 +3128,7 @@ def _scope_repeals(
     added: list[tuple] | None = None
     ends: list[tuple] | None = None
     placed_by: dict[tuple, sqlite3.Row | dict] = {}
+    lives: list[tuple] | None = None
     for r in rows:
         mine = reach = False
         recod = recodified and r["act_id"] in acting and _recodifies(con, r, title, sec)
@@ -3105,6 +3156,15 @@ def _scope_repeals(
         before = [p for p in places if p[0] < r["year"]][-1:]
         if not mine and not before and not any(y < r["year"] for y in (changed_in or ())):
             continue  # no evidence the section existed when its title, chapter or article was repealed
+        if not mine and r["scope_chapter"]:
+            if lives is None:
+                lives = _own_lives(con, sec)
+            if _closed_at(lives, (r["effective"] or f"{r['year']}-99", r["year"]), [p[0] for p in places]) and not (
+                _unit_names(con, r["act_id"], r["act_section"], sec)
+            ):
+                # the section's own repeal or renumbering had ended it, with no add since: not in the chapter (unless the
+                # act section names it, as 1973 ch. 157, sec. 60 lists 41-754 a month after 1972 ch. 141 moved it)
+                continue
         if mine:
             where = None
         elif r["scope_chapter"]:
@@ -3149,6 +3209,8 @@ def _scope_repeals(
             heading, delayed, _ = _scope_unit_reading(con, r, title)
             if heading:
                 continue  # only the chapter's heading: its sections stay
+            if (listed := _scope_listed_sections(con, r)) is not None and sec not in listed:
+                continue  # the articles "as composed of the following listed sections": only those went
             if not places:
                 # a delayed repeal at its own date, for a section placed by its adding act (36-3425: 1990 ch. 41 repeals
                 # chapter 34 on January 1, 1996); a compiled section's sunsets were often moved by later acts, which
@@ -3198,6 +3260,61 @@ def _scope_repeals(
         for e in out
         if not e["_reach"] or _title_repeal_reaches(con, sec, e, places, others)
     ]
+
+
+def _own_lives(con: sqlite3.Connection, sec: str) -> list[tuple]:
+    """The section's own adds and ends, in order: (date, year, True) for an add, an amendment or a renumbering to it,
+    (date, year, False) for its whole repeal or a renumbering away (not a repeal of one version, "as amended by Laws
+    ...", nor a change by a measure the voters rejected or that was not on the ballot: 2009 Proposition 200's repeal of
+    6-1263), nor a delayed repeal a later act cancelled or moved past, or repealed before its day, which the history
+    shows as never taking effect (``_repeal_date_moved``, ``_repealed_before_effective``); one a later act re-dated
+    ends the section on its new day."""
+    cur = con.execute(
+        "SELECT section, action, effective, year, new_number, basis, effective_kind, act_id, act_section, session_slug, chapter"
+        " FROM events WHERE section = ? AND action IN ('add', 'amend', 'renumber_in', 'repeal', 'renumber')",
+        (sec,),
+    )
+    cols = [d[0] for d in cur.description]
+    out = []
+    for e in (dict(zip(cols, r)) for r in cur.fetchall()):
+        action, eff, year = e["action"], e["effective"], e["year"]
+        if e["effective_kind"] in ("rejected", "not_on_ballot"):
+            continue
+        if action == "repeal" and _VERSION_REPEALED.search(e["basis"] or ""):
+            continue
+        if action == "renumber" and e["new_number"] in (None, sec):
+            continue
+        if action == "repeal":
+            chain = _repeal_date_moved(con, e)
+            if chain and chain["cancelled"] or _repealed_before_effective(con, e):
+                continue
+            if chain and chain["by"] and chain["date"]:
+                eff = chain["date"]
+        out.append((eff or f"{year}-99", year, action in ("add", "amend", "renumber_in")))
+    return sorted(out)
+
+
+def _unit_names(con: sqlite3.Connection, act_id: int, act_section: object, sec: str) -> bool:
+    """The act section's own text names ``sec`` whole (a list or table of the sections it repeals or moves: 2017 ch. 76,
+    sec. 17's 41-2198; not 41-2198.01 for 41-2198)."""
+    body = con.execute(
+        "SELECT body_z FROM act_units WHERE act_id = ? AND number = ? ORDER BY id LIMIT 1", (act_id, str(act_section))
+    ).fetchone()
+    text = unz(body[0]) if body and body[0] else ""
+    return re.search(rf"(?<![\d.-]){re.escape(sec)}(?![\d]|\.\d)", text) is not None
+
+
+def _closed_at(lives: list[tuple], when: tuple, compiled: list[int]) -> bool:
+    """Whether the section's last own event before ``when`` (date, year) ended it: a scope repeal or transfer then does
+    not reach it, wherever a later compilation places the number (36-1703: added 1967, repealed 1970, added again 2010
+    in title 36, chapter 14; Laws 1986, ch. 368 transferred chapter 14's articles with no section 36-1703 in them). A
+    compilation of a year after that end and before the act holds the section: the end is not taken (``compiled``, the
+    compilation years)."""
+    prior = [x for x in lives if (x[0], x[1]) < when]
+    if not prior or prior[-1][2]:
+        return False
+    end = int(str(prior[-1][0])[:4]) if str(prior[-1][0])[:4].isdigit() else prior[-1][1]
+    return not any(end < y < when[1] for y in compiled)
 
 
 def _placement_lapsed(con: sqlite3.Connection, sec: str, title: str, placed: tuple, r: dict, rows: list, when: tuple) -> bool:
@@ -3492,6 +3609,28 @@ def _repeal_date_moved(con: sqlite3.Connection, e: dict) -> dict | None:
     return {"date": date, "known": known, "by": by, "cancelled": None, "late": None}
 
 
+def _scope_sunset_cancelled(con: sqlite3.Connection, e: dict) -> dict | None:
+    """A repeal of the chapter or article holding the section (``_scope_repeals``) whose act section states a delayed
+    date ("Title 45, chapter 1, article 1 and chapter 2 ... are repealed on January 1, 2001", Laws 1990, ch. 13, sec. 5)
+    and that a later act cancelled before that date: by repealing the session-law section (the continuation acts of
+    1988-1990), or by striking the repeal (Laws 1991, ch. 8, sec. 12). The chain with only its cancellation, the event's
+    date left as shown; None otherwise. A move of the date is not taken from here: the history keeps the act's date for
+    a compiled section's sunset."""
+    if e.get("action") != "repeal" or not (e.get("basis") or "").startswith("repealed with "):
+        return None
+    m = re.match(r"Title (\w+), chapter ([\w.]+)", e.get("scope") or "")
+    if not m or not e.get("act_id") or not e.get("act_section"):
+        return None
+    _, delayed, _ = _scope_unit_reading(con, {**e, "scope_chapter": m.group(2)}, m.group(1))
+    if not delayed:
+        return None
+    chain = _repeal_date_moved(con, {**e, "effective": delayed, "effective_kind": "stated"})
+    cancelled = (chain or {}).get("cancelled")
+    if not cancelled or cancelled.get("again") or cancelled.get("renumbered"):
+        return None
+    return {"date": e.get("effective"), "known": e.get("effective"), "by": None, "cancelled": cancelled, "late": None}
+
+
 def _repeal_numbers(con: sqlite3.Connection, a: dict) -> set[str]:
     """The section numbers act section ``a``'s kept text (struck words left out) repeals from and after a date."""
     text = _sine_die_dated(con, _amending_text(con, a))
@@ -3590,6 +3729,20 @@ def _repeal_struck(con: sqlite3.Connection, a: dict, sec: str, scope: str | None
         )
 
     whole = bool(scope and scope.startswith(f"Title {title},")) and names_title(struck) and not names_title(kept)
+    # the chapter's or article's repeal "on" a date struck whole, its title garbled by the OCR, and no dated repeal kept
+    # (Laws 1991, ch. 8, sec. 12: "A [Y 45 ++h++ ~~1, article 1 and chapter 2, Arizona Revised Statutes, are repealed on
+    # January 1, 2001,~~", Laws 1990, ch. 13, sec. 5 A)
+    unit = re.search(r"(article|chapter) ([\w.]+)$", scope or "")
+    dated = re.compile(
+        r"(?P<subject>[^\n]*?)\b(?:[i1l]s|are)\s+repealed\s+(?:on|from\s+and\s+after)\s+[A-Za-z]+\s+\d{1,2},\s*\d{4}", re.I
+    )
+    whole = whole or bool(
+        unit
+        and any(
+            re.search(rf"\b{unit.group(1)}\s+{re.escape(unit.group(2))}\b", d["subject"], re.I) for d in dated.finditer(struck)
+        )
+        and not dated.search(kept)
+    )
     return (names(struck) or sec in _SECTION_NUMBER.findall(struck) or garbled or whole) and not names(kept)
 
 
@@ -3763,7 +3916,7 @@ def _era_order(e: dict) -> tuple:
     return (when, e["year"], e.get("_session_block", ""), e["chapter"])
 
 
-def _history_order(e: dict, act_step: int = 0, within: int | None = None) -> tuple:
+def _history_order(e: dict, act_step: int = 0, within: float | None = None) -> tuple:
     """An event's place in a section's history: its effective date, but a retroactive one (Laws 2001 ch. 314,
     "retroactive to December 31, 1982") at its act's own year, not decades before the act that made the section.
     Events of one date and session go by ``act_step`` (``_history_sort``), then by chapter as a number (ch. 9 before
@@ -3815,6 +3968,12 @@ def _cancelled_at(events: list[dict]) -> bool:
     return moved
 
 
+def _sec_number(e: dict) -> int:
+    """An event's act section as a number, or -1 where it has none (a Council row) or is not a plain number."""
+    sec = str(e.get("act_section") or "")
+    return int(sec) if sec.isdigit() else -1
+
+
 def _history_sort(events: list[dict]) -> None:
     """Sort a section's events in place. Of one date and session, acts go by what each does to the section:
     - a repeal of the whole title, chapter or article by an act that does nothing else to the section first
@@ -3826,6 +3985,11 @@ def _history_sort(events: list[dict]) -> None:
       ch. 215's amendment does not outlast ch. 44's repeal). An act whose every event on the section removes it removes
       it, whichever versions it names (1996 ch. 192 renumbers one version of 12-2454.01 and repeals the other);
     - then the acts that remove it and also amend or enact it, in ``_within_act``'s order.
+    An amendment by an act that also adds or renumbers a section into the number, made in that act section or a later
+    one, amends the section brought in, so it follows the add and the act's removals of the section going out (32-701:
+    2003 ch. 82 sec. 1 repeals it, sec. 2 renumbers 32-701.01 to it "and, as so renumbered, is amended"; 13-701: 1978
+    ch. 201 sec. 105 amends it "as transferred and renumbered by section 104"). One in an earlier act section amends
+    the section going out and keeps its place.
     An amendment "as added by" another act of that date follows that act's add (16-907's 2016 ch. 347). A scoped repeal
     by an act that also adds or amends the section comes after that act's own events, where the reused-number eras
     expect it."""
@@ -3850,6 +4014,10 @@ def _history_sort(events: list[dict]) -> None:
     acts = {(str(e.get("year")), str(e.get("chapter"))): e for e in events if e.get("action") in ("add", "renumber_in")}
 
     begins = [e for e in events if e.get("action") in ("add", "renumber_in")]
+    begins_at: dict = {}
+    for b in begins:
+        if not _scoped(b) and _sec_number(b) >= 0:
+            begins_at[b.get("act_id")] = min(begins_at.get(b.get("act_id"), 10**6), _sec_number(b))
     only = begins[0] if len(begins) == 1 else None
     earlier = (
         any(_history_order(x)[0] < _history_order(only)[0] for x in events if x.get("action") != "mention" and not _scoped(x))
@@ -3880,7 +4048,9 @@ def _history_sort(events: list[dict]) -> None:
 
     def key(e: dict) -> tuple:
         act = e.get("act_id")
-        within = _within_act(e, act in renumbers_in)
+        within: float = _within_act(e, act in renumbers_in)
+        if e.get("action") == "amend" and act in begins_at and _sec_number(e) >= begins_at[act]:
+            within = 3.5  # amends the section the act brought in (``_history_sort``)
         if not _scoped(e):
             if add := added_by(e):
                 return (
@@ -4131,6 +4301,8 @@ def _section_history(con: sqlite3.Connection, section: str) -> dict:
         if any(e is r for r in recods):
             continue
         chain = _repeal_date_moved(con, e)  # a delayed repeal's date as later acts moved it, or its cancellation
+        if chain is None and (sunset := _scope_sunset_cancelled(con, e)):
+            chain = sunset  # a chapter's or article's delayed repeal a later act cancelled: it never took effect
         kept = (e.get("year"), e.get("session_slug"), str(e.get("chapter")), str(e.get("act_section"))) in _REPEAL_DATE_KEPT
         if chain and chain["by"] and chain["date"] != e["effective"] and not kept:
             e["effective_as_enacted"] = e["effective"]
@@ -8326,10 +8498,17 @@ def _find_person(con: sqlite3.Connection, name: str, limit: int = 200) -> dict:
     }
 
 
-def _message_items(con: sqlite3.Connection, pages: list[str]) -> dict[str, dict]:
+def _text_refs(pages: Sequence[object] | None) -> list[str]:
+    """A page list's entries that are text: a page reference is a string ("<volume folder>/pNNNN", "<node> pN"), and an
+    entry of another type is left out, as _page_citations leaves it (an index that holds a page entry as a bare
+    number: a row once held 1970's Proposition 102's pages so)."""
+    return [ref for ref in pages or [] if isinstance(ref, str)]
+
+
+def _message_items(con: sqlite3.Connection, pages: Sequence[object] | None) -> dict[str, dict]:
     """The Arizona Memory items ("<node> pN" refs) a message was read from, by node; none in an index built before
     the message_items table."""
-    nodes = list(dict.fromkeys(m.group(1) for ref in pages or [] if (m := re.fullmatch(r"(\d+) p\d+", ref))))
+    nodes = list(dict.fromkeys(m.group(1) for ref in _text_refs(pages) if (m := re.fullmatch(r"(\d+) p\d+", ref))))
     out: dict[str, dict] = {}
     try:
         for n in nodes:
@@ -8406,10 +8585,14 @@ def get_governor_message(con: sqlite3.Connection, year_or_slug, max_chars: int =
     items = _message_items(con, result["source_pages"])
     if items:  # read from Arizona Memory's own item (azlex_tools.governor.message_pdf); the Session Laws' other messages follow
         by_node: dict[str, list[int]] = {}
-        for ref in result["source_pages"]:
+        for ref in _text_refs(result["source_pages"]):
             if (m := re.fullmatch(r"(\d+) p(\d+)", ref)) and m.group(1) in items:
                 by_node.setdefault(m.group(1), []).append(int(m.group(2)))
-        rest = [ref for ref in result["source_pages"] if not ((m := re.fullmatch(r"(\d+) p\d+", ref)) and m.group(1) in items)]
+        rest = [
+            ref
+            for ref in _text_refs(result["source_pages"])
+            if not ((m := re.fullmatch(r"(\d+) p\d+", ref)) and m.group(1) in items)
+        ]
         result["citations"] = [
             c for n, nums in by_node.items() if (c := citations.message_item(items.get(n), nums))
         ] + _page_citations(con, r["session_slug"], rest)
@@ -8507,7 +8690,7 @@ def _governor_from_signatures(
     if sigs and not signers and len(surnames) == 1:
         # the cleanest reading: mixed case over capitals ("R. C. Stanford" over "R. C. STANFORD")
         name = min((n for n, _ in sigs), key=lambda n: (n.isupper(), len(n.split()), -len(n)))
-        pages = sorted({p for _, ps in sigs for p in json.loads(ps or "[]")})
+        pages = sorted({p for _, ps in sigs for p in _text_refs(json.loads(ps or "[]"))})
         return (
             name,
             "signatures",
@@ -14225,14 +14408,22 @@ def bill_files_coverage(con: sqlite3.Connection, year_or_slug=None) -> dict:
     """By year: the measures the bill files hold and how many of each fact were read."""
     where, params = _years_where("b", year_or_slug)
     w = (" WHERE " + " AND ".join(where)) if where else ""
+    # the files with a sponsor or an event, each list read once (DISTINCT over the same years), not once a file: an index
+    # built before bill_file_sponsors(bill_file_id) was indexed has none to look a file up by, and a correlated EXISTS
+    # there scanned all of that table for every file (about 3 s a call for a year of 1969-1996)
+    sw, sp = _years_where("s", year_or_slug)
+    ew, ep = _years_where("e", year_or_slug)
     by_year: dict = {}
     for r in con.execute(
         "SELECT b.year, COUNT(*), SUM(b.title IS NOT NULL), SUM(b.outcome IS NOT NULL AND b.outcome <> 'unknown'),"
-        " SUM(b.chapter IS NOT NULL), SUM(b.signed_date IS NOT NULL),"
-        " SUM(EXISTS (SELECT 1 FROM bill_file_sponsors s WHERE s.bill_file_id = b.id)),"
-        " SUM(EXISTS (SELECT 1 FROM bill_file_events e WHERE e.bill_file_id = b.id))"
-        f" FROM bill_files b{w} GROUP BY b.year ORDER BY b.year",
-        params,
+        " SUM(b.chapter IS NOT NULL), SUM(b.signed_date IS NOT NULL), SUM(fs.id IS NOT NULL), SUM(fe.id IS NOT NULL)"
+        " FROM bill_files b"
+        " LEFT JOIN (SELECT DISTINCT s.bill_file_id AS id FROM bill_file_sponsors s"
+        f"{(' WHERE ' + ' AND '.join(sw)) if sw else ''}) fs ON fs.id = b.id"
+        " LEFT JOIN (SELECT DISTINCT e.bill_file_id AS id FROM bill_file_events e"
+        f"{(' WHERE ' + ' AND '.join(ew)) if ew else ''}) fe ON fe.id = b.id"
+        f"{w} GROUP BY b.year ORDER BY b.year",
+        [*sp, *ep, *params],
     ):
         by_year[r[0]] = dict(zip(("measures", "title", "outcome", "chapter", "signed_date", "sponsors", "events"), r[1:]))
     return {"bill_files_by_year": by_year, "bill_file_forms": BILL_FILE_FORMS}

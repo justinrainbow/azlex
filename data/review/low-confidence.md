@@ -5,3 +5,4 @@ Answered rows move to `reviewed.md` once checked (`scripts/review_move.py`) (num
 
 | # | year | chapter (session if special) | act sec. | action | section as read | why in doubt | hint | volume page | page says |
 |---:|---:|---:|---:|---|---|---|---|---|---|
+| 1397 | 1995 | 116 | 6 | add | 36-2224 | applied as 36-2224 by machines: the act prints 36-2213, which Laws 1995, ch. 163, sec. 1 also added; the compilations from 1999 hold this text as 36-2224, and no Council memo before 2009 is held to say who renumbered it | does the page print 36-2213? is a revisor's or Council's renumbering to 36-2224 recorded anywhere? | [p. 439](https://azmemory.azlibrary.gov/nodes/view/20959) |  |
