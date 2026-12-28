@@ -41,6 +41,9 @@ const PRINTED = "printed in the heading";
 /** An act's page from Council's "L21, Ch. 375, sec. 4", only for that plain form (a regular session's chapter): the
  * "as amended by" chains, special sessions and propositions stay text rather than a guessed link. */
 export function sessionLawHref(cite: string | null | undefined, now = new Date().getFullYear()): string | null {
+  // the same citation written out ("Laws 2019, ch. 1, sec. 8"; builds after the 2026-12-13 candidate)
+  const out = /^Laws (\d{4}), ch\. (\d+), sec\. \d+$/.exec(cite ?? "");
+  if (out) return `/acts/${out[1]}/${out[2]}`;
   const m = /^L(\d{2}), Ch\. (\d+), sec\. \d+$/.exec(cite ?? "");
   if (!m) return null;
   const year = 2000 + Number(m[1]) <= now ? 2000 + Number(m[1]) : 1900 + Number(m[1]);
@@ -86,18 +89,30 @@ const lawList = (laws: string[]) =>
     </span>
   ));
 
-/** What the Date cell must say beside a date it cannot state as fact. A repeal a later act cancelled (38-672 for
- * Jan 1, 2027) keeps its row under its date, so the date is marked cancelled. A date that is only Council's, where a
- * later act Council does not cite changed the session-law section that sets it, is doubtful (41-608.04: Council's
- * Jan 1, 2027, where Laws 2026, ch. 134 moved the repeal to after December 31, 2031), with the compilation's date
- * when it prints one. A date an act states over Council's (council_date) is the act's own: nothing to add. */
-export function dateNote(r: Pick<Repeal, "changed_since" | "council_date" | "undone_by" | "printed_date">) {
-  if (r.undone_by.length) return { doubtful: false, words: "Cancelled" };
-  if (r.changed_since.length && !r.council_date)
+/** What the Date cell must say beside a date it cannot state as fact, a line each. A repeal a later act cancelled (38-672
+ * for Jan 1, 2027) keeps its row under its date, so the date is marked cancelled. A date that is only Council's, where
+ * a later act Council does not cite changed the session-law section that sets it, is doubtful: the cell names that act
+ * and the compilation's date when it prints one, so the old date never reads as plain fact (41-608.04: Council's Jan 1,
+ * 2027, where Laws 2026, ch. 134 moved the repeal to after December 31, 2031). A date an act states over Council's
+ * (council_date) is the act's own: nothing to add. */
+export function dateNote(
+  r: Pick<Repeal, "changed_since" | "council_date" | "undone_by" | "printed_date" | "compilation_year">,
+) {
+  if (r.undone_by.length) return { doubtful: false, words: ["Cancelled"] };
+  if (r.changed_since.length && !r.council_date) {
+    const acts = r.changed_since.join(r.changed_since.length === 2 ? " and " : ", ");
     return {
       doubtful: true,
-      words: `Council's date; may have moved${r.printed_date ? `, compilation prints ${voteDate(r.printed_date)}` : ""}`,
+      words: [
+        `Council's date, from before ${acts}; it may have moved`,
+        ...(r.printed_date
+          ? [
+              `${r.compilation_year ? `The ${r.compilation_year} compilation` : "The compilation"} prints ${voteDate(r.printed_date)}`,
+            ]
+          : []),
+      ],
     };
+  }
   return null;
 }
 
@@ -184,7 +199,11 @@ function RepealTable({ rows, caption, when }: { rows: Repeal[]; caption: string;
                     {voteDate(r.date) && note ? (
                       <>
                         <span className={note.doubtful ? "unsure" : "cancelled-date"}>{voteDate(r.date)}</span>
-                        <span className="small muted since-note">{note.words}</span>
+                        {note.words.map((w) => (
+                          <span key={w} className="small muted since-note">
+                            {w}
+                          </span>
+                        ))}
                       </>
                     ) : (
                       voteDate(r.date)

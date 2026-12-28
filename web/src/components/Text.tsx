@@ -1,7 +1,7 @@
 // Small renderers shared by the query screens.
 import { useState, useRef, Fragment } from "react";
 import { Link } from "react-router";
-import { councilMark, mcCased } from "../format.ts";
+import { councilMark, mcCased, specialSessionOf, specialSessionWords } from "../format.ts";
 
 /** The words of a filter marked in a heading, case apart ("Medical Marijuana" for "marijuana"); the text alone when
  * no word is given or none is in it. A mark is the same highlight a search hit gets. */
@@ -43,6 +43,8 @@ export function actLabel(a: {
   act_section?: string | null;
   act_kind?: string | null;
   kind?: string | null;
+  /** a special session's act is named with its session: Laws 1980, ch. 8 is a regular session's act too */
+  session_slug?: string | null;
 }) {
   const section = a.act_section ? `, § ${a.act_section}` : "";
   // "SB1001" reads "SB 1001", as a bill's own page and the votes name it
@@ -61,7 +63,8 @@ export function actLabel(a: {
     if (words) return `${words} ${rest} (${a.year})${a.bill && a.bill !== pre + rest ? bill : ""}${section}`;
   }
   const kind = a.act_kind ?? a.kind;
-  const head = kind && kind !== "act" ? `${a.year} ${kind}` : `Laws ${a.year}`;
+  const sp = specialSessionOf(a.session_slug);
+  const head = `${kind && kind !== "act" ? `${a.year} ${kind}` : `Laws ${a.year}`}${sp ? `, ${sp}` : ""}`;
   return [a.chapter ? `${head}, ch. ${a.chapter}` : head, bill, section].join("");
 }
 
@@ -76,6 +79,21 @@ export function actKeyLabel(chapter: string | null | undefined) {
   if (pre === "MEASURE") return `Measure ${rest}`;
   return RESOLUTIONS[pre] ? `${pre} ${rest}` : chapter;
 }
+
+/** A server sentence's "Laws 2017, ch. PROP-205" or "Laws 1984, ch. SCR-1001" with the measure or resolution named,
+ * as the history's rows name them: "Proposition 205 (Laws 2017)", "Senate Concurrent Resolution 1001 (1984)"; and its
+ * "Laws 1968, 4th S.S., ch. 6" with the session written out, as the rows' labels do ("Laws 1968, 4th Special Session,
+ * ch. 6"). */
+export const keyedLawsWords = (text: string) =>
+  specialSessionWords(text).replace(
+    /\bLaws (\d{4}), ch\. ([A-Z]+)-([\w.-]+)/g,
+    (whole, year: string, pre: string, rest: string) =>
+      pre === "PROP"
+        ? `Proposition ${rest} (Laws ${year})`
+        : RESOLUTIONS[pre]
+          ? `${RESOLUTIONS[pre]} ${rest} (${year})`
+          : whole,
+  );
 
 const RESOLUTIONS: Record<string, string> = {
   HR: "House Resolution",

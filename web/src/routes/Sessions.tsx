@@ -24,6 +24,8 @@ type Row = {
   general_effective_date_source: string | null;
   convened_source?: string | null;
   sine_die_source?: string | null;
+  /** present only while a session has not adjourned (builds from 2026-12-13): no sine die or general date yet */
+  sine_die_note?: string | null;
   council_note?: string | null;
   source_note: string | null;
   acts_indexed: number | null;
@@ -271,15 +273,25 @@ export function Sessions() {
                           <Info label={`Note on ${sessionName(r)}`} text={noteWords(r.source_note)} />
                         ))}
                     </td>
-                    {!r.convened && !r.sine_die && !r.general_effective_date ? (
+                    {!r.convened && !r.sine_die && !r.general_effective_date && !r.sine_die_note ? (
                       <td colSpan={3} className="muted stack-wide" data-label="Dates">
                         Dates not in the record
                       </td>
                     ) : (
                       <>
                         <DateCell label="Convened" iso={r.convened} qualifier={dateSourceWords(r.convened_source)} />
-                        <DateCell label="Sine die" iso={r.sine_die} qualifier={dateSourceWords(r.sine_die_source)} />
-                        {noGeneralDate(r) ? (
+                        {!r.sine_die && r.sine_die_note ? (
+                          <td data-label="Sine die">
+                            <span className="muted">not yet: the session has not adjourned</span>
+                          </td>
+                        ) : (
+                          <DateCell label="Sine die" iso={r.sine_die} qualifier={dateSourceWords(r.sine_die_source)} />
+                        )}
+                        {!r.general_effective_date && r.sine_die_note ? (
+                          <td className="stack-wide" data-label="General effective date">
+                            <span className="muted">not until the session adjourns</span>
+                          </td>
+                        ) : noGeneralDate(r) ? (
                           <td className="stack-wide" data-label="General effective date">
                             <span className="muted">none: Legislative Council gives no general date</span>
                           </td>

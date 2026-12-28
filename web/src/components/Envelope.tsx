@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import type { Caveat, Envelope } from "../api.ts";
 import { readerText } from "../caveats.ts";
 import { actHref, actLabel, waybackDate } from "./Text.tsx";
-import { sessionName, unofficialWords, voteDate } from "../format.ts";
+import { sessionName, specialSessionOf, unofficialWords, voteDate } from "../format.ts";
 
 // caveats (store.CAVEAT_CODES) that mean the text or answer shown may not be the one asked for
 const WARN = new Set([
@@ -17,12 +17,17 @@ const WARN = new Set([
   "effective_uncertain",
   "referendum_rejected",
   "never_took_effect",
+  // a later act repealed the session-law section that renumbered this one; the history still shows the renumbering
+  "renumbering_repealed",
   "not_yet_effective",
   "ambiguous",
   "repealed",
   "scheduled_repeal",
   // the history ends in a repeal while the text shown is in force: the reader must see it before relying on either
   "repealed_but_compiled",
+  // a whole title, chapter or article repeal and a later act's repeal or renumbering by number both reach the section;
+  // which one ended it is not settled (builds after the 2026-12-10 release)
+  "end_unsettled",
   // the history ends by enacting the section, yet no compilation holds it under this number
   "removed_unrecorded",
   "conditional_enactment",
@@ -51,6 +56,10 @@ export const LABEL: Record<string, string> = {
   retroactive_in_part: "Retroactive in part",
   // an act whose day a later act moved after that day had passed (Laws 1995, ch. 132; added in 0.3.0)
   amended_late: "Date moved late",
+  end_unsettled: "End not settled",
+  renumbering_repealed: "Renumbering undone",
+  // a section amended under a number no act read adds it under (after a move away): it exists, its adding act unread
+  add_not_read: "Adding act not read",
   not_yet_effective: "Not yet in force",
   ocr_text: "Read from scans",
   parser_recall: "Incomplete reading",
@@ -161,7 +170,8 @@ export function Caveats({
   /** never fold a long note to two lines (the notes are already behind a disclosure the reader opened) */
   whole?: boolean;
 }) {
-  const caveats = all;
+  // the same note served once per event (an act's moved day, on each of its rows in a history) is shown once
+  const caveats = all?.filter((c, i) => all.findIndex((x) => x.code === c.code && x.text === c.text) === i);
   if (!caveats?.length) return null;
   // notes with the same label (two "Linked by name.", one for the terms and one for the seats) read as one block
   const groups: Caveat[][] = [];
@@ -186,6 +196,21 @@ export function Caveats({
       ))}
     </ul>
   );
+}
+
+// the notes served once per event whose text says only "this act" or "the clause": on a section's history, where many
+// acts' notes sit under one label (42-1310.01 has eight "Retroactive in part"), each leads with its act
+const ACT_LED = new Set(["retroactive_in_part", "amended_late"]);
+
+/** "Laws 1998, ch. 286, § 4: " before a note that names no act of its own, from the act the caveat carries. */
+export function caveatLead(c: Caveat): string {
+  const a = c.act as
+    | { year?: number; chapter?: string | null; session_slug?: string | null; act_section?: string | null }
+    | undefined;
+  if (!ACT_LED.has(c.code) || !a?.year || !a.chapter) return "";
+  // a special session's act with its session, as the history's rows name it ("Laws 1990, 3rd Special Session, ch. 9")
+  const sp = specialSessionOf(a.session_slug);
+  return `Laws ${a.year}${sp ? `, ${sp}` : ""}, ch. ${a.chapter}${a.act_section ? `, § ${a.act_section}` : ""}: `;
 }
 
 // a note this long folds to its first two lines on a narrow screen; a warning never does
@@ -213,7 +238,7 @@ function CaveatGroup({ g, whole }: { g: Caveat[]; whole?: boolean }) {
               <PropositionLinks text={readerText(c.code, c.text)} />
             ) : (
               <CaveatText
-                text={readerText(c.code, c.text)}
+                text={`${caveatLead(c)}${readerText(c.code, c.text)}`}
                 fold={k === "note"}
                 label={caveatLabel(g[0])}
                 // two long notes under one label are told apart by their place in it
@@ -241,6 +266,27 @@ const FOLD_AT = 900;
 const FOLD_TO = 600;
 
 /** A caveat's text; a very long note shows its first part, with the rest one button away and still in the page. */
+/** A note quoting an amending act's words keeps its ~~struck~~ and ++added++ marks (45-615.01: "March 31, ~~2028~~
+ * 2033"); they show as struck and added text, each said in words to a screen reader. */
+const MARK = /(~~[^~]+?~~|\+\+[^+]+?\+\+)/;
+export function markedText(text: string) {
+  return text.split(MARK).map((p, i) =>
+    p.length > 4 && p.startsWith("~~") && p.endsWith("~~") ? (
+      <del key={i}>
+        <span className="sr-only">struck: </span>
+        {p.slice(2, -2)}
+      </del>
+    ) : p.length > 4 && p.startsWith("++") && p.endsWith("++") ? (
+      <ins key={i}>
+        <span className="sr-only">added: </span>
+        {p.slice(2, -2)}
+      </ins>
+    ) : (
+      p
+    ),
+  );
+}
+
 function CaveatText({ text, fold, label, part }: { text: string; fold: boolean; label: string; part?: string }) {
   const [open, setOpen] = useState(false);
   const rest = useRef<HTMLSpanElement>(null);
@@ -248,14 +294,16 @@ function CaveatText({ text, fold, label, part }: { text: string; fold: boolean; 
   useEffect(() => {
     if (open) rest.current?.focus();
   }, [open]);
-  if (!fold || text.length <= FOLD_AT) return <>{text}</>;
+  if (!fold || text.length <= FOLD_AT) return <>{markedText(text)}</>;
   const at = text.lastIndexOf(" ", FOLD_TO);
-  const cut = at > 0 ? at : FOLD_TO;
+  let cut = at > 0 ? at : FOLD_TO;
+  // the fold does not split a marked span
+  for (const m of text.matchAll(new RegExp(MARK, "g"))) if (m.index < cut && cut < m.index + m[0].length) cut = m.index;
   return (
     <>
-      {text.slice(0, cut)}
+      {markedText(text.slice(0, cut))}
       <span ref={rest} tabIndex={open ? -1 : undefined} className={open ? undefined : "sr-only caveat-rest"}>
-        {text.slice(cut)}
+        {markedText(text.slice(cut))}
       </span>
       {!open && (
         <>

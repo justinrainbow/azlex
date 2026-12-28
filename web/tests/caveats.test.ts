@@ -182,6 +182,57 @@ describe("caveat labels", () => {
     expect(codes.length).toBeGreaterThan(20);
     expect(codes.filter((c) => !LABEL[c])).toEqual([]);
   });
+
+  it("warns where a later act undid a renumbering the history still shows", () => {
+    const c = {
+      code: "renumbering_repealed",
+      text: "Laws 1973, ch. 157 repealed the section of Laws 1972, ch. 141 that had renumbered this section as 41-831 (sec. 59), and then repealed this version of 41-751 by name (sec. 60).",
+    };
+    expect(caveatLabel(c)).toBe("Renumbering undone");
+    expect(kind(c)).toBe("warn");
+  });
+
+  it("notes a section amended under a number no act read adds", () => {
+    const c = {
+      code: "add_not_read",
+      text: "41-734 was amended after Laws 1972, ch. 141 moved it to 41-834. No act read adds a section under this number in between, so the section these amendments change is not shown as added.",
+    };
+    expect(caveatLabel(c)).toBe("Adding act not read");
+    expect(kind(c)).toBe("note");
+  });
+
+  it("notes an amendment retroactive only in part, and an act's day moved after it passed", () => {
+    const part = {
+      code: "retroactive_in_part",
+      text: 'The retroactive day reaches only the part of 42-1310.01 the clause names (subsection A, paragraph 42), not the whole amendment: "Section 42-1310.01, subsection A, paragraph 42, as amended by this act, applies retroactively to July 17, 1994"',
+    };
+    expect(caveatLabel(part)).toBe("Retroactive in part");
+    expect(kind(part)).toBe("note");
+    expect(readerText(part.code, part.text)).toBe(part.text);
+    const late = {
+      code: "amended_late",
+      text: "Laws 1996, ch. 76, sec. 306 moved this act's day from January 1, 1997 to October 1, 1997. Laws 1996, ch. 76 itself took effect October 1, 1997, so read literally the move came after the first day had passed. The index serves the moved day.",
+    };
+    const misread =
+      "The retroactive days reach only the parts of 42-1310.13 the clauses name, each from its own day: subsection A, paragraph 4 from July 2, 1984; subsection A, paragraph 3 from January 1, 1986. The day shown is that of subsection A, paragraph 3. The clauses: \"... section 42-1310.13, subsection A, paragraph 3 ...\"; clause read by machines, not checked by a person: both vision readers print 'paragraph 3' (p. 949) where our OCR reads 'paragraph 8'; clause read by machines, not checked by a person: both vision readers print '42-1310.13' (p. 949) where our OCR reads '42-1810.18'";
+    expect(readerText("retroactive_in_part", misread)).toBe(
+      misread.replaceAll(" our OCR ", " the text read from the scan "),
+    );
+    expect(caveatLabel(late)).toBe("Date moved late");
+    expect(
+      readerText(
+        "added_again",
+        "Laws 2000, 4th S.S., ch. 1 added 11-826 again; Laws 1981, 2nd S.S., chapter 2, section 6 named it.",
+      ),
+    ).toBe(
+      "Laws 2000, 4th Special Session, ch. 1 added 11-826 again; Laws 1981, 2nd Special Session, chapter 2, section 6 named it.",
+    );
+    expect(readerText("added_again", "(Laws 1912, S.S., chapter 5) and Laws 1920, S.S., ch. 3")).toBe(
+      "(Laws 1912, Special Session, chapter 5) and Laws 1920, Special Session, ch. 3",
+    );
+    expect(kind(late)).toBe("note");
+    expect(readerText(late.code, late.text)).toBe(late.text);
+  });
 });
 
 describe("rosterGaps", () => {
@@ -418,10 +469,10 @@ describe("argument_ignored, an act number that overrides a year and chapter", ()
 });
 
 describe("effective_uncertain, a change made again by a later act", () => {
-  it("reads as the server writes it, with no field names", () => {
+  it("reads as the server writes it, with no field names, the special session written out", () => {
     const t =
       "Laws 1997, 2nd S.S., ch. 4 amended Laws 1997, ch. 220 (SB1446) and made its change again: the earlier act's change is shown with the date as enacted and, beside it, the date as amended.";
-    expect(readerText("effective_uncertain", t)).toBe(t);
+    expect(readerText("effective_uncertain", t)).toBe(t.replace("2nd S.S.,", "2nd Special Session,"));
     expect(t).not.toMatch(AGENT_WORDS);
   });
 });
@@ -445,5 +496,39 @@ describe("no_snapshot, where a section none holds came from", () => {
     expect(r).toContain("Its history shows that 15-817 was added by Laws 2006, ch. 358, § 1, effective Sep 21, 2006");
     expect(r).not.toMatch(/\d{4}-\d\d-\d\d/);
     expect(r).not.toMatch(AGENT_WORDS);
+  });
+});
+
+describe("field names in served notes", () => {
+  it("words a move's never-took-effect note", () => {
+    const t = readerText(
+      "never_took_effect",
+      "Laws 1998, 3rd S.S., ch. 1 (HB2003), sec. 53 (renumber_in, to take effect January 1, 1999) was repealed by Laws 1998, 4th S.S., ch. 2, in effect May 1, 1998",
+    );
+    expect(t).toContain("sec. 53 (renumbered to this number, to take effect January 1, 1999)");
+    expect(t).not.toMatch(/renumber_in/);
+  });
+});
+
+describe("end_unsettled", () => {
+  it("is a warning with its own label, and its text reads as sent", () => {
+    const text =
+      "Laws 1979, ch. 145, sec. 38 repeals 43-130 by its own number, in effect July 21, 1979, while Title 43 was repealed as a whole; the earlier of the two ends is shown, and which one ended the section is not settled.";
+    expect(LABEL.end_unsettled).toBe("End not settled");
+    expect(kind({ code: "end_unsettled", text })).toBe("warn");
+    expect(caveatLabel({ code: "end_unsettled", text })).toBe("End not settled");
+    expect(readerText("end_unsettled", text)).toBe(text);
+    expect(readerText("end_unsettled", text.replace("Laws 1979, ch.", "Laws 1979, 2nd S.S., ch."))).toContain(
+      "Laws 1979, 2nd Special Session, ch. 145",
+    );
+  });
+});
+
+describe("date_settled", () => {
+  it("is a note with its own label, its long text as sent", () => {
+    const text = `Laws 1986, ch. 147 (HB2272), sec. 2: the date was read from the act's words, read by machine, not checked by a person: "${"x".repeat(1100)}"`;
+    expect(caveatLabel({ code: "date_settled", text })).toBe("Date read from the act's words");
+    expect(kind({ code: "date_settled", text })).toBe("note");
+    expect(readerText("date_settled", text)).toBe(text);
   });
 });

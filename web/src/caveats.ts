@@ -2,7 +2,7 @@
 // pages has buttons, not parameters, so each such caveat is reworded here for what the page offers
 // (DESIGN.md, principle 4). The caveat's code is untouched; tests/caveats.test.ts holds this to every caveat
 // template in azlex_mcp/store.py.
-import { datesInWords, sessionName, voteDate } from "./format.ts";
+import { datesInWords, sessionName, specialSessionWords, voteDate } from "./format.ts";
 
 /** Why a fiscal year's report is not held, for a reader. */
 const whyNotHeld = (w: string) =>
@@ -538,6 +538,9 @@ const PHRASES: [RegExp, string][] = [
     / A repeal can be of one version only: check get_section_history\./g,
     " A repeal can be of one version only; its history, below, says which.",
   ],
+  // a clause the scan misread, as two vision readers print it (retroactive_in_part, Laws 1990, ch. 239; builds from
+  // 2026-12-13): the page's word for the OCR, as the act page's effective-date notes say it
+  [/ where our OCR reads /g, " where the text read from the scan reads "],
   // rosters
   [/ in `note`/g, " in the note beside them"],
   // floor votes
@@ -662,6 +665,8 @@ const PHRASES: [RegExp, string][] = [
   ],
   // acts
   [/ \(get_act gives the evidence\)/g, ""],
+  // a never-took-effect note names the event's action; a move's is a field value ("sec. 53 (renumber_in, to take effect …)")
+  [/ \(renumber_in([,)])/g, " (renumbered to this number$1"],
   // committees
   [/ \(`as_of` says when\)/g, ", each dated"],
   [/ \(`source` gives how many\)/g, ""],
@@ -779,10 +784,13 @@ export const momentsInWords = (text: string) =>
 export function readerText(code: string, text: string): string {
   for (const [c, pattern, reword] of RULES) {
     const m = c === code && text.match(pattern);
-    if (m) return datesInWords(momentsInWords(reword(...m))).replace(SLUG, (slug) => sessionName({ slug }));
+    if (m)
+      return specialSessionWords(datesInWords(momentsInWords(reword(...m)))).replace(SLUG, (slug) =>
+        sessionName({ slug }),
+      );
   }
-  return datesInWords(momentsInWords([...PHRASES, ...LAST].reduce((t, [re, to]) => t.replace(re, to), text))).replace(
-    SLUG,
-    (slug) => sessionName({ slug }),
-  );
+  // a special session's act written out (builds from 2026-12-13 name it in every citation: "Laws 2000, 4th S.S., ch. 1")
+  return specialSessionWords(
+    datesInWords(momentsInWords([...PHRASES, ...LAST].reduce((t, [re, to]) => t.replace(re, to), text))),
+  ).replace(SLUG, (slug) => sessionName({ slug }));
 }

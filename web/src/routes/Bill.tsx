@@ -226,7 +226,10 @@ export function Bill() {
     act: enacted
       ? {
           // the act by its chapter: the bill's own number is the page's title
-          label: enacted.chapter ? `Laws ${enacted.year}, ch. ${enacted.chapter}` : actLabel(enacted),
+          label:
+            enacted.chapter && !/-/.test(enacted.chapter)
+              ? actLabel({ ...enacted, bill: null, act_section: null })
+              : actLabel(enacted),
           signed: enacted.signed_date,
           withoutSignature: !!enacted.without_signature,
           overridden: !!enacted.over_veto || overridden(vs, billFile.data?.result?.bill_files),

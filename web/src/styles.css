@@ -906,6 +906,12 @@ table.sessions tr[id] {
 .since-note {
   display: block;
 }
+/* a doubtful date's notes wrap under the date, which itself stays on one line */
+td.nowrap .since-note {
+  white-space: normal;
+  min-width: 11rem;
+  max-width: 15rem;
+}
 /* a scheduled repeal a later act cancelled: the date stays as the row's place in the list, struck through; the
    "Cancelled" note beside it says so in words */
 .cancelled-date {
@@ -1343,6 +1349,13 @@ thead th:has(.info:hover, .info:focus-within, .info.on) {
   gap: var(--s3) var(--s5);
   margin: var(--s5) 0;
   padding: var(--s4) var(--s5);
+}
+/* a later change reaching back over the day asked for: its own line under the controls */
+.card.asof .asof-note {
+  flex-basis: 100%;
+  margin: 0;
+  max-width: 48rem;
+  color: var(--ink-2);
 }
 .statute {
   font-family: var(--serif);

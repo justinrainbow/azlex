@@ -85,3 +85,13 @@ describe("a section no compilation holds", () => {
     expect(oneNoTextNote([], [scans, fuller])).toEqual({ text: [], history: [scans, fuller] });
   });
 });
+
+describe("a note both tools give word for word", () => {
+  it("is said once, beside the text (45-615.01's scheduled repeal)", () => {
+    const repeal = { code: "scheduled_repeal", text: "45-615.01 is set to be repealed effective 2033-04-01." };
+    const scans = { code: "ocr_text", text: "Act events come from OCR'd session-law print." };
+    const { text, history } = oneNoTextNote([repeal], [scans, { ...repeal }]);
+    expect(text).toEqual([repeal]);
+    expect(history).toEqual([scans]);
+  });
+});

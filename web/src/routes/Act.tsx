@@ -33,6 +33,8 @@ import {
   regularSessionYear,
   sessionName,
   signedWithLetter,
+  basisFieldWords,
+  specialSessionWords,
 } from "../format.ts";
 import { Skeleton } from "../components/Skeleton.tsx";
 import { BillVotes, billHref, billLabel, hasBillRecord, subjectQuery, voteDate } from "../components/Votes.tsx";
@@ -97,7 +99,11 @@ export function missingSectionNote(caveats?: { code: string; text: string }[] | 
 /** A change's basis in the reader's words. A row the review settled names who settled it and its row in the review
  * file ("reviewed against the page by a human reviewer; review row 12", "by the user" before the 2026-11-15
  * wording); the reader is told who, not the row. */
-export function basisWords(basis: string) {
+export function basisWords(raw: string): string {
+  const basis = basisFieldWords(raw);
+  // notes appended after any other basis (builds from 2026-12-11), each worded on its own after the rest
+  const [rest, notes] = trailingNotes(basis);
+  if (notes.length) return [...(rest ? [basisWords(rest)] : []), ...notes].join("; ");
   const m = /^(.*); review row \d+$/.exec(basis);
   if (!m) {
     // two vision models' readings agreeing, where our OCR ran the section into its neighbour
@@ -114,11 +120,16 @@ export function basisWords(basis: string) {
     if (chaptered) return `read from azleg.gov's chaptered text, archived ${voteDate(chaptered[2])}${chaptered[3]}`;
     return basis;
   }
-  const head = m[1];
-  if (/^reviewed against the page by (a human reviewer|the user)\b/.test(head))
-    return "checked against the printed page by a person";
-  if (head.startsWith("read by machines")) return "read from the page by machines, not checked by a person";
-  return head;
+  // a row a review correction raises keeps its earlier basis before the review form (builds from 2026-12-12):
+  // "Civil Code; reviewed against the page by a human reviewer; review row 346"
+  const split =
+    /^(?:(.*); )?((?:reviewed against the page by (?:a human reviewer|the user)|read by machines)\b.*)$/.exec(m[1]);
+  if (!split) return m[1];
+  const [, earlier, head] = split;
+  const who = head.startsWith("read by machines")
+    ? "read from the page by machines, not checked by a person"
+    : "checked against the printed page by a person";
+  return earlier ? `${who}; earlier reading: ${basisWords(earlier)}` : who;
 }
 
 const CHAPTERED =
@@ -133,7 +144,7 @@ export function basisHref(basis: string | null | undefined): string | null {
 /** A basis line under a change's target: its words, with the archived page linked where there is one. */
 function BasisLine({ basis }: { basis: string }) {
   const href = basisHref(basis);
-  const words = basisWords(basis);
+  const words = specialSessionWords(basisWords(basis));
   if (!href) return <>{words}</>;
   const [before, after] = words.split(/(?<=archived )/);
   return (
@@ -149,7 +160,153 @@ function BasisLine({ basis }: { basis: string }) {
 
 /** Whether a basis says how the row was settled (the review file's bases) rather than which text it names
  * ("as amended by Laws 1985, chapter 78, section 1", the sentence read). The former belongs under "How it was read". */
-export const isReviewBasis = (basis: string | null | undefined) => !!basis && /; review row \d+$/.test(basis);
+/** Notes the index appends to a change's basis with "; ", after everything else, even a review row (builds from
+ * 2026-12-11), each in the reader's words: an add found inside the range an act's lead-in sentence gives, and a date
+ * taken from the act's own effective-date section. */
+const lawCite = (year: string, special: string | undefined, chapter: string, sec: string) =>
+  `Laws ${year}${special ? `, ${special} Special Session` : ""}, ch. ${chapter}, § ${sec}`;
+
+const TRAILING: [RegExp, (m: RegExpExecArray) => string][] = [
+  [
+    /in the lead-in's range, by the unit's headings$/,
+    () => "found inside the range of sections the act's opening sentence names, by the headings of its parts",
+  ],
+  [
+    // an added section's heading printed with a comma where its period belongs ("41-151.24, Museum gift shop
+    // revolving fund", 2021 ch. 187), or with no stop at all (builds from 2026-12-12; Laws 1973, ch. 116, add 6-395.02)
+    /heading read (with a comma for its period|without its period)$/,
+    (m) =>
+      `its number read from a heading printed ${m[1] === "without its period" ? "without the period after it" : "with a comma where the period belongs"}`,
+  ],
+  [
+    // a row that waited alone on another bill, settled where that bill is a chapter in the index (builds from
+    // 2026-12-12): "condition met: H.B. 2255 became law as Laws 1997, ch. 222 (approved April 29, 1997), in force July
+    // 1, 1998, the date the clause prints"
+    /condition met: ([^;]+(?:; and [^;]+)*)$/,
+    (m) => `the condition it waited on was met: ${m[1]}`,
+  ],
+  [
+    // a row that waited on a law the voters rejected never took effect (builds from 2026-12-12; 42-2003): "condition
+    // failed: Laws 2017, ch. 139 was rejected by the voters (2018 General Proposition 305), so this change never took
+    // effect"
+    /condition failed: ([^;]+(?:; and [^;]+)*)$/,
+    (m) => `the condition it waited on failed: ${m[1]}`,
+  ],
+  [
+    // the date two vision models read from the page agreeing (36-558: Laws 1985, ch. 313, sec. 7)
+    /effective date read by [\w.-]+\+[\w.-]+$/,
+    () => "its effective date read from the page by two machine readers agreeing, not checked by a person",
+  ],
+  [
+    // a date another act gives these sections (builds from 2026-12-12): "effective date from sec. 7 A of Laws 1990,
+    // 5th S.S., ch. 1, which dates these sections of this act" (Laws 1990, ch. 321)
+    /effective date from sec\. (\d+(?: [A-Z])?) of Laws (\d{4}), (?:(\d+(?:st|nd|rd|th)) S\.S\., )?ch\. (\d+), which dates these sections of this act$/,
+    ([, sec, year, special, chapter]) =>
+      `its effective date from ${lawCite(year, special, chapter, sec)}, which dates these sections of the act`,
+  ],
+  [
+    // another act made the change retroactive (builds from 2026-12-12): "applies from May 1, 1992, by sec. 3 of Laws
+    // 1992, ch. 339, which makes it retroactive"
+    /applies from ([A-Z][a-z]+ \d{1,2}, \d{4}), by sec\. (\d+(?: [A-Z])?) of Laws (\d{4}), (?:(\d+(?:st|nd|rd|th)) S\.S\., )?ch\. (\d+), which makes it retroactive$/,
+    ([, from, sec, year, special, chapter]) =>
+      `it applies from ${from}, made retroactive by ${lawCite(year, special, chapter, sec)}`,
+  ],
+  [
+    // a heading whose title number the scan misread (builds from 2026-12-12; Laws 1981, ch. 1): "heading read with its
+    // title misread, as 156-236; 15-236 by the lead-in's title and the headings around it" (its "; " is its own)
+    /heading read with its title misread, as (\S+); (\S+) by the lead-in's title and the headings around it$/,
+    ([, misread, number]) =>
+      `its number read as ${number} from the title the act's opening sentence names and the headings around it, where the scan of its heading reads ${misread}`,
+  ],
+  [
+    // a clause the scan misread, its sentence corrected from two vision readers (builds from 2026-12-12): "clause
+    // read by machines, not checked by a person: both vision readers print 'Sections 12, 13 and 14' (p. 793) where
+    // our OCR reads '12, 18 and 14'"
+    /clause read by machines, not checked by a person: ([^;]+)$/,
+    (m) =>
+      `its effective-date sentence corrected by machines, not checked by a person: ${m[1].replace(/\bour OCR\b/, "the text read from the scan")}`,
+  ],
+  [
+    // Council's day for a clause that names an event (builds from 2026-12-12): "effective date from Legislative
+    // Council's table: the act's clause names an event with no calendar day, and Council gives November 5, 2016"
+    /effective date from Legislative Council's table: ([^;]+)$/,
+    (m) => `its effective date from Legislative Council's table: ${m[1]}`,
+  ],
+  [
+    // a later act's change to the effective-date section follows in the same parenthetical (builds from 2026-12-12):
+    // "(as amended by Laws 1990, ch. 379, sec. 2)", "(the remainder of the act, as amended by Laws 2001, ch. 185,
+    // sec. 2, the last of 5 amendments)", a special session's act as "Laws 2003, 2nd S.S., ch. 7, sec. 6" (the first builds: "2nd s.s. ch. 7")
+    /effective date from sec\. (\d+(?: [A-Z])?) of this act(?: \((?:(the remainder of the act|the act's date; (.+?) excepted)(?:, (?=as amended))?)?(?:as amended by Laws (\d{4}), (?:(\d+(?:st|nd|rd|th)) (?:s\.s\.|S\.S\.,) )?ch\. (\d+), sec\. (\d+(?: [A-Z])?)(?:, made retroactive to (\d{4}-\d\d-\d\d))?(?:, which takes out the date read by machines, (\d{4}-\d\d-\d\d))?(?:, the last of (\d+) amendments)?)?\))?$/,
+    (m) => {
+      const [, sec, remainder, excepted, year, special, chapter, amendingSec, retro, replaced, of] = m;
+      const scope =
+        remainder === "the remainder of the act"
+          ? ", which dates the rest of the act"
+          : excepted
+            ? `, which dates the act except ${excepted}`
+            : "";
+      const law = year ? lawCite(year, special, chapter, amendingSec) : "";
+      const changed = !law
+        ? ""
+        : `${of ? `, as last changed by ${law}` : `, as later changed by ${law}`}${
+            // the amending act's own section made the change retroactive (builds from 2026-12-12)
+            retro ? `, which that act made retroactive to ${voteDate(retro) ?? retro}` : ""
+          }${
+            // the change replaces a date that two machine readers read from the page
+            replaced ? `, replacing a date read from the page by machines (${voteDate(replaced) ?? replaced})` : ""
+          }${of ? ` (the last of ${of} changes)` : ""}`;
+      return `its effective date from section ${sec} of the act${scope}${changed}`;
+    },
+  ],
+];
+
+/** An act's own effective-date note: its dates in words, and a note from the act's effective-date section appended
+ * after it with "; " (builds from 2026-12-12) in the reader's words. */
+export function effectiveNoteWords(note: string): string {
+  // a settled wait leads the note as its own sentence, before any other note (builds from 2026-12-12): "In force July
+  // 13, 1995, the session's general effective date: the bill this act waited on, S.B. 1158, became law as Laws 1995,
+  // ch. 101 (approved April 14, 1995); not a date the act prints." Its "; " is not a list of notes, so it is kept
+  // whole; a sentence ends at a stop before a word ("S.B. 1158" and "ch. 101" stop before a number).
+  const settled = /^(In force .+?\.)(?:\s+(?=[A-Za-z])(.*))?$/s.exec(note);
+  if (settled)
+    return settled[2] ? `${datesInWords(settled[1])} ${effectiveNoteWords(settled[2])}` : datesInWords(settled[1]);
+  const [rest, notes] = trailingNotes(note);
+  if (!notes.length) return datesInWords(note);
+  const words = [...(rest ? [datesInWords(rest)] : []), ...notes].join("; ");
+  // a note that is only the appended one opens the sentence
+  return rest ? words : words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** A basis split into what comes before its appended notes and those notes in words, in their order. */
+function trailingNotes(basis: string): [string, string[]] {
+  const notes: string[] = [];
+  let rest = basis;
+  for (;;) {
+    let hit = false;
+    for (const [re, words] of TRAILING) {
+      const m = new RegExp(`(?:^|; )(?:${re.source})`).exec(rest);
+      if (!m || m.index + m[0].length !== rest.length) continue;
+      const inner = re.exec(rest.slice(m.index).replace(/^; /, ""))!;
+      notes.unshift(words(inner));
+      rest = rest.slice(0, m.index);
+      hit = true;
+    }
+    if (!hit) return [rest, notes];
+  }
+}
+
+// a reviewed row stays reviewed when a note follows its review row (the review checked the change; the note says where
+// the date or the add was found)
+/** Whether a conditional row's condition is known met or failed, from the note its basis carries. */
+export const conditionOutcome = (basis: string | null | undefined): "met" | "failed" | null =>
+  /(?:^|; )condition failed: /.test(basis ?? "")
+    ? "failed"
+    : /(?:^|; )condition met: /.test(basis ?? "")
+      ? "met"
+      : null;
+
+export const isReviewBasis = (basis: string | null | undefined) =>
+  !!basis && /; review row \d+$/.test(trailingNotes(basis)[0]);
 
 type Change = {
   action: string;
@@ -172,7 +329,9 @@ export function scopeWords(c: Change) {
   if (!c.scope_title && !c.scope_chapter) return null;
   const parts = [c.scope_title ? `title ${c.scope_title}` : null];
   if (c.scope_chapter) parts.push(`ch. ${c.scope_chapter}`);
-  if (c.scope_article) parts.push(`art. ${c.scope_article}`);
+  // an article without its chapter is left out: the value is often the chapter's number misread as an article's
+  // (a lead-in "adding chapter 6.1, articles 1 to 5", Laws 1960, ch. 119)
+  if (c.scope_chapter && c.scope_article) parts.push(`art. ${c.scope_article}`);
   return parts.filter(Boolean).join(", ");
 }
 
@@ -183,11 +342,12 @@ export function scopeWords(c: Change) {
 export function addedWords(c: Change): { added: string; where: string | null } | null {
   if (c.action === "add_chapter" && c.scope_chapter)
     return { added: `chapter ${c.scope_chapter}`, where: c.scope_title ? `title ${c.scope_title}` : null };
-  if (c.action === "add_article" && c.scope_article) {
-    const where = [c.scope_title ? `title ${c.scope_title}` : null, c.scope_chapter ? `ch. ${c.scope_chapter}` : null]
+  // an added article is named only under its chapter (see scopeWords)
+  if (c.action === "add_article" && c.scope_article && c.scope_chapter) {
+    const where = [c.scope_title ? `title ${c.scope_title}` : null, `ch. ${c.scope_chapter}`]
       .filter(Boolean)
       .join(", ");
-    return { added: `article ${c.scope_article}`, where: where || null };
+    return { added: `article ${c.scope_article}`, where };
   }
   return null;
 }
@@ -400,7 +560,10 @@ function signedVital(iso?: string | null, src?: string | null): Vital {
       <>
         {v.note}, {how}
         {src !== "read by glm-ocr+deepseek-ocr-2" && (
-          <Info label="Where the signing date comes from" text={src!.charAt(0).toUpperCase() + src!.slice(1)} />
+          <Info
+            label="Where the signing date comes from"
+            text={specialSessionWords(src!.charAt(0).toUpperCase() + src!.slice(1))}
+          />
         )}
       </>
     ),
@@ -719,7 +882,7 @@ function ActView({ env }: { env: any }) {
               </>
             )}
             {a.effective_clause && <blockquote className="clause small">{a.effective_clause}</blockquote>}
-            {a.effective_note && <p className="small effective-note">{datesInWords(a.effective_note)}</p>}
+            {a.effective_note && <p className="small effective-note">{effectiveNoteWords(a.effective_note)}</p>}
             {a.referred_as && (
               <p className={`small ${a.referred_as.passed === false ? "voters-rejected" : ""}`}>
                 <VotersSaid r={a.referred_as} />
@@ -914,7 +1077,16 @@ function ChangesTable({ changes, act }: { changes: any[]; act: any }) {
               <ChangeTarget c={c} />
             </td>
             <td className={c.eff_clause && !councilMark(c.eff_clause) ? "eff-cell" : "nowrap"} data-label="Effective">
-              {c.eff_kind === "conditional" ? (
+              {c.eff_kind === "conditional" && conditionOutcome(c.basis) === "failed" ? (
+                // the law it waited on was rejected: the basis says which
+                <span className="voters-rejected">never took effect</span>
+              ) : c.eff_kind === "conditional" && conditionOutcome(c.basis) === "met" && c.eff_date ? (
+                // the condition was met: the date held is the day it took effect
+                <>
+                  {voteDate(c.eff_date)}
+                  <div className="muted small">on a condition, met</div>
+                </>
+              ) : c.eff_kind === "conditional" ? (
                 // a condition decides the day: a date held is only the earliest it could be
                 <>
                   on a condition

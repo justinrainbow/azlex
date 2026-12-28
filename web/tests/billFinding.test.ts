@@ -30,7 +30,7 @@ describe("a bill's finding", () => {
   });
 });
 
-import { vetoFinding } from "../src/routes/Documents.tsx";
+import { itemVetoOnly, vetoFinding, vetoRows } from "../src/routes/Documents.tsx";
 
 describe("a veto's finding", () => {
   it("the letter's day and addressee, an item veto, a journal-only veto", () => {
@@ -44,6 +44,32 @@ describe("a veto's finding", () => {
       "The governor vetoed it; only the journal's history of bills records it.",
     );
     expect(vetoFinding(undefined, false)).toBeNull();
+  });
+  it("a bill the session laws print in full, with no letter", () => {
+    expect(vetoFinding({ date: null, kind: "bill_printed" }, false)).toBe(
+      "The governor vetoed it; no letter of it is held, but the session laws print the bill in full.",
+    );
+  });
+});
+
+describe("the vetoes a list shows", () => {
+  const s = "14th-legislature-1st-regular-session";
+  it("a printed bill is listed only where no letter of it is held", () => {
+    const rows = [
+      { session_slug: s, bill: "HB205", kind: "letter" },
+      { session_slug: s, bill: "HB205", kind: "bill_printed" },
+      { session_slug: s, bill: "HB32", kind: "bill_printed" },
+    ];
+    expect(vetoRows(rows).map((v) => `${v.bill} ${v.kind}`)).toEqual(["HB205 letter", "HB32 bill_printed"]);
+  });
+  it("a printed bill's row does not undo an item veto, nor make one", () => {
+    expect(
+      itemVetoOnly([
+        { line_item: true, kind: "letter" },
+        { line_item: false, kind: "bill_printed" },
+      ]),
+    ).toBe(true);
+    expect(itemVetoOnly([{ line_item: false, kind: "bill_printed" }])).toBe(false);
   });
 });
 
