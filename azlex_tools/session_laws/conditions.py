@@ -22,7 +22,9 @@ CREATE TABLE IF NOT EXISTS act_conditions (  -- an act's condition settled by a 
     measure_id INTEGER REFERENCES ballot_measures(id), passed INTEGER, clause TEXT, basis TEXT,
     in_force TEXT,  -- an approved condition's day in force, where the row gives the day it was met: that day, or the
     -- session's general effective date where it is later
-    in_force_note TEXT);  -- what kind of date in_force is, and its source
+    in_force_note TEXT,  -- what kind of date in_force is, and its source
+    condition_act_id INTEGER REFERENCES acts(id));  -- a condition on a bill's becoming law: the act the bill became
+    -- (bill_conditions; measure_id is then NULL)
 CREATE INDEX IF NOT EXISTS ix_act_conditions ON act_conditions(act_id);
 """
 _ROW = re.compile(r"^\| (\d{4}) \|")

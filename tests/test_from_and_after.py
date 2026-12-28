@@ -24,8 +24,14 @@ from azlex_tools.session_laws import acts
         # the day itself
         ("This act is effective on and after July 1, 2000.", dt.date(2000, 7, 1)),
         ("This act is effective January 1, 2011.", dt.date(2011, 1, 1)),
-        # "after" alone is left as printed (Laws 1955; Laws 1994)
-        ("This act is effective after December 31, 1994.", dt.date(1994, 12, 31)),
+        # "after" alone means the same as "from and after" (Laws 1994, ch. 290); "on or after" names the day itself
+        ("This act is effective after December 31, 1994.", dt.date(1995, 1, 1)),
+        ("This act applies to claims arising on or after July 1, 1998.", dt.date(1998, 7, 1)),
+        # the tax years a change applies to, not its first day in force (Laws 1962, ch. 66)
+        (
+            "The provisions of this act shall be effective for taxable years beginning after December 31, 1961.",
+            dt.date(1961, 12, 31),
+        ),
     ],
 )
 def test_the_first_day_in_force(text, day):

@@ -47,14 +47,18 @@ from azlex_tools.session_laws import (
     act_bills,
     act_tables,
     acts,
+    amended_dates,
+    bill_conditions,
     bill_tables,
     chaptered_witness,
+    clause_readings,
     conditions,
     delayed_repeals,
     governor_signatures,
     journal_bills,
     measure_notes,
     prop105,
+    retro_part,
     reviewed,
     signed_dates,
     summaries,
@@ -1139,8 +1143,8 @@ def index_acts(
                         con.execute(
                             "INSERT INTO act_sections (act_id, act_section, action, section, new_number, scope_title, scope_chapter,"
                             " scope_article, basis, target_kind, confidence, eff_kind, eff_date, eff_clause, eff_uncertain,"
-                            " target_year, target_session, target_chapter, target_section)"
-                            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            " target_year, target_session, target_chapter, target_section, applies_from)"
+                            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                             (
                                 act_id,
                                 c.act_section,
@@ -1161,6 +1165,7 @@ def index_acts(
                                 c.target_session,
                                 c.target_chapter,
                                 c.target_section,
+                                _iso(c.applies_from),
                             ),
                         )
                     n_acts += 1
@@ -1934,7 +1939,7 @@ def validate_against_compilations(con: sqlite3.Connection, threshold: float, yea
         text = zlib.decompress(unit[0]).decode("utf-8", "replace") if unit and unit[0] else ""
         # an added section's heading read with a comma ("41-151.24, Museum gift shop revolving fund", 2021 ch. 187)
         # confirms it as one read with its period does; elsewhere a comma follows a citation ("13-291, Arizona")
-        stop = "[.,]" if acts.COMMA_HEADING in (basis or "") else r"\."
+        stop = "[.,]" if acts.COMMA_HEADING in (basis or "") else "[.,]?" if acts.BARE_HEADING in (basis or "") else r"\."
         return bool(re.search(rf"(?:^|[\s§]){re.escape(value)}{stop}\s+[A-Z]", text, re.M))
 
     for sid, section, new_number, basis, act_id, act_section, title_text in rows:
@@ -2001,6 +2006,73 @@ def _edits(a: str, b: str) -> int:
 _FIRST_HEADING = re.compile(
     r"to\s+read\s*:\s*(?:[\W_]{0,3}\s*)?(?:§\s*)?(\d{1,2})\s*[-—–]+\s*(\d{1,5}[A-Z]?\d*(?:\.\d{1,3})*)\.\s+[A-Z]"
 )
+
+
+_DATE_NOTE = re.compile(
+    r"effective date from sec\. [^;]*? of this act(?: \([^)]*\))?(?=;|$)"
+    r"|effective date from Legislative Council's table: [^;]*?(?=;|$)"
+    r"|clause read by machines, not checked by a person: both vision readers print [^;]*?(?=;|$)"
+)
+
+
+_COUNCIL_DAY = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{2})")
+
+
+def council_event_days(con: sqlite3.Connection, log) -> list[str]:
+    """A change whose own clause dates it by an event with no calendar day ("Sections 1 through 3 and sections 5 through
+    15 of this act are effective from and after the last day for filing a preelection campaign finance report for the
+    November 2016 general election as prescribed by section 16-913", 2016 ch. 347 sec. 16), where Legislative
+    Council's Table of Sections Affected gives the change a day ("11/5/16"): the change takes Council's day, kind stated,
+    and a note in its basis says the clause names the event and Council gives the day."""
+    done = []
+    for sid, year, chapter, unit, section, basis, effective in con.execute(
+        "SELECT s.id, a.year, a.chapter, s.act_section, s.section, s.basis, c.effective FROM act_sections s"
+        " JOIN acts a ON a.id = s.act_id JOIN council_sections c ON c.act_id = s.act_id"
+        " AND COALESCE(c.act_section, '') = COALESCE(s.act_section, '') AND c.section = s.section"
+        " WHERE s.eff_kind = 'stated' AND s.eff_date IS NULL AND s.action <> 'mention' AND s.eff_clause IS NOT NULL"
+        " AND s.eff_clause NOT LIKE 'Legislative Council%'"
+    ).fetchall():
+        m = _COUNCIL_DAY.fullmatch((effective or "").strip())
+        if not m:
+            continue  # "G", "E (4/1/19)", "C": not a plain day Council gives the change
+        y = int(m.group(3))
+        try:
+            day = dt.date(2000 + y if y < 50 else 1900 + y, int(m.group(1)), int(m.group(2)))
+        except ValueError:
+            continue
+        note = (
+            "effective date from Legislative Council's table: the act's clause names an event with no calendar day, and"
+            f" Council gives {day.strftime('%B')} {day.day}, {day.year}"
+        )
+        con.execute(
+            "UPDATE act_sections SET eff_date = ?, eff_uncertain = 0, basis = ? WHERE id = ?",
+            (day.isoformat(), f"{basis}; {note}" if basis else note, sid),
+        )
+        done.append(f"Laws {year}, ch. {chapter} sec. {unit} {section}: {day} from Council's {effective.strip()}")
+    log(f"changes dated by an event, given Council's day: {len(done)}")
+    return done
+
+
+def date_note_last(con: sqlite3.Connection, log) -> int:
+    """The note on where a row's effective date came from ("effective date from sec. 449 B of this act (the remainder of
+    the act)") ends its basis, where readers look for it, after any note a later step added ("section read as 83-1205;
+    the quoted heading reads 3-1205", 1990 ch. 374 sec. 242)."""
+    moved = 0
+    for sid, basis in con.execute(
+        "SELECT id, basis FROM act_sections WHERE basis LIKE '%effective date from sec.%'"
+        " OR basis LIKE '%effective date from Legislative Council''s table:%'"
+        " OR basis LIKE '%clause read by machines, not checked by a person: both vision readers print%'"
+    ).fetchall():  # fmt: skip
+        notes = basis.split("; ")
+        dated = [n for n in notes if _DATE_NOTE.fullmatch(n)]
+        if not dated or notes[-len(dated) :] == dated:
+            continue
+        con.execute(
+            "UPDATE act_sections SET basis = ? WHERE id = ?", ("; ".join([n for n in notes if n not in dated] + dated), sid)
+        )
+        moved += 1
+    log(f"date notes moved to the end of the basis: {moved}")
+    return moved
 
 
 def repair_impossible_numbers(con: sqlite3.Connection, log) -> dict:
@@ -2422,6 +2494,101 @@ def date_unsigned_emergencies_by_council(con: sqlite3.Connection, log) -> int:
 def _long_day(iso: str) -> str:
     d = dt.date.fromisoformat(iso)
     return f"{d:%B} {d.day}, {d.year}"
+
+
+_RETRO_WORD = re.compile(r"\bretroactiv", re.I)
+_MONTH_NAMES = cast("list[str]", "January February March April May June July August September October November December".split())
+_LONG_DAY = re.compile(rf"({'|'.join(_MONTH_NAMES)})\s+(\d{{1,2}}),?\s+(\d{{4}})")
+
+
+# acts the released index already serves with such a day, kept as served and listed: each is an emergency act whose
+# "retroactive" day falls weeks after it took effect, at the start of a fiscal year, which may be a delayed date rather
+# than a retroactive one: a question about the act's effective date, for a reading of the act whole, not this step
+_RETRO_AFTER_HELD = {
+    ("48th-legislature-2nd-regular-session", "233"),  # 2008 ch. 233: "effective retroactively to June 30, 2008"
+    ("56th-legislature-1st-regular-session", "102"),  # 2023 ch. 102: "applies retroactively to from and after June 30, 2023"
+}
+
+
+# act sections the released index already serves as "retroactive" to a day after their act took effect (from and
+# after the end of a fiscal year, mostly): kept as served and listed, for the same reading
+_RETRO_AFTER_ROWS_HELD = {
+    ("36th-legislature-2nd-regular-session", "371"),  # 1984 ch. 371 secs. 7, 8, 16
+    ("41st-legislature-1st-regular-session", "77"),  # 1993 ch. 77 secs. 8, 24
+    ("41st-legislature-2nd-regular-session", "160"),  # 1994 ch. 160 secs. 2, 3
+    ("41st-legislature-2nd-regular-session", "342"),  # 1994 ch. 342 secs. 7, 8
+    ("43rd-legislature-2nd-regular-session", "14"),  # 1998 ch. 14 sec. 1
+    ("43rd-legislature-2nd-regular-session", "235"),  # 1998 ch. 235 secs. 5, 6
+    ("44th-legislature-1st-regular-session", "208"),  # 1999 ch. 208 secs. 3, 4
+    ("44th-legislature-1st-regular-session", "218"),  # 1999 ch. 218 secs. 15, 16
+    ("45th-legislature-1st-regular-session", "321"),  # 2001 ch. 321 secs. 7, 8
+    ("49th-legislature-7th-special-session", "6"),  # 2010 7th S.S. ch. 6 secs. 19, 20
+    ("52nd-legislature-2nd-regular-session", "107"),  # 2016 ch. 107 secs. 2, 3
+    ("52nd-legislature-2nd-regular-session", "4"),  # 2016 ch. 4 sec. 3
+    ("52nd-legislature-2nd-regular-session", "219"),  # 2016 ch. 219 secs. 3, 4
+    ("55th-legislature-2nd-regular-session", "12"),  # 2022 ch. 12 secs. 1, 2
+    ("57th-legislature-1st-regular-session", "249"),  # 2025 ch. 249 secs. 10, 11
+}
+
+
+def retroactive_after_in_force(con: sqlite3.Connection, log) -> list[str]:
+    """An act said to apply "retroactively" from a day after its own first day in force reaches back to nothing: "The
+    provisions of this act shall apply retroactively from and after February 15, 1981" in an emergency act in force
+    February 12, 1981 (1981 ch. 6). It keeps no ``applies_from``; the act and its sentence are listed, as printed. An
+    applicability clause naming no retroactivity ("This act applies to taxable periods beginning the first day of the
+    month following the general effective date", 2016 ch. 359) keeps its date. An act in ``_RETRO_AFTER_HELD`` keeps
+    its date and is listed as held. Run once the acts' dates are settled."""
+    out = []
+    for aid, year, chapter, slug, start, reach in con.execute(
+        "SELECT id, year, chapter, session_slug, effective_date, applies_from FROM acts"
+        " WHERE applies_from IS NOT NULL AND effective_date IS NOT NULL AND applies_from > effective_date"
+    ).fetchall():
+        day = dt.date.fromisoformat(reach)
+        said = None
+        for (body,) in con.execute("SELECT body_z FROM act_units WHERE act_id = ? AND body_z IS NOT NULL", (aid,)):
+            for sentence in re.split(r"(?<=\.)\s+", re.sub(r"\s+", " ", unz(body))):
+                if not _RETRO_WORD.search(sentence):
+                    continue
+                for m in _LONG_DAY.finditer(sentence):
+                    try:
+                        d = dt.date(int(m[3]), _MONTH_NAMES.index(m[1]) + 1, int(m[2]))
+                    except ValueError:
+                        continue
+                    if day in (d, d + dt.timedelta(days=1)):
+                        said = sentence
+        if said is None:
+            continue
+        held = (slug, str(chapter)) in _RETRO_AFTER_HELD
+        if not held:
+            con.execute("UPDATE acts SET applies_from = NULL WHERE id = ?", (aid,))
+        out.append(
+            f"Laws {year}, ch. {chapter} ({slug}): in force {start}, retroactive to {reach} as printed"
+            f" ({'kept as served, held for a reading of the act' if held else 'applies_from dropped'}): {said}"
+        )
+    # an act section "effective retroactively to from and after September 30, 2001" in an act in force September 28,
+    # 2001 (2001 1st S.S. ch. 1 sec. 13 B) reaches back to nothing: the day is a plain later date, kind stated
+    rows: dict[tuple, list[str]] = {}
+    for sid, year, chapter, slug, unit, start, day, clause in con.execute(
+        "SELECT s.id, a.year, a.chapter, a.session_slug, s.act_section, COALESCE(a.effective_date, ss.general_effective_date),"
+        " s.eff_date, s.eff_clause FROM act_sections s JOIN acts a ON a.id = s.act_id"
+        " LEFT JOIN sessions ss ON ss.slug = a.session_slug WHERE s.eff_kind = 'retroactive' AND s.eff_date IS NOT NULL"
+        " AND s.action <> 'mention' AND s.eff_date > COALESCE(a.effective_date, ss.general_effective_date)"
+    ).fetchall():
+        if not _RETRO_WORD.search(clause or ""):
+            continue
+        held = (slug, str(chapter)) in _RETRO_AFTER_ROWS_HELD
+        if not held:
+            con.execute("UPDATE act_sections SET eff_kind = 'stated' WHERE id = ?", (sid,))
+        key = (year, chapter, slug, start, day, held, clause)
+        rows.setdefault(key, []).append(unit or "")
+    for (year, chapter, slug, start, day, held, clause), units in rows.items():
+        out.append(
+            f"Laws {year}, ch. {chapter} ({slug}) sec. {', '.join(sorted(set(units), key=lambda u: (len(u), u)))}:"
+            f" act in force {start}, retroactive to {day} as printed"
+            f" ({'kept as served, held for a reading of the act' if held else 'kind stated'}): {clause}"
+        )
+    log(f"acts and act sections said to apply retroactively from a day after they took effect: {len(out)} (listed)")
+    return out
 
 
 def separate_retroactive(con: sqlite3.Connection, log) -> int:
@@ -2854,6 +3021,72 @@ def link_session_laws(con: sqlite3.Connection, log) -> dict:
 
 
 _AFFECTED_BASIS = "listed by Legislative Council's Affected Session Laws"
+
+
+_LATE_BASES = (f"%{_COUNCIL_BASIS}; not read from the act's text%", "%review row %")
+
+
+def date_late_rows(con: sqlite3.Connection, log) -> dict:
+    """A change added after the act's dates were read (one Council's table adds, one a review row adds, read by machines
+    or by a reviewer), which no clause dated, takes the date the act's own clauses give it, read together with the act's
+    rows (``reviewed._clause_date``), where the act already gives that date to the same statute in another row, or to
+    another row of the same act section ("Sections 3-3491, ... as renumbered and amended by this act, are effective from
+    and after June 30, 2016", 2016 ch. 232 sec. 59 D: the renumberings Council lists in sec. 24, whose amendments in
+    secs. 25-29 the parser dated). The witness is a row the act's text gave, not another late one. Otherwise it keeps
+    the act's date. The note names the clause's unit ("effective date from sec. 59 of this act")."""
+    from azlex_tools.session_laws import reviewed
+
+    stats = {"read": 0, "dated": 0, "no_witness": 0}
+    late = " OR ".join("COALESCE(basis, '') LIKE ?" for _ in _LATE_BASES)
+    added = con.execute(
+        "SELECT id, act_id, COALESCE(act_section, ''), action, section, new_number, eff_kind, basis FROM act_sections"
+        f" WHERE target_kind = 'ars' AND action <> 'mention' AND ({late}) AND (eff_date IS NULL OR eff_date = '')"
+        " AND applies_from IS NULL AND (eff_kind IS NULL OR eff_kind IN ('', 'retroactive'))",
+        _LATE_BASES,
+    ).fetchall()
+    not_late = " AND ".join("COALESCE(basis, '') NOT LIKE ?" for _ in _LATE_BASES)
+    for sid, aid, unit, action, section, new_number, kind, basis in added:
+        stats["read"] += 1
+        cd = reviewed._clause_date(con, aid, unit, action, section, new_number, row_id=sid)
+        if not cd or not cd["eff_date"] or (kind and cd["eff_kind"] != kind):
+            continue
+        witness = con.execute(
+            f"SELECT 1 FROM act_sections WHERE act_id = ? AND id <> ? AND target_kind = 'ars' AND {not_late}"
+            " AND eff_kind = ? AND eff_date = ? AND (section IN (?, ?) OR COALESCE(act_section, '') = ?) LIMIT 1",
+            (aid, sid, *_LATE_BASES, cd["eff_kind"], cd["eff_date"], section, new_number or section, unit),
+        ).fetchone()
+        if not witness:
+            stats["no_witness"] += 1
+            continue
+        clause = cd["eff_clause"] or ""
+        number = next(
+            (
+                n
+                for n, k, b in con.execute(
+                    "SELECT number, kind, body_z FROM act_units WHERE act_id = ? AND body_z IS NOT NULL ORDER BY id", (aid,)
+                )
+                if clause and clause[:60] in re.sub(r"\s+", " ", unz(b))
+            ),
+            None,
+        )
+        own = [n for n in (cd["note"] or "").split("; ") if n.startswith("effective date ")]
+        note = (
+            own[0]
+            if own
+            else f"effective date from sec. {number} of this act"
+            if number
+            else "effective date from the act's clause"
+        )
+        con.execute(
+            "UPDATE act_sections SET eff_kind = ?, eff_date = ?, eff_clause = ?, eff_uncertain = ?, basis = ? WHERE id = ?",
+            (cd["eff_kind"], cd["eff_date"], clause, cd["eff_uncertain"], f"{basis}; {note}", sid),
+        )
+        stats["dated"] += 1
+    log(
+        f"late-added rows dated by the act's clause: {stats['dated']} of {stats['read']} ({stats['no_witness']} without a"
+        " row of the act's text giving that date)"
+    )
+    return stats
 
 
 def reconcile_session_laws(con: sqlite3.Connection, root: Path, log) -> dict:
@@ -9475,6 +9708,8 @@ def build(
     validation["reviewed"] = reviewed.apply(
         con, log, root.parent / reviewed.PATH
     )  # a human reviewer's readings of the page settle the rest
+    validation["late_rows_dated"] = date_late_rows(con, log)  # after every step that adds a row from outside the text
+    validation["clause_readings"] = clause_readings.apply(con, root.parent, log)  # a dating clause the OCR misreads
     validation["range_repeals"] = range_repeals(con, log, reviewed.load(root.parent / reviewed.PATH))
     # after the reviewed readings: a number a review row corrects in the restated law counts as held
     validation["restated_repeals"] = restated_repeals(con, log)
@@ -9485,6 +9720,13 @@ def build(
     demote_amended_session_law_repeals(con, log)
     file_under_printed_section(con, log)
     validation["council_rechecked"] = recheck_council_matches(con, log)  # after every step that drops a change
+    validation["council_event_days"] = council_event_days(con, log)  # an event the clause names, Council's day
+    validation["bill_conditions"] = bill_conditions.apply(con, log)  # a condition on another bill's becoming law
+    # after every step that dates a row, so a row another source dated is held, not moved
+    validation["amended_dates"] = amended_dates.apply(con, log)
+    # after every step that dates a row; a dating clause the OCR misreads read as both vision readers print it
+    validation["retroactive_in_part"] = retro_part.apply(con, log, clause_readings.checked(con, root.parent)[0])
+    date_note_last(con, log)  # after every step that adds to a basis
     phase("validation")
     validation["voter_protected"] = index_voter_protected(con, root, log)
     validation["restated_readings"] = load_restated_readings(con, root.parent / RESTATED_READINGS, log)
@@ -9577,6 +9819,7 @@ def build(
     referred["proclamation_shared"] = share_proclamation_dates(con, log)  # after every firm proclamation day
     referred["unsigned_emergencies_dated"] = date_unsigned_emergencies_by_council(con, log)
     referred["general_appropriations_noted"] = note_general_appropriations(con, log)
+    validation["retroactive_after_in_force"] = retroactive_after_in_force(con, log)  # printed oddities, listed
     validation["retroactive_dates"] = separate_retroactive(con, log)
     validation["council_retroactive_filled"] = fill_council_retroactive(con, log)
     validation["late_snapshots"] = refile_late_snapshots(con, snapshot, log)

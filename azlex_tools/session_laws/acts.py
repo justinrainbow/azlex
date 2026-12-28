@@ -210,7 +210,10 @@ def sections_in_list(text: str) -> list[str]:
 _BILL_TARGET = re.compile(r"\b(?:House|Senate)\s+Bill\s+\d+", re.I)
 # the heading on its line, with the "§" the 1978-95 volumes print ("§ 31-341. Definitions", 1978 ch. 159):
 # "42-1241.\n\nB. ..." is a citation (1997 ch. 257)
-_ADDED_HEADING = re.compile(r"^(?:§[ \t]*)?(\d{1,2}-\d{1,5}[A-Za-z]?\d*(?:\.\d{1,3})*)\.[ \t]+[A-Z]", re.M)
+# the OCR's stray marks kept: a dash before the number ("-38-431.02.", 1962 ch. 138) and a period doubled ("8-548.01. . Financial", "8-548.03.. Supplementary", 1976 ch. 17)
+_ADDED_HEADING = re.compile(
+    r"^(?:§[ \t]*)?(?:-(?=\d))?(\d{1,2}-\d{1,5}[A-Za-z]?\d*(?:\.\d{1,3})*)\.(?:[ \t]?\.){0,2}[ \t]+[A-Z]", re.M
+)
 # a heading run into the line ("... HEALTH 42-3371. LEVY AND COLLECTION ...", "__42-3372. DISPOSITION"): a capitals
 # title must follow, and a citation ("section 42-3102. The", "sections 35-146 and 35-147.") is not one
 _ADDED_HEADING_INLINE = re.compile(
@@ -226,9 +229,19 @@ _ADDED_HEADING_RUN_ON = re.compile(r"(?<=[A-Z0-9]\. )(\d{1,2}-\d{1,5}[A-Za-z]?\d
 # the basis of an add read from a heading with a comma: its number is the heading's, not an OCR slip for a number the
 # act's title cites (1977 ch. 142's "13-2911, Interference with ..." is not the title's 13-291)
 COMMA_HEADING = "heading read with a comma for its period"
+BARE_HEADING = "heading read without its period"
+# a heading the OCR printed with no mark after the number, alone on its line with a title in sentence case ("41-857
+# State neckwear", 1973 ch. 157 sec. 61): taken only where it fits the headings read with their periods around it
+_ADDED_HEADING_BARE = re.compile(
+    r"^(?:§[ \t]*)?(\d{1,2}-\d{1,5}(?:\.\d{1,3})*)[ \t]+[A-Z][a-z]+(?:[ \t]+[a-z][a-z,;]*){0,10}"
+    r"(?:[ \t]*\n+[ \t]*[A-Z]|[ \t]+[A-Z]{2,}[ \t]+[A-Z]{2,})",  # the body on the next line, or run on in capitals
+    re.M,
+)
 _ADDED_HEADING_COMMA = re.compile(
     r"^(?:§[ \t]*)?(\d{1,2}-\d{1,5}[A-Za-z]?\d*(?:\.\d{1,3})*),[ \t]+"
-    r"(?!(?:Arizona|Laws|Revised|Sections?|Subsections?|Paragraphs?|Title|Chapter|Article|As|And|Or|Through)\b)[A-Z][a-z]+\b",
+    r"(?!(?:Arizona|Laws|Revised|Sections?|Subsections?|Paragraphs?|Title|Chapter|Article|As|And|Or|Through)\b)"
+    r"(?!(?:ARIZONA|LAWS|REVISED|SECTIONS?|SUBSECTIONS?|PARAGRAPHS?|TITLE|CHAPTER|ARTICLE|AS|AND|OR|THROUGH)\b)"
+    r"[A-Z](?:[a-z]+|[A-Z]{2,})\b",  # in capitals too ("45-2354, PRELIMINARY RESOLUTION AND NOTICE", 1959 ch. 113)
     re.M,
 )
 
@@ -277,11 +290,29 @@ _ADDED_HEADING_PREFIXED = re.compile(
 _ADDED_HEADING_CAPTION = re.compile(
     r"(?:ARTICLE|CHAPTER)\s+[\d.]+[.,]?\s+[A-Z][A-Z ,;'/&()-]*?\s+(\d{1,2}-\d{1,5}[A-Za-z]?\d*(?:\.\d{1,3})*)[.,]\s+[A-Z][a-z]"
 )
+# the same in capitals, as the added text is ("ARTICLE 1. GENERAL PROVISIONS 45-2601. DEFINITIONS", 1971 ch. 50 sec. 2):
+# the caption begins its line, names no section, and the heading's title runs to the line's end (not "... ARTICLE 10.
+# EXCEPT AS PROVIDED IN SECTION 41-1092.08, SUBSECTION H")
+_ADDED_HEADING_CAPTION_CAPS = re.compile(
+    r"^(?:\+\+)?(?:ARTICLE|CHAPTER)[ \t]+[\d.]+\.?[ \t]+(?:(?!SECTION)[A-Z][A-Z,;'/&()-]*[ \t]+){1,10}?"
+    r"(\d{1,2}-\d{1,5}[A-Za-z]?\d*(?:\.\d{1,3})*)[.,][ \t]+[A-Z][A-Z ,;'/&()-]*(?:\+\+)?[ \t]*$",
+    re.M,
+)
 # (a number the OCR read as letters or a bar stands in the list: "Sections 5, 10, II, 12 ... of this act", 1986 ch. 368;
 # "Sections | and 2 of this act", 2023 ch. 50)
+# (``\d++``, possessive: a plain ``\d+`` inside the repeated group lets each number split many ways, and a long list
+# that "of this act" does not follow then backtracks exponentially, 14 numbers taking more than 20 s)
+# a list may name "sections" again inside it: "sections 3 through 17 and sections 23 and 24 of this act" (1997 ch. 183
+# sec. 27), "Sections 1 through 40 and sections 42 through 47 of this act" (1984 ch. 356 sec. 49)
 _OF_THIS_ACT = re.compile(
-    r"Sections?\s+((?:\d+|(?<![A-Za-z])[Il|]{1,2}(?![A-Za-z])|\s|,|\.|\band\b|\bthrough\b)+?)\s+of\s+this\s+act", re.I
+    r"Sections?\s+((?:\d++|(?<![A-Za-z])[Il|]{1,2}(?![A-Za-z])|\s|,|\.|\band\s+sections?\b|\band\b|\bthrough\b)+?)"
+    r"\s+of\s+this\s+act",
+    re.I,
 )
+# a session law's section, read out before the act's own sections are: "as amended by Laws 2000, chapter 194, section 7
+# and section 3 of this act" (2001 ch. 292 sec. 4) names section 3 of this act, not 7; but "as provided in Chapter 1,
+# Section 12 of this act" (1927 4th s.s. ch. 2, an act in chapters) is the act's own
+_CHAPTER_SECTION_CITED = re.compile(r"\bchapter\s+\d+[,.]\s*sections?\s+(?:\d+|[|Il])(?![-.\w])(?!\s+of\s+this\s+act)", re.I)
 # "This act ...", and to about 1985 "The provisions of this act shall become effective on July 1, 1961" (1960 ch. 120)
 # also "Unless otherwise specifically provided herein, provisions of this Act shall become effective ..." (Laws 1949, ch.
 # 80; "Unless otherwise provided in this Act, the provisions ...", 1952 ch. 122), and the OCR's "es provisions of this act"
@@ -468,6 +499,10 @@ class Change:
     target_session: str | None = None  # "regular" | "special-N" (the Nth special session)
     target_chapter: str | None = None
     target_section: str | None = None
+    # a conditional row's retroactive day: the day its clause gives, kept beside the condition that holds it (1993 ch. 135
+    # sec. 1, "effective retroactively to July 1, 1993, subject to the provisions of section 9", where sec. 9 holds it
+    # until rules are adopted); the row stays conditional and undated
+    applies_from: dt.date | None = None
     # read from a list of articles or chapters (``_scope_lists``), while the act is parsed; not stored
     listed: bool = field(default=False, compare=False, repr=False)
     # a heading only _ADDED_HEADING_PREFIXED reads: taken at its printed number, kept out of the title pairing; not stored
@@ -534,9 +569,13 @@ def parse_date(text: str) -> dt.date | None:
 
 # the words before a date that make it the last day before the change: "effective from and after December 31, 2010" is
 # in force on January 1, 2011, as Legislative Council lists it; OCR's "fram", "fron", "trom", "from end", "afier",
-# "from and_ after" (Laws 2022, ch. 1). "On and after" names the day itself, and "after" alone (twice, 1955 and 1994) is
-# left as printed
+# "from and_ after" (Laws 2022, ch. 1). "After" alone means the same ("This act is effective after December 31, 1994",
+# 1994 ch. 290: in force January 1, 1995); "on and after" and "on or after" name the day itself
 _FROM_AND_AFTER = re.compile(r"\b[ft]r[oa][mn]\s+[ae]nd[\W_]{0,2}\s*\W?af[ti]er\W{0,2}\s*$", re.I)
+_BARE_AFTER = re.compile(r"(?<!\band\s)(?<!\bor\s)\baf[ti]er\W{0,2}\s*$", re.I)
+# "after" naming the tax or fiscal years a change applies to, not when it takes effect ("effective for taxable years
+# beginning after December 31, 1961", 1962 ch. 66): the date as printed
+_YEARS_BEGINNING = re.compile(r"\b(?:taxable|tax|fiscal|calendar|income)\s+years?\s+beginning\s+after\W{0,2}\s*$", re.I)
 
 
 _ORDINALS = {
@@ -604,7 +643,9 @@ def effective_day(text: str) -> dt.date | None:
     if not found:
         return None
     start, d = min(found)
-    return d + dt.timedelta(days=1) if _FROM_AND_AFTER.search(text[max(0, start - 40) : start]) else d
+    before = text[max(0, start - 60) : start]
+    after = _FROM_AND_AFTER.search(before) or (_BARE_AFTER.search(before) and not _YEARS_BEGINNING.search(before))
+    return d + dt.timedelta(days=1) if after else d
 
 
 def _close_or_one(m: re.Match) -> str:
@@ -944,6 +985,88 @@ def classify_unit(unit: Unit) -> Unit:
     return unit
 
 
+# the running head of a page the lead-in ran across ("is amended 746 CH-158 LAWS OF ARIZONA by adding article 3", 1974
+# ch. 158; "LAWS OF ARIZONA CH - 102 235")
+_RUNNING_HEAD = re.compile(
+    r"\s(?:\d{1,4}\s+CH\s*[-—–]+\s*\d+\s+LAWS\s+OF\s+ARIZONA|(?:LAWS\s+OF\s+ARIZONA\s+)?CH\s*[-—–]+\s*\d+\s+LAWS\s+OF\s+ARIZONA\s+\d{1,4})(?=\s)"
+)
+
+
+_CODE_OF_1939 = re.compile(r"\b(?:Arizona\s+Code|Code\s+of\s+19(?:28|39)|Revised\s+Code)\b", re.I)
+
+
+def _clean_lead_in(text: str) -> str:
+    """A lead-in with the OCR's breaks taken out: a running page head inside it, "adding." ("is amended by adding.
+    article 3", 1976 ch. 104), a number split at its hyphen or point ("sections 27- 531 to 27- 540", 1962 ch. 102;
+    "36-784 to 36-784. 04, inclusive", 1970 ch. 164) and an article's number split at its point ("article 1. 1,")."""
+    text = _RUNNING_HEAD.sub("", text)
+    text = re.sub(r"\b(adding)[.,](?=\s)", r"\1", text)
+    text = re.sub(r"\b(\d{1,2})-\s(\d{2,5})\b", r"\1-\2", text)
+    text = re.sub(r"\b(\d{1,2}-\d{2,5})\.\s(\d{2})\b(?=\s*,?\s*(?:inclusive|to\s+read|and\b))", r"\1.\2", text)
+    return re.sub(r"\b((?:article|chapter)s?\s+\d+)\.\s(\d)\b(?=\s*,)", r"\1.\2", text, flags=re.I)
+
+
+# a section heading's number with a long dash ("§ 36—447. Definitions", 1981 ch. 320)
+_HEADING_DASH = re.compile(r"(?<=\b\d)\s?[—–]-?\s?(?=\d)|(?<=\b\d\d)\s?[—–]-?\s?(?=\d)")  # "36—-447.06" too
+_RANGE_IN = re.compile(
+    r"(\d{1,2}[A-Z]?-\d{1,5}(?:\.\d{1,3})?)\s*,?\s*(?:to|through|thru)\s+(\d{1,2}[A-Z]?-\d{1,5}(?:\.\d{1,3})?)", re.I
+)
+
+
+def _order(number: str) -> tuple[str, int, float]:
+    """'36-784.04' -> ('36', 784, 0.04): a section number's place in its title."""
+    t, _, rest = number.partition("-")
+    whole, _, dec = rest.partition(".")
+    return t, int(whole) if whole.isdigit() else -1, float("0." + dec) if dec.isdigit() else 0.0
+
+
+# the basis of an add a range's headings gave: the two vision readers' reading of the unit, where there is one, stands
+# in its place (``with_rereads``)
+_RANGE_HEADINGS = "in the lead-in's range, by the unit's headings"
+
+
+def _range_by_headings(added: str, secs: list[str], unit: Unit) -> list[str]:
+    """The sections a lead-in's range adds where the range would not expand: an end the OCR misread ("sections 45-2351
+    to 45-2871, inclusive" for 45-2371, 1959 ch. 113; "24-901 through 94-917", 1956 ch. 93) or a decimal end
+    ("36-784 to 36-784.04", 1970 ch. 164). The range is a claim about which numbers exist; the unit's own section
+    headings inside it, two or more, are the adds, with its first number, which the lead-in prints. The misread end the
+    parser took alone goes when no heading prints it. Numbers with no heading are not added: ranges skip numbers."""
+    out = list(secs)
+    body = _HEADING_DASH.sub("-", strip_unit_prefix(unit.text)[0])
+    heads = [
+        h
+        for h in dict.fromkeys(
+            _ADDED_HEADING.findall(body) + _ADDED_HEADING_PREFIXED.findall(body) + _ADDED_HEADING_RUN_ON.findall(body)
+        )
+        if _SECTION_FULL.match(h)
+    ]
+    for m in _RANGE_IN.finditer(added):
+        lo, hi = m.groups()
+        if lo in secs and (hi in secs or not secs):
+            continue  # expanded
+        kl, kh = _order(lo), _order(hi)
+        if kl[1] < 0:
+            continue
+        top = kh[1:] if kh[1:] >= kl[1:] and len(kh[0]) == len(kl[0]) else (10**6, 0.0)
+        # a point number's width is the end's ("3-391.083" inside "3-391 to 3-391.12" is a misread, 1964 ch. 111)
+        width = len(hi.partition(".")[2]) or len(lo.partition(".")[2])
+        inside = [
+            h
+            for h in heads
+            if (k := _order(h))[0] == kl[0]
+            and kl[1:] <= k[1:] <= top
+            and (not (d := h.partition(".")[2]) or not width or len(d) == width)
+        ]
+        if len(inside) < 2:
+            continue
+        if hi not in heads and hi in out and hi != lo:
+            out.remove(hi)
+        for h in [lo, *inside]:
+            if h not in out:
+                out.append(h)
+    return sorted(out, key=_order) if out != secs else secs
+
+
 def _operative_clean(unit: Unit) -> str:
     """The operative sentence(s) of a unit: for a captioned unit ("Sec. 3.
     Delayed repeal") the text after the caption; in both cases everything up
@@ -971,6 +1094,8 @@ def _operative_clean(unit: Unit) -> str:
     head = re.sub(r"(\d-\d{3,5}):\s*(?=A\w+\s+R\w+)", r"\1, ", head[:200]) + head[200:]
     head = re.sub(r"\b(Sections?)\s*:(?=\s*\d)", r"\1 ", head[:200]) + head[200:]
     head = re.sub(r"(?<=,):\s*(?=(?:article|chapter)\b)", " ", head[:200]) + head[200:]
+    if not _CODE_OF_1939.search(head[:400]):  # the codes before 1956 keep the reading they had
+        head = _clean_lead_in(head[:600]) + head[600:]
     cut = head.find(":")
     if cut >= 0:
         return repair_citation(head[: cut + 1])
@@ -1051,7 +1176,14 @@ _TITLES_REPEALED = re.compile(
 )
 
 
+# a lead-in's added text naming one section, its number however misread ("section 34452", "a new section 238-681",
+# "§ 13-1604", "\".. -gection 28-4459")
+_ADDS_ONE_SECTION = re.compile(r"[\W\s]*(?:a\s+)?(?:new\s+)?[\W\s]*(?:\w?(?:section|ection)\b|§)", re.I)
+
 _SO_RENUMBERED = re.compile(r"\bas\s+so\s+renumbered,?\s+(?:is|are)\s+(?:hereby\s+)?(?:further\s+)?amended\b", re.I)
+
+
+_TRAILING_LETTER = re.compile(r"^\d{1,2}-\d+(?:[a-z]\d*|[A-Z])(?:\.\d+)?$")
 
 
 def parse_unit_changes(unit: Unit) -> list[Change]:
@@ -1060,6 +1192,16 @@ def parse_unit_changes(unit: Unit) -> list[Change]:
     scope repeal for each."""
     out = _unit_changes(unit)
     out += _lettered_session_laws(unit, out)
+    # an A.R.S. number with a letter after its digits ("41-133B" for 41-1338, 1976 ch. 104; "8-51i", "43-4i01") is no
+    # section of the A.R.S.: read at low confidence (the letter inside the number, "47-2A101", "47-4A101", untouched)
+    out = [
+        replace(c, confidence="low")
+        if c.target_kind == "ars"
+        and c.confidence == "high"
+        and (_TRAILING_LETTER.match(c.section or "") or _TRAILING_LETTER.match(c.new_number or ""))
+        else c
+        for c in out
+    ]
     moved = [c for c in out if c.action == "renumber" and c.section and c.new_number and c.confidence == "high"]
     if (
         len(moved) == 1
@@ -1093,7 +1235,28 @@ def parse_unit_changes(unit: Unit) -> list[Change]:
             replace(bare, scope_title=t, scope_chapter=None, scope_article=None, confidence="high", basis=titles.group(0))
             for t in _numbers(titles.group(1))
         ]
-    return _scope_lists(unit, out)
+    return _numbered_scope_repeals(unit, _scope_lists(unit, out))
+
+
+# a numbered item that repeals a chapter or article in its own sentence ("1. Sections 41-729 through 41-731 ... are
+# repealed. 2. Title 41, chapter 4, article 8, Arizona Revised Statutes, is repealed. 3. Title 41, chapter 6.1 ... is
+# repealed.", 1984 ch. 251 sec. 28)
+_NUMBERED_SCOPE_REPEAL = re.compile(
+    r"(?:^|\n)\s*\d{1,2}\.\s+Title\s+(\d{1,2}),\s*chapter\s+(\d+(?:\.\d+)?)(?:,\s*article\s+(\d+(?:\.\d+)?))?,"
+    r"\s*Arizona\s+Revised\s+Statutes,?\s+(?:is|are)\s+repealed\b",
+    re.I,
+)
+
+
+def _numbered_scope_repeals(unit: Unit, out: list[Change]) -> list[Change]:
+    have = {(c.scope_title, c.scope_chapter, c.scope_article) for c in out if c.action == "repeal" and not c.section}
+    for m in _NUMBERED_SCOPE_REPEAL.finditer(unit.text):
+        key = (m.group(1), m.group(2), m.group(3))
+        if key not in have:
+            have.add(key)
+            out.append(Change(unit.number, "repeal", scope_title=key[0], scope_chapter=key[1], scope_article=key[2],
+                              basis=re.sub(r"\s+", " ", m.group(0)).strip()[:120]))  # fmt: skip
+    return out
 
 
 # a list of a chapter's articles or a title's chapters that the sentence repeals or moves: "Title 11, chapter 5, articles
@@ -1683,18 +1846,49 @@ def _unit_changes(unit: Unit) -> list[Change]:
             )
     elif verb.startswith("amended by adding"):
         added = vm.group("added") or ""
-        new_secs = sections_in(added, ranges=True)
+        plain_secs = sections_in(added, ranges=True)
+        new_secs = _range_by_headings(added, plain_secs, unit)
+        by_heads = new_secs != plain_secs
+        # "adding article 4, section 15-851" (1967 ch. 117), "adding a new chapter 5, articles 1, 2, and 3, sections ..."
+        # (1958 ch. 101): the article or chapter the sections are added in, itself added
+        held_in = re.match(
+            r"\W*(?:a\s+)?(?:new\s+)?(article|chapter)\s+(\d+(?:\.\d+)?)\s*,\s*(?:articles?\s+[\d.,\sand]+?,\s*)?sections?\b",
+            added,
+            re.I,
+        )
+        if new_secs and held_in and title is not None and {x.split("-")[0] for x in new_secs} == {title}:
+            if held_in.group(1).lower() == "article" and chapter is not None and article is None:
+                article = held_in.group(2)
+                out.append(Change(n, "add_article", basis=repair_citation(added)[:120], scope_title=title,
+                                  scope_chapter=chapter, scope_article=article))  # fmt: skip
+            elif held_in.group(1).lower() == "chapter" and chapter is None:
+                chapter = held_in.group(2)
+                out.append(Change(n, "add_chapter", basis=repair_citation(added)[:120], scope_title=title,
+                                  scope_chapter=chapter))  # fmt: skip
         if title is None and (whole := re.match(r"\W*(?:a\s+new\s+)?title\s+(\d{1,2})\b", added, re.I)):
             title = whole.group(1)  # "Arizona Revised Statutes, is amended by adding title 47" (1984 ch. 77)
         if new_secs:
             for s in new_secs:
                 out.append(
-                    Change(n, "add", section=s, basis=basis, scope_title=title, scope_chapter=chapter, scope_article=article)
+                    Change(
+                        n,
+                        "add",
+                        section=s,
+                        basis=f"{basis + '; ' if basis else ''}{_RANGE_HEADINGS}" if by_heads else basis,
+                        scope_title=title,
+                        scope_chapter=chapter,
+                        scope_article=article,
+                    )
                 )
         else:
             # a whole chapter or article: the sections are the headings in the quoted text
             kind = "add_article" if re.search(r"\barticles?\b", added, re.I) else "add_chapter"
             body, _ = strip_unit_prefix(unit.text)
+            body = _HEADING_DASH.sub("-", body)  # "§ 36—447. Definitions" (1981 ch. 320)
+            # the OCR's "(" for a title's leading 1 ("§ (6-1017. Unlawful acts by voters", 1979 ch. 209, title 16; "§ (0-1086.",
+            # 1979 ch. 65, title 10), only where the lead-in's title is that number: never from the mark alone
+            if title is not None and len(title) == 2 and title[0] == "1":
+                body = re.sub(rf"(?m)^(§[ \t]*)\((?={title[1]}-\d)", r"\g<1>1", body)
             heads = [h for h in _ADDED_HEADING.findall(body) if _SECTION_FULL.match(h)]
             base = list(heads)
             prefixed = [h for h in _ADDED_HEADING_PREFIXED.findall(body) if _SECTION_FULL.match(h) and h not in heads]
@@ -1707,6 +1901,12 @@ def _unit_changes(unit: Unit) -> list[Change]:
                     fit = _comma_heading_fits(h, m.start(), body)
                     if fit and fit not in heads and fit not in commas:
                         commas[fit] = COMMA_HEADING if fit == h else f"{COMMA_HEADING}, as {h}; {fit} by the headings after it"
+            for m in _ADDED_HEADING_BARE.finditer(body):
+                h = m.group(1)
+                if heads and _SECTION_FULL.match(h) and h not in heads and {x.split("-")[0] for x in heads} == {h.split("-")[0]}:
+                    fit = _comma_heading_fits(h, m.start(), body)
+                    if fit == h and h not in commas:
+                        commas[h] = BARE_HEADING
             plain = list(heads)
             heads += list(commas)
             if not heads:
@@ -1717,9 +1917,10 @@ def _unit_changes(unit: Unit) -> list[Change]:
                 ]
             captions = [
                 m.group(1)
-                for m in _ADDED_HEADING_CAPTION.finditer(body)
+                for m in [*_ADDED_HEADING_CAPTION.finditer(body), *_ADDED_HEADING_CAPTION_CAPS.finditer(body)]
                 if _SECTION_FULL.match(m.group(1)) and m.group(1) not in plain
             ]
+            captions = list(dict.fromkeys(captions))
             heads = captions + [h for h in heads if h not in captions]
             # a heading the caption under an article's title reads (with its period or a comma) is no comma heading
             commas = {h: v for h, v in commas.items() if h not in captions}
@@ -1770,6 +1971,32 @@ def _unit_changes(unit: Unit) -> list[Change]:
                     if _SECTION_FULL.match(m.group(1)) and re.fullmatch(r"[A-Z,;'-]+", body[m.end(1) + 1 :].split()[0])
                 }
             printed = set(prefixed) - older
+            # the chapter or article the lead-in adds is where its headings' sections go ("adding chapter 13, article 1",
+            # 1971 ch. 50 sec. 2; "adding article 3", 1976 ch. 104 sec. 6): one chapter, or one article of the scope's
+            # chapter, never a list
+            one_ch = re.match(
+                r"\W*(?:a\s+)?(?:new\s+)?chapter\s+(\d+(?:\.\d+)?)\b(?:\s*,?\s*(?:and\s+)?article\s+(\d+(?:\.\d+)?)\b)?(?!\s*(?:,\s*\d|and\s+\d|through|to\s+\d))",
+                added,
+                re.I,
+            )
+            one_art = re.match(
+                r"\W*(?:a\s+)?(?:new\s+)?article\s+(\d+(?:\.\d+)?)\b(?!\s*(?:,\s*\d|and\s+\d|through|to\s+\d))", added, re.I
+            )
+            head_ch, head_art = chapter, article
+
+            def _caption_agrees(kind: str, num: str) -> bool:
+                # where the quoted text prints captions of that kind, one must carry the lead-in's number ("adding article 1"
+                # over "ARTICLE 7. NURSING CARE INSTITUTIONS", 1981 ch. 320 sec. 3: review row 1470; the act's own
+                # "CHAPTER 117" heading beside "CHAPTER 7 LEGITIMACY OF CHILDREN" agrees, 1975 ch. 117)
+                caps = re.findall(rf"(?m)^\W{{0,4}}{kind}\s+(\d+(?:\.\d+)?)\b", body)
+                return not caps or num in caps
+
+            if one_ch and chapter is None and _caption_agrees("CHAPTER", one_ch.group(1)):
+                head_ch = one_ch.group(1)
+                if one_ch.group(2) and _caption_agrees("ARTICLE", one_ch.group(2)):
+                    head_art = one_ch.group(2)
+            elif one_art and chapter is not None and article is None and _caption_agrees("ARTICLE", one_art.group(1)):
+                head_art = one_art.group(1)
             for s in dict.fromkeys(heads):
                 # a section heading inside the added article whose title matches the scope is the act's own addition
                 sure = witnessed is not None and s.split("-")[0] == witnessed
@@ -1779,10 +2006,10 @@ def _unit_changes(unit: Unit) -> list[Change]:
                         "add",
                         section=s,
                         basis=f"{basis + '; ' if basis else ''}{commas[s]}" if s in commas else basis,
-                        confidence="high" if sure and commas.get(s, COMMA_HEADING) == COMMA_HEADING else "low",
+                        confidence="high" if sure and commas.get(s, COMMA_HEADING) in (COMMA_HEADING, BARE_HEADING) else "low",
                         scope_title=title,
-                        scope_chapter=chapter,
-                        scope_article=article,
+                        scope_chapter=head_ch if title is not None and s.split("-")[0] == title else chapter,
+                        scope_article=head_art if title is not None and s.split("-")[0] == title else article,
                         printed=s in printed,
                     )
                 )
@@ -1797,7 +2024,22 @@ def _unit_changes(unit: Unit) -> list[Change]:
                 nums = [
                     x.rstrip(".") for x in _numbers(cm.group(1).lower())
                 ]  # "adding new chapters 11 through 19" (1997 ch. 150)
-            for num in nums or [None]:
+            if one_ch and one_ch.group(2) and chapter is None:
+                # "adding chapter 13, article 1": the chapter, and its article (not an article 13)
+                out.append(Change(n, "add_chapter", basis=repair_citation(added)[:120], scope_title=title,
+                                  scope_chapter=one_ch.group(1), confidence="high" if heads or captioned or entitled else "low"))  # fmt: skip
+                kind, nums, chapter = "add_article", [one_ch.group(2)], one_ch.group(1)
+            # "Title 36, chapter 4, article 2 ... is amended by adding section 36-43 1.02" (1997 ch. 210 sec. 18), its number
+            # misread: one section added to the scope, read from its heading; no chapter or article is added. Only where a
+            # heading was read: with none ("adding section 23<791, to read: 23-791. Mages paid ...", one line, 1977 ch. 166
+            # sec. 18), the add is nowhere else and the scope row stays for the review that corrects it (review row 211)
+            said = added
+            if not re.search(r"\w", added) and (lead := re.search(r"\badding\b(.{0,80}?)\bto\s+read\b", unit.text, re.I | re.S)):
+                said = lead.group(1)  # the OCR's stray mark ended the added text: '... adding\n\n".. -gection 28-4459, to read:'
+            one_section = (
+                heads and _ADDS_ONE_SECTION.match(said) and not re.search(r"\b(?:chapters?|articles?|titles?)\b", said, re.I)
+            )
+            for num in [] if one_section else nums or [None]:
                 out.append(
                     Change(
                         n,
@@ -1937,6 +2179,16 @@ def _unit_changes(unit: Unit) -> list[Change]:
         else:
             for s in subjects:
                 out.append(Change(n, "renumber", section=s, basis=basis, confidence="low"))
+    if verb.startswith(("transferred", "renumbered")) and (
+        dm := re.search(r"\bfrom\s+and\s+after\s+(?:[-\u2013\u2014]\s*)?[A-Z][a-z]+\.?\s+\d{1,2},?\s*\d{4}", vm.group(0))
+    ):
+        # "Section 42-1342, ..., as added by this act, is transferred and renumbered from and after December 31, 1998, for
+        # placement in title 42, chapter 5, article 1 ... as section 42-5030.01" (1998 3rd S.S. ch. 1 sec. 53): the move's own
+        # day, not the act's
+        d = effective_day(re.sub(r"\s+", " ", dm.group(0)))
+        for c in out:
+            if c.action == "renumber" and not c.eff_kind:
+                c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = "stated", d, re.sub(r"\s+", " ", dm.group(0)), d is None
     if verb.startswith("amended") and (dm := _AMENDED_FROM.match(tail, vm.start("verb"), vm.start("verb") + 120)):
         # "Section 35-902, ..., is amended effective from and after December 31, 2016, to read:" (2016 ch. 372)
         d = effective_day(re.sub(r"\s+", " ", dm.group(0)))
@@ -2300,7 +2552,7 @@ def _act_section_numbers(clause: str) -> list[str]:
         r"(\d+)(?:\s+through\s+(\d+))?",
         " ".join(
             re.sub(r"(?<![A-Za-z\d])[Il|]{1,2}(?![A-Za-z\d])", lambda x: "1" * len(x[0]), m.group(1))
-            for m in _OF_THIS_ACT.finditer(clause)
+            for m in _OF_THIS_ACT.finditer(_CHAPTER_SECTION_CITED.sub("chapter", clause))
         ),
     ):  # "Sections 50 through 98 of this act" (2011 ch. 281); "Sections 1 through 449" (1997 ch. 1, 506 sections)
         nums = [str(n) for n in range(int(a), int(b) + 1)] if b and 0 < int(b) - int(a) < 600 else [a]
@@ -2314,9 +2566,12 @@ _CITED_LAW = re.compile(
     re.I,
 )
 # "as amended by this act", "as renumbered and amended by this act" (2016 ch. 232 sec. 59 D), "as renumbered by ..."
+# (also more than one verb: "as transferred, renumbered and amended by this act", 2002 ch. 331 sec. 23 B; "as added or
+# amended by this act", 2012 ch. 343 sec. 22 A; "as renumbered and amended by this act", 2016 ch. 232 sec. 59 D)
+_RENUMBERED = re.compile(r"\brenumbered\b", re.I)
 _BY_THIS_ACT = re.compile(
-    r"\bas\s+(?:renumbered\s+and\s+)?(?:amended|added|repealed|renumbered)\s+by\s+(?:[^;:]{0,240}?\band\s+(?:by\s+)?)?"
-    r"this\s+act\b",
+    r"\bas\s+(?:(?:transferred|renumbered|added|amended|repealed)(?:\s*,\s*(?:and\s+)?|\s+(?:and|or)\s+))*"
+    r"(?:amended|added|repealed|renumbered)\s+by\s+(?:[^;:]{0,240}?\band\s+(?:by\s+)?)?this\s+act\b",
     re.I,
 )
 _AMENDED_FROM = re.compile(
@@ -2386,6 +2641,40 @@ def _amends_version(c: Change, cited: dict, changes: list[Change], head_of: dict
     return names(c)
 
 
+# (after OCR debris that may hold an underscore: "Conditional enactment _ .Because this act amends ...", 1997 ch. 125)
+_BECAUSE = re.compile(r"^[\W_]{0,3}Because\b(?:[^()]*\([^)]*\)|[^(),]*)\s*,\s*", re.I)
+
+
+# a statute named with the act section that changes it: "Section 41-2124.01, Arizona Revised Statutes, as amended by
+# section 13 of this act" ("section |" the scan's 1, 2004 ch. 293 sec. 5 A)
+_BY_NAMED_SECTION = re.compile(
+    r"\bsections?\s+\d{1,2}-\d[\w.]*(?:\s*(?:,|and|through)\s*(?:sections?\s+)?\d{1,2}-\d[\w.]*)*\s*,\s*Arizona\s+Revised\s+"
+    r"Statutes\s*,\s*as\s+(?:amended|added|repealed|renumbered)\s+by\s+sections?\s+[\dIl|]+(?:\s*(?:,|and)\s*[\dIl|]+)*\s+of\s+this\s+act\b",
+    re.I,
+)
+
+
+def _own_parts(text: str, changes: list[Change]) -> None:
+    """A conditional clause in lettered parts ("A. Section 41-2124, ..., as amended by section 1 of this act, is not
+    effective unless ... B. Section 41-2124, ..., as amended by section 2 of this act, is not effective unless ...", 2004
+    ch. 293 sec. 5): each row it holds takes as its clause the one part that names its act section, or else the one
+    part that names its statute, in place of the whole clause."""
+    parts = [p.strip() for p in _SUBSECTION.split(text) if p.strip()]
+    if len(parts) < 2:
+        return
+    # the parts that hold the condition, not a notice duty naming the same sections ("C. The director ... shall
+    # promptly provide written notice ...")
+    parts = [p for p in parts if _NOT_EFFECTIVE.search(p) or _CONDITION_VERB.search(p)]
+    for c in changes:
+        if c.eff_kind != "conditional" or c.eff_clause != text[:300]:
+            continue
+        mine = [p for p in parts if c.act_section in _act_section_numbers(p)]
+        if not mine and c.section:
+            mine = [p for p in parts if c.section in sections_in(_CITED_LAW.sub("", repair_citation(p)))]
+        if len(mine) == 1:
+            c.eff_clause = mine[0][:300]
+
+
 def _conditional_sections(text: str) -> list[str]:
     """The A.R.S. sections a conditional enactment names as its subject ("Section 15-711.01, Arizona Revised Statutes, as
     added by this act, does not become effective unless ...", 2021 ch. 404), one lettered part at a time. Empty when any
@@ -2393,9 +2682,23 @@ def _conditional_sections(text: str) -> list[str]:
     ...") or a part has no subject: the whole act stays conditional."""
     out: list[str] = []
     for part in re.split(r"(?:^|\s)[A-Z]\.\s+(?=[A-Z])", text):
+        # the reason before the subject: "Because certain sections of this act amend sections of the Arizona Revised
+        # Statutes as amended or added by Senate Bill 1009 (title 28 rewrite; conforming legislation), sections 28-4491
+        # and 28-8244, ..., are effective from and after September 30, 1997 only if Senate Bill 1009 ... is enacted"
+        # (1997 ch. 221 sec. 244 and the other acts of 1997 that amend sections the title 28 rewrite made)
+        part = _BECAUSE.sub("", part)
+        # a closing "1" the scan read as "]" or "|": "Section 28-699], Arizona Revised Statutes" (2019 ch. 234 sec. 9)
+        part = re.sub(r"(?<=\d-\d\d\d)[\]|](?=,)", "1", part)
         if not part.strip():
             continue
         m = _NOT_EFFECTIVE.search(part)
+        if not m and re.search(r"\bonly\s+if\b|\bunless\b|\beffective\b[^.]{0,80}?\bif\b", part, re.I):
+            # (or "if": "Section 35-4650, ..., as amended by this act, becomes effective from and after December 31, 1986
+            # if federal legislation ... is not enacted as of January 1, 1987", 1986 ch. 415 sec. 30)
+            # a date that holds only on a condition: "Section 42-2003, ..., as amended by Laws 2017, chapter 96, section 1, ...
+            # and this act, is effective from and after December 31, 2018 only if Laws 2017, chapter 139 ... is approved"
+            # (2018 ch. 338 sec. 60): the section waits, not the act
+            m = _CONDITION_VERB.search(part)
         if not m:
             if re.search(r"\beffective\b", part, re.I):
                 return []
@@ -2410,6 +2713,24 @@ def _conditional_sections(text: str) -> list[str]:
             return []
         out += [s for s in secs if s not in out]
     return out
+
+
+def _misread_change(sec: str, changes: list[Change]) -> str | None:
+    """The act's own change a conditional clause names with one digit too many: "Section 35-4650, ..., as amended by
+    this act, becomes effective ... if federal legislation ..." (1986 ch. 415 sec. 30), where the act amends 35-460 and
+    no 35-4650. Read only where exactly one change of the act fits, the character dropped is a digit, and (at the one
+    caller) no statute the clause names matches any change of the act. The parse cannot see which statutes exist (acts
+    are parsed before any compilation is indexed), and the drop alone is no evidence of a misread: over every statute
+    the acts cite it would match 467 of 67,802, 243 of them real statutes (13-3822 beside 13-822)."""
+    title, _, num = sec.partition("-")
+    fits = {
+        c.section
+        for c in changes
+        if c.section
+        and c.section.partition("-")[0] == title
+        and any(num[i].isdigit() and num[:i] + num[i + 1 :] == c.section.partition("-")[2] for i in range(len(num)))
+    }
+    return fits.pop() if len(fits) == 1 else None
 
 
 _FOLLOWING_EFFECTIVE = re.compile(
@@ -2437,6 +2758,7 @@ def retro_whole(part: str, d: dt.date | None, general: dt.date | None, retro_apa
 _DEADLINE = re.compile(r"\b(?:by|before|until|prior\s+to|later\s+than)\W{0,2}\s*$", re.I)
 
 
+_SUBJECT_TO_ANY = re.compile(r"\bsubject\s+to\s+the\s+provisions?\s+of\s+section\s+(\d{1,3})\b(?!\s*-)", re.I)
 _SUBJECT_TO = re.compile(r"^\W{0,3}Subject\s+to\s+the\s+provisions?\s+of\s+section\s+(\d{1,3})\s+of\s+this\s+act\b", re.I)
 # an exception that opens a sentence about the act: "Except as provided in subsection B of this section, "
 _EXCEPT_LEAD = re.compile(r"^\W{0,3}Except\W{0,2}\s+as\s+(?:otherwise\s+)?provided\b[^.]{0,200}?,\s*", re.I)
@@ -2529,7 +2851,7 @@ def own_repeal(c: Change) -> bool:
 _REPEALED_BY = re.compile(r"\brepealed\s+by\b", re.I)  # "as repealed by", "... and repealed by this act" (2020 ch. 78)
 
 
-def reaches(item: str, c: Change) -> bool:
+def reaches(item: str, c: Change, retroactive: bool = False) -> bool:
     """Whether words dating sections by number reach this change: an item or sentence naming the sections "as amended
     by this act" or "as added by this act" dates the act's amendments of them, not its repeal of the same numbers in
     another act section where that repeal has a date of its own (a repeal with none, of a section the act adds again,
@@ -2538,6 +2860,13 @@ def reaches(item: str, c: Change) -> bool:
     ... as amended by this act"). "Repealed by" ("Section 28-101, ... as amended by Laws 2019, chapter 89, section 2 and
     chapter 120, section 2 and repealed by this act", 2020 ch. 78), or no action named, reaches it."""
     own = c.eff_kind == "stated" and bool(c.eff_clause) and bool(_OWN_REPEAL.search(c.eff_clause or ""))
+    if retroactive and c.action.startswith("repeal") and _AS_AMENDED.search(item) and not _REPEALED_BY.search(item):
+        # a retroactive day for the sections "as amended by this act" or "as added by this act" reaches the amendment
+        # or the new section, not the act's repeal of another version or of the number before it is added again
+        # ("Section 49-551, ..., as amended by this act ... apply retroactively", 2002 ch. 260 sec. 22, not sec. 18's
+        # repeal of the Laws 2001, ch. 371 version; "Section 37-107, ..., as added by this act", 2010 ch. 243 sec. 20,
+        # not sec. 2's repeal)
+        return False
     return not (own and c.action.startswith("repeal") and _AS_AMENDED.search(item) and not _REPEALED_BY.search(item))
 
 
@@ -2681,9 +3010,11 @@ _BY_LAW = re.compile(
 _APPLIES_TO = re.compile(r"\b(?:applicable|appl(?:y|ies))\b[^.]{0,200}?\b(?:effective\s+date|date\s+of\s+enactment)\b", re.I)
 # the caption of an effective-date clause, compound ("Effective date; expiration This act ...", 1983 ch. 299; "Delayed
 # effective date ; This act ...", 1987 ch. 1; "Effective date; condition This act ...", 2010 6th s.s. ch. 2)
+# the heading a clause's unit opens with ("Retroactive effect", "Retroactive effective date", "Retroactive application",
+# the OCR's "Retroactivit"; 1984 ch. 339 sec. 14, 1995 ch. 189 sec. 8, 1994 ch. 256 sec. 8, 1985 ch. 334 sec. 18)
 _CLAUSE_HEADING = re.compile(
-    r"^(?:Emergency|(?:[DL]e[il1]a[yv]ed\s+)?Effective\s+dates?|Retroactivity|Conditional\s+(?:enactment|effective\s+date)|Delayed\s+repeal)"
-    r"(?:\s*[;,]\s*(?:expiration|applicability|retroactivity|conditional\s+(?:enactment|retroactivity)|condition|"
+    r"^(?:Emergency|(?:[DL]e[il1]a[yv]ed\s+)?Effective\s+dates?|Retroactivit[yv]?|Retroactive\s+(?:effective\s+dates?|effect|application|applicability)|Conditional\s+(?:enactment|effective\s+date)|Delayed\s+repeal)"
+    r"(?:\s*[;,]\s*(?:expiration|applicability|retroactivity|conditional\s+(?:enactment|retroactivity)|condition|exceptions?|"
     r"delayed\s+repeal|repeal|purpose|effective\s+dates?))*\s*[.;:]?\s*",
     re.I,
 )
@@ -2748,6 +3079,79 @@ def _retroactive_sections(part: str) -> list[str]:
     return sections_in(subject)
 
 
+# where a retroactivity sentence's subject lists its items: "Section 15-502, ..., as amended by sections 1 and 2 of this
+# act, section 3 of this act, section 15-504, ..., as added by this act, ..." (2010 ch. 98 sec. 18)
+_RETRO_ITEM_SPLIT = re.compile(r",?\s+and\s+(?=sections?\s)|,\s*(?=sections?\s)", re.I)
+
+
+def _retroactive_list_items(part: str) -> list[tuple[list[str], list[str]]]:
+    """The A.R.S. items of a retroactivity sentence whose subject also names the act's own sections: each item's sections,
+    with the act sections that name its version ("section 15-536, ..., as amended by sections 5 and 6 of this act": 5
+    and 6), empty where the item says "as added by this act" or "as amended by this act". ("Section 36-448.02, Arizona
+    Revised Statutes, as added by this act, section 36-446.04, Arizona Revised Statutes, as amended by this act, and
+    section 19 of this act, are effective retroactively to July 1, 1990", 1990 ch. 292 sec. 17: 36-448.02 and
+    36-446.04, by no number.) A subject naming no act section, where the act's sections come after its verb ("Sections
+    5-504, ..., as amended by this act, apply retroactively to from and after June 30, 2003 and sections 4, 87 and 92
+    of this act ... are effective retroactively", 2003 ch. 263 sec. 102 A), is one item. Empty where an item names a
+    whole title, chapter or article."""
+    m = _RETRO_VERB.search(part)
+    if not m:
+        return []
+    subject = _CITED_LAW.sub("", repair_citation(part[: m.start()]))
+    if re.search(r"\b(?:titles?|chapters?|articles?)\s+\d", subject, re.I):
+        return []
+    if not _OF_THIS_ACT.search(subject):
+        return [(secs, [])] if (secs := _retroactive_sections(part)) else []
+    out = []
+    for item in _RETRO_ITEM_SPLIT.split(subject):
+        if re.search(r"Arizona\s+Revised\s+Statutes", item) and (secs := sections_in(_OF_THIS_ACT.sub(" ", item))):
+            out.append((secs, _act_section_numbers(item)))
+    return out
+
+
+# a page's running head the OCR ran into a clause ("Sec. 5. EFFECTIVE DATE CH - 169 800 LAWS OF ARIZONA The provisions of
+# this act shall become effective July 1, 1970", 1970 ch. 168; "CH—120, 121 409 LAWS OF ARIZONA", 1974 ch. 120)
+_CLAUSE_RUNNING_HEAD = re.compile(
+    r"\bCH\s*[-—–]+\s*\d+(?:\s*,\s*\d+)*\s+\d{1,4}\s+LAWS\s+OF\s+ARIZONA\b\s*"
+    r"|\b\d{1,4}\s+LAWS\s+OF\s+ARIZONA\s+CH\s*[-—–]+\s*\d+(?:\s*,\s*\d+)*\b\s*"
+)
+# the act's sections by number alone in an effective-date clause, a 1 read as "|" ("Sections |, 2, 3, 4, 5 and 7 are
+# effective from and after June 30, 1998", 1996 ch. 195 sec. 8; "Sections 1 through 39, section 41, section 43 and
+# sections 45 through 95 are effective from and after December 31, 1993", 1993 ch. 255 sec. 98)
+_EFFECTIVE_BARE_LIST = re.compile(
+    r"^\W{0,3}(?:[A-Z]\.\s+)?Sections?\s+((?:\d{1,3}(?![-\d.])|(?<![A-Za-z])[Il|](?![A-Za-z\d])|\s|,|\band\b|\bthrough\b"
+    r"|\bsections?\b)+?)\s*,?\s+(?=(?:are|is|shall|become|becomes)\s)",
+    re.I,
+)
+# A.R.S. sections listed alone in an effective-date clause ("A. Sections 38-901, 38-902, 38-903, paragraphs 1, 2, 18 and 19
+# of 38-904, 38-905, 38-906, 38-907 and 38-909, shall become effective on July 1, 1968", 1968 ch. 200 sec. 10): whole
+# sections only, not one dated paragraph by paragraph
+_EFFECTIVE_ARS_LIST = re.compile(
+    r"^\W{0,3}(?:[A-Z]\.\s+)?Sections?\s+(?P<list>\d{1,2}-\d[^.]*?)\s*,?\s+(?:shall\s+become|becomes?|is|are)\s+effective\b", re.I
+)
+_PART_OF_SECTION = re.compile(r"\bof\s+(?:section\s+)?(\d{1,2}-\d{1,5}(?:\.\d{1,3})?)")
+# "B. The remainder of this act is effective from and after December 31, 1990" (1990 ch. 374 sec. 449): the changes no
+# other clause dates
+_REMAINDER = re.compile(
+    r"^\W{0,3}(?:[A-Z]\.\s+)?The\s+remainder\s+of\s+this\s+act\s+(?:is|shall\s+(?:be|become))\s+effective\b", re.I
+)
+# "The effective date of this act, except sections 2 and 8 thereof, is July 1, 1961" (1960 ch. 119 sec. 4)
+_DATE_OF_THIS_ACT = re.compile(
+    r"^\W{0,3}(?:[A-Z]\.\s+)?The\s+effective\s+date\s+of\s+this\s+act\s*(?:,\s*except\s+(?P<exc>(?:sections?|§§?)\s+[^,]{1,120}?)"
+    r"(?:\s+thereof)?\s*,\s*)?(?:is|shall\s+be)\s",
+    re.I,
+)
+_TO_INCLUSIVE = re.compile(r"\b(\d{1,3})\s+to\s+(\d{1,3}),?\s+inclusive,?(?=\s+of\s+this\s+act)", re.I)
+_CLAUSE_LETTER = re.compile(r"^\W{0,3}([A-Z])\.\s")
+
+
+def _clause_note(unit: str, letter: str, remainder: bool = False) -> str:
+    """The basis note of a change an effective-date clause dates: "effective date from sec. 449 B of this act (the
+    remainder of the act)"; ``letter``: the clause's subsection, or empty."""
+    where = f"sec. {unit}{' ' + letter if letter else ''}" if unit else "the act's effective-date clause"
+    return f"effective date from {where} of this act" + (" (the remainder of the act)" if remainder else "")
+
+
 def parse_effective(
     units: list[Unit],
     general_effective_date: dt.date | None,
@@ -2762,6 +3166,18 @@ def parse_effective(
     for c in changes:
         by_unit.setdefault(c.act_section, []).append(c)
 
+    def keep_retro_day(c: Change, d: dt.date | None) -> None:
+        """A retroactive day ``d`` that reaches a conditional row is kept as its ``applies_from``: the condition holds
+        when the row takes effect, not the day it applies from. A day on or after the act's own date is no retroactive
+        one."""
+        if d is not None and (general_effective_date is None or d < general_effective_date):
+            c.applies_from = d
+
+    def to_conditional(c: Change, fields: dict) -> None:
+        """A row a clause dated retroactive, then a condition holds: the condition replaces the kind, the day stays."""
+        if fields.get("eff_kind") == "conditional" and c.eff_kind == "retroactive":
+            keep_retro_day(c, c.eff_date)
+
     def override(numbers: list[str], named_in: str | None = None, **fields) -> None:
         """``named_in``: the clause; a section it reaches only inside a range ("Sections 1 through 449 ... of this
         act", 1997 ch. 1) keeps a date of its own (sec. 317's delayed repeal "from and after December 31, 1998")."""
@@ -2775,18 +3191,41 @@ def parse_effective(
                 # effective from and after June 30, 1990")
                 if c.action.startswith("repeal") and c.eff_date and _OWN_REPEAL.search(c.eff_clause or ""):
                     continue
+                to_conditional(c, fields)
                 for k, v in fields.items():
                     setattr(c, k, v)
 
     def override_sections(secs: list[str], item: str = "", **fields) -> None:
+        override_sections_keeping(secs, item, None, fields)
+
+    def override_sections_keeping(secs: list[str], item: str, keep: set[int] | None, fields: dict) -> None:
         """``item``: the words naming the sections; one saying "as amended by" reaches no repeal (``reaches``). Where
         the words name a version of a statute the act amends twice ("Section 28-101, ..., as amended by Laws 2018,
         chapter 306, section 2 and this act ... are effective from and after August 31, 2020", 2019 ch. 89 sec. 7),
         only the act sections whose amending sentence cites that version take the date, as for a conditional clause;
-        with none citing it, every change to the statute does."""
+        with none citing it, every change to the statute does. ``keep``: rows another clause dated, left as they are
+        (a delayed repeal's own date keeps that row, not the amendment of the same number beside it)."""
         cited = _cited_versions_by_section(item)
         for c in changes:
-            if c.section in secs and reaches(item, c) and _amends_version(c, cited, changes, head_of):
+            # a renumbering is named by its new number where the words say so ("Sections 3-3491, ..., as renumbered and
+            # amended by this act", 2016 ch. 232 sec. 59 D, of sec. 24's 3-3492 renumbered as 3-3491), and then by that
+            # alone: the 3-3498 named there is 3-3499's new number, not the old number of 3-3498 renumbered as 3-3497
+            if c.action == "renumber" and c.new_number and _RENUMBERED.search(item):
+                named = c.new_number in secs
+            else:
+                named = c.section in secs
+            hit = (
+                named
+                and reaches(item, c, fields.get("eff_kind") == "retroactive")
+                and _amends_version(c, cited, changes, head_of)
+            )
+            if keep is not None and id(c) in keep:
+                # ``keep``: rows another clause dated, left as they are; a conditional one keeps the retroactive day too
+                if hit and c.eff_kind == "conditional" and fields.get("eff_kind") == "retroactive":
+                    keep_retro_day(c, fields.get("eff_date"))
+                continue
+            if hit:
+                to_conditional(c, fields)
                 for k, v in fields.items():
                     setattr(c, k, v)
 
@@ -2794,20 +3233,24 @@ def parse_effective(
     conditional_units = {u.number for u in units if u.kind == "conditional"}
     computed_rows: list[tuple[Change, dt.date, str]] = []  # rows dated by general_relative, noted once all is read
     relative_rows: set[str] = set()  # the clauses relative_day dated, whose rows take _RELATIVE_NOTE
+    noted_rows: list[tuple[Change, dt.date | None, str, str]] = []  # rows a clause form below dates, with their notes
+    clause_unit = ""  # the number of the unit whose clause stated() reads
     own_session = next(((m.group(1), m.group(2)) for u in units if u.path and (m := _OWN_SESSION.search(str(u.path)))), None)
 
-    def stated(text: str, retro_apart: bool = False) -> bool:
+    def stated(text: str, retro_apart: bool = False, printed: str | None = None) -> bool:
         """An effective-date clause applied to the act and its changes; True where a sentence dates the whole act.
         ``retro_apart``: a sentence dating the whole act back before its general effective date is its retroactive
         date (``applies_from``), as in a Retroactivity unit (for a clause headed "Effective date; retroactivity", or
         one run into another unit)."""
         nonlocal kind, date, clause, uncertain, applies_from
         whole = False
+        remainder: list[tuple[dt.date, str, str]] = []
+        letter = ""  # the subsection the sentence is in ("B. The remainder of this act ...")
         # the act's closing lines run onto the clause where the OCR lost the sentence's end ("... on October 1, 976. d by
         # the Governor ~ June 16, 1975", 1975 ch. 169) are not its date
         text = re.split(r"\s\S{0,9}d\s+by\s+the\s+Governor\b|\sFiled\s+in\s+the\s+[Oo]ffice\b", text, maxsplit=1)[0]
         if subs := lead_in_subsections(text):
-            return any([stated(sub, retro_apart) for sub in subs])
+            return any([stated(sub, retro_apart, printed) for sub in subs])
         if lm := _FOLLOWING_EFFECTIVE.match(text):
             # "The following sections are effective from and after June 30, 2028: 1. Section 32-109, Arizona Revised
             # Statutes, as amended by section 2 of this act. 2. ..." (2024 ch. 222): the list ends at a lettered subsection
@@ -2860,7 +3303,12 @@ def parse_effective(
                     override_sections(named, item, **fields)
         # (a sentence's end the OCR read as a comma: "... the effective date of this act, The provisions of section 4 of
         # this act shall become effective January 1, 1979", 1978 ch. 19)
-        for part in re.split(r"(?<=\.)\s+(?=[A-Z])|,\s+(?=The\s+provisions\s+of\s+sections?\s+\d)", text):
+        split = r"(?<=\.)\s+(?=[A-Z])|,\s+(?=The\s+provisions\s+of\s+sections?\s+\d)"
+        # the sentences as printed, before a running head was taken out (``printed``)
+        printed_parts = set(re.split(split, printed)) if printed is not None else set()
+        for part in re.split(split, text):
+            if lm := _CLAUSE_LETTER.match(part + " "):
+                letter = lm.group(1)
             d = effective_day(part)
             if (
                 d is None
@@ -2965,7 +3413,35 @@ def parse_effective(
                     eff_uncertain=general_effective_date is None,
                 )
                 continue
-            nums = _act_section_numbers(part)
+            if _REMAINDER.match(part):
+                if d is not None and not (general_effective_date and d < general_effective_date) and not _CONDITION.search(part):
+                    remainder.append((d, part, letter))
+                continue  # "... is effective as provided by law": the general date the rows have
+            if dm := _DATE_OF_THIS_ACT.match(part):
+                # (a date before the general one, with no emergency, is left for review)
+                whole = True
+                if d is None or (general_effective_date and d < general_effective_date) or _CONDITION.search(part):
+                    continue
+                exc = (dm.group("exc") or "").replace("§§", "Sections").replace("§", "Section")
+                excepted = _act_section_numbers(re.sub(r"\bthereof\b", "", exc) + " of this act") if exc else []
+                for c in changes:
+                    if c.act_section in excepted and not c.eff_kind:
+                        c.eff_kind, c.eff_date = "general", general_effective_date
+                        c.eff_clause, c.eff_uncertain = part[:300], general_effective_date is None
+                if kind != "emergency":
+                    kind, date, clause, uncertain = "stated", d, part[:300], False
+                continue
+            # "Sections 1 to 9, inclusive, of this act shall become effective on January 1, 1971" (1970 ch. 125)
+            nums = _act_section_numbers(_TO_INCLUSIVE.sub(r"\1 through \2", part))
+            new_form = False
+            if not nums and "§" in part and not _MONTH_AFTER_OTHERWISE.search(part):
+                # "The provisions of §§ 2, 3, 4, ... and 35 of this act shall become effective on January 1, 1979" (1978 ch. 198)
+                nums = _act_section_numbers(part.replace("§§", "Sections").replace("§", "Section"))
+                new_form = bool(nums)
+            if not nums and (bare := _EFFECTIVE_BARE_LIST.match(part)):
+                listed = re.sub(r"\bsections?\b", " ", bare.group(1), flags=re.I)
+                nums = _act_section_numbers(f"Sections {listed} of this act")
+                new_form = bool(nums)
             if not nums and _MONTH_AFTER_OTHERWISE.search(part):
                 # "Section 28-1591, ... as amended by § 23 of this act is effective on the first day of the first calendar
                 # month after it would otherwise have become effective" (1981 2nd s.s. ch. 2 sec. 39 F)
@@ -2975,6 +3451,26 @@ def parse_effective(
                 if not nums and not _THIS_ACT.match(part) and _BY_THIS_ACT.search(part)
                 else []
             )
+            if (
+                not nums
+                and not named
+                and (al := _EFFECTIVE_ARS_LIST.match(part))
+                and not re.search(r"Arizona\s+Revised\s+Statutes|\bas\s+(?:amended|added)\b|\bLaws\b", al.group("list"), re.I)
+            ):
+                in_part = set(_PART_OF_SECTION.findall(al.group("list")))
+                named = [
+                    x
+                    for x in sections_in(al.group("list"), ranges=True)
+                    if x not in in_part and any(c.section == x for c in changes)
+                ]
+                new_form = bool(named)
+            if new_form and (
+                d is None
+                or (general_effective_date and d < general_effective_date)
+                or _CONDITION.search(part)
+                or re.search(r"\buntil\b|\bexpires?\b|\bterminates?\b", part, re.I)  # "effective until June 30, 1981"
+            ):
+                continue  # a new form's date before the general date, or waiting on an event: left as it is, for review
             # "Sections 19 and 21 of this act shall become effective retroactively to the tax year beginning from and after
             # December 31, 1976" (1977 ch. 152 "Effective dates"): a date before the act is the sections' retroactive one
             how = (
@@ -3010,7 +3506,32 @@ def parse_effective(
             # are effective from and after January 1, 1987" (1985 ch. 304), where section 16 is the act's condition: the
             # date holds only if the condition does
             unsure = d is None or bool((sm := _SUBJECT_TO.match(part)) and sm.group(1) in conditional_units)
-            if nums:
+            # statutes named "as added by section 7 of this act" date that act section's changes to them, not all of
+            # its changes ("C. Sections 13-4401 through 13-4435 and section 13-4437, ..., as added by section 7 of this
+            # act, are effective from and after December 31, 1991. D. Section 13-4436, ..., as added by section 7 of
+            # this act, is effective from and after June 30, 1992", 1991 ch. 229 sec. 17)
+            by_only = [n for n in nums if n not in _act_section_numbers(_AS_BY_SECTION.sub("", part))]
+            statutes = (
+                [
+                    x
+                    for x in sections_in(_CITED_LAW.sub("", repair_citation(_AS_BY_SECTION.sub("", part))), ranges=True)
+                    if any(c.section == x and c.act_section in by_only for c in changes)
+                ]
+                if by_only
+                else []
+            )
+            if nums and statutes:
+                fields = dict(eff_kind=how, eff_date=d, eff_clause=part[:300], eff_uncertain=unsure)
+                if direct := [n for n in nums if n not in by_only]:
+                    override(direct, named_in=part, **fields)
+                for c in changes:
+                    # the chapter or article the act section adds comes into force with the first of its sections a
+                    # clause dates (1991 ch. 229's chapter 40 with subsection C's sections, not D's one)
+                    scope = c.section is None and not c.eff_kind
+                    if c.act_section in by_only and (c.section in statutes or scope) and not own_repeal(c):
+                        for k, v in fields.items():
+                            setattr(c, k, v)
+            elif nums:
                 override(nums, named_in=part, eff_kind=how, eff_date=d, eff_clause=part[:300], eff_uncertain=unsure)
             elif named:
                 override_sections(named, part, eff_kind=how, eff_date=d, eff_clause=part[:300], eff_uncertain=d is None)
@@ -3018,14 +3539,34 @@ def parse_effective(
                 whole = True
                 if d is None and _ON_THIS_ACTS_DATE.search(part) and not _EVENT.search(part):
                     continue  # the act's own date: the general one it has
+                if (
+                    printed is not None
+                    and part not in printed_parts
+                    and d is not None
+                    and general_effective_date
+                    and d < general_effective_date
+                ):
+                    continue  # read only past a running head, and before the general date: left for review
                 if kind != "emergency":
                     kind, date, clause, uncertain = how if how == "conditional" else "stated", d, part[:300], d is None
+            if new_form:
+                noted_rows.extend(
+                    (c, c.eff_date, part[:300], _clause_note(clause_unit, letter))
+                    for c in changes
+                    if c.eff_clause == part[:300] and before[id(c)] != c.eff_date
+                )
             if computed:
                 computed_rows.extend(
                     (c, computed, part[:300])
                     for c in changes
                     if c.eff_date == computed and before[id(c)] != computed and c.eff_clause == part[:300]
                 )
+        for d, part, sub in remainder:
+            # the changes no other clause of the act has dated, the act's own sections named elsewhere in it included
+            for c in changes:
+                if not c.eff_kind:
+                    c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = "stated", d, part[:300], False
+                    noted_rows.append((c, d, part[:300], _clause_note(clause_unit, sub, remainder=True)))
         return whole
 
     for u in units:
@@ -3037,9 +3578,19 @@ def parse_effective(
         elif u.kind == "emergency":
             kind, date, clause, uncertain = "emergency", signed, text[:300], signed is None
         elif u.kind == "effective_date":
-            stated(text, retro_apart=bool(u.heading and _RETRO_HEADING.match(u.heading)))
+            clause_unit = u.number
+            headless = _CLAUSE_RUNNING_HEAD.sub(" ", text).strip()
+            stated(headless, retro_apart=bool(u.heading and _RETRO_HEADING.match(u.heading)), printed=text)
         elif u.kind == "retroactivity":
-            for part in re.split(r"(?<=\.)\s+(?=[A-Z])", text):
+            parts = re.split(r"(?<=\.)\s+(?=[A-Z])", text)
+            # the statutes a sentence of the clause names as this act changes them ("as amended by this act", "as
+            # added by this act"): their rows take that sentence's day, not the day another sentence gives paragraphs
+            # another law added ("A. Section 42-1310.01, subsection A, paragraph 41, ..., as added by Laws 1994, chapter
+            # 240, section 1, applies retroactively to taxable periods beginning from and after June 30, 1990" beside
+            # "B. Section 42-1310.01, subsection A, paragraph 42, ..., as amended by this act, applies retroactively to
+            # July 17, 1994", 1995 ch. 200 sec. 21)
+            own_named = {x for part in parts if _BY_THIS_ACT.search(part) for x in _retroactive_sections(part)}
+            for part in parts:
                 d = retro_day(part)
                 if d and general_effective_date and (d - general_effective_date).days > 365:
                     # a date reached back to more than a year after the act's general date is a misread year ("July 1,
@@ -3058,7 +3609,18 @@ def parse_effective(
                 nums = [
                     x for x in nums if not any(c.eff_kind == "conditional" and c.action == "repeal" for c in by_unit.get(x, []))
                 ]
+                if (waits := _SUBJECT_TO_ANY.search(part)) and waits.group(1) in conditional_units:
+                    # "Section 1 of this act is effective retroactively to July 1, 1993, subject to the provisions of
+                    # section 9" (1993 ch. 135 sec. 10), where sec. 9 holds sec. 1 until rules are adopted: it still waits,
+                    # and keeps the day it applies from once the condition is met
+                    if how == "retroactive":
+                        for x in nums:
+                            for c in by_unit.get(x, []):
+                                if c.eff_kind == "conditional" and not own_repeal(c):
+                                    keep_retro_day(c, d)
+                    nums = [x for x in nums if not any(c.eff_kind == "conditional" for c in by_unit.get(x, []))]
                 if nums:
+                    dated_before = {id(c) for c in changes if c.eff_kind}
                     # a delayed repeal keeps its own date: "Section 7 of this act applies retroactively to June 21, 2006"
                     # does not move "Section 36-2007 ... is repealed from and after June 30, 2008" (2007 ch. 222)
                     override(
@@ -3072,16 +3634,35 @@ def parse_effective(
                         for c in by_unit.get(n, []):
                             if not own_repeal(c) and any(own_repeal(x) for x in by_unit.get(n, [])):
                                 c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = how, d, part[:300], d is None
+                    # the A.R.S. sections the same list names beside the act's own (1990 ch. 292 sec. 17); an item naming
+                    # its version by act sections is theirs, dated above, even where none of them amends it ("as amended
+                    # by section 18 of this act", 1994 ch. 324 sec. 15, of a statute secs. 13 and 14 amend: left for a
+                    # reading of the page); a date another clause gave a section is kept
+                    for secs, by in _retroactive_list_items(part):
+                        if by:
+                            continue
+                        override_sections_keeping(
+                            secs,
+                            part,
+                            dated_before,
+                            dict(eff_kind=how, eff_date=d, eff_clause=part[:300], eff_uncertain=d is None),
+                        )
                 elif _THIS_ACT.match(part) or _THIS_ACT.match(_EXCEPT_LEAD.sub("", part)):
                     # "Except as provided in subsection B of this section, this act applies retroactively to from and
                     # after June 30, 2021" (2021 ch. 413 sec. 30 A; B dates 28-2007 apart)
                     applies_from = d
                 elif named := _retroactive_sections(part):
                     # "Section 38-905, Arizona Revised Statutes, as added by this act, is effective retroactively to July 1, 1990";
-                    # a section's stated date from another clause is kept (2000 ch. 1 states both)
-                    named = [s for s in named if not any(c.section == s and c.eff_kind for c in changes)]
-                    override_sections(
-                        named, part, eff_kind="retroactive", eff_date=d, eff_clause=part[:300], eff_uncertain=d is None
+                    # a row's date from another clause is kept (2000 ch. 1 states both), and only that row: sec. 25's
+                    # delayed repeals of 43-1086 and five more leave sec. 26's day for the six amendments (2000 7th S.S.
+                    # ch. 1); a sentence naming only another law's version leaves a statute this act's own sentence names
+                    if not _BY_THIS_ACT.search(part):
+                        named = [x for x in named if x not in own_named]
+                    override_sections_keeping(
+                        named,
+                        part,
+                        {id(c) for c in changes if c.eff_kind},
+                        dict(eff_kind="retroactive", eff_date=d, eff_clause=part[:300], eff_uncertain=d is None),
                     )
         elif u.kind == "conditional":
             subject = _condition_subject(text.replace("§§", "Sections").replace("§", "Section"))
@@ -3101,6 +3682,15 @@ def parse_effective(
                             c.eff_clause, c.eff_uncertain = text[:300], general_effective_date is None
                     continue
             nums = _act_section_numbers(text)
+            # the act's sections the subjects name, part by part, where they name any: the condition's own words can name
+            # another ("Section 23-407, ..., as amended by section 7 of this act, becomes effective only if ... the federal
+            # occupational safety and health administration ... rejects the changes ... prescribed in section 23-407,
+            # ..., as amended by section 6 of this act", 2016 ch. 356 sec. 21 A: sec. 7 waits, not sec. 6)
+            by_subject = [
+                n for part in _SUBSECTION.split(text) if (said := _condition_subject(part)) for n in _act_section_numbers(said)
+            ]
+            if by_subject:
+                nums = list(dict.fromkeys(by_subject))
             if nums and subject is not None:
                 # "Sections 1 and 2 of this act and § 3 of this act shall not become effective unless ...": both forms
                 # in the one subject
@@ -3128,15 +3718,27 @@ def parse_effective(
                 # H.B. 2308 ..." (1996 ch. 284): the act's own sections, named without "of this act"
                 nums = _act_section_numbers(f"Sections {bare.group(1)} of this act")
             named = [] if nums else _conditional_sections(text)
+            if named and not any(c.section in named for c in changes):
+                # a statute the OCR read with a digit too many: the change it names, not the whole act, waits (only where
+                # no statute the clause names is a change of the act: see _misread_change)
+                named = [_misread_change(x, changes) or x for x in named]
             if nums:
                 override(nums, named_in=text, eff_kind="conditional", eff_date=None, eff_clause=text[:300], eff_uncertain=True)
                 # the statutes the same unit names beside them ("... of this act and sections 42-1482, 42-1483 and
-                # 42-1491, Arizona Revised Statutes, as added by this act, do not become effective unless", 1985 ch. 308)
+                # 42-1491, Arizona Revised Statutes, as added by this act, do not become effective unless", 1985 ch. 308).
+                # A statute named with the act section that changes it waits through that section alone: "Section 49-542,
+                # ..., as amended by section 3 of this act, and section 49-542.03, ..., as amended by this act, do not
+                # become effective unless ..." (2021 ch. 27 sec. 9 A) holds sec. 3's 49-542, not sec. 2's
                 if _BY_THIS_ACT.search(text):
+                    rest = _BY_NAMED_SECTION.sub("", text)
                     beside = [
-                        x for x in sections_in(_CITED_LAW.sub("", repair_citation(text))) if any(c.section == x for c in changes)
+                        x for x in sections_in(_CITED_LAW.sub("", repair_citation(rest))) if any(c.section == x for c in changes)
                     ]
-                    override_sections(beside, eff_kind="conditional", eff_date=None, eff_clause=text[:300], eff_uncertain=True)
+                    if beside and _BY_THIS_ACT.search(rest):
+                        override_sections(
+                            beside, eff_kind="conditional", eff_date=None, eff_clause=text[:300], eff_uncertain=True
+                        )
+                _own_parts(text, changes)
             elif named and any(c.section in named for c in changes):
                 # "Section 41-2124.01, ..., as amended by Laws 2007, chapter 292, section 13 and this act, does not become
                 # effective unless ..." (2008 ch. 77 sec. 3): one version of a section the act amends twice, each act
@@ -3159,6 +3761,7 @@ def parse_effective(
                 for c in changes:
                     # a statute none of whose rows cites the version named keeps today's reading: every row waits
                     if c.section in named and (c.section not in found or names_version(c)):
+                        to_conditional(c, {"eff_kind": "conditional"})
                         c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = "conditional", None, text[:300], True
             else:
                 kind, date, clause, uncertain = "conditional", None, text[:300], True
@@ -3184,6 +3787,7 @@ def parse_effective(
             )
             and not (num.isdigit() and last.number.isdigit() and int(num) < int(last.number))
         ):
+            clause_unit = num
             stated(flat[em.end() :], retro_apart=True)
     if kind == "general" and not any(u.kind == "emergency" for u in units):
         # an emergency clause no unit was cut for: "3. That this act is an emergency measure ..." in a land act's resolved
@@ -3201,6 +3805,9 @@ def parse_effective(
         whole = re.sub(r"\s+", " ", " ".join([chapter_text] + [u.text for u in units]))
         if (tm := re.search(r"\bdeclaring\s+an\s+emergency\b", head, re.I)) and not _FAILED.search(whole):
             kind, date, clause, uncertain = "emergency", signed, "title: " + head[max(0, tm.start() - 120) : tm.end()], True
+    for c, day, said, note in noted_rows:
+        if c.eff_date == day and c.eff_clause == said and note not in (c.basis or ""):
+            c.basis = f"{c.basis + '; ' if c.basis else ''}{note}"
     for c, day, said in computed_rows:
         note = _RELATIVE_NOTE if said in relative_rows else _COMPUTED_NOTE
         if c.eff_date == day and c.eff_clause == said and note not in (c.basis or ""):
@@ -3237,7 +3844,56 @@ def load_act(act_dir: Path) -> tuple[str, list[Unit]]:
         before = [u for k, u in units if first is not None and k[0] <= first and Path(cast(str, u.path)).parent != p.parent]
         if body.strip() and before and before[-1].text.rstrip().endswith(":"):
             before[-1].text = f"{before[-1].text.rstrip()}\n\n{body.strip()}"
-    return chapter_text, [u for _, u in units]
+    return chapter_text, fold_added_text([u for _, u in units])
+
+
+# an act section adding a title, chapter or article: its added text runs on to the act's next section
+_ADDS_TEXT_LEAD = re.compile(
+    r"\bamended\s+by\s+adding\b[^:]{0,300}?\b(?:titles?|chapters?|articles?)\b[^:]{0,300}?\bto\s+read\s*:", re.I
+)
+_ACT_SECTION_OPENS = re.compile(r"\s*(?:Sec|See|Seo)\s*[.,]\s*(\d+[A-Z]?)\s*\.")  # the act's own "Sec. 4."
+_INNER_SECTION_OPENS = re.compile(r"\s*(?:\+\+\s*)?(?:Section|SECTION)\s+\d+\s*\.")  # "Section 1." in the added text
+
+
+def fold_added_text(units: list[Unit]) -> list[Unit]:
+    """Units cut inside the text an act section adds, at a "Section N." of that text, put back into that act section
+    (Laws 1981, ch. 1, sec. 2's new title 15 cut at "SECTION 1. The commission shall adopt bylaws ..."; Laws 1995,
+    ch. 132, sec. 3's new title 28 cut at an interstate agreement's "Section 1. As used in this agreement", whose
+    "Section 4." to "Section 8." come before the act's own secs. 4 to 8). A run is folded only where all of these hold:
+    the unit before it adds a title, chapter or article ("amended by adding ... to read:"); every unit of the run opens
+    "Section N." or "SECTION N." (after "++" or not), never the act's own "Sec. N."; the run ends at the act's next
+    section, "Sec. N+1.", or at the act's end; and a number in the run repeats one the act has already. Anything else
+    is left as split."""
+    out: list[Unit] = []
+    i = 0
+    while i < len(units):
+        host = units[i]
+        out.append(host)
+        i += 1
+        lead = host.text[:800]
+        if not (_ADDS_TEXT_LEAD.search(lead) and re.fullmatch(r"\d+", host.number or "")):
+            continue
+        j = i
+        while j < len(units) and _INNER_SECTION_OPENS.match(units[j].text):
+            j += 1
+        run = units[i:j]
+        if not run:
+            continue
+        nxt = units[j] if j < len(units) else None
+        ends = nxt is None or ((m := _ACT_SECTION_OPENS.match(nxt.text)) is not None and m.group(1) == str(int(host.number) + 1))
+        seen = {u.number for u in out}
+        repeats = any(u.number in seen or u.number in {v.number for v in run[:k]} for k, u in enumerate(run))
+        if not (ends and repeats):
+            continue
+        marked = any(u.marked for u in (host, *run))
+        out[-1] = replace(
+            host,
+            text="\n\n".join(u.text for u in (host, *run)),
+            marked="\n\n".join(u.marked or u.text for u in (host, *run)) if marked else None,
+            pages=sorted({p for u in (host, *run) for p in u.pages}),
+        )
+        i = j
+    return out
 
 
 _CLAUSE_SPLIT = re.compile(r"(?<=[.;])\s+(?=(?:[B-Z]|[2-9]|\d{2})\.\s+(?:Sections?|Title)\b)")
@@ -3439,6 +4095,18 @@ def parse_act(
         unit_changes = parse_unit_changes(u) + [
             c for sub in _clauses(u) for c in parse_unit_changes(sub) if c.action != "mention"
         ]
+        # a scope row the unit's own reading and a clause's both give (a numbered item, "2. Title 41, chapter 4, article
+        # 8, Arizona Revised Statutes, is repealed", 1984 ch. 251 sec. 28) is held once
+        seen: set[tuple] = set()
+        kept = []
+        for c in unit_changes:
+            key = (c.action, c.scope_title, c.scope_chapter, c.scope_article)
+            if c.section is None and c.scope_title and c.action in ("repeal", "renumber"):
+                if key in seen:
+                    continue
+                seen.add(key)
+            kept.append(c)
+        unit_changes = kept
         if any(c.scope_article and c.listed for c in unit_changes):
             # a list read in one clause, where another clause moves or repeals the whole chapter ("A. Title 36, chapter
             # 14 ... is transferred ... B. ... Title 36, chapter 14, articles 1, 2 and 3 ... are transferred", 1986 ch.
@@ -3529,6 +4197,7 @@ def parse_act(
             and c.section not in title_set
             and c.action in ("amend", "repeal", "add")
             and COMMA_HEADING not in (c.basis or "")
+            and BARE_HEADING not in (c.basis or "")
             and not c.printed
             and (
                 _ocr_near(c.section, s)
@@ -3674,6 +4343,7 @@ def with_rereads(parsed: ParsedAct, node: str | None, *, root: Path | None = Non
                 and (c.section or not sectioned)
                 and _HEADING_WITNESS not in (c.basis or "")
                 and _EMBEDDED not in (c.basis or "")
+                and _RANGE_HEADINGS not in (c.basis or "")
                 for c in mine
             )
         ):
@@ -3913,6 +4583,10 @@ def effective_rereads(
 
 
 def parse_act_dir(act_dir: Path, general_effective_date: dt.date | None = None) -> ParsedAct:
+    return _parse_act_dir(act_dir, general_effective_date)
+
+
+def _parse_act_dir(act_dir: Path, general_effective_date: dt.date | None) -> ParsedAct:
     chapter_text, units = load_act(Path(act_dir))
     chapter = Path(act_dir) / "chapter.md"
     fm = frontmatter.read(chapter)[0] if chapter.exists() else {}
