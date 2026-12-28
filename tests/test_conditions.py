@@ -3,6 +3,7 @@
 import sqlite3
 
 from azlex_mcp import store
+from azlex_tools import index
 from azlex_tools.session_laws import conditions
 
 
@@ -104,3 +105,31 @@ def test_an_act_whose_condition_is_settled_has_its_own_caveat_not_an_uncertain_d
            "effective_note": "In force 1970-11-27, the day the condition was met: the Governor's proclamation."}  # fmt: skip
     assert "condition_settled" in store.CAVEAT_CODES
     assert act["effective_note"].startswith("In force ")  # the note conditions._date_waiting writes
+
+
+def test_2018_ch_338_sec_26_waits_on_the_referred_act_proposition_305_rejected():
+    con = sqlite3.connect(":memory:")
+    con.executescript(index.SCHEMA)
+    con.executescript(conditions.SCHEMA)
+    con.execute(
+        "INSERT INTO ballot_measures (id, session_slug, year, number, election, passed) VALUES (1, 's19', 2019, 305,"
+        " '2018 General', 0)"
+    )
+    con.execute(
+        "INSERT INTO acts (id, session_slug, year, kind, path, chapter, bill, measure_year, measure_number) VALUES (5,"
+        " 's17', 2017, 'act', 'a5', '139', 'SB1431', 2019, 305)"
+    )
+    con.execute(
+        "INSERT INTO act_conditions (act_id, sections, except_sections, measure_id, passed) VALUES (6, '[\"26\"]', '[]', 1, 0)"
+    )
+    got = store._settled_condition(con, {"act_id": 6, "act_section": "26"})
+    assert got == {
+        "passed": False,
+        "why": "waited on the voters' approval of Laws 2017, ch. 139 (SB1431), referred to them, which they rejected"
+        " (2018 General Proposition 305)",
+        "dated": False,
+    }
+    assert store._settled_condition(con, {"act_id": 6, "act_section": "25"}) is None
+    assert store._condition_names_sections(con, 6)
+    row = next(r for r in conditions.load() if (r["year"], r["chapter"]) == (2018, "338"))
+    assert (row["sections"], row["election"], row["number"]) == (["26"], "2018 General", 305)

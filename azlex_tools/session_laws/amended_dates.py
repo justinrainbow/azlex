@@ -147,6 +147,11 @@ LATE_RULED = {
 }
 
 
+# struck words the print does not mark, garbled, right before the inserted day in capitals ("from and after
+# Beeember3+,1996 SEPTEMBER 30, 1997": Laws 1996, ch. 76, sec. 307)
+_GARBLED_BEFORE_INSERT = re.compile(r"\b[A-Za-z]+[\w+]*,\s?\d{4}\s+(?=[A-Z]{3,9}\s\d{1,2},\s\d{4})")
+
+
 def late_note(link: Link) -> str:
     """The note a ruled late amendment's act carries, served as the ``amended_late`` caveat."""
     assert link.late
@@ -192,6 +197,9 @@ class Provision:
     read: dict[int, acts.Change] = field(default_factory=dict)  # each row as the amended provision dates it
     taken_out: set[dt.date] = field(default_factory=set)  # the printed dates the applied amendments take out
     released: dict[int, dt.date] = field(default_factory=dict)  # rows moved off a machine reading of a date taken out
+    # the first amendment that could not be read in full, why, and the rows it would change: they keep the date the
+    # provision gave before it, marked uncertain with a note (``unread_note``)
+    unread: tuple[Link, str, list[int]] | None = None
 
 
 class _Act:
@@ -374,6 +382,16 @@ def read_provision(con: sqlite3.Connection, aid: int, number: str, amends: list[
             link.result = "unsettled: " + (
                 f"OCR remnant {odd.group(0)!r}" if odd else "a row left with no date" if lost else "a date the words do not print"
             )
+            if p.unread is None:
+                why = (
+                    f'the scanned text of it is garbled ("{_flat(odd.group(0))[:60]}")'
+                    if odd
+                    else "it leaves another change of the act with no date that can be read"
+                    if lost
+                    else "the date it gives could not be read from its words"
+                )
+                touched = [r[0] for r, b, a in zip(act.rows, rows_b, rows_a) if a != b and not (r[8] and REVIEWED in r[8])]
+                p.unread = (link, why, touched)
             broken = True
             continue
         # the first day the amendment takes away, after the act was signed: a printed date it takes out ("from and
@@ -486,6 +504,42 @@ def note(p: Provision, c: acts.Change | None = None, machine_read: dt.date | Non
 
 _DATE_NOTE = re.compile(r"effective date from sec\. [^;]*? of this act(?: \([^)]*\))?")
 _OLD_DATE_NOTES = (_DATE_NOTE, re.compile(r"effective date computed from [^;]*"))
+
+
+def _printed_move(con: sqlite3.Connection, aid: int, number: str, p: Provision) -> tuple[dt.date, dt.date] | None:
+    """For a provision whose amendments were applied but moved no row: where it prints one date as enacted and one other
+    as amended, the act's day as held (that date, or the day after for "from and after") and the day the amended words
+    give the same way; else None."""
+    enacted = next((u.text for u in units_of(con, aid) if u.number == number), "")
+    y, ch, held = con.execute("SELECT year, chapter, effective_date FROM acts WHERE id = ?", (aid,)).fetchone()
+    before = set(_printed(as_this_act(enacted, y, str(ch))))
+    after = set(_printed(as_this_act(p.text, y, str(ch))))
+    if len(before) != 1 or len(after) != 1 or before == after or not (h := _day(held)):
+        return None
+    (b,), (a,) = before, after
+    shift = h - b
+    if shift not in (dt.timedelta(0), dt.timedelta(1)):
+        return None
+    return h, a + shift
+
+
+def unread_note(p: Provision) -> str:
+    """The note on a row an amendment of its dating provision would change, where the amendment could not be read in
+    full: the row keeps the date the provision gave before it, marked uncertain."""
+    link, why, _ = p.unread  # type: ignore[misc]
+    return (
+        f"{link.label} amended the section that dates this change ({p.label}), but the amendment could not be read in"
+        f" full: {why}. The date shown is the one that section gave before the amendment, and may not be the date this"
+        " change took effect."
+    )
+
+
+# the note above as the basis holds it (azlex_mcp.store serves it as an effective_uncertain caveat)
+UNREAD_NOTE = re.compile(
+    r"Laws \d{4}, [^;]*? amended the section that dates this change \([^)]*\), but the amendment could not be read in"
+    r" full: [^;]*? The date shown is the one that section gave before the amendment, and may not be the date this"
+    r" change took effect\."
+)
 
 
 def with_note(basis: str | None, text: str) -> str:
@@ -694,20 +748,53 @@ def apply(con: sqlite3.Connection, log=print) -> dict:
             continue
         if p.status not in ("moves", "no row moves"):
             stats["not_applied"].append(f"{p.label}: {p.status}")
+            if p.status.startswith("unsettled") and p.unread:
+                text = unread_note(p)
+                for rid in p.unread[2]:
+                    basis = con.execute("SELECT basis FROM act_sections WHERE id = ?", (rid,)).fetchone()[0]
+                    kept = [n for n in (basis or "").split("; ") if n and not UNREAD_NOTE.fullmatch(n)]
+                    con.execute(
+                        "UPDATE act_sections SET eff_uncertain = 1, basis = ? WHERE id = ?", ("; ".join([*kept, text]), rid)
+                    )
+                stats["unread"] = stats.get("unread", 0) + len(p.unread[2])
+                stats["unread_provisions"] = stats.get("unread_provisions", 0) + 1
             continue
-        if p.status == "no row moves" and (late := [x for x in p.links if x.result == "applied" and x.late]):
-            # a ruled late amendment of an act whose condition on another bill was met, dated by the day its clause
-            # printed (Laws 1995, ch. 147, sec. 23, on S.B. 1364): the act takes the day the clause prints as amended
-            first, own = late[-1].late  # type: ignore[misc]
+        applied = [x for x in p.links if x.result == "applied"]
+        late = [x for x in applied if x.late]
+        moved_print = None if late or p.status != "no row moves" or not applied else _printed_move(con, taid, tsec, p)
+        if p.status == "no row moves" and (late or moved_print):
+            # an act whose condition on another bill was met, dated by the day its clause printed, whose clause a later
+            # act amended: the act takes the day the clause prints as amended. In time (Laws 1998, ch. 270, sec. 31,
+            # moved by Laws 1999, ch. 316, sec. 10 before its first day), or late by a ruling (Laws 1995, ch. 147,
+            # sec. 23, on S.B. 1364), with a note that it came late
+            first, own = late[-1].late if late else moved_print  # type: ignore[misc]
+            by_link = late[-1] if late else applied[-1]
             row = con.execute("SELECT effective_kind, effective_date, effective_note FROM acts WHERE id = ?", (taid,)).fetchone()
             was = f"In force {acts_words(first)}, the date the act prints:"
             if row and row[0] == "conditional" and row[1] == first.isoformat() and (row[2] or "").startswith(was):
-                new = f"In force {acts_words(own)}, the date the act prints as amended by {late[-1].label}:" + row[2][len(was) :]
+                new = f"In force {acts_words(own)}, the date the act prints as amended by {by_link.label}:" + row[2][len(was) :]
+                # the clause as amended, as ch. 132's is served
+                clause = _GARBLED_BEFORE_INSERT.sub("", unstrike(p.clause or _flat(p.text), first.year, own.year)[0])
                 con.execute(
-                    "UPDATE acts SET effective_date = ?, effective_note = ? WHERE id = ?",
-                    (own.isoformat(), "; ".join([new, late_note(late[-1])]), taid),
+                    "UPDATE acts SET effective_date = ?, effective_clause = ?, effective_note = ? WHERE id = ?",
+                    (own.isoformat(), clause, "; ".join([new, *([late_note(late[-1])] if late else [])]), taid),
                 )
-                stats.setdefault("late_ruled", []).append(f"{p.label}: {own} (a condition met, the printed day moved)")
+                # the condition the act waited on, met: in force on the moved day, by the clause as amended
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name = 'act_conditions'").fetchone():
+                    con.execute(
+                        "UPDATE act_conditions SET in_force = ?, clause = ?, in_force_note = ? WHERE act_id = ? AND in_force = ?"
+                        " AND in_force_note = 'the date the act prints'",
+                        (
+                            own.isoformat(),
+                            clause,
+                            f"the date the act prints as amended by {by_link.label}",
+                            taid,
+                            first.isoformat(),
+                        ),
+                    )
+                stats.setdefault("late_ruled" if late else "printed_day_moved", []).append(
+                    f"{p.label}: {own} (a condition met, the printed day moved)"
+                )
                 stats["acts_redated"] += 1
             continue
         if p.status != "moves":

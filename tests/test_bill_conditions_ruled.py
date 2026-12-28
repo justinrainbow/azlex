@@ -98,7 +98,7 @@ def test_a_bill_that_was_not_to_become_law_and_did_leaves_the_ruled_change_never
     con = _2021()
     stats = bill_conditions.apply(con, lambda *_: None)
     date, uncertain, basis = con.execute("SELECT eff_date, eff_uncertain, basis FROM act_sections WHERE id = 10").fetchone()
-    assert (date, uncertain) == (None, 1)
+    assert (date, uncertain) == (None, 0)  # settled: nothing about it is uncertain
     assert basis == (
         "condition failed: H.B. 2521 became law as Laws 2021, ch. 86 (approved March 23, 2021): this change never took effect"
     )
@@ -107,6 +107,7 @@ def test_a_bill_that_was_not_to_become_law_and_did_leaves_the_ruled_change_never
     e, caveats = _served(con, tmp_path, "36-2939")
     assert e["condition_failed"] == "This change never took effect: House Bill 2521 became law as Laws 2021, ch. 86."
     assert e["effective"] is None
+    assert not e.get("uncertain")
     assert "condition failed: H.B. 2521" in e["basis"]
     assert any(c["code"] == "never_took_effect" for c in caveats)
 

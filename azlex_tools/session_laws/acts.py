@@ -2641,6 +2641,15 @@ def _amends_version(c: Change, cited: dict, changes: list[Change], head_of: dict
     return names(c)
 
 
+def _through_sentence(text: str, cap: int = 300) -> str:
+    """A clause quoted to ``cap`` characters, or past it to the end of the sentence the cap falls in, so the quote does
+    not stop mid-word ("... only if Senate Bill 1009, for", 1997 ch. 125 sec. 7)."""
+    if len(text) <= cap:
+        return text
+    end = re.compile(r"\.(?=\s+[A-Z(]|\s*$)").search(text, cap - 1)
+    return text[: end.end()] if end else text
+
+
 # (after OCR debris that may hold an underscore: "Conditional enactment _ .Because this act amends ...", 1997 ch. 125)
 _BECAUSE = re.compile(r"^[\W_]{0,3}Because\b(?:[^()]*\([^)]*\)|[^(),]*)\s*,\s*", re.I)
 
@@ -3762,7 +3771,7 @@ def parse_effective(
                     # a statute none of whose rows cites the version named keeps today's reading: every row waits
                     if c.section in named and (c.section not in found or names_version(c)):
                         to_conditional(c, {"eff_kind": "conditional"})
-                        c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = "conditional", None, text[:300], True
+                        c.eff_kind, c.eff_date, c.eff_clause, c.eff_uncertain = "conditional", None, _through_sentence(text), True
             else:
                 kind, date, clause, uncertain = "conditional", None, text[:300], True
         elif kind == "general" and (im := _ON_SIGNATURE.search(text)):
