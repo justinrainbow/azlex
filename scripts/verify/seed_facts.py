@@ -212,7 +212,11 @@ def from_reviewed() -> list[dict]:
     volumes = _volumes()
     quotes = _page_says()
     out: dict[str, dict] = {}  # by key: a later row on the same change (a second reading of the page) replaces it
-    for row in reviewed.load(ROOT / "data" / "review" / "reviewed.md"):
+    rows = reviewed.load(ROOT / "data" / "review" / "reviewed.md")
+    withdrawn = reviewed.withdrawn_rows(rows)  # a reading the reviewer's later reading of the page replaced
+    for row in rows:
+        if row["n"] in withdrawn:
+            continue
         if not reviewed.basis_of(row["settled_by"], row["n"]).startswith(f"{reviewed.BASIS} by a human reviewer"):
             continue
         if not row.get("act_section") or row.get("only") or not row.get("changes"):
