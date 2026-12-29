@@ -15,6 +15,12 @@ they sit in are not counted. No human reviewer has checked these figures; rows m
 two vision models that agree, and dates "settled by reading the act's words" were read by machine from the index's
 texts (`data/review/date_settlements.tsv`, ADR 0017).
 
+Those figures were counted on the build before the last. The released index differs from it in three places, all from
+review rows: Laws 1986, ch. 281, sec. 2 renumbers 9-1262, not 9-1252, as 35-822 (a human reviewer read the page a
+second time, row 1628, which withdraws row 724's reading), and two stray low-confidence mentions of numbers no section
+has are gone (86-540 in Laws 1990, ch. 363, sec. 10 and 68-1203 in Laws 1986, ch. 390, sec. 25; rows 1580 and 1589,
+which the build had not applied).
+
 ### The server
 
 - Three new caveat codes:

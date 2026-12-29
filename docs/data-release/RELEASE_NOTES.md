@@ -1,5 +1,28 @@
 # Release notes
 
+## v2026.12.29
+
+Served by azlex-mcp 0.3.0, which this release comes with; azlex-mcp 0.2.0 opens it without error but does not know its
+new caveats. What changed since v2026.12.10 is listed in the azlex CHANGELOG under 0.3.0. The limits of v2026.12.10
+below still hold except where that list says otherwise; their counts were made on v2026.12.10 and were not counted
+again. Known doubts and limits new to this release, one item each:
+
+- 13-4434's addition by Laws 1991, ch. 229 is served as December 4, 1991, as a stated day with no warning. Two machine
+  readers agree on the day, but no clause of the act states it: an emergency act of December 1991 took the section out
+  of every delayed date. Treat the day as likely, not as printed.
+- 38 changes in three acts show the right day beside dating words that are out of date: the clause quoted is the
+  wording as it stood before a later act amended it (Laws 1991, ch. 229 on 13-4434 and 13-4437 among them). The day
+  served is the one the amendment gives; do not read the quoted clause as its source.
+- Laws 1986, ch. 390, sec. 25 is shown repealing 45-801. The page prints 48-801, which the index also holds; the
+  45-801 row is a misreading that no review row removes yet. Other repeal and add lists may hold the same kind of
+  one-digit misreading beside the right number; only renumbering lists have been checked for it.
+- One review row is reported as not applied and is right as it stands: row 1628 confirms what the index already reads
+  (Laws 1986, ch. 281, sec. 2, 9-1262 as 35-822).
+- The slowest calls take seconds, not moments: `coverage` up to about 7 seconds and `get_scheduled_repeals` about 3,
+  measured on a warm index; the first calls after the index is fetched are slower.
+- The floor votes before 1997 are as in v2026.12.10: 869 of 42,402 roll calls are flagged as not adding up (see
+  `floor-votes-before-1997.md`). A rule to correct them from second readings is held for the next release.
+
 ## v2026.12.10
 
 Known limits of the data in v2026.12.10, one item each. The limits of v2026.12.08 below were written for that

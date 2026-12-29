@@ -335,7 +335,18 @@ def _as_read(con: sqlite3.Connection, aid: int, row: dict, changes: list[dict]) 
     cols = [d[0] for d in con.execute("SELECT * FROM act_sections LIMIT 0").description]
     rows = [dict(zip(cols, r)) for r in rows]
     if row["as_read"]:
-        return [r for r in rows if r["section"] == row["as_read"]]
+        found = [r for r in rows if r["section"] == row["as_read"]]
+        if found or row["action"] != "mention":
+            return found
+        # a mention queued from the finished index was still the parser's change when the review rows are applied: a
+        # number no A.R.S. section has becomes a mention in a later step of the build (rows 1580 and 1589, "86-540"
+        # and "68-1203" read as repeals). The row stands for that low-confidence reading, whatever its action then
+        # and at whatever confidence, where no A.R.S. section can have the number: that later step takes those at any
+        from azlex_tools.index import _impossible_number
+
+        conf = "" if _impossible_number(row["as_read"]) else " AND confidence = 'low'"
+        q = "SELECT * FROM act_sections WHERE act_id = ? AND NULLIF(act_section, '') IS ? AND section = ?" + conf
+        return [dict(zip(cols, r)) for r in con.execute(q, (aid, row["act_section"], row["as_read"]))]
     if row["action"] == "mention":  # the act section's unreadable mentions, whatever number they hold
         # a session law's mention with no target read is an unread citation too ("Laws 1992, chapter 208. section 20.",
         # row 1486); one naming its target stays
@@ -519,6 +530,26 @@ def _has_table(con: sqlite3.Connection, name: str) -> bool:
     return con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (name,)).fetchone() is not None
 
 
+def withdrawn_rows(rows: list[dict]) -> set[int]:
+    """The rows a human reviewer's later reading withdraws: the earlier row's correction is the number the later row
+    reads as wrong (row 724's 9-1252, read again as 9-1262 by row 1628), so the earlier row is not applied, the later
+    one is judged against what the parser reads, and the earlier reading is no fact of the register."""
+    withdrawn = set()
+    for b in rows:
+        if not b["as_read"] or "changes" not in b or not basis_of(b["settled_by"], b["n"]).startswith(BASIS):
+            continue
+        for a in rows:
+            # (a row that read the same number and only confirmed it put nothing there: rows 637 and 729)
+            if (
+                a["n"] < b["n"]
+                and a["as_read"] != b["as_read"]
+                and all(a.get(k) == b.get(k) for k in ("year", "chapter", "session", "act_section", "action"))
+            ):
+                if any(c.get("section") == b["as_read"] for c in a.get("changes") or []):
+                    withdrawn.add(a["n"])
+    return withdrawn
+
+
 def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
     from azlex_tools.index import _acts_by_session_chapter
 
@@ -530,8 +561,12 @@ def apply(con: sqlite3.Connection, log=print, path: Path = PATH) -> dict:
     # not_found_unsettled: of those, the rows whose changes the index does not hold at high confidence after this
     stats = {"rows": len(rows), "deleted": 0, "raised": 0, "added": 0, "not_found": [], "not_found_unsettled": [], "no_act": [],
              "machine_overruled": []}  # fmt: skip
+    withdrawn = withdrawn_rows(rows)
+    stats["withdrawn"] = sorted(withdrawn)
     plan = []  # every row read wrong goes first, so that one row's correction cannot raise another's misreading
     for row in rows:
+        if row["n"] in withdrawn:
+            continue
         changes = row.get("changes") or by_n.get(row.get("see"), {}).get("changes") or []
         seen = by_n.get(row.get("see"), {})
         if seen and all(seen.get(k) == row.get(k) for k in ("year", "chapter", "act_section", "action", "as_read")):

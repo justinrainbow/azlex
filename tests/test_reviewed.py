@@ -551,6 +551,50 @@ def test_a_session_laws_mention_with_no_target_read_is_the_reviewed_reading(tmp_
     assert [r["target_year"] for r in got] == [None]  # the mention naming its target stays
 
 
+def test_a_mention_row_stands_for_the_low_reading_not_yet_made_a_mention(tmp_path):
+    # rows 1580 and 1589: "68-1203" is a low-confidence repeal when the review rows are applied, and becomes a mention
+    # only in a later step of the build; the row, queued as a mention from the finished index, removes it all the same
+    con = _db()
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence)"
+        " VALUES (1, '25', 'repeal', '68-1203', 'ars', 'low')"
+    )
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, target_kind, confidence)"
+        " VALUES (1, '25', 'repeal', '48-1203', 'ars', 'high')"
+    )
+    row = {"act_section": "25", "action": "mention", "as_read": "68-1203"}
+    assert [(r["action"], r["section"]) for r in reviewed._as_read(con, 1, row, [])] == [("repeal", "68-1203")]
+    con.execute("UPDATE act_sections SET confidence = 'high' WHERE section = '68-1203'")  # no title 68: at any confidence
+    row = {"act_section": "25", "action": "mention", "as_read": "68-1203"}
+    assert [(r["action"], r["section"]) for r in reviewed._as_read(con, 1, row, [])] == [("repeal", "68-1203")]
+    row = {"act_section": "25", "action": "mention", "as_read": "48-1203"}  # a high-confidence reading is not its
+    assert reviewed._as_read(con, 1, row, []) == []
+    row = {"act_section": "25", "action": "amend", "as_read": "68-1203"}  # and a row of another action finds its own
+    assert reviewed._as_read(con, 1, row, []) == []
+
+
+def test_a_reviewers_later_reading_withdraws_the_earlier_rows_correction(tmp_path):
+    # rows 724 and 1628 (1986 ch. 281 sec. 2): the first reading replaced the parser's 9-1262 with 9-1252; the page read
+    # again prints 9-1262, so the first row is not applied and the parser's reading stands
+    p = tmp_path / "reviewed.md"
+    why = "high-confidence reading inside a renumbering list"
+    p.write_text(
+        HEAD
+        + f"| 724 | 1925 | 20 | 2 | renumber | 9-1262 | {why} |  | p |  | your reading of the page | renumber 9-1252 > 35-822 |\n"
+        + f"| 1628 | 1925 | 20 | 2 | renumber | 9-1252 | {why} |  | p |  | your reading of the page | renumber 9-1262 > 35-822 |\n"
+    )
+    con = _db()
+    con.execute(
+        "INSERT INTO act_sections (act_id, act_section, action, section, new_number, target_kind, confidence)"
+        " VALUES (1, '2', 'renumber', '9-1262', '35-822', 'ars', 'high')"
+    )
+    stats = reviewed.apply(con, log=lambda *_: None, path=p)
+    got = con.execute("SELECT section, new_number, confidence FROM act_sections WHERE act_section = '2'").fetchall()
+    assert got == [("9-1262", "35-822", "high")]
+    assert stats["withdrawn"] == [724] and stats["not_found_unsettled"] == []
+
+
 def test_a_change_the_review_raises_carries_its_basis(tmp_path):
     # row 1469: nineteen of its twenty adds were held already; each corrected row says which review settled it
     p = tmp_path / "reviewed.md"
